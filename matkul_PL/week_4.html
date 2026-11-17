@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pertemuan 4 – Konsep Arsitektur Aplikasi Berbasis Web | RKS213 PSSN</title>
+<style>
+:root {
+  --pssn-blue: #0d2b6b; --pssn-darkblue: #081a45; --pssn-gold: #e8a020; --pssn-lightgold: #ffd166;
+  --bg-light: #f0f4f8; --text-dark: #1a1a2e;
+  --c-client: #1565c0; --c-server: #6a1b9a; --c-db: #00695c; --c-net: #e67e22; --c-red: #c0392b; --c-green: #27ae60;
+  --shadow: 0 4px 20px rgba(0,0,0,.12); --radius: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg-light); color: var(--text-dark); overflow: hidden; height: 100vh; width: 100vw; }
+code { font-family: Consolas, 'Courier New', monospace; background: #eef1f8; padding: 1px 5px; border-radius: 4px; font-size: .92em; }
+
+/* ═══ SLIDESHOW SHELL ═══ */
+#slideshow { width: 100%; height: 100vh; position: relative; }
+.slide { position: absolute; inset: 0; display: flex; flex-direction: column; opacity: 0; pointer-events: none; transition: opacity .45s ease; overflow-y: auto; }
+.slide.active { opacity: 1; pointer-events: all; }
+#navbar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 999; background: var(--pssn-darkblue); display: flex; align-items: center; justify-content: space-between; padding: 10px 24px; gap: 12px; box-shadow: 0 -2px 12px rgba(0,0,0,.3); }
+.nav-btn { background: var(--pssn-gold); color: var(--pssn-darkblue); border: none; border-radius: 8px; padding: 8px 22px; font-weight: 700; font-size: 14px; cursor: pointer; transition: background .2s, transform .1s; }
+.nav-btn:hover { background: var(--pssn-lightgold); transform: translateY(-1px); }
+.nav-btn:disabled { background: #555; color: #aaa; cursor: not-allowed; transform: none; }
+#slide-counter { color: #aaa; font-size: 13px; min-width: 70px; text-align: center; }
+#progress-bar { flex: 1; height: 6px; background: #333; border-radius: 3px; overflow: hidden; }
+#progress-fill { height: 100%; background: var(--pssn-gold); border-radius: 3px; transition: width .4s ease; }
+#slide-title-bar { color: #ccc; font-size: 12px; flex: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.slide-header { flex-shrink: 0; background: linear-gradient(120deg, var(--pssn-darkblue), var(--pssn-blue) 60%, #1a3a8f); padding: 24px 48px 20px; color: white; display: flex; align-items: center; gap: 18px; position: relative; overflow: hidden; }
+.slide-header::after { content: ''; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(232,160,32,.25), transparent 70%); }
+.slide-header .h-ico { width: 54px; height: 54px; border-radius: 14px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0; }
+.slide-header .h-num { font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--pssn-lightgold); margin-bottom: 2px; }
+.slide-header h2 { font-size: 22px; font-weight: 800; margin-bottom: 2px; }
+.slide-header p { font-size: 13.5px; color: rgba(255,255,255,.72); }
+.slide-body { padding: 24px 48px 100px; flex: 1 0 auto; max-width: 1280px; width: 100%; margin: 0 auto; }
+
+/* ═══ ANIMASI — hanya berjalan saat slide aktif ═══ */
+.anim { opacity: 0; }
+.slide.active .anim { animation: rise .6s cubic-bezier(.2,.7,.3,1) both; animation-delay: calc(var(--d, 0) * 110ms + 150ms); }
+.slide.active .anim-pop { animation: pop .55s cubic-bezier(.3,1.5,.5,1) both; animation-delay: calc(var(--d, 0) * 110ms + 150ms); }
+.slide.active .anim-left { animation: fromLeft .6s ease both; animation-delay: calc(var(--d, 0) * 110ms + 150ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes fromLeft { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: none; } }
+@keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.08); opacity: .85; } }
+@keyframes dash { to { stroke-dashoffset: -24; } }
+@keyframes spinSlow { to { transform: rotate(360deg); } }
+.float { animation: floaty 4s ease-in-out infinite; }
+.flow-line { stroke-dasharray: 6 6; animation: dash 1s linear infinite; }
+
+/* ═══ KOMPONEN UMUM ═══ */
+.section-label { display: inline-block; background: var(--pssn-gold); color: var(--pssn-darkblue); font-weight: 800; font-size: 11px; letter-spacing: 1.5px; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; margin-bottom: 12px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.four-col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.card { background: white; border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+.card h3 { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.card p, .card li { font-size: 13.5px; line-height: 1.7; color: #444; }
+.card ul { padding-left: 18px; }
+.card ul li { margin-bottom: 4px; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.tag { background: #e8eaf6; color: #3949ab; font-size: 11.5px; font-weight: 600; border-radius: 6px; padding: 4px 10px; }
+.tag.green { background: #e8f5e9; color: #2e7d32; } .tag.red { background: #ffebee; color: #c62828; }
+.tag.gold { background: #fff8e1; color: #e65100; } .tag.teal { background: #e0f7fa; color: #00695c; } .tag.purple { background: #f3e5f5; color: #6a1b9a; }
+.tip-box { background: linear-gradient(135deg, #fff8e1, #fffde7); border-left: 4px solid var(--pssn-gold); border-radius: 8px; padding: 12px 16px; margin-top: 14px; }
+.tip-box .tip-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #e67e22; margin-bottom: 4px; }
+.tip-box p, .tip-box li { font-size: 12.5px; color: #555; line-height: 1.6; }
+.info-box { background: #e3f2fd; border-left: 4px solid var(--pssn-blue); border-radius: 8px; padding: 12px 16px; margin-top: 14px; }
+.info-box p { font-size: 12.5px; color: #333; line-height: 1.6; }
+.warn-box { background: #ffebee; border-left: 4px solid var(--c-red); border-radius: 8px; padding: 12px 16px; margin-top: 12px; }
+.warn-box .warn-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--c-red); margin-bottom: 4px; }
+.warn-box p { font-size: 12.5px; color: #555; line-height: 1.6; }
+.src { font-size: 11.5px; color: #888; margin-top: 12px; }
+.src a { color: #16a085; text-decoration: none; }
+.code-block { background: #1e1e2e; color: #cdd6f4; border-radius: 8px; padding: 14px 16px; font-family: Consolas, 'Courier New', monospace; font-size: 12.5px; line-height: 1.6; margin: 10px 0; overflow-x: auto; white-space: pre; }
+.code-block .bad { color: #f38ba8; } .code-block .good { color: #a6e3a1; } .code-block .comment { color: #7f849c; font-style: italic; }
+.code-block .key { color: #89b4fa; } .code-block .val { color: #f9e2af; } .code-block .meth { color: #cba6f7; font-weight: 700; }
+.svg-wrap svg { width: 100%; height: auto; display: block; }
+
+/* ═══ COVER ═══ */
+#s0 { background: radial-gradient(ellipse at 20% 70%, rgba(232,160,32,.15), transparent 55%), linear-gradient(135deg, #081a45 0%, #0d2b6b 45%, #3b0d74 100%); justify-content: center; align-items: center; text-align: center; padding: 40px 24px 90px; }
+#s0::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 56px 56px; }
+.cover-badge { background: rgba(232,160,32,.2); border: 1px solid var(--pssn-gold); color: var(--pssn-gold); border-radius: 20px; padding: 6px 18px; font-size: 13px; font-weight: 600; letter-spacing: 1px; margin-bottom: 18px; display: inline-block; }
+.cover-title { color: white; font-size: 40px; font-weight: 800; line-height: 1.15; margin-bottom: 10px; text-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.cover-title span { color: var(--pssn-lightgold); }
+.cover-subtitle { color: rgba(255,255,255,.8); font-size: 17px; margin-bottom: 8px; }
+.cover-art { max-width: 760px; margin: 18px auto 12px; }
+.cover-pills { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.cover-pill { background: rgba(255,255,255,.1); color: white; border: 1px solid rgba(255,255,255,.2); border-radius: 8px; padding: 7px 14px; font-size: 13px; }
+.cover-pill strong { color: var(--pssn-gold); }
+.cover-inst { color: rgba(255,255,255,.5); font-size: 12.5px; margin-top: 22px; }
+
+/* ═══ TUJUAN ═══ */
+.cp-box { background: white; border-radius: var(--radius); padding: 16px 20px; box-shadow: var(--shadow); margin-bottom: 16px; border-left: 5px solid var(--pssn-blue); display: flex; gap: 16px; align-items: center; }
+.cp-box .cp-code { background: var(--pssn-blue); color: white; font-weight: 800; font-size: 12px; padding: 6px 12px; border-radius: 8px; white-space: nowrap; }
+.cp-box p { font-size: 14px; font-weight: 600; color: var(--pssn-blue); line-height: 1.5; }
+.goal-card { background: white; border-radius: var(--radius); padding: 18px 16px; box-shadow: var(--shadow); text-align: center; border-top: 4px solid; position: relative; }
+.goal-card .g-ico { width: 64px; height: 64px; margin: 0 auto 10px; }
+.goal-card .g-ltr { position: absolute; top: 10px; left: 12px; font-weight: 900; font-size: 12px; color: white; width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.goal-card h4 { font-size: 13.5px; font-weight: 800; margin-bottom: 4px; }
+.goal-card p { font-size: 12.5px; color: #555; line-height: 1.5; }
+.goal-card .bloom { display: inline-block; margin-top: 8px; font-size: 10.5px; font-weight: 700; background: #f3f4f8; color: #666; padding: 2px 8px; border-radius: 10px; }
+.rps-strip { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 16px; background: white; border-radius: 10px; padding: 12px 16px; box-shadow: var(--shadow); }
+.rps-strip b { font-size: 12px; color: var(--pssn-blue); margin-right: 4px; }
+
+/* ═══ STAT / KONTEKS ═══ */
+.stat-card { background: white; border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); text-align: center; }
+.stat-card .big { font-size: 34px; font-weight: 900; line-height: 1.1; }
+.stat-card .lbl { font-size: 12.5px; color: #555; margin-top: 4px; line-height: 1.45; }
+.stat-card .who { font-size: 10.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #999; margin-top: 8px; }
+.donut-bg { stroke: #e8ecf4; }
+.donut-fg { stroke-dasharray: 0 400; transition: stroke-dasharray 1.6s cubic-bezier(.3,.7,.3,1) .3s; }
+.hbar { height: 14px; background: #eef1f8; border-radius: 7px; overflow: hidden; margin: 6px 0 2px; }
+.hbar i { display: block; height: 100%; width: 0; border-radius: 7px; transition: width 1.4s cubic-bezier(.3,.7,.3,1) .4s; }
+.slide.active .hbar i { width: var(--w); }
+
+/* ═══ STATIS vs DINAMIS ═══ */
+.vs-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.vs-card .vs-head { padding: 12px 18px; color: white; font-weight: 800; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.vs-card .vs-body { padding: 14px 18px; }
+.vs-card .vs-body p, .vs-card li { font-size: 13px; color: #444; line-height: 1.6; }
+.vs-card ul { padding-left: 18px; margin-top: 6px; }
+
+/* ═══ PERJALANAN URL (timeline) ═══ */
+.journey { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; position: relative; margin: 8px 0 18px; }
+.journey::before { content: ''; position: absolute; top: 34px; left: 6%; right: 6%; height: 4px; background: #dfe5f0; border-radius: 2px; }
+.journey::after { content: ''; position: absolute; top: 34px; left: 6%; height: 4px; width: 0; background: linear-gradient(90deg, var(--c-client), var(--pssn-gold), var(--c-db)); border-radius: 2px; transition: width 2.4s ease .3s; }
+.slide.active .journey::after { width: 88%; }
+.j-step { text-align: center; position: relative; z-index: 1; }
+.j-dot { width: 68px; height: 68px; border-radius: 50%; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-size: 28px; background: white; border: 4px solid; box-shadow: var(--shadow); }
+.j-step h5 { font-size: 12.5px; font-weight: 800; color: var(--pssn-blue); margin-bottom: 3px; }
+.j-step p { font-size: 11.5px; color: #666; line-height: 1.4; }
+.j-step .j-time { display: inline-block; font-size: 10px; font-weight: 700; background: #f3f4f8; color: #777; border-radius: 8px; padding: 1px 7px; margin-top: 4px; }
+
+/* ═══ HTTP ═══ */
+.method-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.method { border-radius: 8px; padding: 10px 8px; text-align: center; color: white; }
+.method b { display: block; font-family: Consolas, monospace; font-size: 14px; }
+.method span { font-size: 11px; opacity: .9; }
+.status-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+.status { border-radius: 8px; padding: 10px 8px; text-align: center; background: white; box-shadow: var(--shadow); border-bottom: 4px solid; }
+.status b { display: block; font-size: 18px; font-weight: 900; }
+.status span { font-size: 11px; color: #555; line-height: 1.35; display: block; }
+.status em { font-size: 10.5px; color: #999; font-style: normal; font-family: Consolas, monospace; }
+
+/* ═══ SIMULATOR ═══ */
+.sim-wrap { background: #0f1b3d; border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
+.sim-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.sim-btn { border: none; border-radius: 8px; padding: 9px 16px; font-weight: 700; font-size: 13px; cursor: pointer; color: white; transition: transform .15s, filter .15s; }
+.sim-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+.sim-btn:disabled { opacity: .45; cursor: wait; transform: none; }
+.sim-log { background: #0a1330; border-radius: 8px; padding: 8px 14px; margin-top: 8px; min-height: 104px; font-family: Consolas, monospace; font-size: 12.5px; color: #cdd6f4; line-height: 1.7; }
+.sim-log .ok { color: #a6e3a1; } .sim-log .no { color: #f38ba8; } .sim-log .mut { color: #7f849c; }
+.sim-log div { animation: fromLeft .35s ease both; }
+
+/* ═══ KOMPONEN (frontend/backend/db) ═══ */
+.comp-hero { display: flex; gap: 18px; align-items: center; border-radius: var(--radius); padding: 16px 20px; color: white; margin-bottom: 16px; box-shadow: var(--shadow); }
+.comp-hero .ch-art { width: 110px; flex-shrink: 0; }
+.comp-hero h3 { font-size: 19px; font-weight: 800; margin-bottom: 4px; }
+.comp-hero p { font-size: 13px; opacity: .88; line-height: 1.55; }
+.sec-list { list-style: none; padding: 0 !important; }
+.sec-list li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px dashed #e3e7ef; }
+.sec-list li:last-child { border-bottom: none; }
+.sec-list .si { width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; background: #ffebee; }
+
+/* ═══ POLA ARSITEKTUR ═══ */
+.pat-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 14px 16px; border-top: 4px solid; transition: transform .2s; }
+.pat-card:hover { transform: translateY(-4px); }
+.pat-card .pat-art { height: 110px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+.pat-card .pat-art svg { height: 100%; width: auto; max-width: 100%; }
+.pat-card h4 { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+.pat-card p { font-size: 12.5px; color: #555; line-height: 1.5; min-height: 56px; }
+.pat-card .ex { font-size: 11.5px; color: #333; background: #f5f7fb; border-radius: 6px; padding: 5px 8px; margin-top: 8px; }
+.pat-card .meter-lbl { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; color: #999; margin-top: 10px; }
+
+/* ═══ DEFENSE IN DEPTH ═══ */
+.ring-legend { display: flex; flex-direction: column; gap: 8px; }
+.rl { display: flex; gap: 12px; align-items: center; background: white; border-radius: 10px; padding: 10px 14px; box-shadow: var(--shadow); border-left: 5px solid; }
+.rl .rl-ico { font-size: 22px; width: 30px; text-align: center; }
+.rl h5 { font-size: 13.5px; font-weight: 800; color: var(--pssn-blue); }
+.rl p { font-size: 12px; color: #555; line-height: 1.45; }
+.ring { transform-origin: 200px 200px; transform: scale(0); transition: transform .7s cubic-bezier(.3,1.4,.5,1); }
+.slide.active .ring { transform: scale(1); }
+
+/* ═══ TABEL OWASP ═══ */
+.data-table { width: 100%; border-collapse: collapse; table-layout: fixed; background: white; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); font-size: 12.5px; }
+.data-table th { background: var(--pssn-blue); color: white; text-align: left; padding: 10px 12px; font-size: 12px; }
+.data-table td { padding: 8px 12px; border-bottom: 1px solid #e6eaf2; vertical-align: top; line-height: 1.5; color: #333; overflow-wrap: anywhere; }
+.data-table tr:nth-child(even) td { background: #f7f9fc; }
+.data-table td.code { font-weight: 900; color: var(--pssn-blue); font-size: 13px; }
+.slide.active .data-table tbody tr { animation: fromLeft .45s ease both; }
+.slide.active .data-table tbody tr:nth-child(1) { animation-delay: .15s; } .slide.active .data-table tbody tr:nth-child(2) { animation-delay: .22s; }
+.slide.active .data-table tbody tr:nth-child(3) { animation-delay: .29s; } .slide.active .data-table tbody tr:nth-child(4) { animation-delay: .36s; }
+.slide.active .data-table tbody tr:nth-child(5) { animation-delay: .43s; } .slide.active .data-table tbody tr:nth-child(6) { animation-delay: .50s; }
+.slide.active .data-table tbody tr:nth-child(7) { animation-delay: .57s; } .slide.active .data-table tbody tr:nth-child(8) { animation-delay: .64s; }
+.slide.active .data-table tbody tr:nth-child(9) { animation-delay: .71s; } .slide.active .data-table tbody tr:nth-child(10) { animation-delay: .78s; }
+.mv { display: inline-block; font-size: 10.5px; font-weight: 800; border-radius: 10px; padding: 1px 8px; white-space: nowrap; }
+.mv.up { background: #ffebee; color: #c62828; } .mv.down { background: #e8f5e9; color: #2e7d32; }
+.mv.same { background: #eceff1; color: #546e7a; } .mv.new { background: var(--pssn-gold); color: var(--pssn-darkblue); }
+.layer-chip { display: inline-block; font-size: 10.5px; font-weight: 700; border-radius: 6px; padding: 1px 7px; margin: 1px 2px 1px 0; color: white; }
+.lc-c { background: var(--c-client); } .lc-s { background: var(--c-server); } .lc-d { background: var(--c-db); } .lc-n { background: var(--c-net); } .lc-sc { background: #455a64; }
+
+/* ═══ PETA RISIKO PER LAPISAN ═══ */
+.lmap { display: grid; grid-template-columns: 1fr 28px 1fr 28px 1.25fr 28px 1fr; align-items: stretch; }
+.lm-col { background: white; border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; }
+.lm-head { color: white; font-weight: 800; font-size: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 8px; }
+.lm-head span { font-size: 22px; }
+.lm-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.lm-risk { font-size: 12px; color: #444; line-height: 1.4; background: #f7f9fc; border-radius: 6px; padding: 5px 8px; }
+.lm-risk b { display: inline-block; background: var(--pssn-gold); color: var(--pssn-darkblue); font-size: 10.5px; border-radius: 8px; padding: 0 6px; margin-right: 4px; }
+.lm-link { display: flex; align-items: center; }
+.lm-link .flow-dash { display: block; width: 100%; height: 4px; background: repeating-linear-gradient(90deg, var(--pssn-gold) 0 6px, transparent 6px 12px); background-size: 24px 4px; animation: dashMove 1s linear infinite; }
+@keyframes dashMove { to { background-position: 24px 0; } }
+.lm-cross { margin-top: 14px; background: #eceff1; border: 2px dashed #90a4ae; border-radius: var(--radius); padding: 10px 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.lm-cross-title { font-weight: 800; color: #455a64; font-size: 13px; margin-right: 6px; }
+.lm-cross .lm-risk { background: white; }
+
+/* ═══ DISKUSI / RANGKUMAN / TUGAS / KUIS / REF ═══ */
+.disc-card { background: white; border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); display: flex; gap: 14px; align-items: flex-start; border-top: 3px solid var(--pssn-gold); }
+.disc-num { width: 40px; height: 40px; border-radius: 50%; background: var(--pssn-blue); color: var(--pssn-gold); font-size: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.disc-card p { font-size: 13.5px; color: #333; line-height: 1.6; font-weight: 500; }
+.disc-card .hint { font-size: 11.5px; color: #888; margin-top: 4px; font-weight: 400; }
+.sum-card { background: white; border-radius: 12px; padding: 16px 12px; box-shadow: var(--shadow); text-align: center; border-top: 4px solid; }
+.sum-card .sum-ico { font-size: 30px; margin-bottom: 6px; }
+.sum-card h5 { font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+.sum-card p { font-size: 11.5px; color: #666; line-height: 1.4; }
+.key-points { background: white; border-radius: var(--radius); padding: 18px 22px; box-shadow: var(--shadow); margin-top: 16px; }
+.key-points h4 { font-size: 14px; font-weight: 800; color: var(--pssn-blue); margin-bottom: 12px; }
+.kp-item { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+.kp-check { width: 22px; height: 22px; background: var(--c-green); border-radius: 50%; color: white; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.kp-text { font-size: 13px; color: #333; line-height: 1.5; }
+.task-card { background: white; border-radius: var(--radius); padding: 20px 24px; box-shadow: var(--shadow); margin-bottom: 14px; border-left: 5px solid; }
+.task-card h4 { font-size: 15px; font-weight: 800; margin-bottom: 8px; }
+.task-card p, .task-card li { font-size: 13.5px; color: #444; line-height: 1.7; }
+.task-card ul { padding-left: 18px; margin-top: 6px; }
+.task-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.task-chip { background: #f5f5f5; border: 1px solid #e0e0e0; border-radius: 6px; padding: 4px 10px; font-size: 11.5px; color: #555; }
+.task-chip strong { color: var(--pssn-blue); }
+.deliv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 4px; }
+.deliv .d-item { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 14px; text-align: center; }
+.deliv .d-item .d-ico { font-size: 30px; }
+.deliv .d-item h5 { font-size: 12.5px; color: var(--pssn-blue); margin: 4px 0 2px; }
+.deliv .d-item p { font-size: 11.5px; color: #666; line-height: 1.4; }
+.quiz-container { max-width: 760px; margin: 0 auto; }
+.q-num { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--pssn-gold); margin-bottom: 6px; }
+.q-text { font-size: 15px; font-weight: 600; color: var(--pssn-blue); margin-bottom: 14px; line-height: 1.5; }
+.q-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+.q-option { background: white; border: 2px solid #e0e0e0; border-radius: 10px; padding: 12px 16px; cursor: pointer; transition: all .2s; font-size: 13.5px; color: #333; font-weight: 500; }
+.q-option:hover { border-color: var(--pssn-blue); background: #f0f4ff; }
+.q-option.correct { border-color: #4caf50; background: #e8f5e9; color: #2e7d32; font-weight: 700; }
+.q-option.wrong { border-color: #ef5350; background: #ffebee; color: #c62828; }
+.q-feedback { font-size: 13px; padding: 10px 14px; border-radius: 8px; margin-top: 8px; display: none; line-height: 1.6; }
+.q-feedback.show { display: block; }
+.q-feedback.ok { background: #e8f5e9; color: #2e7d32; border-left: 3px solid #4caf50; }
+.q-feedback.ko { background: #ffebee; color: #c62828; border-left: 3px solid #ef5350; }
+.quiz-score { text-align: center; background: var(--pssn-blue); color: white; border-radius: var(--radius); padding: 16px; margin-top: 16px; display: none; }
+.quiz-score h3 { font-size: 22px; font-weight: 900; color: var(--pssn-gold); }
+.quiz-score p { font-size: 14px; color: rgba(255,255,255,.8); margin-top: 4px; }
+.quiz-nav { display: flex; gap: 10px; margin-top: 12px; justify-content: center; }
+.quiz-btn { background: #666; color: white; border: none; border-radius: 8px; padding: 10px 24px; font-weight: 700; font-size: 13px; cursor: pointer; }
+.ref-list { list-style: none; padding: 0; }
+.ref-list li { background: white; border-radius: 8px; padding: 10px 16px; margin-bottom: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.07); font-size: 13px; color: #444; line-height: 1.5; border-left: 3px solid var(--pssn-blue); }
+.ref-list li span { font-weight: 700; color: var(--pssn-blue); }
+.ref-list li a { color: #16a085; text-decoration: none; }
+.ref-list li .new { display: inline-block; font-size: 10px; font-weight: 800; background: var(--pssn-gold); color: var(--pssn-darkblue); border-radius: 4px; padding: 0 6px; margin-left: 4px; }
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 900px) {
+  .four-col { grid-template-columns: 1fr 1fr; }
+  .journey { grid-template-columns: repeat(3, 1fr); row-gap: 18px; }
+  .journey::before, .journey::after { display: none; }
+  .method-row, .status-row { grid-template-columns: repeat(3, 1fr); }
+  .lmap { grid-template-columns: 1fr; row-gap: 0; }
+  .lm-link { height: 22px; justify-content: center; }
+  .lm-link .flow-dash { width: 4px; height: 100%; background: repeating-linear-gradient(180deg, var(--pssn-gold) 0 6px, transparent 6px 12px); }
+}
+@media (max-width: 768px) {
+  .slide-header { padding: 18px 16px 14px; gap: 12px; }
+  .slide-header .h-ico { width: 42px; height: 42px; font-size: 22px; }
+  .slide-header h2 { font-size: 17px; }
+  .slide-body { padding: 16px 16px 100px; }
+  .two-col, .three-col, .q-options, .deliv { grid-template-columns: 1fr; }
+  .journey { grid-template-columns: 1fr 1fr; }
+  .cover-title { font-size: 27px; }
+  .comp-hero { flex-direction: column; text-align: center; }
+  .cp-box { flex-direction: column; align-items: flex-start; }
+  #navbar { padding: 8px 10px; gap: 8px; }
+  #slide-title-bar { display: none; }
+  .nav-btn { padding: 8px 14px; }
+  .data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; }
+  .data-table thead { display: none; }
+  .data-table tr { border-bottom: 3px solid #e6eaf2; padding: 6px 0; }
+  .data-table td { border: none; padding: 3px 12px; }
+  .data-table td[data-label]::before { content: attr(data-label); display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; color: #888; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim, .slide.active .anim, .slide.active .anim-pop, .slide.active .anim-left { animation: none !important; opacity: 1 !important; }
+  .float, .flow-line, .lm-link .flow-dash, .slide.active .data-table tbody tr { animation: none !important; }
+  .ring, .hbar i, .donut-fg, .journey::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div id="slideshow">
+
+<!-- ═══════════════════════════════ S0 – COVER ═══════════════════════════════ -->
+<div class="slide active" id="s0" data-title="Cover">
+  <div style="position:relative;z-index:1;width:100%;max-width:880px;margin:0 auto;">
+    <div class="cover-badge anim" style="--d:0">RKS213 · Pertemuan 4 · Bobot 5%</div>
+    <div class="cover-title anim" style="--d:1">Konsep Arsitektur<br><span>Aplikasi Berbasis Web</span></div>
+    <div class="cover-subtitle anim" style="--d:2">Client–Server · Cara Kerja Web · Keamanan di Setiap Lapisan</div>
+    <div class="cover-art svg-wrap anim" style="--d:3">
+      <svg viewBox="0 0 760 170" role="img" aria-label="Ilustrasi browser, web server, dan database yang saling bertukar data">
+        <defs>
+          <linearGradient id="cg1" x1="0" x2="1"><stop offset="0" stop-color="#42a5f5"/><stop offset="1" stop-color="#1565c0"/></linearGradient>
+          <linearGradient id="cg2" x1="0" x2="1"><stop offset="0" stop-color="#ab47bc"/><stop offset="1" stop-color="#6a1b9a"/></linearGradient>
+          <linearGradient id="cg3" x1="0" x2="1"><stop offset="0" stop-color="#26a69a"/><stop offset="1" stop-color="#00695c"/></linearGradient>
+        </defs>
+        <!-- links -->
+        <path id="cl1" d="M190 85 H310" stroke="#ffd166" stroke-width="3" fill="none" class="flow-line" opacity=".7"/>
+        <path id="cl2" d="M450 85 H570" stroke="#ffd166" stroke-width="3" fill="none" class="flow-line" opacity=".7"/>
+        <circle r="6" fill="#ffd166"><animateMotion dur="2.2s" repeatCount="indefinite" path="M190 80 H310"/></circle>
+        <circle r="6" fill="#a6e3a1"><animateMotion dur="2.2s" begin="1.1s" repeatCount="indefinite" path="M310 90 H190"/></circle>
+        <circle r="6" fill="#ffd166"><animateMotion dur="2.2s" begin=".5s" repeatCount="indefinite" path="M450 80 H570"/></circle>
+        <circle r="6" fill="#a6e3a1"><animateMotion dur="2.2s" begin="1.6s" repeatCount="indefinite" path="M570 90 H450"/></circle>
+        <text x="250" y="66" fill="#ffd166" font-size="12" text-anchor="middle" font-weight="700">HTTPS</text>
+        <text x="510" y="66" fill="#ffd166" font-size="12" text-anchor="middle" font-weight="700">SQL</text>
+        <!-- browser -->
+        <g class="float">
+          <rect x="40" y="30" width="150" height="110" rx="10" fill="url(#cg1)"/>
+          <rect x="40" y="30" width="150" height="22" rx="10" fill="#0d47a1"/>
+          <circle cx="54" cy="41" r="4" fill="#ef5350"/><circle cx="66" cy="41" r="4" fill="#ffca28"/><circle cx="78" cy="41" r="4" fill="#66bb6a"/>
+          <rect x="54" y="62" width="122" height="10" rx="5" fill="rgba(255,255,255,.35)"/>
+          <rect x="54" y="80" width="80" height="8" rx="4" fill="rgba(255,255,255,.25)"/>
+          <rect x="54" y="94" width="100" height="8" rx="4" fill="rgba(255,255,255,.25)"/>
+          <rect x="54" y="110" width="50" height="18" rx="5" fill="#ffd166"/>
+          <text x="115" y="160" fill="white" font-size="13" text-anchor="middle" font-weight="700">Client</text>
+        </g>
+        <!-- server -->
+        <g class="float" style="animation-delay:-1.3s">
+          <rect x="310" y="25" width="140" height="34" rx="6" fill="url(#cg2)"/>
+          <rect x="310" y="65" width="140" height="34" rx="6" fill="url(#cg2)"/>
+          <rect x="310" y="105" width="140" height="34" rx="6" fill="url(#cg2)"/>
+          <g fill="#a6e3a1"><circle cx="328" cy="42" r="4"/><circle cx="328" cy="82" r="4"/><circle cx="328" cy="122" r="4"/></g>
+          <g fill="rgba(255,255,255,.35)"><rect x="345" y="38" width="90" height="8" rx="4"/><rect x="345" y="78" width="90" height="8" rx="4"/><rect x="345" y="118" width="90" height="8" rx="4"/></g>
+          <text x="380" y="160" fill="white" font-size="13" text-anchor="middle" font-weight="700">Web Server</text>
+        </g>
+        <!-- db -->
+        <g class="float" style="animation-delay:-2.4s">
+          <path d="M570 45 v70 a70 18 0 0 0 140 0 v-70" fill="url(#cg3)"/>
+          <ellipse cx="640" cy="45" rx="70" ry="18" fill="#4db6ac"/>
+          <path d="M570 80 a70 18 0 0 0 140 0" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3"/>
+          <text x="640" y="160" fill="white" font-size="13" text-anchor="middle" font-weight="700">Database</text>
+        </g>
+        <!-- shield -->
+        <g transform="translate(362 -2)" opacity=".95">
+          <path d="M18 2 L34 8 V20 C34 30 27 36 18 40 C9 36 2 30 2 20 V8 Z" fill="#e8a020" stroke="#081a45" stroke-width="2"/>
+          <path d="M11 20 l5 5 l9 -10" stroke="#081a45" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+    <div class="cover-pills anim" style="--d:4">
+      <div class="cover-pill"><strong>Sub-CPMK</strong> 191.3</div>
+      <div class="cover-pill"><strong>Metode:</strong> Ceramah &amp; Simulasi Arsitektur</div>
+      <div class="cover-pill"><strong>Acuan:</strong> OWASP Top 10:2025 · NIST SP 800-63B-4</div>
+    </div>
+    <div class="cover-inst anim" style="--d:5">Gunakan tombol ▶ atau tombol panah ← → untuk berpindah slide</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S1 – TUJUAN ═══════════════════════════════ -->
+<div class="slide" id="s1" data-title="Tujuan Pembelajaran">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Pembuka</div><h2>Tujuan Pembelajaran</h2><p>Sub-CPMK 191.3 · 4 indikator pencapaian</p></div></div>
+  <div class="slide-body">
+    <div class="cp-box anim" style="--d:0"><div class="cp-code">Sub-CPMK 191.3</div><p>Mahasiswa mampu menjelaskan konsep arsitektur aplikasi berbasis web — server, database, web statis/dinamis, dan cara kerja web.</p></div>
+    <div class="four-col">
+      <div class="goal-card anim" style="--d:1;border-color:var(--c-client)">
+        <div class="g-ltr" style="background:var(--c-client)">a</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><rect x="4" y="12" width="22" height="18" rx="3" fill="#1565c0"/><rect x="38" y="8" width="22" height="26" rx="3" fill="#6a1b9a"/><path d="M26 21 H38" stroke="#e8a020" stroke-width="3" stroke-dasharray="3 3" class="flow-line"/><rect x="10" y="40" width="44" height="16" rx="8" fill="#e3f2fd"/><text x="32" y="51" font-size="8" text-anchor="middle" fill="#1565c0" font-weight="700">HTTP</text></svg>
+        <h4>Menjelaskan</h4><p>Arsitektur dasar aplikasi web dengan model <strong>client–server</strong> dan cara kerja web</p><span class="bloom">C2 · Memahami</span>
+      </div>
+      <div class="goal-card anim" style="--d:2;border-color:var(--c-server)">
+        <div class="g-ltr" style="background:var(--c-server)">b</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><rect x="8" y="6" width="48" height="14" rx="4" fill="#42a5f5"/><rect x="8" y="25" width="48" height="14" rx="4" fill="#ab47bc"/><rect x="8" y="44" width="48" height="14" rx="4" fill="#26a69a"/><g fill="white" font-size="7" font-weight="700" text-anchor="middle"><text x="32" y="16">FRONTEND</text><text x="32" y="35">BACKEND</text><text x="32" y="54">DATABASE</text></g></svg>
+        <h4>Mengidentifikasi</h4><p>Komponen utama: <strong>frontend, backend, database</strong>, serta web statis vs dinamis</p><span class="bloom">C2 · Memahami</span>
+      </div>
+      <div class="goal-card anim" style="--d:3;border-color:var(--c-net)">
+        <div class="g-ltr" style="background:var(--c-net)">c</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#fff3e0"/><circle cx="32" cy="32" r="20" fill="#ffe0b2"/><circle cx="32" cy="32" r="12" fill="#e67e22"/><path d="M32 4 V60 M4 32 H60" stroke="#e67e22" stroke-width="1.5" opacity=".4"/><circle cx="32" cy="32" r="4" fill="white"/></svg>
+        <h4>Menganalisis</h4><p>Hubungan arsitektur web dengan <strong>keamanan jaringan</strong> (zona, lapisan pertahanan)</p><span class="bloom">C4 · Menganalisis</span>
+      </div>
+      <div class="goal-card anim" style="--d:4;border-color:var(--c-red)">
+        <div class="g-ltr" style="background:var(--c-red)">d</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><path d="M32 4 L58 54 H6 Z" fill="#c0392b"/><rect x="29" y="22" width="6" height="18" rx="3" fill="white"/><circle cx="32" cy="47" r="3.5" fill="white"/></svg>
+        <h4>Mengenali</h4><p>10 risiko <strong>OWASP Top 10:2025</strong> dan lapisan arsitektur tempat risiko itu muncul</p><span class="bloom">C2 · Memahami</span>
+      </div>
+    </div>
+    <div class="rps-strip anim" style="--d:5">
+      <b>🗺️ Peta materi:</b>
+      <span class="tag">Konteks Indonesia</span><span>→</span><span class="tag">Statis vs Dinamis</span><span>→</span><span class="tag">Perjalanan URL</span><span>→</span><span class="tag">Anatomi HTTP</span><span>→</span><span class="tag gold">Simulasi Arsitektur</span><span>→</span><span class="tag purple">Frontend · Backend · DB</span><span>→</span><span class="tag teal">Pola Arsitektur</span><span>→</span><span class="tag red">Keamanan Jaringan &amp; OWASP</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S2 – KONTEKS ═══════════════════════════════ -->
+<div class="slide" id="s2" data-title="Mengapa Penting? Konteks Indonesia">
+  <div class="slide-header"><div class="h-ico">📊</div><div><div class="h-num">Pendahuluan</div><h2>Mengapa Arsitektur Web Penting?</h2><p>Data terbaru: hampir semua layanan digital berbentuk web, dan web juga menjadi sasaran serangan</p></div></div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="stat-card anim" style="--d:0">
+        <svg viewBox="0 0 140 140" style="width:140px;height:140px;display:block;margin:0 auto">
+          <circle cx="70" cy="70" r="56" fill="none" stroke-width="16" class="donut-bg"/>
+          <circle cx="70" cy="70" r="56" fill="none" stroke="#1565c0" stroke-width="16" stroke-linecap="round" class="donut-fg" data-pct="80.66" transform="rotate(-90 70 70)"/>
+          <text x="70" y="68" text-anchor="middle" font-size="24" font-weight="900" fill="#1565c0"><tspan data-count="80.66" data-dec="2">0</tspan>%</text>
+          <text x="70" y="88" text-anchor="middle" font-size="10" fill="#777">penetrasi internet</text>
+        </svg>
+        <div class="lbl"><strong><span data-count="229.43" data-dec="2">0</span> juta</strong> pengguna internet Indonesia — sebagian besar layanannya (perbankan, e-gov, marketplace) berbasis web &amp; API.</div>
+        <div class="who">APJII · Survei 2025</div>
+      </div>
+      <div class="stat-card anim" style="--d:1">
+        <div style="font-size:44px" class="float">🏴‍☠️</div>
+        <div class="big" style="color:var(--c-red)"><span data-count="5780">0</span></div>
+        <div class="lbl">dugaan kasus <strong>web defacement</strong> di Indonesia sepanjang 2024</div>
+        <div style="text-align:left;margin-top:10px">
+          <div style="font-size:11.5px;color:#555">Di antaranya bermuatan <strong>judi online</strong>: <span data-count="4071">0</span></div>
+          <div class="hbar"><i style="--w:70.4%;background:linear-gradient(90deg,#e67e22,#c0392b)"></i></div>
+          <div style="font-size:11px;color:#888">≈ 70% dari total dugaan kasus</div>
+        </div>
+        <div class="who">BSSN · Lanskap Keamanan Siber 2024</div>
+      </div>
+      <div class="stat-card anim" style="--d:2">
+        <div style="font-size:44px" class="float">🎓</div>
+        <div class="big" style="color:var(--c-server)">.ac.id</div>
+        <div class="lbl">adalah domain dengan jumlah <strong>dugaan defacement terbanyak</strong> — situs kampus menjadi sasaran utama.</div>
+        <div class="who">BSSN · 2024</div>
+        <div style="font-size:11px;color:#888;margin-top:8px">Penyebab umum defacement (bukan dari data BSSN):</div>
+        <div class="tag-row" style="justify-content:center;margin-top:4px"><span class="tag red">CMS/plugin usang</span><span class="tag gold">Konfigurasi lemah</span></div>
+      </div>
+    </div>
+    <div class="info-box anim" style="--d:3">
+      <p><strong>Pesan kunci:</strong> Sebagai calon insinyur keamanan siber, kalian akan <em>membangun</em> dan <em>mengamankan</em> aplikasi web. Kerentanan seperti defacement biasanya berawal dari komponen arsitektur yang tidak dipahami dengan baik, misalnya server yang salah konfigurasi atau komponen yang usang.</p>
+    </div>
+    <p class="src">Sumber: APJII, <em>Survei Penetrasi Internet Indonesia 2025</em> (Agustus 2025) · BSSN, <em>Lanskap Keamanan Siber Indonesia 2024</em>. Angka BSSN adalah <em>dugaan</em> insiden hasil pemantauan.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S3 – PENGANTAR + STATIS/DINAMIS ═══════════════════════════════ -->
+<div class="slide" id="s3" data-title="1. Pengantar: Statis vs Dinamis">
+  <div class="slide-header"><div class="h-ico">🏛️</div><div><div class="h-num">Bagian 1</div><h2>Pengantar Arsitektur Aplikasi Web</h2><p>Definisi arsitektur, serta perbedaan web statis dan web dinamis</p></div></div>
+  <div class="slide-body">
+    <div class="card anim" style="--d:0;border-left:5px solid var(--pssn-gold);margin-bottom:16px">
+      <h3>📐 Arsitektur Perangkat Lunak <span style="font-weight:400;font-size:12px;color:#888">— Sommerville</span></h3>
+      <p>Struktur sistem yang mendefinisikan <strong>hubungan antar komponen</strong> dan <strong>prinsip</strong> yang digunakan untuk merancang dan mengelolanya. Pada aplikasi web, arsitektur menggambarkan bagaimana <strong>client</strong>, <strong>server</strong>, dan <strong>database</strong> berinteraksi melalui jaringan menggunakan <strong>HTTP/HTTPS</strong>.</p>
+    </div>
+    <div class="two-col">
+      <div class="vs-card anim" style="--d:1">
+        <div class="vs-head" style="background:linear-gradient(90deg,#00897b,#26a69a)">📄 Web Statis</div>
+        <div class="vs-body">
+          <svg viewBox="0 0 420 90" style="width:100%">
+            <rect x="10" y="20" width="90" height="50" rx="8" fill="#e3f2fd" stroke="#1565c0"/><text x="55" y="50" text-anchor="middle" font-size="12" fill="#1565c0" font-weight="700">Browser</text>
+            <path d="M100 45 H300" stroke="#26a69a" stroke-width="3" class="flow-line"/>
+            <circle r="7" fill="#26a69a"><animateMotion dur="2s" repeatCount="indefinite" path="M300 45 H100"/></circle>
+            <text x="200" y="35" text-anchor="middle" font-size="11" fill="#555">file .html apa adanya</text>
+            <rect x="300" y="15" width="110" height="60" rx="8" fill="#e0f2f1" stroke="#00695c"/><text x="355" y="40" text-anchor="middle" font-size="12" fill="#00695c" font-weight="700">Web Server</text><text x="355" y="58" text-anchor="middle" font-size="10" fill="#00695c">📁 index.html</text>
+          </svg>
+          <ul><li>Server mengirim file HTML/CSS/JS <strong>tanpa diolah</strong>; isinya sama untuk semua pengguna</li><li>Cepat dan murah, dengan <em>attack surface</em> kecil</li><li>Contoh: profil, dokumentasi, GitHub Pages</li></ul>
+        </div>
+      </div>
+      <div class="vs-card anim" style="--d:2">
+        <div class="vs-head" style="background:linear-gradient(90deg,#6a1b9a,#ab47bc)">⚙️ Web Dinamis</div>
+        <div class="vs-body">
+          <svg viewBox="0 0 420 90" style="width:100%">
+            <rect x="10" y="20" width="80" height="50" rx="8" fill="#e3f2fd" stroke="#1565c0"/><text x="50" y="50" text-anchor="middle" font-size="12" fill="#1565c0" font-weight="700">Browser</text>
+            <path d="M90 45 H190" stroke="#ab47bc" stroke-width="3" class="flow-line"/>
+            <rect x="190" y="15" width="110" height="60" rx="8" fill="#f3e5f5" stroke="#6a1b9a"/><text x="245" y="40" text-anchor="middle" font-size="12" fill="#6a1b9a" font-weight="700">Server + PHP</text><text x="245" y="58" text-anchor="middle" font-size="10" fill="#6a1b9a">⚙️ menyusun halaman</text>
+            <path d="M300 45 H340" stroke="#26a69a" stroke-width="3" class="flow-line"/>
+            <path d="M340 30 v30 a30 8 0 0 0 60 0 v-30" fill="#26a69a"/><ellipse cx="370" cy="30" rx="30" ry="8" fill="#4db6ac"/><text x="370" y="56" text-anchor="middle" font-size="10" fill="white" font-weight="700">DB</text>
+            <circle r="6" fill="#ab47bc"><animateMotion dur="2.4s" repeatCount="indefinite" path="M90 45 H190 M300 45 H340"/></circle>
+          </svg>
+          <ul><li>Server <strong>menjalankan kode</strong> (PHP, Node.js, Python) dan mengambil data dari DB pada setiap permintaan</li><li>Isi halaman dipersonalisasi (login, keranjang, dsb.)</li><li><em>Attack surface</em> lebih besar: input, sesi, query</li></ul>
+        </div>
+      </div>
+    </div>
+    <div class="tip-box anim" style="--d:3"><div class="tip-label">🔗 Kaitan dengan perkuliahan</div><p>Minggu 6 membahas web statis (HTML, CSS, JS). Minggu 7 membahas web dinamis (PHP + JSON). Minggu 9–10 membahas Laravel + MySQL.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S4 – PERJALANAN URL ═══════════════════════════════ -->
+<div class="slide" id="s4" data-title="2. Cara Kerja Web: Perjalanan URL">
+  <div class="slide-header"><div class="h-ico">🧭</div><div><div class="h-num">Bagian 2</div><h2>Cara Kerja Web: Apa yang Terjadi Saat Kita Membuka URL?</h2><p>Dari mengetik alamat sampai halaman tampil, biasanya kurang dari satu detik</p></div></div>
+  <div class="slide-body">
+    <div class="journey">
+      <div class="j-step anim-pop" style="--d:0"><div class="j-dot" style="border-color:#1565c0">⌨️</div><h5>1. Ketik URL</h5><p><code>https://siakad.ac.id/nilai</code></p></div>
+      <div class="j-step anim-pop" style="--d:2"><div class="j-dot" style="border-color:#0288d1">📖</div><h5>2. DNS</h5><p>Nama domain diterjemahkan menjadi alamat IP</p><span class="j-time">siakad.ac.id → 203.0.113.10</span></div>
+      <div class="j-step anim-pop" style="--d:4"><div class="j-dot" style="border-color:#e8a020">🤝</div><h5>3. TCP/QUIC + TLS</h5><p>Koneksi dibuka, kunci enkripsi disepakati (TLS 1.3)</p><span class="j-time">🔒 sertifikat diverifikasi</span></div>
+      <div class="j-step anim-pop" style="--d:6"><div class="j-dot" style="border-color:#6a1b9a">📨</div><h5>4. HTTP Request</h5><p>Browser mengirim <code>GET /nilai</code> beserta cookie sesi</p></div>
+      <div class="j-step anim-pop" style="--d:8"><div class="j-dot" style="border-color:#00695c">🗄️</div><h5>5. Server + DB</h5><p>Backend memeriksa sesi, lalu menjalankan query ke database</p></div>
+      <div class="j-step anim-pop" style="--d:10"><div class="j-dot" style="border-color:#27ae60">🖼️</div><h5>6. Response + Render</h5><p><code>200 OK</code> + HTML/JSON; browser menampilkan halaman</p></div>
+    </div>
+    <div class="two-col">
+      <div class="card anim" style="--d:11">
+        <h3>🚀 HTTP/1.1 → HTTP/2 → HTTP/3</h3>
+        <p>HTTP/3 berjalan di atas <strong>QUIC (UDP)</strong> dengan TLS 1.3 bawaan, sehingga koneksi lebih cepat. Pada akhir 2025, sekitar <strong>36% situs web</strong> sudah mendukung HTTP/3.</p>
+        <div class="hbar" style="margin-top:10px"><i style="--w:36%;background:linear-gradient(90deg,#42a5f5,#1565c0)"></i></div>
+        <div style="font-size:11px;color:#888">W3Techs, November 2025</div>
+      </div>
+      <div class="card anim" style="--d:12">
+        <h3>🛡️ Titik Rawan di Setiap Langkah</h3>
+        <ul>
+          <li><strong>DNS</strong>: DNS spoofing, domain mirip (<em>typosquatting</em>)</li>
+          <li><strong>TLS</strong>: sertifikat palsu, protokol usang (TLS 1.0/1.1)</li>
+          <li><strong>Request</strong>: manipulasi parameter dan cookie</li>
+          <li><strong>Server/DB</strong>: injection, broken access control</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S5 – ANATOMI HTTP ═══════════════════════════════ -->
+<div class="slide" id="s5" data-title="2b. Anatomi HTTP Request & Response">
+  <div class="slide-header"><div class="h-ico">📨</div><div><div class="h-num">Bagian 2</div><h2>Anatomi HTTP Request &amp; Response</h2><p>"Bahasa" yang dipakai client dan server untuk berkomunikasi</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="anim-left" style="--d:0">
+        <div class="section-label">📤 Request (client → server)</div>
+<div class="code-block"><span class="meth">POST</span> /api/login <span class="comment">HTTP/2</span>
+<span class="key">Host:</span> <span class="val">siakad.ac.id</span>
+<span class="key">Content-Type:</span> <span class="val">application/json</span>
+<span class="key">Cookie:</span> <span class="val">XSRF-TOKEN=9f2c…</span>
+<span class="key">User-Agent:</span> <span class="val">Mozilla/5.0 …</span>
+
+{ <span class="key">"nim"</span>: <span class="val">"2401001"</span>, <span class="key">"password"</span>: <span class="val">"••••••"</span> }</div>
+        <p style="font-size:12px;color:#666">Baris awal (method + path) · header · baris kosong · body</p>
+      </div>
+      <div class="anim-left" style="--d:1">
+        <div class="section-label">📥 Response (server → client)</div>
+<div class="code-block"><span class="comment">HTTP/2</span> <span class="good">200 OK</span>
+<span class="key">Content-Type:</span> <span class="val">application/json</span>
+<span class="key">Set-Cookie:</span> <span class="val">session=ab12…; HttpOnly; Secure; SameSite=Lax</span>
+<span class="key">Strict-Transport-Security:</span> <span class="val">max-age=31536000</span>
+<span class="key">Content-Security-Policy:</span> <span class="val">default-src 'self'</span>
+
+{ <span class="key">"status"</span>: <span class="val">"ok"</span>, <span class="key">"nama"</span>: <span class="val">"Ani"</span> }</div>
+        <p style="font-size:12px;color:#666">Status line · header (termasuk <strong>header keamanan</strong>) · body</p>
+      </div>
+    </div>
+    <div class="section-label anim" style="--d:2;margin-top:6px">Method HTTP</div>
+    <div class="method-row">
+      <div class="method anim-pop" style="--d:3;background:#1565c0"><b>GET</b><span>Ambil data</span></div>
+      <div class="method anim-pop" style="--d:4;background:#27ae60"><b>POST</b><span>Kirim / buat</span></div>
+      <div class="method anim-pop" style="--d:5;background:#e67e22"><b>PUT/PATCH</b><span>Ubah data</span></div>
+      <div class="method anim-pop" style="--d:6;background:#c0392b"><b>DELETE</b><span>Hapus data</span></div>
+      <div class="method anim-pop" style="--d:7;background:#546e7a"><b>OPTIONS</b><span>Cek kemampuan (CORS)</span></div>
+    </div>
+    <div class="status-row">
+      <div class="status anim" style="--d:8;border-color:#90a4ae"><b style="color:#607d8b">1xx</b><span>Informasi</span><em>101 Switching</em></div>
+      <div class="status anim" style="--d:9;border-color:#27ae60"><b style="color:#27ae60">2xx</b><span>Berhasil</span><em>200 OK · 201 Created</em></div>
+      <div class="status anim" style="--d:10;border-color:#1565c0"><b style="color:#1565c0">3xx</b><span>Pengalihan</span><em>301 · 302</em></div>
+      <div class="status anim" style="--d:11;border-color:#e67e22"><b style="color:#e67e22">4xx</b><span>Kesalahan client</span><em>401 · 403 · 404</em></div>
+      <div class="status anim" style="--d:12;border-color:#c0392b"><b style="color:#c0392b">5xx</b><span>Kesalahan server</span><em>500 · 503</em></div>
+    </div>
+    <div class="tip-box anim" style="--d:13"><div class="tip-label">🧪 Coba sendiri</div><p>Buka situs apa pun → tekan <strong>F12</strong> → tab <strong>Network</strong> → muat ulang halaman. Klik satu request, lalu amati method, status code, serta header <code>Set-Cookie</code> dan <code>Strict-Transport-Security</code>.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S6 – SIMULASI ═══════════════════════════════ -->
+<div class="slide" id="s6" data-title="3. Simulasi Arsitektur Client–Server">
+  <div class="slide-header"><div class="h-ico">🕹️</div><div><div class="h-num">Bagian 3 · Simulasi</div><h2>Simulasi Arsitektur Client–Server</h2><p>Klik skenario, lalu amati perjalanan paket melewati setiap zona dan lapisan</p></div></div>
+  <div class="slide-body">
+    <div class="sim-wrap anim" style="--d:0">
+      <div class="sim-btns">
+        <button class="sim-btn" style="background:#27ae60" onclick="simRun('normal')">✅ Request Normal</button>
+        <button class="sim-btn" style="background:#c0392b" onclick="simRun('sqli')">💉 Percobaan SQL Injection</button>
+        <button class="sim-btn" style="background:#e67e22" onclick="simRun('direct')">🚪 Akses DB Langsung dari Internet</button>
+        <button class="sim-btn" style="background:#546e7a" onclick="simReset()">↺ Reset</button>
+      </div>
+      <svg id="simSvg" viewBox="0 0 900 250" style="width:100%;max-height:300px;display:block">
+        <!-- zona -->
+        <rect x="0" y="0" width="225" height="250" fill="#1b2a55" rx="8"/>
+        <rect x="235" y="0" width="420" height="250" fill="#2a1f55" rx="8"/>
+        <rect x="665" y="0" width="235" height="250" fill="#103b3a" rx="8"/>
+        <text x="112" y="22" fill="#90caf9" font-size="12" text-anchor="middle" font-weight="700" letter-spacing="2">INTERNET</text>
+        <text x="445" y="22" fill="#ce93d8" font-size="12" text-anchor="middle" font-weight="700" letter-spacing="2">DMZ</text>
+        <text x="782" y="22" fill="#80cbc4" font-size="12" text-anchor="middle" font-weight="700" letter-spacing="2">JARINGAN INTERNAL</text>
+        <!-- jalur -->
+        <path d="M110 150 H300 M300 150 H520 M520 150 H780" stroke="#3d4f80" stroke-width="3" stroke-dasharray="6 6" fill="none"/>
+        <path d="M110 120 C 300 40, 600 40, 660 118" stroke="#5a3d3d" stroke-width="2" stroke-dasharray="4 6" fill="none"/>
+        <!-- firewall internal -->
+        <rect x="652" y="95" width="16" height="120" fill="#e67e22" rx="3"/>
+        <g stroke="#081a45" stroke-width="1.5"><path d="M652 115 H668 M652 135 H668 M652 155 H668 M652 175 H668 M652 195 H668"/></g>
+        <text x="660" y="232" fill="#ffcc80" font-size="10.5" text-anchor="middle" font-weight="700">Firewall internal</text>
+        <!-- node browser -->
+        <g id="nBrowser"><rect x="55" y="118" width="110" height="64" rx="10" fill="#1565c0"/><text x="110" y="146" fill="white" font-size="13" text-anchor="middle" font-weight="700">🖥️ Browser</text><text x="110" y="166" fill="#bbdefb" font-size="10.5" text-anchor="middle">client</text></g>
+        <!-- node WAF -->
+        <g id="nWaf"><rect x="250" y="118" width="100" height="64" rx="10" fill="#e67e22"/><text x="300" y="146" fill="white" font-size="13" text-anchor="middle" font-weight="700">🧱 WAF</text><text x="300" y="166" fill="#ffe0b2" font-size="10.5" text-anchor="middle">+ reverse proxy</text></g>
+        <!-- node server -->
+        <g id="nServer"><rect x="455" y="118" width="130" height="64" rx="10" fill="#6a1b9a"/><text x="520" y="146" fill="white" font-size="13" text-anchor="middle" font-weight="700">⚙️ Web Server</text><text x="520" y="166" fill="#e1bee7" font-size="10.5" text-anchor="middle">PHP / Laravel</text></g>
+        <!-- node db -->
+        <g id="nDb"><path d="M730 128 v42 a50 12 0 0 0 100 0 v-42" fill="#00695c"/><ellipse cx="780" cy="128" rx="50" ry="12" fill="#26a69a"/><text x="780" y="160" fill="white" font-size="13" text-anchor="middle" font-weight="700">🗄️ MySQL</text><text x="780" y="200" fill="#b2dfdb" font-size="10.5" text-anchor="middle">port 3306</text></g>
+        <!-- paket -->
+        <g id="pkt" opacity="0"><circle r="11" fill="#ffd166"/><text id="pktTxt" y="4" font-size="10" text-anchor="middle" font-weight="900" fill="#081a45">REQ</text></g>
+        <g id="boom" opacity="0"><circle r="20" fill="none" stroke="#f38ba8" stroke-width="4"/><path d="M-9 -9 L9 9 M9 -9 L-9 9" stroke="#f38ba8" stroke-width="4" stroke-linecap="round"/></g>
+      </svg>
+      <div class="sim-log" id="simLog"><div class="mut">// Pilih salah satu skenario di atas untuk memulai simulasi…</div></div>
+    </div>
+    <div class="tip-box anim" style="--d:1"><div class="tip-label">🎓 Pertanyaan pemandu</div><p>Pada skenario SQL Injection, apa yang terjadi seandainya WAF berhasil dilewati? Lapisan mana yang masih melindungi? (Petunjuk: <em>prepared statement</em> di backend.) Inilah prinsip <strong>defense in depth</strong>.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S7 – FRONTEND ═══════════════════════════════ -->
+<div class="slide" id="s7" data-title="4a. Frontend (Client Side)">
+  <div class="slide-header"><div class="h-ico">🖥️</div><div><div class="h-num">Bagian 4 · Komponen Utama</div><h2>a. Frontend (Client Side)</h2><p>Lapisan yang dilihat dan digunakan langsung oleh pengguna</p></div></div>
+  <div class="slide-body">
+    <div class="comp-hero anim" style="--d:0;background:linear-gradient(120deg,#0d47a1,#1565c0 50%,#42a5f5)">
+      <svg class="ch-art float" viewBox="0 0 110 80"><rect x="4" y="4" width="102" height="72" rx="8" fill="white"/><rect x="4" y="4" width="102" height="14" rx="8" fill="#bbdefb"/><circle cx="13" cy="11" r="3" fill="#ef5350"/><circle cx="22" cy="11" r="3" fill="#ffca28"/><circle cx="31" cy="11" r="3" fill="#66bb6a"/><text x="14" y="38" font-size="11" font-family="monospace" fill="#e65100" font-weight="700">&lt;/&gt;</text><rect x="40" y="29" width="56" height="7" rx="3" fill="#90caf9"/><rect x="14" y="46" width="82" height="6" rx="3" fill="#e3f2fd"/><rect x="14" y="57" width="34" height="12" rx="4" fill="#1565c0"/><path d="M88 56 l6 6 l-6 6" stroke="#27ae60" stroke-width="2" fill="none"/></svg>
+      <div><h3>Bertugas menampilkan antarmuka pengguna</h3><p>HTML untuk <strong>struktur</strong>, CSS untuk <strong>tampilan</strong>, JavaScript untuk <strong>interaksi</strong>. Frontend berkomunikasi dengan backend melalui <strong>REST API / GraphQL</strong> (format JSON).</p>
+        <div class="tag-row"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span><span class="tag teal">React</span><span class="tag teal">Vue</span><span class="tag teal">Angular</span></div></div>
+    </div>
+    <div class="two-col">
+      <div class="card anim" style="--d:1">
+        <h3 style="color:var(--c-red)">🔐 Aspek Keamanan Frontend</h3>
+        <ul class="sec-list">
+          <li><div class="si">✅</div><div><strong>Validasi di server tetap wajib</strong>, karena validasi JavaScript bisa dilewati lewat Burp Suite, <code>curl</code>, atau DevTools.</div></li>
+          <li><div class="si">🔒</div><div>Gunakan <strong>HTTPS</strong> dan <strong>Content Security Policy (CSP)</strong> untuk membatasi sumber script, sehingga dampak XSS berkurang.</div></li>
+          <li><div class="si">🍪</div><div><strong>Hindari menyimpan token di <code>localStorage</code></strong> karena bisa dibaca script hasil XSS. Gunakan cookie <code>HttpOnly; Secure; SameSite</code>.</div></li>
+          <li><div class="si">📦</div><div>Library JS pihak ketiga (CDN/npm) adalah bagian dari <strong>supply chain</strong>. Pasang dengan versi tetap dan gunakan <em>Subresource Integrity</em> (SRI).</div></li>
+        </ul>
+      </div>
+      <div class="card anim" style="--d:2">
+        <h3 style="color:var(--c-client)">🧪 Contoh: Header &amp; SRI</h3>
+<div class="code-block"><span class="comment"># Header respons dari server</span>
+<span class="good">Content-Security-Policy: default-src 'self';</span>
+<span class="good">  script-src 'self' https://cdn.jsdelivr.net</span>
+<span class="good">Set-Cookie: session=…; HttpOnly; Secure; SameSite=Strict</span></div>
+<div class="code-block"><span class="comment">&lt;!-- Memuat library dengan Subresource Integrity --&gt;</span>
+<span class="good">&lt;script src="https://cdn.jsdelivr.net/npm/lib@1.2.3/x.js"</span>
+<span class="good">  integrity="sha384-…" crossorigin="anonymous"&gt;&lt;/script&gt;</span></div>
+        <div class="tag-row"><span class="tag red">OWASP A05 Injection (XSS)</span><span class="tag red">A03 Supply Chain</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S8 – BACKEND ═══════════════════════════════ -->
+<div class="slide" id="s8" data-title="4b. Backend (Application Layer)">
+  <div class="slide-header"><div class="h-ico">⚙️</div><div><div class="h-num">Bagian 4 · Komponen Utama</div><h2>b. Backend (Web Server / Application Layer)</h2><p>Otak aplikasi: logika bisnis, autentikasi, otorisasi, dan akses data</p></div></div>
+  <div class="slide-body">
+    <div class="comp-hero anim" style="--d:0;background:linear-gradient(120deg,#4a148c,#6a1b9a 50%,#ab47bc)">
+      <svg class="ch-art" viewBox="0 0 110 80"><g style="transform-origin:82px 40px;animation:spinSlow 6s linear infinite"><circle cx="82" cy="40" r="16" fill="#ffd166"/><g fill="#ffd166"><rect x="79" y="18" width="6" height="8" rx="2"/><rect x="79" y="54" width="6" height="8" rx="2"/><rect x="60" y="37" width="8" height="6" rx="2"/><rect x="96" y="37" width="8" height="6" rx="2"/></g><circle cx="82" cy="40" r="6" fill="#6a1b9a"/></g><rect x="6" y="10" width="54" height="16" rx="4" fill="white"/><rect x="6" y="32" width="54" height="16" rx="4" fill="white"/><rect x="6" y="54" width="54" height="16" rx="4" fill="white"/><g fill="#27ae60"><circle cx="14" cy="18" r="3"/><circle cx="14" cy="40" r="3"/><circle cx="14" cy="62" r="3"/></g></svg>
+      <div><h3>Mengatur logika bisnis, autentikasi &amp; komunikasi dengan database</h3><p>Bahasa: <strong>PHP (Laravel)</strong>, <strong>Node.js</strong>, <strong>Python (Flask/Django)</strong>. Framework modern menyediakan validasi input, ORM, proteksi CSRF, dan hashing password secara bawaan.</p>
+        <div class="tag-row"><span class="tag">Laravel 12 (Feb 2025) · 13 (Mar 2026)</span><span class="tag">Node.js</span><span class="tag">Django</span><span class="tag">Flask</span></div></div>
+    </div>
+    <div class="two-col">
+      <div class="card anim" style="--d:1">
+        <h3 style="color:var(--c-red)">🔐 Aspek Keamanan Backend</h3>
+        <ul class="sec-list">
+          <li><div class="si">💉</div><div><strong>Parameterized query / ORM</strong> untuk mencegah SQL Injection</div></li>
+          <li><div class="si">🎫</div><div><strong>Autentikasi berbasis token/sesi</strong> (JWT, Laravel Sanctum) dan <strong>RBAC</strong>, dengan pemeriksaan otorisasi di setiap endpoint</div></li>
+          <li><div class="si">🙊</div><div><strong>Jangan tampilkan pesan error sensitif</strong> (stack trace, query). Matikan <code>APP_DEBUG</code> di produksi.</div></li>
+          <li><div class="si">⚠️</div><div>Tangani kondisi tak terduga secara <strong>fail-safe</strong>: jika terjadi error, tolak akses. Ini kategori baru <strong>A10:2025</strong>.</div></li>
+        </ul>
+      </div>
+      <div class="card anim" style="--d:2">
+        <h3 style="color:var(--c-db)">💻 Parameterized Query di PHP</h3>
+<div class="code-block"><span class="comment">// ❌ BURUK — input digabung ke query</span>
+<span class="bad">$sql = "SELECT * FROM users WHERE email='"</span>
+<span class="bad">     . $_POST['email'] . "'";</span>
+
+<span class="comment">// ✅ BAIK — prepared statement (PDO)</span>
+<span class="good">$stmt = $pdo->prepare(</span>
+<span class="good">  "SELECT * FROM users WHERE email = ?");</span>
+<span class="good">$stmt->execute([$_POST['email']]);</span>
+
+<span class="comment">// ✅ Laravel — Eloquent memakai binding otomatis</span>
+<span class="good">User::where('email', $request->email)->first();</span></div>
+        <p style="font-size:12.5px;color:#555">Input dikirim sebagai <em>data</em>, bukan bagian dari <em>perintah</em> SQL. Akibatnya, <code>' OR '1'='1</code> tidak bisa mengubah logika query.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S9 – DATABASE ═══════════════════════════════ -->
+<div class="slide" id="s9" data-title="4c. Database Layer">
+  <div class="slide-header"><div class="h-ico">🗄️</div><div><div class="h-num">Bagian 4 · Komponen Utama</div><h2>c. Database Layer</h2><p>Tempat penyimpanan data utama, yaitu aset paling berharga</p></div></div>
+  <div class="slide-body">
+    <div class="comp-hero anim" style="--d:0;background:linear-gradient(120deg,#004d40,#00695c 50%,#26a69a)">
+      <svg class="ch-art float" viewBox="0 0 110 90"><path d="M25 18 v54 a30 9 0 0 0 60 0 v-54" fill="white"/><ellipse cx="55" cy="18" rx="30" ry="9" fill="#b2dfdb"/><path d="M25 36 a30 9 0 0 0 60 0 M25 54 a30 9 0 0 0 60 0" stroke="#26a69a" stroke-width="2.5" fill="none"/><rect x="70" y="52" width="30" height="24" rx="4" fill="#ffd166"/><path d="M77 52 v-6 a8 8 0 0 1 16 0 v6" stroke="#ffd166" stroke-width="4" fill="none"/><circle cx="85" cy="63" r="3" fill="#004d40"/></svg>
+      <div><h3>Menyimpan, mengelola &amp; menyediakan data untuk backend</h3><p>Relasional (SQL): <strong>MySQL, MariaDB, PostgreSQL</strong>. Non-relasional (NoSQL): <strong>MongoDB</strong>. Desain database (normalisasi, DDL, DML) dibahas di Minggu 10.</p></div>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="card anim" style="--d:1;margin-bottom:14px">
+          <h3 style="color:var(--c-red)">🔐 Aspek Keamanan Database</h3>
+          <ul class="sec-list">
+            <li><div class="si">🔑</div><div><strong>Least privilege</strong>: akun aplikasi hanya diberi hak yang benar-benar dibutuhkan</div></li>
+            <li><div class="si">🔐</div><div><strong>Enkripsi</strong> data sensitif saat disimpan (AES-256) dan saat dikirim (TLS)</div></li>
+            <li><div class="si">#️⃣</div><div>Password disimpan dengan <strong>hashing</strong> (bcrypt/Argon2), bukan dienkripsi</div></li>
+            <li><div class="si">💾</div><div><strong>Audit log dan backup</strong> berkala, termasuk uji pemulihannya</div></li>
+          </ul>
+        </div>
+        <div class="card anim" style="--d:2">
+          <h3>🔁 Enkripsi vs Hashing</h3>
+          <svg viewBox="0 0 400 110" style="width:100%">
+            <text x="0" y="16" font-size="11" font-weight="800" fill="#1565c0">ENKRIPSI (dua arah)</text>
+            <rect x="0" y="24" width="80" height="28" rx="6" fill="#e3f2fd"/><text x="40" y="42" font-size="11" text-anchor="middle" fill="#1565c0">"0812-xxx"</text>
+            <path d="M84 33 H190" stroke="#1565c0" stroke-width="2.5" marker-end="url(#ah1)"/><path d="M190 45 H84" stroke="#1565c0" stroke-width="2.5" marker-end="url(#ah1)"/>
+            <text x="137" y="29" font-size="9.5" text-anchor="middle" fill="#555">🔑 kunci</text>
+            <rect x="196" y="24" width="120" height="28" rx="6" fill="#1565c0"/><text x="256" y="42" font-size="10.5" text-anchor="middle" fill="white" font-family="monospace">aF9#kL2…</text>
+            <text x="0" y="74" font-size="11" font-weight="800" fill="#c0392b">HASHING (satu arah)</text>
+            <rect x="0" y="80" width="80" height="28" rx="6" fill="#ffebee"/><text x="40" y="98" font-size="11" text-anchor="middle" fill="#c0392b">"rahasia1"</text>
+            <path d="M84 94 H190" stroke="#c0392b" stroke-width="2.5" marker-end="url(#ah2)"/><text x="137" y="88" font-size="9.5" text-anchor="middle" fill="#555">bcrypt</text>
+            <path d="M120 100 l12 8 M132 100 l-12 8" stroke="#c0392b" stroke-width="2"/>
+            <rect x="196" y="80" width="200" height="28" rx="6" fill="#c0392b"/><text x="296" y="98" font-size="10" text-anchor="middle" fill="white" font-family="monospace">$2y$12$Qm…(tidak bisa dibalik)</text>
+            <defs><marker id="ah1" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#1565c0"/></marker><marker id="ah2" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#c0392b"/></marker></defs>
+          </svg>
+        </div>
+      </div>
+      <div class="card anim" style="--d:3">
+        <h3 style="color:var(--c-client)">💻 Least Privilege &amp; Hashing</h3>
+<div class="code-block"><span class="comment">-- ❌ BURUK — aplikasi memakai hak penuh</span>
+<span class="bad">GRANT ALL PRIVILEGES ON *.* TO 'app'@'%';</span>
+
+<span class="comment">-- ✅ BAIK — hak minimum, satu DB, satu host</span>
+<span class="good">CREATE USER 'app'@'10.0.2.10'</span>
+<span class="good">  IDENTIFIED BY '&lt;dari .env&gt;';</span>
+<span class="good">GRANT SELECT, INSERT, UPDATE, DELETE</span>
+<span class="good">  ON tokoku.* TO 'app'@'10.0.2.10';</span></div>
+<div class="code-block"><span class="comment">// ✅ PHP — hashing password</span>
+<span class="good">$hash = password_hash($pwd, PASSWORD_DEFAULT);</span>
+<span class="good">if (password_verify($input, $hash)) { /* login */ }</span></div>
+        <div class="info-box" style="margin-top:8px">
+          <p><strong>NIST SP 800-63B-4 (2025):</strong> utamakan <em>panjang</em> password daripada aturan komposisi (huruf besar/angka/simbol), cocokkan dengan daftar password yang bocor (<em>blocklist</em>), dan jangan paksa penggantian berkala kecuali ada indikasi kebocoran.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S10 – POLA ARSITEKTUR ═══════════════════════════════ -->
+<div class="slide" id="s10" data-title="5. Pola Arsitektur Web Modern">
+  <div class="slide-header"><div class="h-ico">🧱</div><div><div class="h-num">Bagian 5</div><h2>Pola Arsitektur Web Modern</h2><p>Dari satu aplikasi besar hingga fungsi-fungsi kecil di cloud</p></div></div>
+  <div class="slide-body">
+    <div class="four-col">
+      <div class="pat-card anim-pop" style="--d:0;border-color:#1565c0">
+        <div class="pat-art"><svg viewBox="0 0 120 100"><rect x="20" y="10" width="80" height="80" rx="10" fill="#1565c0"/><g fill="rgba(255,255,255,.35)"><rect x="30" y="20" width="60" height="14" rx="3"/><rect x="30" y="40" width="60" height="14" rx="3"/><rect x="30" y="60" width="60" height="14" rx="3"/></g><g font-size="7" fill="white" text-anchor="middle" font-weight="700"><text x="60" y="30">UI</text><text x="60" y="50">LOGIC</text><text x="60" y="70">DATA</text></g></svg></div>
+        <h4 style="color:#1565c0">🧊 Monolithic</h4>
+        <p>Semua komponen berada dalam satu aplikasi dan satu proses deploy.</p>
+        <div class="ex">Contoh: aplikasi PHP native di XAMPP</div>
+        <div class="meter-lbl">Jumlah titik serang antar-layanan</div><div class="hbar"><i style="--w:22%;background:#1565c0"></i></div>
+      </div>
+      <div class="pat-card anim-pop" style="--d:1;border-color:#6a1b9a">
+        <div class="pat-art"><svg viewBox="0 0 120 100"><rect x="15" y="6" width="90" height="24" rx="6" fill="#42a5f5"/><rect x="15" y="38" width="90" height="24" rx="6" fill="#ab47bc"/><rect x="15" y="70" width="90" height="24" rx="6" fill="#26a69a"/><path d="M60 30 v8 M60 62 v8" stroke="#e8a020" stroke-width="3"/><g font-size="8" fill="white" text-anchor="middle" font-weight="700"><text x="60" y="21">Presentation</text><text x="60" y="53">Application</text><text x="60" y="85">Data</text></g></svg></div>
+        <h4 style="color:#6a1b9a">🍰 Three-Tier / MVC</h4>
+        <p>UI, logika, dan data dipisah menjadi tiga lapis yang bisa diamankan sendiri-sendiri.</p>
+        <div class="ex">Contoh: Laravel (MVC) + MySQL</div>
+        <div class="meter-lbl">Jumlah titik serang antar-layanan</div><div class="hbar"><i style="--w:45%;background:#6a1b9a"></i></div>
+      </div>
+      <div class="pat-card anim-pop" style="--d:2;border-color:#00695c">
+        <div class="pat-art"><svg viewBox="0 0 120 100"><g stroke="#80cbc4" stroke-width="2"><path d="M60 50 L30 22 M60 50 L90 22 M60 50 L25 78 M60 50 L95 78 M60 50 L60 12"/></g><circle cx="60" cy="50" r="13" fill="#e8a020"/><text x="60" y="54" font-size="8" text-anchor="middle" font-weight="800" fill="#081a45">API</text><g fill="#00695c"><circle cx="30" cy="22" r="11"/><circle cx="90" cy="22" r="11"/><circle cx="25" cy="78" r="11"/><circle cx="95" cy="78" r="11"/><circle cx="60" cy="12" r="9"/></g><g font-size="6.5" fill="white" text-anchor="middle" font-weight="700"><text x="30" y="24">user</text><text x="90" y="24">order</text><text x="25" y="80">pay</text><text x="95" y="80">notif</text></g></svg></div>
+        <h4 style="color:#00695c">🧩 Microservices</h4>
+        <p>Setiap fitur menjadi layanan kecil yang berkomunikasi lewat API/pesan.</p>
+        <div class="ex">Contoh: beberapa REST API Node.js + React</div>
+        <div class="meter-lbl">Jumlah titik serang antar-layanan</div><div class="hbar"><i style="--w:78%;background:#00695c"></i></div>
+      </div>
+      <div class="pat-card anim-pop" style="--d:3;border-color:#e67e22">
+        <div class="pat-art"><svg viewBox="0 0 120 100"><path d="M30 70 a18 18 0 0 1 4 -35 a24 24 0 0 1 46 -4 a20 20 0 0 1 10 39 Z" fill="#ffe0b2"/><g font-size="15" font-weight="900" fill="#e67e22" text-anchor="middle"><text x="45" y="62">λ</text><text x="65" y="58">λ</text><text x="85" y="62">λ</text></g><path d="M35 82 h50" stroke="#e67e22" stroke-width="3" stroke-dasharray="4 4" class="flow-line"/><text x="60" y="96" font-size="7" text-anchor="middle" fill="#e67e22" font-weight="700">event → fungsi</text></svg></div>
+        <h4 style="color:#e67e22">☁️ Serverless</h4>
+        <p>Fungsi dijalankan saat ada event di cloud; server dikelola penyedia.</p>
+        <div class="ex">Contoh: AWS Lambda / Firebase Functions</div>
+        <div class="meter-lbl">Jumlah titik serang antar-layanan</div><div class="hbar"><i style="--w:70%;background:#e67e22"></i></div>
+      </div>
+    </div>
+    <div class="two-col" style="margin-top:16px">
+      <div class="tip-box anim" style="--d:4;margin-top:0"><div class="tip-label">🎓 Relevansi perkuliahan</div><p>Minggu 5–7 memakai pola <strong>monolithic</strong> (PHP + XAMPP), lalu Minggu 9–10 beralih ke <strong>three-tier/MVC</strong> dengan Laravel + MySQL.</p></div>
+      <div class="info-box anim" style="--d:5;margin-top:0"><p><strong>Dampak keamanan:</strong> makin terdistribusi arsitekturnya, makin banyak <em>endpoint</em>, kredensial antar-layanan, dan jalur komunikasi yang harus diautentikasi, dienkripsi, dan dipantau. Batang di atas hanya ilustrasi perbandingan, bukan hasil pengukuran.</p></div>
+    </div>
+    <p class="src">Referensi: Fowler, M. (2002). <em>Patterns of Enterprise Application Architecture</em>. Addison-Wesley.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S11 – DEFENSE IN DEPTH ═══════════════════════════════ -->
+<div class="slide" id="s11" data-title="6a. Defense in Depth">
+  <div class="slide-header"><div class="h-ico">🛡️</div><div><div class="h-num">Bagian 6 · Keamanan Jaringan Web</div><h2>a. Lapisan Keamanan (Defense in Depth)</h2><p>Aplikasi web berjalan di jaringan terbuka, sehingga perlu pertahanan berlapis</p></div></div>
+  <div class="slide-body">
+    <div class="two-col" style="align-items:center">
+      <div class="anim" style="--d:0">
+        <svg viewBox="0 0 400 400" style="width:100%;max-width:420px;display:block;margin:0 auto">
+          <circle class="ring" style="transition-delay:.1s" cx="200" cy="200" r="190" fill="#1565c0"/>
+          <circle class="ring" style="transition-delay:.3s" cx="200" cy="200" r="155" fill="#e67e22"/>
+          <circle class="ring" style="transition-delay:.5s" cx="200" cy="200" r="120" fill="#8e44ad"/>
+          <circle class="ring" style="transition-delay:.7s" cx="200" cy="200" r="85" fill="#c0392b"/>
+          <circle class="ring" style="transition-delay:.9s" cx="200" cy="200" r="50" fill="#00695c"/>
+          <g font-weight="800" text-anchor="middle" fill="white">
+            <text x="200" y="30" font-size="13">TLS / HTTPS</text>
+            <text x="200" y="66" font-size="13">FIREWALL &amp; WAF</text>
+            <text x="200" y="101" font-size="12">REVERSE PROXY</text>
+            <text x="200" y="136" font-size="12">IDS / IPS</text>
+            <text x="200" y="196" font-size="22">🗄️</text>
+            <text x="200" y="218" font-size="11">DATA</text>
+          </g>
+          <g>
+            <circle r="7" fill="#ffd166"><animateMotion dur="3s" repeatCount="indefinite" path="M-10 200 L118 200"/></circle>
+            <circle r="7" fill="#f38ba8"><animateMotion dur="3s" begin="1.5s" repeatCount="indefinite" path="M392 150 L352 160"/></circle>
+          </g>
+        </svg>
+      </div>
+      <div class="ring-legend">
+        <div class="rl anim" style="--d:1;border-color:#1565c0"><div class="rl-ico">🔒</div><div><h5>TLS / HTTPS</h5><p>Mengenkripsi lalu lintas client–server untuk mencegah penyadapan dan manipulasi (MITM). Gunakan TLS 1.2+ dan sebaiknya TLS 1.3.</p></div></div>
+        <div class="rl anim" style="--d:2;border-color:#e67e22"><div class="rl-ico">🧱</div><div><h5>Firewall &amp; WAF</h5><p>Firewall menyaring berdasarkan IP/port. WAF memeriksa isi request HTTP untuk memblokir pola SQLi, XSS, dan sejenisnya.</p></div></div>
+        <div class="rl anim" style="--d:3;border-color:#8e44ad"><div class="rl-ico">🔀</div><div><h5>Reverse Proxy / Load Balancer</h5><p>Pintu depan tunggal (mis. Nginx) yang menyembunyikan server internal dan membagi beban.</p></div></div>
+        <div class="rl anim" style="--d:4;border-color:#c0392b"><div class="rl-ico">🚨</div><div><h5>IDS / IPS</h5><p>IDS mendeteksi, IPS menghentikan serangan aktif berdasarkan signature atau anomali.</p></div></div>
+        <div class="rl anim" style="--d:5;border-color:#00695c"><div class="rl-ico">🗄️</div><div><h5>Aplikasi &amp; Data</h5><p>Lapisan terakhir: validasi input, otorisasi, enkripsi data, dan least privilege.</p></div></div>
+      </div>
+    </div>
+    <div class="tip-box anim" style="--d:6"><div class="tip-label">💡 Prinsip</div><p>Tidak ada kontrol yang sempurna. Jika satu lapisan ditembus (paket merah), lapisan berikutnya tetap melindungi aset di pusat.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S12 – ZONA KEAMANAN ═══════════════════════════════ -->
+<div class="slide" id="s12" data-title="6b. Zona Keamanan Jaringan">
+  <div class="slide-header"><div class="h-ico">🗺️</div><div><div class="h-num">Bagian 6 · Keamanan Jaringan Web</div><h2>b. Zona Keamanan (Network Security Zone)</h2><p>Memisahkan sistem berdasarkan tingkat kepercayaan</p></div></div>
+  <div class="slide-body">
+    <div class="card anim" style="--d:0;padding:12px">
+      <svg viewBox="0 0 960 230" style="width:100%;display:block">
+        <rect x="0" y="0" width="200" height="230" rx="10" fill="#ffebee"/><rect x="250" y="0" width="330" height="230" rx="10" fill="#f3e5f5"/><rect x="630" y="0" width="330" height="230" rx="10" fill="#e0f2f1"/>
+        <g font-size="12" font-weight="800" text-anchor="middle" letter-spacing="1.5"><text x="100" y="22" fill="#c0392b">INTERNET</text><text x="415" y="22" fill="#6a1b9a">DMZ (semi-publik)</text><text x="795" y="22" fill="#00695c">INTERNAL (tepercaya)</text></g>
+        <g font-size="10.5" text-anchor="middle" fill="#777"><text x="100" y="40">tidak tepercaya</text><text x="415" y="40">boleh diakses publik</text><text x="795" y="40">hanya dari DMZ</text></g>
+        <text x="100" y="125" font-size="46" text-anchor="middle">🌍</text><text x="100" y="160" font-size="12" text-anchor="middle" fill="#333" font-weight="700">Pengguna &amp; penyerang</text>
+        <rect x="212" y="60" width="26" height="150" rx="4" fill="#e67e22"/><text x="225" y="226" font-size="10" text-anchor="middle" fill="#e67e22" font-weight="800">FW-1</text>
+        <rect x="592" y="60" width="26" height="150" rx="4" fill="#e67e22"/><text x="605" y="226" font-size="10" text-anchor="middle" fill="#e67e22" font-weight="800">FW-2</text>
+        <rect x="340" y="80" width="150" height="80" rx="10" fill="#6a1b9a"/><text x="415" y="115" font-size="13" text-anchor="middle" fill="white" font-weight="700">🌐 Web Server</text><text x="415" y="135" font-size="10.5" text-anchor="middle" fill="#e1bee7">Apache / Nginx</text>
+        <path d="M730 92 v48 a65 14 0 0 0 130 0 v-48" fill="#00695c"/><ellipse cx="795" cy="92" rx="65" ry="14" fill="#26a69a"/><text x="795" y="130" font-size="13" text-anchor="middle" fill="white" font-weight="700">🗄️ Database</text>
+        <path d="M150 115 H340" stroke="#27ae60" stroke-width="3" class="flow-line"/><text x="290" y="106" font-size="10" fill="#27ae60" font-weight="800">:443 ✔</text>
+        <path d="M490 120 H730" stroke="#27ae60" stroke-width="3" class="flow-line"/><text x="660" y="111" font-size="10" fill="#27ae60" font-weight="800">:3306 ✔</text>
+        <path d="M150 185 H590" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="5 5"/><text x="400" y="178" font-size="10.5" fill="#c0392b" font-weight="800" text-anchor="middle">Internet → :3306 langsung</text>
+        <text x="605" y="192" font-size="26" text-anchor="middle">⛔</text>
+        <circle r="7" fill="#27ae60"><animateMotion dur="2.6s" repeatCount="indefinite" path="M150 115 H340 M490 120 H730"/></circle>
+        <circle r="7" fill="#c0392b"><animateMotion dur="2s" repeatCount="indefinite" path="M150 185 H585"/></circle>
+      </svg>
+    </div>
+    <div class="two-col" style="margin-top:14px">
+      <div class="card anim" style="--d:1"><h3 style="color:#6a1b9a">❓ Mengapa database tidak di DMZ?</h3><p>Jika web server diretas, penyerang masih harus menembus <strong>FW-2</strong> untuk mencapai database. Database yang langsung terekspos ke internet adalah salah satu penyebab kebocoran data paling umum.</p></div>
+      <div class="card anim" style="--d:2"><h3 style="color:#27ae60">✅ Aturan firewall minimum</h3>
+<div class="code-block" style="margin:0"><span class="good">FW-1: ALLOW any → web:443   </span><span class="comment"># HTTPS publik</span>
+<span class="good">FW-2: ALLOW web → db:3306   </span><span class="comment"># hanya dari web server</span>
+<span class="bad">FW-2: DENY  any → db:*      </span><span class="comment"># default deny</span></div></div>
+    </div>
+    <p class="src">Referensi: Stallings, W. (2021). <em>Network Security Essentials: Applications and Standards</em> (6th ed.). Pearson.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S13 – OWASP 2025 ═══════════════════════════════ -->
+<div class="slide" id="s13" data-title="7. OWASP Top 10:2025">
+  <div class="slide-header"><div class="h-ico">⚠️</div><div><div class="h-num">Bagian 7</div><h2>OWASP Top 10:2025 — Risiko Keamanan Aplikasi Web</h2><p>Edisi ke-8 OWASP Top 10, pembaruan besar pertama sejak 2021</p></div></div>
+  <div class="slide-body">
+    <table class="data-table">
+      <thead><tr><th style="width:9%">2025</th><th style="width:22%">Kategori</th><th style="width:30%">Deskripsi singkat</th><th style="width:25%">Mitigasi teknis</th><th style="width:14%">vs 2021</th></tr></thead>
+      <tbody>
+        <tr><td class="code" data-label="2025">A01</td><td data-label="Kategori"><strong>Broken Access Control</strong></td><td data-label="Deskripsi">Pengguna mengakses data/fitur yang bukan haknya (IDOR). Kini mencakup SSRF.</td><td data-label="Mitigasi">Default deny, cek otorisasi di server untuk setiap request.</td><td data-label="vs 2021"><span class="mv same">= #1</span> <span class="mv new">+SSRF</span></td></tr>
+        <tr><td class="code" data-label="2025">A02</td><td data-label="Kategori"><strong>Security Misconfiguration</strong></td><td data-label="Deskripsi">Setting default, debug aktif, izin berlebihan, header keamanan hilang.</td><td data-label="Mitigasi">Hardening, matikan debug, nonaktifkan akun default.</td><td data-label="vs 2021"><span class="mv up">▲ dari #5</span></td></tr>
+        <tr><td class="code" data-label="2025">A03</td><td data-label="Kategori"><strong>Software Supply Chain Failures</strong></td><td data-label="Deskripsi">Library, build system, atau distribusi yang usang/disusupi.</td><td data-label="Mitigasi">SBOM, dependency scanner, versi terkunci, SRI.</td><td data-label="vs 2021"><span class="mv new">BARU</span> perluasan A06:2021</td></tr>
+        <tr><td class="code" data-label="2025">A04</td><td data-label="Kategori"><strong>Cryptographic Failures</strong></td><td data-label="Deskripsi">Enkripsi lemah/salah implementasi, data sensitif tanpa proteksi.</td><td data-label="Mitigasi">TLS 1.3, bcrypt/Argon2, kunci tidak di-hardcode.</td><td data-label="vs 2021"><span class="mv down">▼ dari #2</span></td></tr>
+        <tr><td class="code" data-label="2025">A05</td><td data-label="Kategori"><strong>Injection</strong></td><td data-label="Deskripsi">Input menjadi perintah: SQL, OS command, XSS.</td><td data-label="Mitigasi">Parameterized query/ORM, output encoding.</td><td data-label="vs 2021"><span class="mv down">▼ dari #3</span></td></tr>
+        <tr><td class="code" data-label="2025">A06</td><td data-label="Kategori"><strong>Insecure Design</strong></td><td data-label="Deskripsi">Desain tidak mempertimbangkan ancaman sejak awal.</td><td data-label="Mitigasi">Threat modeling, secure design review.</td><td data-label="vs 2021"><span class="mv down">▼ dari #4</span></td></tr>
+        <tr><td class="code" data-label="2025">A07</td><td data-label="Kategori"><strong>Authentication Failures</strong></td><td data-label="Deskripsi">Login lemah: brute force, credential stuffing, sesi tidak aman.</td><td data-label="Mitigasi">Rate limit, MFA, kebijakan NIST 800-63B-4.</td><td data-label="vs 2021"><span class="mv same">= #7</span> ganti nama</td></tr>
+        <tr><td class="code" data-label="2025">A08</td><td data-label="Kategori"><strong>Software or Data Integrity Failures</strong></td><td data-label="Deskripsi">Kode, update, atau data tidak diverifikasi keasliannya.</td><td data-label="Mitigasi">Digital signature, verifikasi checksum.</td><td data-label="vs 2021"><span class="mv same">= #8</span></td></tr>
+        <tr><td class="code" data-label="2025">A09</td><td data-label="Kategori"><strong>Security Logging &amp; Alerting Failures</strong></td><td data-label="Deskripsi">Serangan tidak tercatat atau tidak memicu peringatan.</td><td data-label="Mitigasi">Audit log terpusat, alerting, SIEM.</td><td data-label="vs 2021"><span class="mv same">= #9</span> ganti nama</td></tr>
+        <tr><td class="code" data-label="2025">A10</td><td data-label="Kategori"><strong>Mishandling of Exceptional Conditions</strong></td><td data-label="Deskripsi">Error/kondisi tak terduga ditangani buruk, sistem gagal dalam keadaan "terbuka" (fail-open).</td><td data-label="Mitigasi">Fail-safe (tolak saat error), tangani exception, jangan bocorkan detail error.</td><td data-label="vs 2021"><span class="mv new">BARU</span></td></tr>
+      </tbody>
+    </table>
+    <div class="tag-row anim" style="--d:2"><span class="mv up">▲ naik peringkat</span><span class="mv down">▼ turun peringkat</span><span class="mv same">= tetap</span><span class="mv new">BARU / tambahan</span></div>
+    <p class="src">Sumber: OWASP Foundation, <em>OWASP Top 10:2025</em> — <a href="https://owasp.org/Top10/2025/" target="_blank" rel="noopener">owasp.org/Top10/2025</a>. Daftar 2025 diumumkan November 2025 dan menggantikan edisi 2021.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S14 – OWASP DI ARSITEKTUR ═══════════════════════════════ -->
+<div class="slide" id="s14" data-title="7b. Di Lapisan Mana Risiko Muncul?">
+  <div class="slide-header"><div class="h-ico">📍</div><div><div class="h-num">Bagian 7 · Analisis</div><h2>Di Lapisan Mana Risiko OWASP Muncul?</h2><p>Menghubungkan arsitektur dengan risiko (indikator c: menganalisis)</p></div></div>
+  <div class="slide-body">
+    <div class="lmap">
+      <div class="lm-col anim-pop" style="--d:0">
+        <div class="lm-head" style="background:var(--c-client)"><span>🖥️</span>Client / Frontend</div>
+        <div class="lm-body">
+          <div class="lm-risk"><b>A05</b> XSS: script disisipkan ke halaman</div>
+          <div class="lm-risk"><b>A07</b> Token/sesi dicuri dari browser</div>
+        </div>
+      </div>
+      <div class="lm-link"><i class="flow-dash"></i></div>
+      <div class="lm-col anim-pop" style="--d:2">
+        <div class="lm-head" style="background:var(--c-net)"><span>🌐</span>Jaringan / Infra</div>
+        <div class="lm-body">
+          <div class="lm-risk"><b>A02</b> Port terbuka, debug aktif, header hilang</div>
+          <div class="lm-risk"><b>A04</b> TLS usang / tanpa HTTPS</div>
+        </div>
+      </div>
+      <div class="lm-link"><i class="flow-dash"></i></div>
+      <div class="lm-col anim-pop" style="--d:4">
+        <div class="lm-head" style="background:var(--c-server)"><span>⚙️</span>Backend / Aplikasi</div>
+        <div class="lm-body">
+          <div class="lm-risk"><b>A01</b> Tidak ada cek otorisasi (IDOR, SSRF)</div>
+          <div class="lm-risk"><b>A05</b> Input digabung ke query/perintah</div>
+          <div class="lm-risk"><b>A06</b> Alur bisnis tidak dirancang aman</div>
+          <div class="lm-risk"><b>A07</b> Login tanpa rate limit/MFA</div>
+          <div class="lm-risk"><b>A10</b> Error ditangani secara fail-open</div>
+        </div>
+      </div>
+      <div class="lm-link"><i class="flow-dash"></i></div>
+      <div class="lm-col anim-pop" style="--d:6">
+        <div class="lm-head" style="background:var(--c-db)"><span>🗄️</span>Database</div>
+        <div class="lm-body">
+          <div class="lm-risk"><b>A05</b> SQL Injection mengenai data</div>
+          <div class="lm-risk"><b>A04</b> Password tanpa hashing</div>
+          <div class="lm-risk"><b>A02</b> Akun DB dengan hak penuh</div>
+        </div>
+      </div>
+    </div>
+    <div class="lm-cross anim" style="--d:8">
+      <div class="lm-cross-title">📦 Lintas semua lapisan</div>
+      <div class="lm-risk"><b>A03</b> Supply chain: library &amp; build</div>
+      <div class="lm-risk"><b>A08</b> Integritas kode &amp; update</div>
+      <div class="lm-risk"><b>A09</b> Logging &amp; alerting</div>
+    </div>
+    <div class="info-box anim" style="--d:9"><p><strong>Cara membaca:</strong> satu risiko bisa muncul di beberapa lapisan. Contohnya A05 Injection: XSS muncul di client, SQL Injection mengenai database, tetapi akar masalahnya ada di backend yang tidak memisahkan data dari perintah. Peta ini dipakai lagi pada <strong>Tugas</strong> (slide 18).</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S15 – DISKUSI ═══════════════════════════════ -->
+<div class="slide" id="s15" data-title="Diskusi Kelas">
+  <div class="slide-header"><div class="h-ico">💬</div><div><div class="h-num">Refleksi</div><h2>Pertanyaan Refleksi / Diskusi Kelas</h2><p>Diskusikan dalam kelompok (10 menit), lalu presentasikan singkat</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="disc-card anim" style="--d:0"><div class="disc-num">🌐</div><div><p>Mengapa aplikasi web lebih dominan dibanding aplikasi desktop di era digital modern?</p><div class="hint">Kaitkan dengan: distribusi, pembaruan, lintas perangkat</div></div></div>
+      <div class="disc-card anim" style="--d:1"><div class="disc-num">📱</div><div><p>Bagaimana aspek keamanan menjadi faktor penting dalam pengembangan aplikasi berbasis mobile?</p><div class="hint">Aplikasi mobile juga bergantung pada backend &amp; API yang sama</div></div></div>
+      <div class="disc-card anim" style="--d:2"><div class="disc-num">🏛️</div><div><p>Sebutkan contoh nyata aplikasi web/mobile yang mendukung transformasi digital pemerintahan di Indonesia. Gambarkan arsitekturnya secara kasar.</p><div class="hint">Misal: layanan SPBE, perpajakan, kependudukan</div></div></div>
+      <div class="disc-card anim" style="--d:3"><div class="disc-num">☁️</div><div><p>Jelaskan keterkaitan <em>cloud computing</em> dan <em>mobile computing</em> dalam konteks keamanan data.</p><div class="hint">Di mana data disimpan? Siapa yang mengelola server?</div></div></div>
+    </div>
+    <div class="disc-card anim" style="--d:4;margin-top:16px;border-color:#c0392b"><div class="disc-num">🏴‍☠️</div><div><p><strong>Studi kasus:</strong> data BSSN 2024 mencatat domain <code>.ac.id</code> sebagai yang paling banyak diduga terkena defacement judi online. Berdasarkan arsitektur yang sudah dibahas, di lapisan mana kemungkinan besar celahnya berada, dan kategori OWASP mana yang relevan?</p></div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S16 – RANGKUMAN ═══════════════════════════════ -->
+<div class="slide" id="s16" data-title="Rangkuman">
+  <div class="slide-header"><div class="h-ico">📚</div><div><div class="h-num">Penutup</div><h2>Rangkuman</h2><p>Poin kunci Pertemuan 4</p></div></div>
+  <div class="slide-body">
+    <div class="four-col">
+      <div class="sum-card anim-pop" style="--d:0;border-color:var(--c-client)"><div class="sum-ico">🔁</div><h5>Client–Server</h5><p>Request/response lewat HTTP(S); client tidak pernah langsung ke DB</p></div>
+      <div class="sum-card anim-pop" style="--d:1;border-color:var(--c-server)"><div class="sum-ico">🍰</div><h5>3 Komponen</h5><p>Frontend (UI) · Backend (logika) · Database (data)</p></div>
+      <div class="sum-card anim-pop" style="--d:2;border-color:var(--c-net)"><div class="sum-ico">🛡️</div><h5>Berlapis &amp; Berzona</h5><p>Defense in depth; DB di jaringan internal</p></div>
+      <div class="sum-card anim-pop" style="--d:3;border-color:var(--c-red)"><div class="sum-ico">⚠️</div><h5>OWASP Top 10:2025</h5><p>Acuan global; dua kategori baru (A03, A10)</p></div>
+    </div>
+    <div class="key-points anim" style="--d:4">
+      <h4>🔑 Poin Kunci</h4>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Arsitektur web terdiri dari <strong>frontend</strong>, <strong>backend</strong>, dan <strong>database</strong> yang berinteraksi melalui jaringan dengan model <strong>client–server</strong>. Web <strong>dinamis</strong> menambahkan pemrosesan di server dan akses DB.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Membuka satu URL melewati <strong>DNS → TCP/QUIC + TLS → HTTP request → server + DB → response</strong>, dan setiap langkahnya punya titik rawan.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Pengamanan dilakukan <strong>di tiap lapisan</strong> (aplikasi, server, jaringan) dengan pemisahan zona Internet, DMZ, dan Internal.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text"><strong>OWASP Top 10:2025</strong> menjadi acuan risiko. Broken Access Control tetap #1, Security Misconfiguration naik ke #2, dan muncul kategori baru Supply Chain serta Mishandling of Exceptional Conditions.</div></div>
+    </div>
+    <div class="tip-box anim" style="--d:5"><div class="tip-label">➡️ Pertemuan berikutnya (Minggu 5)</div><p>Praktikum <strong>lingkungan pengembangan web</strong>: instalasi dan konfigurasi XAMPP, Apache, dan MySQL/MariaDB. Siapkan laptop masing-masing.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S17 – TUGAS ═══════════════════════════════ -->
+<div class="slide" id="s17" data-title="Tugas">
+  <div class="slide-header"><div class="h-ico">📝</div><div><div class="h-num">Penugasan</div><h2>Tugas Kelompok Pertemuan 4</h2><p>Sub-CPMK 191.3 · Arsitektur Proyek Akhir &amp; Analisis Risiko</p></div></div>
+  <div class="slide-body">
+    <div class="task-card anim" style="--d:0;border-color:var(--c-client)">
+      <h4>🏗️ Arsitektur &amp; Risiko Keamanan Proyek Web Kelompok</h4>
+      <p>Gunakan rancangan proyek akhir dari Pertemuan 3, lalu:</p>
+      <ul>
+        <li>Gambar <strong>diagram arsitektur proyek web (3-tier)</strong>: client, server, dan database, lengkap dengan protokol/port antar komponen dan <strong>zona jaringan</strong> (Internet, DMZ, Internal).</li>
+        <li>Jelaskan <strong>fungsi tiap komponen</strong> dan teknologi yang akan digunakan.</li>
+        <li>Identifikasi minimal <strong>3 risiko keamanan berdasarkan OWASP Top 10:2025</strong> yang relevan, tandai <strong>lapisan</strong> tempat risiko itu muncul (lihat peta di slide 15), dan tuliskan <strong>mitigasinya</strong>.</li>
+      </ul>
+      <div class="task-meta"><span class="task-chip"><strong>Format:</strong> PDF + presentasi</span><span class="task-chip"><strong>Deadline:</strong> Pertemuan berikutnya</span><span class="task-chip"><strong>Sub-CPMK:</strong> 191.3</span></div>
+    </div>
+    <div class="deliv">
+      <div class="d-item anim-pop" style="--d:1"><div class="d-ico">🗺️</div><h5>Diagram Arsitektur</h5><p>draw.io / Mermaid / Excalidraw</p></div>
+      <div class="d-item anim-pop" style="--d:2"><div class="d-ico">📄</div><h5>Laporan PDF</h5><p>Komponen + tabel risiko OWASP</p></div>
+      <div class="d-item anim-pop" style="--d:3"><div class="d-ico">🎤</div><h5>Presentasi</h5><p>5 menit per kelompok</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S18 – KUIS ═══════════════════════════════ -->
+<div class="slide" id="s18" data-title="Kuis Interaktif">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Evaluasi</div><h2>Kuis Interaktif — Pertemuan 4</h2><p>5 soal pilihan ganda · Sub-CPMK 191.3</p></div></div>
+  <div class="slide-body">
+    <div class="quiz-container anim" style="--d:0">
+      <div class="q-block" id="q1-block">
+        <div class="q-num">Soal 1 dari 5</div>
+        <div class="q-text">Dalam arsitektur client–server aplikasi web, komponen mana yang seharusnya berkomunikasi langsung dengan database?</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(1,'A')">A. Browser pengguna melalui JavaScript</div>
+          <div class="q-option" onclick="answer(1,'B')">B. Backend / web server aplikasi</div>
+          <div class="q-option" onclick="answer(1,'C')">C. Firewall di perimeter jaringan</div>
+          <div class="q-option" onclick="answer(1,'D')">D. CDN yang menyajikan file statis</div>
+        </div>
+        <div id="f1" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q2-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 2 dari 5</div>
+        <div class="q-text">Saat pengguna mengetik <code>https://siakad.ac.id</code>, langkah apa yang terjadi PERTAMA sebelum browser bisa mengirim HTTP request?</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(2,'A')">A. Server menjalankan query ke database</div>
+          <div class="q-option" onclick="answer(2,'B')">B. Browser merender HTML</div>
+          <div class="q-option" onclick="answer(2,'C')">C. DNS menerjemahkan nama domain menjadi alamat IP</div>
+          <div class="q-option" onclick="answer(2,'D')">D. Server mengirim status 200 OK</div>
+        </div>
+        <div id="f2" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q3-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 3 dari 5</div>
+        <div class="q-text">Form login sudah divalidasi dengan JavaScript di frontend. Mengapa backend tetap harus memvalidasi input?</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(3,'A')">A. Agar halaman tampil lebih cepat</div>
+          <div class="q-option" onclick="answer(3,'B')">B. Karena JavaScript tidak bisa memvalidasi email</div>
+          <div class="q-option" onclick="answer(3,'C')">C. Karena penyerang bisa mengirim request langsung ke server tanpa melalui frontend</div>
+          <div class="q-option" onclick="answer(3,'D')">D. Karena database tidak menerima data dari JavaScript</div>
+        </div>
+        <div id="f3" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q4-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 4 dari 5</div>
+        <div class="q-text">Pada desain zona keamanan jaringan, di mana sebaiknya database server ditempatkan?</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(4,'A')">A. Di jaringan internal, hanya menerima koneksi dari web server</div>
+          <div class="q-option" onclick="answer(4,'B')">B. Di DMZ bersama web server agar koneksinya cepat</div>
+          <div class="q-option" onclick="answer(4,'C')">C. Langsung di internet dengan password yang kuat</div>
+          <div class="q-option" onclick="answer(4,'D')">D. Di perangkat client agar data tersimpan lokal</div>
+        </div>
+        <div id="f4" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q5-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 5 dari 5</div>
+        <div class="q-text">Pengguna mengubah URL <code>/invoice?id=1001</code> menjadi <code>/invoice?id=1002</code> dan bisa melihat tagihan milik orang lain. Menurut OWASP Top 10:2025, ini termasuk…</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(5,'A')">A. A05 Injection</div>
+          <div class="q-option" onclick="answer(5,'B')">B. A04 Cryptographic Failures</div>
+          <div class="q-option" onclick="answer(5,'C')">C. A02 Security Misconfiguration</div>
+          <div class="q-option" onclick="answer(5,'D')">D. A01 Broken Access Control</div>
+        </div>
+        <div id="f5" class="q-feedback"></div>
+      </div>
+      <div class="quiz-score" id="quiz-score"><h3 id="score-text"></h3><p id="score-sub"></p></div>
+      <div class="quiz-nav"><button class="quiz-btn" onclick="resetQuiz()">🔄 Ulangi Kuis</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S19 – REFERENSI ═══════════════════════════════ -->
+<div class="slide" id="s19" data-title="Referensi">
+  <div class="slide-header"><div class="h-ico">📖</div><div><div class="h-num">Pustaka</div><h2>Referensi</h2><p>Sumber materi Pertemuan 4 — Sub-CPMK 191.3</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="section-label anim" style="--d:0">Buku Teks</div>
+        <ul class="ref-list anim" style="--d:1">
+          <li><span>[1]</span> Welling, L., &amp; Thomson, L. (2022). <em>PHP and MySQL Web Development</em>. Addison-Wesley. — Bab 3 <em>(Pustaka utama RPS)</em></li>
+          <li><span>[2]</span> Sommerville, I. (2021). <em>Software Engineering</em> (10th ed.). Pearson. <em>(sesuai RPS; cetakan pertama edisi ini 2015/2016)</em></li>
+          <li><span>[3]</span> Pressman, R. S., &amp; Maxim, B. R. (2020). <em>Software Engineering: A Practitioner’s Approach</em> (9th ed.). McGraw-Hill. <b class="new">EDISI TERBARU</b></li>
+          <li><span>[4]</span> Fowler, M. (2002). <em>Patterns of Enterprise Application Architecture</em>. Addison-Wesley.</li>
+          <li><span>[5]</span> Date, C. J. (2004). <em>An Introduction to Database Systems</em> (8th ed.). Pearson/Addison-Wesley.</li>
+          <li><span>[6]</span> Stallings, W. (2021). <em>Network Security Essentials: Applications and Standards</em> (6th ed.). Pearson.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="section-label">Standar, Laporan &amp; Dokumentasi</div>
+        <ul class="ref-list anim" style="--d:1">
+          <li><span>[7]</span> OWASP Foundation. (2025). <em>OWASP Top 10:2025</em>. <a href="https://owasp.org/Top10/2025/" target="_blank" rel="noopener">owasp.org/Top10/2025</a> <b class="new">BARU</b></li>
+          <li><span>[8]</span> NIST. (2025). <em>SP 800-63B-4: Digital Identity Guidelines — Authentication and Authenticator Management</em>. <a href="https://csrc.nist.gov/pubs/sp/800/63/b/4/final" target="_blank" rel="noopener">csrc.nist.gov</a> <b class="new">BARU</b></li>
+          <li><span>[9]</span> BSSN. (2025). <em>Lanskap Keamanan Siber Indonesia 2024</em>. Badan Siber dan Sandi Negara. <b class="new">BARU</b></li>
+          <li><span>[10]</span> APJII. (2025). <em>Survei Penetrasi Internet dan Perilaku Penggunaan Internet 2025</em>. <b class="new">BARU</b></li>
+          <li><span>[11]</span> W3Techs. (2025). <em>Usage statistics of HTTP/3 for websites</em>. <a href="https://w3techs.com/technologies/details/ce-http3" target="_blank" rel="noopener">w3techs.com</a></li>
+          <li><span>[12]</span> Laravel. (2025). <em>Release Notes 12.x</em>. <a href="https://laravel.com/docs/12.x/releases" target="_blank" rel="noopener">laravel.com/docs</a></li>
+          <li><span>[13]</span> MDN Web Docs. <em>An overview of HTTP</em>; <em>Content Security Policy</em>. <a href="https://developer.mozilla.org/" target="_blank" rel="noopener">developer.mozilla.org</a></li>
+          <li><span>[14]</span> OWASP Cheat Sheet Series. <em>SQL Injection Prevention; Password Storage</em>. <a href="https://cheatsheetseries.owasp.org" target="_blank" rel="noopener">cheatsheetseries.owasp.org</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end slideshow -->
+
+<div id="navbar">
+  <button class="nav-btn" id="btn-prev" onclick="changeSlide(-1)" disabled>◀ Prev</button>
+  <span id="slide-title-bar"></span>
+  <div id="progress-bar"><div id="progress-fill"></div></div>
+  <span id="slide-counter"></span>
+  <button class="nav-btn" id="btn-next" onclick="changeSlide(1)">Next ▶</button>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+let current = 0;
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ═══ Animasi berbasis slide aktif: counter & donut ═══ */
+function runSlideFx(slide) {
+  slide.querySelectorAll('[data-count]').forEach(el => {
+    const target = parseFloat(el.dataset.count), dec = parseInt(el.dataset.dec || '0', 10);
+    const fmt = v => v.toLocaleString('id-ID', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    if (reduceMotion) { el.textContent = fmt(target); return; }
+    const t0 = performance.now(), dur = 1600;
+    (function tick(t) {
+      const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(target * e);
+      if (p < 1) requestAnimationFrame(tick);
+    })(t0);
+  });
+  slide.querySelectorAll('.donut-fg').forEach(c => {
+    const len = 2 * Math.PI * c.r.baseVal.value;
+    c.style.strokeDasharray = '0 ' + len;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      c.style.strokeDasharray = (len * parseFloat(c.dataset.pct) / 100) + ' ' + len;
+    }));
+  });
+}
+
+/* ═══ Simulator client–server ═══ */
+const P = { browser:[110,150], waf:[300,150], server:[520,150], db:[780,150], fw:[645,118] };
+let simBusy = false;
+function simLog(html, cls) {
+  const box = document.getElementById('simLog');
+  const d = document.createElement('div'); if (cls) d.className = cls; d.innerHTML = html; box.appendChild(d);
+}
+function moveTo(pts, label, color, ms) {
+  const pkt = document.getElementById('pkt');
+  pkt.querySelector('circle').setAttribute('fill', color);
+  document.getElementById('pktTxt').textContent = label;
+  pkt.setAttribute('opacity', 1);
+  return new Promise(res => {
+    const segs = [];
+    let total = 0;
+    for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]); segs.push(l); total += l; }
+    if (reduceMotion) { const e = pts[pts.length-1]; pkt.setAttribute('transform', `translate(${e[0]} ${e[1]})`); return res(); }
+    const t0 = performance.now();
+    (function tick(t) {
+      const p = Math.min(1, (t - t0) / ms); let d = p * total, i = 0;
+      while (i < segs.length - 1 && d > segs[i]) { d -= segs[i]; i++; }
+      const r = segs[i] ? d / segs[i] : 1, a = pts[i], b = pts[i+1];
+      pkt.setAttribute('transform', `translate(${a[0] + (b[0]-a[0]) * r} ${a[1] + (b[1]-a[1]) * r})`);
+      if (p < 1) setTimeout(() => tick(performance.now()), 16); else res();
+    })(t0);
+  });
+}
+const wait = ms => new Promise(r => setTimeout(r, reduceMotion ? 0 : ms));
+function boomAt(x, y) { const b = document.getElementById('boom'); b.setAttribute('transform', `translate(${x} ${y})`); b.setAttribute('opacity', 1); }
+function simReset() {
+  if (simBusy) return;
+  document.getElementById('pkt').setAttribute('opacity', 0);
+  document.getElementById('boom').setAttribute('opacity', 0);
+  document.getElementById('simLog').innerHTML = '<div class="mut">// Pilih salah satu skenario di atas untuk memulai simulasi…</div>';
+}
+async function simRun(kind) {
+  if (simBusy) return;
+  simReset(); simBusy = true;
+  document.querySelectorAll('.sim-btn').forEach(b => b.disabled = true);
+  document.getElementById('simLog').innerHTML = '';
+  if (kind === 'normal') {
+    simLog('▶ <b>Browser</b> → <span class="ok">GET /produk?id=7</span> via HTTPS (TLS 1.3)');
+    await moveTo([P.browser, P.waf], 'REQ', '#ffd166', 900);
+    simLog('🧱 <b>WAF</b>: tidak ada pola serangan → <span class="ok">diteruskan</span>');
+    await moveTo([P.waf, P.server], 'REQ', '#ffd166', 900);
+    simLog('⚙️ <b>Server</b>: cek sesi ✓ · validasi id=7 (angka) ✓ · prepared statement');
+    await moveTo([P.server, P.db], 'SQL', '#ce93d8', 900);
+    simLog('🗄️ <b>MySQL</b>: <span class="ok">SELECT … WHERE id = ?  → 1 baris</span>');
+    await moveTo([P.db, P.server, P.waf, P.browser], '200', '#a6e3a1', 1600);
+    simLog('✅ <b>Response</b> <span class="ok">200 OK</span> + JSON → browser merender halaman produk', 'ok');
+  } else if (kind === 'sqli') {
+    simLog("▶ <b>Penyerang</b> → <span class=\"no\">GET /produk?id=7' OR '1'='1</span>");
+    await moveTo([P.browser, P.waf], 'SQLi', '#f38ba8', 1000);
+    boomAt(P.waf[0], P.waf[1] - 52);
+    simLog('🧱 <b>WAF</b>: pola SQL Injection terdeteksi → <span class="no">403 Forbidden</span>', 'no');
+    await wait(500);
+    simLog('<span class="mut">// Seandainya WAF berhasil di-bypass (mis. dengan encoding)…</span>');
+    await moveTo([P.waf, P.server], 'SQLi', '#f38ba8', 900);
+    boomAt(P.server[0], P.server[1] - 52);
+    simLog('⚙️ <b>Server</b>: validasi gagal (id bukan angka) → <span class="no">422</span>; prepared statement tetap menganggap input sebagai <i>data</i>', 'no');
+    simLog('🛡️ <b>Defense in depth</b>: dua lapisan berbeda menghentikan serangan yang sama', 'ok');
+  } else {
+    simLog('▶ <b>Penyerang</b> memindai internet: <span class="no">mysql -h db.kampus.ac.id -P 3306</span>');
+    const pts = []; for (let i = 0; i <= 20; i++) { const t = i/20; pts.push([ (1-t)**3*110 + 3*(1-t)**2*t*300 + 3*(1-t)*t*t*600 + t**3*645, (1-t)**3*120 + 3*(1-t)**2*t*40 + 3*(1-t)*t*t*40 + t**3*118 ]); }
+    await moveTo(pts, '3306', '#ffab40', 1500);
+    boomAt(P.fw[0], P.fw[1]);
+    simLog('🧱 <b>Firewall internal</b>: sumber = internet, tujuan = db:3306 → <span class="no">DROP (default deny)</span>', 'no');
+    simLog('ℹ️ Database hanya menerima koneksi dari IP web server di DMZ', 'mut');
+    simLog('⚠️ Jika DB ditaruh di DMZ/internet, pertahanannya hanya tinggal password, dan ini termasuk <b>A02 Security Misconfiguration</b>', 'no');
+  }
+  simBusy = false;
+  document.querySelectorAll('.sim-btn').forEach(b => b.disabled = false);
+}
+
+/* ═══ Kuis ═══ */
+const TOTAL_Q = 5;
+const correct = { 1:'B', 2:'C', 3:'C', 4:'A', 5:'D' };
+const explanations = {
+  1: '✅ Benar! Hanya backend yang boleh mengakses database. Client meminta data ke backend lewat HTTP/API, lalu backend menjalankan query setelah validasi dan otorisasi.',
+  2: '✅ Benar! Browser harus tahu alamat IP server terlebih dahulu melalui DNS. Setelah itu baru koneksi TCP/QUIC + TLS dibuka, lalu HTTP request dikirim.',
+  3: '✅ Benar! Validasi frontend bisa dilewati. Penyerang dapat mengirim request langsung (curl, Burp Suite, Postman). Kontrol keamanan yang sebenarnya ada di server.',
+  4: '✅ Benar! Database berada di jaringan internal dan firewall hanya mengizinkan koneksi dari web server. Jika web server di DMZ diretas, penyerang masih harus menembus lapisan berikutnya.',
+  5: '✅ Benar! Ini IDOR, bagian dari A01:2025 Broken Access Control. Server harus memeriksa apakah invoice tersebut milik pengguna yang sedang login.'
+};
+const wrongExp = {
+  1: '❌ Kurang tepat. Browser tidak boleh terhubung langsung ke database karena kredensial DB akan terekspos ke semua pengguna. Akses data selalu melalui backend.',
+  2: '❌ Kurang tepat. Query, render, dan status 200 baru terjadi setelah request terkirim. Langkah paling awal adalah resolusi DNS, yaitu nama domain → alamat IP.',
+  3: '❌ Kurang tepat. Alasan utamanya keamanan: request bisa dibuat dan dikirim langsung ke server tanpa melalui form, sehingga validasi JavaScript terlewati.',
+  4: '❌ Kurang tepat. DMZ dan internet adalah zona yang terekspos. Database berisi aset paling berharga sehingga harus berada di jaringan internal dengan akses terbatas.',
+  5: '❌ Kurang tepat. Tidak ada input yang dieksekusi sebagai perintah dan tidak ada masalah enkripsi. Masalahnya, server tidak memeriksa hak akses pengguna atas objek tersebut, yaitu A01 Broken Access Control.'
+};
+let answered = {};
+function answer(q, opt) {
+  if (answered[q]) return;
+  answered[q] = opt;
+  const block = document.getElementById('q'+q+'-block');
+  block.querySelectorAll('.q-option').forEach((el, i) => {
+    const ltr = String.fromCharCode(65 + i);
+    if (ltr === correct[q]) el.classList.add('correct'); else if (ltr === opt) el.classList.add('wrong');
+    el.style.pointerEvents = 'none';
+  });
+  const ok = opt === correct[q], fb = document.getElementById('f'+q);
+  fb.className = 'q-feedback show ' + (ok ? 'ok' : 'ko');
+  fb.textContent = ok ? explanations[q] : wrongExp[q];
+  setTimeout(() => {
+    if (q < TOTAL_Q) { const nb = document.getElementById('q'+(q+1)+'-block'); nb.style.display = 'block'; nb.scrollIntoView({behavior:'smooth', block:'nearest'}); }
+    else showScore();
+  }, 1200);
+}
+function showScore() {
+  let score = 0; for (let q = 1; q <= TOTAL_Q; q++) if (answered[q] === correct[q]) score++;
+  const el = document.getElementById('quiz-score'); el.style.display = 'block';
+  document.getElementById('score-text').textContent = score + ' / ' + TOTAL_Q + ' benar';
+  const msgs = ['Pelajari lagi materi arsitektur web 🔁','Masih perlu review, baca ulang slide terkait 📖','Lumayan, review poin yang salah 📖','Cukup baik, sedikit lagi 💪','Bagus! Hampir sempurna 👍','Sempurna! Semua benar 🎉'];
+  document.getElementById('score-sub').textContent = msgs[score];
+  el.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function resetQuiz() {
+  answered = {};
+  for (let q = 1; q <= TOTAL_Q; q++) {
+    const block = document.getElementById('q'+q+'-block');
+    block.style.display = q === 1 ? 'block' : 'none';
+    block.querySelectorAll('.q-option').forEach(el => { el.className = 'q-option'; el.style.pointerEvents = ''; });
+    const f = document.getElementById('f'+q); f.className = 'q-feedback'; f.textContent = '';
+  }
+  document.getElementById('quiz-score').style.display = 'none';
+}
+
+/* ═══ Navigasi ═══ */
+function goTo(idx) {
+  slides[current].classList.remove('active');
+  current = Math.max(0, Math.min(idx, slides.length - 1));
+  const s = slides[current];
+  s.classList.add('active');
+  s.scrollTop = 0;
+  runSlideFx(s);
+  history.replaceState(null, '', '#slide-' + (current + 1));
+  updateNav();
+}
+function changeSlide(dir) { goTo(current + dir); }
+function updateNav() {
+  const total = slides.length;
+  document.getElementById('btn-prev').disabled = current === 0;
+  document.getElementById('btn-next').disabled = current === total - 1;
+  document.getElementById('slide-counter').textContent = (current + 1) + ' / ' + total;
+  document.getElementById('progress-fill').style.width = ((current + 1) / total * 100) + '%';
+  document.getElementById('slide-title-bar').textContent = slides[current].dataset.title || '';
+}
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('button')) { if (e.key === ' ' || e.key === 'Enter') return; }
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') changeSlide(1);
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') changeSlide(-1);
+  if (e.key === 'Home') goTo(0);
+  if (e.key === 'End') goTo(slides.length - 1);
+});
+const m = location.hash.match(/^#slide-(\d+)$/);
+if (m) goTo(parseInt(m[1], 10) - 1); else { runSlideFx(slides[0]); updateNav(); }
+</script>
+</body>
+</html>

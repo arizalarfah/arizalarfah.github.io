@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pertemuan 3 – Perencanaan Proyek Akhir Semester | RKS213 PSSN</title>
+<style>
+:root {
+  --pssn-blue: #0d2b6b; --pssn-darkblue: #081a45; --pssn-gold: #e8a020; --pssn-lightgold: #ffd166;
+  --bg-light: #f0f4f8; --text-dark: #1a1a2e;
+  --c-plan: #1565c0; --c-agile: #27ae60; --c-ops: #6a1b9a; --c-sec: #c0392b; --c-v: #00695c; --c-iter: #e67e22;
+  --c-red: #c0392b; --c-green: #27ae60;
+  --shadow: 0 4px 20px rgba(0,0,0,.12); --radius: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg-light); color: var(--text-dark); overflow: hidden; height: 100vh; width: 100vw; }
+code { font-family: Consolas, 'Courier New', monospace; background: #eef1f8; padding: 1px 5px; border-radius: 4px; font-size: .92em; }
+
+/* ═══ SLIDESHOW SHELL ═══ */
+#slideshow { width: 100%; height: 100vh; position: relative; }
+.slide { position: absolute; inset: 0; display: flex; flex-direction: column; opacity: 0; pointer-events: none; transition: opacity .45s ease; overflow-y: auto; }
+.slide.active { opacity: 1; pointer-events: all; }
+#navbar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 999; background: var(--pssn-darkblue); display: flex; align-items: center; justify-content: space-between; padding: 10px 24px; gap: 12px; box-shadow: 0 -2px 12px rgba(0,0,0,.3); }
+.nav-btn { background: var(--pssn-gold); color: var(--pssn-darkblue); border: none; border-radius: 8px; padding: 8px 22px; font-weight: 700; font-size: 14px; cursor: pointer; transition: background .2s, transform .1s; }
+.nav-btn:hover { background: var(--pssn-lightgold); transform: translateY(-1px); }
+.nav-btn:disabled { background: #555; color: #aaa; cursor: not-allowed; transform: none; }
+#slide-counter { color: #aaa; font-size: 13px; min-width: 70px; text-align: center; }
+#progress-bar { flex: 1; height: 6px; background: #333; border-radius: 3px; overflow: hidden; }
+#progress-fill { height: 100%; background: var(--pssn-gold); border-radius: 3px; transition: width .4s ease; }
+#slide-title-bar { color: #ccc; font-size: 12px; flex: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.slide-header { flex-shrink: 0; background: linear-gradient(120deg, var(--pssn-darkblue), var(--pssn-blue) 60%, #1a3a8f); padding: 24px 48px 20px; color: white; display: flex; align-items: center; gap: 18px; position: relative; overflow: hidden; }
+.slide-header::after { content: ''; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(232,160,32,.25), transparent 70%); }
+.slide-header .h-ico { width: 54px; height: 54px; border-radius: 14px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0; }
+.slide-header .h-num { font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--pssn-lightgold); margin-bottom: 2px; }
+.slide-header h2 { font-size: 22px; font-weight: 800; margin-bottom: 2px; }
+.slide-header p { font-size: 13.5px; color: rgba(255,255,255,.72); }
+.slide-body { padding: 24px 48px 100px; flex: 1 0 auto; max-width: 1280px; width: 100%; margin: 0 auto; }
+
+/* ═══ ANIMASI — hanya berjalan saat slide aktif ═══ */
+.anim { opacity: 0; }
+.slide.active .anim { animation: rise .6s cubic-bezier(.2,.7,.3,1) both; animation-delay: calc(var(--d, 0) * 110ms + 150ms); }
+.slide.active .anim-pop { animation: pop .55s cubic-bezier(.3,1.5,.5,1) both; animation-delay: calc(var(--d, 0) * 110ms + 150ms); }
+.slide.active .anim-left { animation: fromLeft .6s ease both; animation-delay: calc(var(--d, 0) * 110ms + 150ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes fromLeft { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: none; } }
+@keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes dash { to { stroke-dashoffset: -24; } }
+@keyframes spinSlow { to { transform: rotate(360deg); } }
+.float { animation: floaty 4s ease-in-out infinite; }
+.flow-line { stroke-dasharray: 6 6; animation: dash 1s linear infinite; }
+.draw { stroke-dasharray: 1200; stroke-dashoffset: 1200; }
+.slide.active .draw { animation: drawIn 2.2s ease forwards .3s; }
+@keyframes drawIn { to { stroke-dashoffset: 0; } }
+
+/* ═══ KOMPONEN UMUM ═══ */
+.section-label { display: inline-block; background: var(--pssn-gold); color: var(--pssn-darkblue); font-weight: 800; font-size: 11px; letter-spacing: 1.5px; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; margin-bottom: 12px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.two-col.wide-l { grid-template-columns: 1.25fr 1fr; }
+.three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.four-col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.card { background: white; border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+.card h3 { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.card p, .card li { font-size: 13.5px; line-height: 1.7; color: #444; }
+.card ul, .card ol { padding-left: 18px; }
+.card ul li, .card ol li { margin-bottom: 4px; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.tag { background: #e8eaf6; color: #3949ab; font-size: 11.5px; font-weight: 600; border-radius: 6px; padding: 4px 10px; }
+.tag.green { background: #e8f5e9; color: #2e7d32; } .tag.red { background: #ffebee; color: #c62828; }
+.tag.gold { background: #fff8e1; color: #e65100; } .tag.teal { background: #e0f7fa; color: #00695c; } .tag.purple { background: #f3e5f5; color: #6a1b9a; }
+.tip-box { background: linear-gradient(135deg, #fff8e1, #fffde7); border-left: 4px solid var(--pssn-gold); border-radius: 8px; padding: 12px 16px; margin-top: 14px; }
+.tip-box .tip-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #e67e22; margin-bottom: 4px; }
+.tip-box p, .tip-box li { font-size: 12.5px; color: #555; line-height: 1.6; }
+.info-box { background: #e3f2fd; border-left: 4px solid var(--pssn-blue); border-radius: 8px; padding: 12px 16px; margin-top: 14px; }
+.info-box p { font-size: 12.5px; color: #333; line-height: 1.6; }
+.warn-box { background: #ffebee; border-left: 4px solid var(--c-red); border-radius: 8px; padding: 12px 16px; margin-top: 12px; }
+.warn-box .warn-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--c-red); margin-bottom: 4px; }
+.warn-box p { font-size: 12.5px; color: #555; line-height: 1.6; }
+.quote-box { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 20px; border-left: 5px solid var(--pssn-gold); }
+.quote-box p { font-size: 14px; line-height: 1.65; color: #333; font-style: italic; }
+.quote-box .q-src { font-size: 11.5px; color: #888; font-style: normal; margin-top: 6px; }
+.src { font-size: 11.5px; color: #888; margin-top: 12px; }
+.src a { color: #16a085; text-decoration: none; }
+.svg-wrap svg { width: 100%; height: auto; display: block; }
+
+/* ═══ COVER ═══ */
+#s0 { background: radial-gradient(ellipse at 20% 70%, rgba(232,160,32,.15), transparent 55%), linear-gradient(135deg, #081a45 0%, #0d2b6b 45%, #3b0d74 100%); justify-content: center; align-items: center; text-align: center; padding: 40px 24px 90px; }
+#s0::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 56px 56px; }
+.cover-badge { background: rgba(232,160,32,.2); border: 1px solid var(--pssn-gold); color: var(--pssn-gold); border-radius: 20px; padding: 6px 18px; font-size: 13px; font-weight: 600; letter-spacing: 1px; margin-bottom: 18px; display: inline-block; }
+.cover-title { color: white; font-size: 40px; font-weight: 800; line-height: 1.15; margin-bottom: 10px; text-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.cover-title span { color: var(--pssn-lightgold); }
+.cover-subtitle { color: rgba(255,255,255,.8); font-size: 17px; margin-bottom: 8px; }
+.cover-art { max-width: 640px; margin: 14px auto 12px; }
+.cover-pills { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.cover-pill { background: rgba(255,255,255,.1); color: white; border: 1px solid rgba(255,255,255,.2); border-radius: 8px; padding: 7px 14px; font-size: 13px; }
+.cover-pill strong { color: var(--pssn-gold); }
+.cover-inst { color: rgba(255,255,255,.5); font-size: 12.5px; margin-top: 22px; }
+.spin-g { transform-origin: 320px 95px; animation: spinSlow 40s linear infinite; }
+
+/* ═══ TUJUAN ═══ */
+.cp-box { background: white; border-radius: var(--radius); padding: 16px 20px; box-shadow: var(--shadow); margin-bottom: 16px; border-left: 5px solid var(--pssn-blue); display: flex; gap: 16px; align-items: center; }
+.cp-box .cp-code { background: var(--pssn-blue); color: white; font-weight: 800; font-size: 12px; padding: 6px 12px; border-radius: 8px; white-space: nowrap; }
+.cp-box p { font-size: 14px; font-weight: 600; color: var(--pssn-blue); line-height: 1.5; }
+.goal-card { background: white; border-radius: var(--radius); padding: 18px 16px; box-shadow: var(--shadow); text-align: center; border-top: 4px solid; position: relative; }
+.goal-card .g-ico { width: 64px; height: 64px; margin: 0 auto 10px; display: block; }
+.goal-card .g-ltr { position: absolute; top: 10px; left: 12px; font-weight: 900; font-size: 12px; color: white; width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.goal-card h4 { font-size: 13.5px; font-weight: 800; margin-bottom: 4px; }
+.goal-card p { font-size: 12.5px; color: #555; line-height: 1.5; }
+.goal-card .bloom { display: inline-block; margin-top: 8px; font-size: 10.5px; font-weight: 700; background: #f3f4f8; color: #666; padding: 2px 8px; border-radius: 10px; }
+.rps-strip { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 16px; background: white; border-radius: 10px; padding: 12px 16px; box-shadow: var(--shadow); }
+.rps-strip b { font-size: 12px; color: var(--pssn-blue); margin-right: 4px; }
+
+/* ═══ STAT ═══ */
+.stat-card { background: white; border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); text-align: center; }
+.stat-card .big { font-size: 34px; font-weight: 900; line-height: 1.1; }
+.stat-card .lbl { font-size: 12.5px; color: #555; margin-top: 4px; line-height: 1.45; }
+.stat-card .who { font-size: 10.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #999; margin-top: 8px; }
+.donut-bg { stroke: #e8ecf4; }
+.donut-fg { stroke-dasharray: 0 400; transition: stroke-dasharray 1.6s cubic-bezier(.3,.7,.3,1) .3s; }
+
+/* ═══ STEPPER TAHAPAN SDLC ═══ */
+.ph-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; position: relative; margin-bottom: 16px; }
+.ph-row::before { content: ''; position: absolute; top: 30px; left: 7%; right: 7%; height: 4px; background: #dfe5f0; border-radius: 2px; }
+.ph-btn { position: relative; z-index: 1; background: none; border: none; cursor: pointer; text-align: center; font-family: inherit; padding: 0 2px; }
+.ph-btn .ph-dot { width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; font-size: 25px; background: white; border: 4px solid #cfd8e6; box-shadow: var(--shadow); transition: transform .2s, border-color .2s, background .2s; }
+.ph-btn .ph-n { font-size: 10px; font-weight: 800; letter-spacing: 1px; color: #999; }
+.ph-btn .ph-name { font-size: 12.5px; font-weight: 800; color: var(--pssn-blue); line-height: 1.25; }
+.ph-btn:hover .ph-dot { transform: translateY(-3px); }
+.ph-btn.on .ph-dot { border-color: var(--pssn-gold); background: #fff8e1; transform: scale(1.1); }
+.ph-btn:focus-visible { outline: 3px solid var(--pssn-gold); outline-offset: 4px; border-radius: 8px; }
+.ph-detail { background: white; border-radius: var(--radius); box-shadow: var(--shadow); display: grid; grid-template-columns: 1.1fr 1fr 1fr; overflow: hidden; }
+.ph-detail > div { padding: 14px 18px; border-right: 1px solid #edf0f6; }
+.ph-detail > div:last-child { border-right: none; background: #fff6f5; }
+.ph-detail h5 { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 6px; }
+.ph-detail ul { padding-left: 18px; } .ph-detail li, .ph-detail p { font-size: 13px; color: #333; line-height: 1.6; }
+.ph-detail .ph-title { font-size: 16px; font-weight: 800; color: var(--pssn-blue); margin-bottom: 4px; }
+.ph-anim { animation: fromLeft .35s ease both; }
+
+/* ═══ TIMELINE EVOLUSI ═══ */
+.tl { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin: 6px 0 16px; }
+.tl::before { content: ''; position: absolute; top: 44px; left: 4%; right: 4%; height: 4px; background: linear-gradient(90deg, var(--c-plan), var(--c-v), var(--c-iter), var(--c-agile), var(--c-ops), var(--c-sec)); border-radius: 2px; }
+.tl-item { text-align: center; position: relative; z-index: 1; }
+.tl-year { font-size: 13px; font-weight: 900; color: var(--pssn-blue); margin-bottom: 4px; }
+.tl-dot { width: 26px; height: 26px; border-radius: 50%; margin: 0 auto 8px; border: 4px solid white; box-shadow: 0 0 0 3px currentColor; background: currentColor; }
+.tl-item h5 { font-size: 12px; font-weight: 800; color: #222; margin-bottom: 2px; line-height: 1.3; }
+.tl-item p { font-size: 11px; color: #666; line-height: 1.4; }
+.spectrum { display: flex; align-items: center; gap: 12px; background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 18px; }
+.spectrum .bar { flex: 1; height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--c-plan), var(--c-v), var(--c-iter), var(--c-agile), var(--c-ops)); position: relative; }
+.spectrum b { font-size: 12.5px; color: var(--pssn-blue); white-space: nowrap; }
+.spectrum .sp-lbl { font-size: 11px; color: #777; }
+
+/* ═══ MODEL CARD ═══ */
+.model-hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: start; }
+.pc-list { list-style: none; padding: 0 !important; }
+.pc-list li { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; font-size: 13px; color: #333; line-height: 1.5; }
+.pc-list .pi { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: white; margin-top: 1px; }
+.pi.plus { background: var(--c-green); } .pi.minus { background: var(--c-red); } .pi.case { background: var(--pssn-gold); color: var(--pssn-darkblue); }
+.pat-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 14px 16px; border-top: 4px solid; transition: transform .2s; }
+.pat-card:hover { transform: translateY(-4px); }
+.pat-card .pat-art { height: 96px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+.pat-card .pat-art svg { height: 100%; width: auto; max-width: 100%; }
+.pat-card h4 { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+.pat-card p { font-size: 12.5px; color: #555; line-height: 1.5; }
+.pat-card .ex { font-size: 11.5px; color: #333; background: #f5f7fb; border-radius: 6px; padding: 5px 8px; margin-top: 8px; }
+.value-card { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 14px; display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.value-card .v-l { font-weight: 800; color: var(--c-agile); font-size: 13px; flex: 1; }
+.value-card .v-o { font-size: 11px; color: #999; font-weight: 700; }
+.value-card .v-r { color: #888; font-size: 12.5px; flex: 1; text-align: right; }
+.metric { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 12px; border-left: 5px solid; }
+.metric h5 { font-size: 12.5px; font-weight: 800; color: #222; }
+.metric p { font-size: 11.5px; color: #666; line-height: 1.4; margin-top: 2px; }
+.metric .grp { font-size: 9.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+
+/* ═══ TABEL ═══ */
+.data-table { width: 100%; border-collapse: collapse; table-layout: fixed; background: white; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); font-size: 12.5px; }
+.data-table th { background: var(--pssn-blue); color: white; text-align: left; padding: 10px 12px; font-size: 12px; }
+.data-table td { padding: 8px 12px; border-bottom: 1px solid #e6eaf2; vertical-align: top; line-height: 1.5; color: #333; overflow-wrap: anywhere; }
+.data-table tr:nth-child(even) td { background: #f7f9fc; }
+.data-table td.code { font-weight: 800; color: var(--pssn-blue); }
+.slide.active .data-table tbody tr { animation: fromLeft .45s ease both; }
+.slide.active .data-table tbody tr:nth-child(1) { animation-delay: .15s; } .slide.active .data-table tbody tr:nth-child(2) { animation-delay: .22s; }
+.slide.active .data-table tbody tr:nth-child(3) { animation-delay: .29s; } .slide.active .data-table tbody tr:nth-child(4) { animation-delay: .36s; }
+.slide.active .data-table tbody tr:nth-child(5) { animation-delay: .43s; } .slide.active .data-table tbody tr:nth-child(6) { animation-delay: .50s; }
+.slide.active .data-table tbody tr:nth-child(7) { animation-delay: .57s; } .slide.active .data-table tbody tr:nth-child(8) { animation-delay: .64s; }
+.dot3 { display: inline-flex; gap: 3px; vertical-align: middle; }
+.dot3 i { width: 9px; height: 9px; border-radius: 50%; background: #dfe5f0; display: inline-block; }
+.dot3 i.f { background: var(--pssn-gold); }
+
+/* ═══ PEMILIH MODEL ═══ */
+.pk-wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; }
+.pk-q { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 14px; margin-bottom: 8px; }
+.pk-q h5 { font-size: 12.5px; font-weight: 800; color: var(--pssn-blue); margin-bottom: 6px; }
+.pk-opts { display: flex; gap: 6px; flex-wrap: wrap; }
+.pk-opt { border: 2px solid #dfe5f0; background: #f7f9fc; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; color: #444; font-family: inherit; transition: all .15s; }
+.pk-opt:hover { border-color: var(--pssn-blue); }
+.pk-opt.on { border-color: var(--pssn-gold); background: #fff8e1; color: var(--pssn-darkblue); font-weight: 800; }
+.pk-presets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.pk-preset { border: none; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; color: white; font-family: inherit; }
+.pk-preset:hover { filter: brightness(1.1); }
+.pk-result { background: #0f1b3d; border-radius: var(--radius); padding: 16px 18px; color: #cdd6f4; box-shadow: var(--shadow); }
+.pk-result h4 { color: var(--pssn-lightgold); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+.pk-bar { display: grid; grid-template-columns: 112px 1fr 38px; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12.5px; }
+.pk-bar .trk { height: 16px; background: #1e2b52; border-radius: 8px; overflow: hidden; }
+.pk-bar .trk i { display: block; height: 100%; width: 0; border-radius: 8px; transition: width .6s cubic-bezier(.3,.7,.3,1); }
+.pk-bar.top b { color: var(--pssn-lightgold); }
+.pk-rec { margin-top: 12px; background: #0a1330; border-radius: 8px; padding: 10px 14px; font-size: 12.5px; line-height: 1.6; min-height: 92px; }
+.pk-rec strong { color: #a6e3a1; }
+.pk-rec em { color: #f9e2af; font-style: normal; }
+
+/* ═══ SECURE SDLC ═══ */
+.shift { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 16px; }
+.fw-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; border-top: 4px solid; }
+.fw-card h4 { font-size: 14px; font-weight: 800; margin-bottom: 2px; }
+.fw-card .fw-org { font-size: 11px; color: #888; font-weight: 700; margin-bottom: 8px; }
+.fw-card p, .fw-card li { font-size: 12.5px; color: #444; line-height: 1.55; }
+.fw-card ul { padding-left: 16px; }
+.fw-chip { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 6px; padding: 2px 8px; margin: 2px 2px 2px 0; color: white; }
+.req-card { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 12px; border-left: 5px solid; }
+.req-card h5 { font-size: 12.5px; font-weight: 800; color: #222; margin-bottom: 2px; }
+.req-card p { font-size: 11.5px; color: #555; line-height: 1.45; }
+.law { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 18px; border-left: 5px solid var(--c-sec); }
+.law h4 { font-size: 14px; font-weight: 800; color: var(--c-sec); margin-bottom: 6px; }
+.law p { font-size: 12.5px; color: #444; line-height: 1.6; }
+.law-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.law-grid span { font-size: 11px; background: #fff3f2; color: #8e2a20; border-radius: 6px; padding: 4px 6px; font-weight: 600; text-align: center; }
+
+/* ═══ DISKUSI / RUBRIK / RANGKUMAN / TUGAS / KUIS / REF ═══ */
+.disc-card { background: white; border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); display: flex; gap: 14px; align-items: flex-start; border-top: 3px solid var(--pssn-gold); }
+.disc-num { width: 40px; height: 40px; border-radius: 50%; background: var(--pssn-blue); color: var(--pssn-gold); font-size: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.disc-card p { font-size: 13.5px; color: #333; line-height: 1.6; font-weight: 500; }
+.disc-card ol { padding-left: 18px; margin-top: 4px; } .disc-card li { font-size: 13px; color: #333; line-height: 1.6; }
+.disc-card .hint { font-size: 11.5px; color: #888; margin-top: 4px; font-weight: 400; }
+.sum-card { background: white; border-radius: 12px; padding: 16px 12px; box-shadow: var(--shadow); text-align: center; border-top: 4px solid; }
+.sum-card .sum-ico { font-size: 30px; margin-bottom: 6px; }
+.sum-card h5 { font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+.sum-card p { font-size: 11.5px; color: #666; line-height: 1.4; }
+.key-points { background: white; border-radius: var(--radius); padding: 18px 22px; box-shadow: var(--shadow); margin-top: 16px; }
+.key-points h4 { font-size: 14px; font-weight: 800; color: var(--pssn-blue); margin-bottom: 12px; }
+.kp-item { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+.kp-check { width: 22px; height: 22px; background: var(--c-green); border-radius: 50%; color: white; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.kp-text { font-size: 13px; color: #333; line-height: 1.5; }
+.task-card { background: white; border-radius: var(--radius); padding: 20px 24px; box-shadow: var(--shadow); margin-bottom: 14px; border-left: 5px solid; }
+.task-card h4 { font-size: 15px; font-weight: 800; margin-bottom: 8px; }
+.task-card p, .task-card li { font-size: 13.5px; color: #444; line-height: 1.7; }
+.task-card ol, .task-card ul { padding-left: 18px; margin-top: 6px; }
+.task-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.task-chip { background: #f5f5f5; border: 1px solid #e0e0e0; border-radius: 6px; padding: 4px 10px; font-size: 11.5px; color: #555; }
+.task-chip strong { color: var(--pssn-blue); }
+.deliv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 4px; }
+.deliv .d-item { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 14px; text-align: center; }
+.deliv .d-item .d-ico { font-size: 30px; }
+.deliv .d-item h5 { font-size: 12.5px; color: var(--pssn-blue); margin: 4px 0 2px; }
+.deliv .d-item p { font-size: 11.5px; color: #666; line-height: 1.4; }
+.quiz-container { max-width: 760px; margin: 0 auto; }
+.q-num { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--pssn-gold); margin-bottom: 6px; }
+.q-text { font-size: 15px; font-weight: 600; color: var(--pssn-blue); margin-bottom: 14px; line-height: 1.5; }
+.q-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+.q-option { background: white; border: 2px solid #e0e0e0; border-radius: 10px; padding: 12px 16px; cursor: pointer; transition: all .2s; font-size: 13.5px; color: #333; font-weight: 500; }
+.q-option:hover { border-color: var(--pssn-blue); background: #f0f4ff; }
+.q-option.correct { border-color: #4caf50; background: #e8f5e9; color: #2e7d32; font-weight: 700; }
+.q-option.wrong { border-color: #ef5350; background: #ffebee; color: #c62828; }
+.q-feedback { font-size: 13px; padding: 10px 14px; border-radius: 8px; margin-top: 8px; display: none; line-height: 1.6; }
+.q-feedback.show { display: block; }
+.q-feedback.ok { background: #e8f5e9; color: #2e7d32; border-left: 3px solid #4caf50; }
+.q-feedback.ko { background: #ffebee; color: #c62828; border-left: 3px solid #ef5350; }
+.quiz-score { text-align: center; background: var(--pssn-blue); color: white; border-radius: var(--radius); padding: 16px; margin-top: 16px; display: none; }
+.quiz-score h3 { font-size: 22px; font-weight: 900; color: var(--pssn-gold); }
+.quiz-score p { font-size: 14px; color: rgba(255,255,255,.8); margin-top: 4px; }
+.quiz-nav { display: flex; gap: 10px; margin-top: 12px; justify-content: center; }
+.quiz-btn { background: #666; color: white; border: none; border-radius: 8px; padding: 10px 24px; font-weight: 700; font-size: 13px; cursor: pointer; }
+.ref-list { list-style: none; padding: 0; }
+.ref-list li { background: white; border-radius: 8px; padding: 9px 14px; margin-bottom: 7px; box-shadow: 0 2px 8px rgba(0,0,0,.07); font-size: 12.5px; color: #444; line-height: 1.5; border-left: 3px solid var(--pssn-blue); }
+.ref-list li span { font-weight: 700; color: var(--pssn-blue); }
+.ref-list li a { color: #16a085; text-decoration: none; }
+.ref-list li .new { display: inline-block; font-size: 10px; font-weight: 800; background: var(--pssn-gold); color: var(--pssn-darkblue); border-radius: 4px; padding: 0 6px; margin-left: 4px; }
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 900px) {
+  .four-col, .law-grid { grid-template-columns: 1fr 1fr; }
+  .ph-row { grid-template-columns: repeat(4, 1fr); row-gap: 14px; }
+  .ph-row::before, .tl::before { display: none; }
+  .tl { grid-template-columns: repeat(4, 1fr); row-gap: 14px; }
+  .ph-detail { grid-template-columns: 1fr; }
+  .ph-detail > div { border-right: none; border-bottom: 1px solid #edf0f6; }
+  .model-hero, .pk-wrap, .two-col.wide-l { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .slide-header { padding: 18px 16px 14px; gap: 12px; }
+  .slide-header .h-ico { width: 42px; height: 42px; font-size: 22px; }
+  .slide-header h2 { font-size: 17px; }
+  .slide-body { padding: 16px 16px 100px; }
+  .two-col, .three-col, .q-options, .deliv { grid-template-columns: 1fr; }
+  .ph-row, .tl { grid-template-columns: repeat(2, 1fr); }
+  .pipe-wrap { overflow-x: auto; } .pipe-wrap svg { min-width: 760px; }
+  .cover-title { font-size: 27px; }
+  .cp-box { flex-direction: column; align-items: flex-start; }
+  .value-card { flex-wrap: wrap; } .value-card .v-r { text-align: left; }
+  .spectrum { flex-wrap: wrap; }
+  #navbar { padding: 8px 10px; gap: 8px; }
+  #slide-title-bar { display: none; }
+  .nav-btn { padding: 8px 14px; }
+  .data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; }
+  .data-table thead { display: none; }
+  .data-table tr { border-bottom: 3px solid #e6eaf2; padding: 6px 0; }
+  .data-table td { border: none; padding: 3px 12px; }
+  .data-table td[data-label]::before { content: attr(data-label); display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; color: #888; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim, .slide.active .anim, .slide.active .anim-pop, .slide.active .anim-left { animation: none !important; opacity: 1 !important; }
+  .float, .flow-line, .spin-g, .ph-anim, .slide.active .data-table tbody tr { animation: none !important; }
+  .draw, .slide.active .draw { animation: none !important; stroke-dashoffset: 0 !important; }
+  .donut-fg, .pk-bar .trk i { transition: none !important; }
+}
+
+/* ═══ KHUSUS PERTEMUAN 3 ═══ */
+.agenda { display: grid; grid-template-columns: 30fr 90fr 30fr; gap: 6px; margin-top: 14px; }
+.agenda div { border-radius: 8px; padding: 8px 12px; color: white; font-size: 12px; line-height: 1.4; }
+.agenda b { display: block; font-size: 13px; }
+.constraint { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.cst { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 12px; text-align: center; border-bottom: 4px solid var(--c-red); }
+.cst .ci { font-size: 28px; } .cst h5 { font-size: 13px; font-weight: 800; margin: 2px 0; } .cst p { font-size: 11.5px; color: #666; line-height: 1.4; }
+.domain-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.domain { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 8px; text-align: center; border-top: 4px solid; }
+.domain .di { font-size: 22px; } .domain h5 { font-size: 12px; font-weight: 800; margin: 2px 0; } .domain p { font-size: 10.5px; color: #666; line-height: 1.35; }
+.funnel { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.funnel div { color: white; border-radius: 8px; padding: 9px 14px; font-size: 12.5px; text-align: center; line-height: 1.4; }
+.ps-template { background: #0f1b3d; color: #cdd6f4; border-radius: var(--radius); padding: 14px 18px; font-size: 14px; line-height: 1.8; }
+.ps-template .slot { background: #313c6b; color: #ffd166; border-radius: 5px; padding: 1px 7px; font-weight: 700; }
+.idea { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 12px; border-left: 5px solid; }
+.idea h5 { font-size: 13px; font-weight: 800; color: #222; } .idea p { font-size: 11.5px; color: #555; line-height: 1.45; margin-top: 2px; }
+.smart-row { display: flex; gap: 6px; margin-bottom: 12px; }
+.smart-l { flex: 1; background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 8px; text-align: center; }
+.smart-l b { display: block; font-size: 24px; font-weight: 900; color: var(--pssn-blue); }
+.smart-l span { font-size: 11px; color: #555; line-height: 1.3; display: block; }
+details.fix { background: white; border-radius: 10px; box-shadow: var(--shadow); margin-bottom: 10px; overflow: hidden; }
+details.fix summary { cursor: pointer; padding: 12px 16px; font-size: 13.5px; color: #c62828; list-style: none; display: flex; gap: 10px; align-items: center; }
+details.fix summary::-webkit-details-marker { display: none; }
+details.fix summary::after { content: 'Perbaiki ▸'; margin-left: auto; font-size: 11px; font-weight: 800; color: white; background: var(--pssn-blue); border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
+details.fix[open] summary::after { content: 'Tutup ▾'; background: #888; }
+details.fix .fix-body { padding: 0 16px 12px; font-size: 13px; color: #2e7d32; line-height: 1.6; animation: fromLeft .35s ease both; }
+.fix-body .why { color: #666; font-size: 12px; margin-top: 4px; }
+.us-card { background: #fffdf5; border: 2px dashed var(--pssn-gold); border-radius: 10px; padding: 12px 16px; font-size: 13px; line-height: 1.7; color: #333; }
+.us-card b { color: var(--pssn-blue); }
+.moscow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.msc { border-radius: 10px; padding: 10px; color: white; }
+.msc h5 { font-size: 14px; font-weight: 900; } .msc p { font-size: 11.5px; line-height: 1.4; opacity: .95; margin-top: 2px; }
+.msc ul { padding-left: 14px; margin-top: 4px; } .msc li { font-size: 11.5px; line-height: 1.45; }
+.q-chip { background: white; border-radius: 8px; box-shadow: var(--shadow); padding: 8px 10px; border-left: 4px solid var(--pssn-blue); }
+.q-chip h5 { font-size: 12px; font-weight: 800; color: var(--pssn-blue); } .q-chip p { font-size: 11px; color: #555; line-height: 1.4; }
+.q-chip.new { border-color: var(--pssn-gold); }
+/* Gantt */
+.gantt { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 14px; }
+.g-row { display: grid; grid-template-columns: 150px repeat(14, 1fr); gap: 3px; align-items: center; margin-bottom: 4px; }
+.g-row .g-lbl { font-size: 11.5px; font-weight: 700; color: #333; line-height: 1.2; }
+.g-head span { font-size: 11px; font-weight: 800; color: var(--pssn-blue); text-align: center; }
+.g-wk { height: 26px; border-radius: 5px; border: none; cursor: pointer; font-size: 10px; font-weight: 800; color: white; font-family: inherit; transition: transform .15s, box-shadow .15s; }
+.g-wk:hover, .g-wk.on { transform: translateY(-2px); box-shadow: 0 0 0 3px var(--pssn-gold); }
+.g-empty { height: 26px; border-radius: 5px; background: #f3f5fa; }
+.g-detail { margin-top: 12px; background: #0f1b3d; color: #cdd6f4; border-radius: 10px; padding: 12px 16px; font-size: 13px; line-height: 1.6; min-height: 92px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.g-detail h5 { color: var(--pssn-lightgold); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 3px; }
+.g-detail b { color: #a6e3a1; }
+.ms { display: inline-block; font-size: 10.5px; font-weight: 800; background: var(--pssn-gold); color: var(--pssn-darkblue); border-radius: 8px; padding: 0 7px; margin-left: 4px; }
+/* Peran */
+.role { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; text-align: center; border-top: 4px solid; }
+.role .ri { font-size: 34px; } .role h4 { font-size: 14px; font-weight: 800; margin: 4px 0 2px; } .role .rs { font-size: 11px; color: #888; font-weight: 700; }
+.role ul { text-align: left; padding-left: 16px; margin-top: 6px; } .role li { font-size: 12px; color: #444; line-height: 1.5; }
+.raci td { text-align: center; } .raci td:first-child { text-align: left; }
+.rc { display: inline-block; width: 22px; height: 22px; line-height: 22px; border-radius: 50%; font-weight: 900; font-size: 11px; color: white; }
+.rc.R { background: #1565c0; } .rc.A { background: #c0392b; } .rc.C { background: #e67e22; } .rc.I { background: #90a4ae; }
+/* Matriks risiko */
+.rk-wrap { display: grid; grid-template-columns: 1fr 1.05fr; gap: 18px; }
+.rk-list { display: flex; flex-direction: column; gap: 6px; }
+.rk-btn { text-align: left; background: white; border: 2px solid #e3e7ef; border-radius: 8px; padding: 7px 10px; font-size: 12.5px; font-family: inherit; cursor: pointer; display: flex; gap: 8px; align-items: center; color: #333; transition: all .15s; }
+.rk-btn:hover { border-color: var(--pssn-blue); }
+.rk-btn.on { border-color: var(--pssn-gold); background: #fff8e1; font-weight: 700; }
+.rk-btn .rid { flex-shrink: 0; width: 26px; height: 26px; border-radius: 6px; color: white; font-weight: 900; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+.rk-grid { display: grid; grid-template-columns: 26px repeat(3, 1fr); grid-template-rows: repeat(3, 70px) 24px; gap: 4px; }
+.rk-cell { border-radius: 8px; display: flex; flex-wrap: wrap; gap: 3px; align-content: flex-start; padding: 5px; position: relative; }
+.rk-cell .tok { width: 26px; height: 22px; border-radius: 5px; background: rgba(255,255,255,.9); color: #222; font-size: 10.5px; font-weight: 900; display: flex; align-items: center; justify-content: center; transition: transform .2s, box-shadow .2s; }
+.rk-cell .tok.on { transform: scale(1.25); box-shadow: 0 0 0 3px var(--pssn-darkblue); background: var(--pssn-gold); }
+.rk-ax { font-size: 10.5px; font-weight: 800; color: #666; display: flex; align-items: center; justify-content: center; text-align: center; }
+.rk-ax.v { writing-mode: vertical-rl; transform: rotate(180deg); }
+.rk-detail { margin-top: 10px; background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 14px; font-size: 12.5px; color: #333; line-height: 1.6; min-height: 96px; border-left: 5px solid var(--pssn-gold); }
+.lvl { display: inline-block; font-size: 10.5px; font-weight: 800; border-radius: 8px; padding: 0 8px; color: white; }
+/* Wireframe */
+.wf-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+/* Pembuat proposal */
+.pb-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.pb-form { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 14px; max-height: 470px; overflow-y: auto; }
+.pb-form label { display: block; font-size: 11.5px; font-weight: 800; color: var(--pssn-blue); margin: 8px 0 3px; }
+.pb-form label small { font-weight: 500; color: #888; }
+.pb-form input[type=text], .pb-form textarea, .pb-form select { width: 100%; border: 1.5px solid #dfe5f0; border-radius: 7px; padding: 6px 9px; font-size: 12.5px; font-family: inherit; color: #222; background: #fbfcfe; }
+.pb-form textarea { resize: vertical; min-height: 48px; }
+.pb-form ::placeholder { color: #a9b3c4; font-style: italic; }
+.pb-form input:focus, .pb-form textarea:focus, .pb-form select:focus { outline: none; border-color: var(--pssn-gold); background: white; }
+.pb-checks { display: flex; flex-wrap: wrap; gap: 4px 12px; } .pb-checks label { font-weight: 600; color: #333; margin: 0; font-size: 12px; display: flex; gap: 4px; align-items: center; }
+.pb-side { display: flex; flex-direction: column; gap: 10px; }
+.pb-meter { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 14px; }
+.pb-meter .trk { height: 12px; background: #eef1f8; border-radius: 6px; overflow: hidden; margin-top: 6px; }
+.pb-meter .trk i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #e67e22, #27ae60); transition: width .4s; }
+.pb-meter p { font-size: 12px; color: #555; }
+.pb-out { background: #1e1e2e; color: #cdd6f4; border-radius: 10px; padding: 12px 14px; font-family: Consolas, monospace; font-size: 11.5px; line-height: 1.55; white-space: pre-wrap; overflow-y: auto; height: 300px; }
+.pb-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.pb-btn { border: none; border-radius: 8px; padding: 8px 14px; font-weight: 700; font-size: 12.5px; cursor: pointer; color: white; font-family: inherit; }
+.pb-btn:hover { filter: brightness(1.1); }
+.pb-msg { font-size: 12px; color: #2e7d32; font-weight: 700; min-height: 16px; }
+.pitch { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.pitch div { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 8px; text-align: center; border-top: 4px solid var(--pssn-gold); }
+.pitch b { display: block; font-size: 11px; color: #e67e22; font-weight: 900; }
+.pitch h5 { font-size: 12.5px; font-weight: 800; color: var(--pssn-blue); margin: 2px 0; } .pitch p { font-size: 11px; color: #666; line-height: 1.35; }
+@media (max-width: 900px) {
+  .domain-grid, .pitch { grid-template-columns: repeat(4, 1fr); }
+  .constraint, .moscow { grid-template-columns: 1fr 1fr; }
+  .rk-wrap, .pb-wrap { grid-template-columns: 1fr; }
+  .gantt { overflow-x: auto; } .g-row { min-width: 760px; }
+  .g-detail { grid-template-columns: 1fr; }
+  .pb-form { max-height: none; }
+}
+@media (max-width: 768px) {
+  .domain-grid, .pitch { grid-template-columns: 1fr 1fr; }
+  .agenda { grid-template-columns: 1fr; }
+  .smart-row { flex-wrap: wrap; } .smart-l { flex: 1 0 30%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  details.fix .fix-body { animation: none !important; }
+  .pb-meter .trk i, .rk-cell .tok { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div id="slideshow">
+
+<!-- ═══════════════════════════════ S0 – COVER ═══════════════════════════════ -->
+<div class="slide active" id="s0" data-title="Cover">
+  <div style="position:relative;z-index:1;width:100%;max-width:880px;margin:0 auto;">
+    <div class="cover-badge anim" style="--d:0">RKS213 · Pertemuan 3 · Bobot 5%</div>
+    <div class="cover-title anim" style="--d:1">Perencanaan<br><span>Proyek Akhir Semester</span></div>
+    <div class="cover-subtitle anim" style="--d:2">Software Project Planning · Workshop Proposal · Security by Design</div>
+    <div class="cover-art svg-wrap anim" style="--d:3">
+      <svg viewBox="0 0 640 180" role="img" aria-label="Ilustrasi papan rencana proyek: gantt chart, dokumen proposal, dan perisai keamanan">
+        <g class="float">
+          <rect x="40" y="20" width="250" height="140" rx="12" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.25)"/>
+          <g font-size="10" fill="rgba(255,255,255,.7)" font-weight="700"><text x="56" y="42">Mg 3</text><text x="56" y="70">Mg 5–7</text><text x="56" y="98">Mg 9–10</text><text x="56" y="126">Mg 11–13</text><text x="56" y="152">Mg 14–15</text></g>
+          <rect x="110" y="32" width="40" height="14" rx="4" fill="#ffd166"/>
+          <rect x="140" y="60" width="70" height="14" rx="4" fill="#42a5f5"/>
+          <rect x="190" y="88" width="50" height="14" rx="4" fill="#ab47bc"/>
+          <rect x="220" y="116" width="55" height="14" rx="4" fill="#26a69a"/>
+          <rect x="250" y="142" width="30" height="14" rx="4" fill="#ef5350"/>
+          <path d="M150 39 H160 V67 M210 67 H215 V95 M240 95 H245 V123 M275 123 H278 V149" stroke="rgba(255,255,255,.5)" stroke-width="1.5" fill="none" stroke-dasharray="3 3"/>
+        </g>
+        <g class="float" style="animation-delay:-1.5s">
+          <rect x="350" y="14" width="120" height="150" rx="10" fill="white"/>
+          <rect x="366" y="30" width="70" height="10" rx="5" fill="#0d2b6b"/>
+          <g fill="#dfe5f0"><rect x="366" y="50" width="88" height="6" rx="3"/><rect x="366" y="62" width="80" height="6" rx="3"/><rect x="366" y="74" width="88" height="6" rx="3"/></g>
+          <rect x="366" y="90" width="40" height="28" rx="4" fill="#e3f2fd"/><rect x="412" y="90" width="42" height="28" rx="4" fill="#fff3e0"/>
+          <g fill="#dfe5f0"><rect x="366" y="126" width="88" height="6" rx="3"/><rect x="366" y="138" width="60" height="6" rx="3"/></g>
+          <text x="410" y="178" fill="white" font-size="12" text-anchor="middle" font-weight="700">Proposal</text>
+        </g>
+        <g transform="translate(510 40)" class="float" style="animation-delay:-2.6s">
+          <path d="M44 4 L84 18 V48 C84 74 66 90 44 98 C22 90 4 74 4 48 V18 Z" fill="#e8a020" stroke="#081a45" stroke-width="3"/>
+          <path d="M26 50 l12 12 l22 -24" stroke="#081a45" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="44" y="122" fill="white" font-size="12" text-anchor="middle" font-weight="700">Secure by Design</text>
+        </g>
+      </svg>
+    </div>
+    <div class="cover-pills anim" style="--d:4">
+      <div class="cover-pill"><strong>Sub-CPMK</strong> 194.4</div>
+      <div class="cover-pill"><strong>Metode:</strong> Workshop Proposal Proyek</div>
+      <div class="cover-pill"><strong>Acuan:</strong> PMBOK 8 · ISO/IEC 25010:2023 · OWASP ASVS 5.0</div>
+    </div>
+    <div class="cover-inst anim" style="--d:5">Gunakan tombol ▶ atau tombol panah ← → untuk berpindah slide</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S1 – TUJUAN ═══════════════════════════════ -->
+<div class="slide" id="s1" data-title="Tujuan & Alur Workshop">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Pembuka</div><h2>Tujuan Pembelajaran &amp; Alur Workshop</h2><p>Sub-CPMK 194.4 · Indikator: ketepatan menyusun ide, tujuan, dan rancangan proyek</p></div></div>
+  <div class="slide-body">
+    <div class="cp-box anim" style="--d:0"><div class="cp-code">Sub-CPMK 194.4</div><p>Mahasiswa mampu merencanakan proyek akhir berbasis web/mobile: merumuskan ide, tujuan, ruang lingkup, jadwal, peran, risiko, dan rencana keamanannya dalam sebuah proposal.</p></div>
+    <div class="four-col">
+      <div class="goal-card anim" style="--d:1;border-color:var(--c-plan)">
+        <div class="g-ltr" style="background:var(--c-plan)">a</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><rect x="10" y="6" width="44" height="54" rx="6" fill="#1565c0"/><rect x="18" y="16" width="28" height="5" rx="2.5" fill="white"/><rect x="18" y="27" width="22" height="4" rx="2" fill="#90caf9"/><rect x="18" y="36" width="28" height="4" rx="2" fill="#90caf9"/><rect x="18" y="45" width="16" height="4" rx="2" fill="#90caf9"/></svg>
+        <h4>Menjelaskan</h4><p>Konsep, aktivitas, dan <strong>komponen dokumen</strong> perencanaan proyek perangkat lunak</p><span class="bloom">C2 · Memahami</span>
+      </div>
+      <div class="goal-card anim" style="--d:2;border-color:var(--pssn-gold)">
+        <div class="g-ltr" style="background:var(--pssn-gold)">b</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><circle cx="32" cy="26" r="16" fill="#ffd166"/><rect x="25" y="42" width="14" height="10" rx="3" fill="#e8a020"/><rect x="27" y="54" width="10" height="4" rx="2" fill="#b26a00"/><path d="M32 14 v10 l6 4" stroke="#081a45" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+        <h4>Merumuskan</h4><p><strong>Ide, masalah, dan tujuan SMART</strong> proyek aplikasi web/mobile</p><span class="bloom">C3–C4</span>
+      </div>
+      <div class="goal-card anim" style="--d:3;border-color:var(--c-sec)">
+        <div class="g-ltr" style="background:var(--c-sec)">c</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="6" fill="#ffebee"/><g><rect x="10" y="10" width="14" height="14" rx="3" fill="#ffcc80"/><rect x="25" y="10" width="14" height="14" rx="3" fill="#ef5350"/><rect x="40" y="10" width="14" height="14" rx="3" fill="#c62828"/><rect x="10" y="25" width="14" height="14" rx="3" fill="#a5d6a7"/><rect x="25" y="25" width="14" height="14" rx="3" fill="#ffcc80"/><rect x="40" y="25" width="14" height="14" rx="3" fill="#ef5350"/><rect x="10" y="40" width="14" height="14" rx="3" fill="#a5d6a7"/><rect x="25" y="40" width="14" height="14" rx="3" fill="#a5d6a7"/><rect x="40" y="40" width="14" height="14" rx="3" fill="#ffcc80"/></g></svg>
+        <h4>Menganalisis</h4><p><strong>Ruang lingkup, kebutuhan, risiko</strong>, dan ancaman keamanan proyek</p><span class="bloom">C4 · Menganalisis</span>
+      </div>
+      <div class="goal-card anim" style="--d:4;border-color:var(--c-agile)">
+        <div class="g-ltr" style="background:var(--c-agile)">d</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><circle cx="20" cy="20" r="9" fill="#27ae60"/><circle cx="44" cy="20" r="9" fill="#66bb6a"/><circle cx="32" cy="38" r="9" fill="#2e7d32"/><path d="M8 60 q12 -18 24 0 q12 -18 24 0" fill="#c8e6c9"/></svg>
+        <h4>Menyusun</h4><p><strong>Proposal</strong> lengkap dengan jadwal, peran tim, dan prototipe awal</p><span class="bloom">C6 · Mencipta</span>
+      </div>
+    </div>
+    <div class="agenda anim" style="--d:5">
+      <div style="background:var(--pssn-blue)"><b>⏱ 30′ · Materi inti</b>Konsep perencanaan, komponen proposal, risiko &amp; keamanan</div>
+      <div style="background:#e67e22"><b>🛠️ 90′ · Workshop kelompok (3 orang)</b>Ide → tujuan SMART → ruang lingkup &amp; MoSCoW → jadwal &amp; peran → risiko → rencana keamanan → sketsa UI, memakai <em>Pembuat Proposal</em> di slide 16</div>
+      <div style="background:var(--c-agile)"><b>🎤 30′ · Pitch</b>3 menit per kelompok + umpan balik</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S2 – MENGAPA ═══════════════════════════════ -->
+<div class="slide" id="s2" data-title="Mengapa Perlu Perencanaan?">
+  <div class="slide-header"><div class="h-ico">❓</div><div><div class="h-num">Pendahuluan</div><h2>Mengapa Proyek Perlu Direncanakan?</h2><p>Proyek tanpa rencana hampir pasti mengalami salah satu dari empat masalah ini</p></div></div>
+  <div class="slide-body">
+    <div class="constraint anim" style="--d:0">
+      <div class="cst"><div class="ci">💸</div><h5>Overbudget</h5><p>Biaya/sumber daya melebihi rencana</p></div>
+      <div class="cst"><div class="ci">⏰</div><h5>Overtime</h5><p>Terlambat dari tenggat; fitur dikejar di malam terakhir</p></div>
+      <div class="cst"><div class="ci">🐞</div><h5>Underquality</h5><p>Banyak bug, tidak sesuai kebutuhan pengguna</p></div>
+      <div class="cst"><div class="ci">🕳️</div><h5>Security gaps</h5><p>Celah keamanan karena desain tidak disiapkan</p></div>
+    </div>
+    <div class="two-col" style="margin-top:16px">
+      <div class="card anim" style="--d:1">
+        <h3>📐 Segitiga kendala proyek</h3>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 400 210" role="img" aria-label="Segitiga kendala: ruang lingkup, waktu, biaya, dengan kualitas dan keamanan di tengah">
+            <path d="M200 16 L370 190 L30 190 Z" fill="#e3f2fd" stroke="#1565c0" stroke-width="3" class="draw"/>
+            <g font-size="13" font-weight="800" text-anchor="middle">
+              <text x="200" y="12" fill="#1565c0">Ruang lingkup (scope)</text>
+              <text x="58" y="206" fill="#00695c">Waktu</text>
+              <text x="342" y="206" fill="#e67e22">Biaya / SDM</text>
+            </g>
+            <circle cx="200" cy="128" r="44" fill="white" stroke="#c0392b" stroke-width="3"/>
+            <text x="200" y="124" font-size="12.5" text-anchor="middle" font-weight="800" fill="#c0392b">Kualitas</text>
+            <text x="200" y="140" font-size="12.5" text-anchor="middle" font-weight="800" fill="#c0392b">&amp; Keamanan</text>
+          </svg>
+        </div>
+        <p style="font-size:12.5px">Waktu kalian <strong>tetap</strong> (± 12 minggu) dan SDM-nya <strong>tetap</strong> (3 orang). Satu-satunya sisi yang bisa diatur adalah <strong>ruang lingkup</strong>. Jika lingkup membengkak, yang dikorbankan adalah kualitas dan keamanan.</p>
+      </div>
+      <div>
+        <div class="card anim" style="--d:2">
+          <h3>🔗 Perencanaan menjadi dasar untuk…</h3>
+          <ul>
+            <li>Memilih <strong>model SDLC</strong> (tugas Pertemuan 2)</li>
+            <li>Menyusun <strong>milestone dan timeline</strong> yang realistis</li>
+            <li>Membagi <strong>peran dan tanggung jawab</strong> tim</li>
+            <li>Mengidentifikasi <strong>security requirement</strong> dan risiko sejak awal</li>
+            <li>Menjadi <strong>alat kendali</strong>: progres dibandingkan dengan rencana setiap minggu</li>
+          </ul>
+        </div>
+        <div class="tip-box anim" style="--d:3"><div class="tip-label">💡 Untuk proyek mahasiswa</div><p>Kegagalan yang paling sering terjadi bukan karena teknis, tetapi karena <strong>ruang lingkup terlalu ambisius</strong> dan <strong>pembagian kerja yang tidak jelas</strong>. Hari ini kita mencegah keduanya.</p></div>
+      </div>
+    </div>
+    <p class="src">Diadaptasi dari Pressman &amp; Maxim (2020) dan Sommerville (2021) Bab 22–23.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S3 – KONSEP ═══════════════════════════════ -->
+<div class="slide" id="s3" data-title="1. Konsep Perencanaan Proyek">
+  <div class="slide-header"><div class="h-ico">📘</div><div><div class="h-num">Bagian 1</div><h2>Konsep Perencanaan Proyek Perangkat Lunak</h2><p>Menentukan ruang lingkup, sumber daya, waktu, dan risiko agar proyek terkendali</p></div></div>
+  <div class="slide-body">
+    <div class="quote-box anim" style="--d:0">
+      <p><strong>Software project planning</strong> adalah proses sistematis untuk menentukan ruang lingkup, sumber daya, waktu, dan risiko proyek perangkat lunak. Hasilnya menjadi <strong>dasar pengendalian proyek</strong> sejak awal, sehingga pengembangan berjalan efisien, terukur, dan aman.</p>
+      <div class="q-src">Disarikan dari Sommerville (2021) Bab 23 <em>Project Planning</em>; isi rencana proyek mengacu ISO/IEC/IEEE 16326:2019 <em>Project management</em>.</div>
+    </div>
+    <div class="section-label anim" style="--d:1;margin-top:16px">7 Domain Kinerja · PMBOK® Guide Edisi 8 (PMI, Nov 2025)</div>
+    <div class="domain-grid anim" style="--d:2">
+      <div class="domain" style="border-color:#455a64"><div class="di">🏛️</div><h5>Governance</h5><p>Siapa memutuskan apa: dosen, ketua tim</p></div>
+      <div class="domain" style="border-color:#1565c0"><div class="di">📦</div><h5>Scope</h5><p>Fitur in/out of scope, MoSCoW</p></div>
+      <div class="domain" style="border-color:#00695c"><div class="di">🗓️</div><h5>Schedule</h5><p>Milestone Mg 3–15</p></div>
+      <div class="domain" style="border-color:#e67e22"><div class="di">💰</div><h5>Finance</h5><p>Hosting, domain, lisensi (usahakan gratis)</p></div>
+      <div class="domain" style="border-color:#8e24aa"><div class="di">🤝</div><h5>Stakeholders</h5><p>Pengguna, dosen, unit kampus</p></div>
+      <div class="domain" style="border-color:#27ae60"><div class="di">👥</div><h5>Resources</h5><p>3 anggota, laptop, server</p></div>
+      <div class="domain" style="border-color:#c0392b"><div class="di">⚠️</div><h5>Risk</h5><p>Risiko proyek &amp; keamanan</p></div>
+    </div>
+    <div class="two-col" style="margin-top:14px">
+      <div class="card anim" style="--d:3"><h3>🧩 Aktivitas perencanaan (Sommerville)</h3><ul><li><strong>Penetapan lingkup &amp; kebutuhan</strong></li><li><strong>Penjadwalan</strong>: aktivitas, durasi, ketergantungan, milestone</li><li><strong>Manajemen risiko</strong>: identifikasi, analisis, rencana mitigasi, pemantauan</li><li><strong>Manajemen orang</strong>: peran, komunikasi, kerja tim</li></ul></div>
+      <div class="info-box anim" style="--d:4;margin-top:0"><p><strong>Rencana adalah dokumen hidup.</strong> Dalam pendekatan Agile, rencana diperbarui setiap sprint. Yang tidak boleh hilang adalah <em>tujuan, lingkup inti, dan rencana keamanan</em>. Perubahan dicatat, bukan dilakukan diam-diam.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S4 – IDE & MASALAH ═══════════════════════════════ -->
+<div class="slide" id="s4" data-title="2. Dari Ide ke Rumusan Masalah">
+  <div class="slide-header"><div class="h-ico">💡</div><div><div class="h-num">Bagian 2 · Workshop Langkah 1</div><h2>Dari Ide ke Rumusan Masalah</h2><p>Proyek yang baik berawal dari masalah nyata, bukan dari teknologi yang ingin dicoba</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <div>
+        <div class="ps-template anim" style="--d:0">
+          <div style="font-size:11px;letter-spacing:1px;color:#ffd166;font-weight:800;margin-bottom:4px">TEMPLATE PROBLEM STATEMENT</div>
+          <span class="slot">[Pengguna]</span> mengalami <span class="slot">[masalah]</span> ketika <span class="slot">[konteks]</span>, sehingga <span class="slot">[dampak terukur]</span>. Kami mengusulkan <span class="slot">[solusi aplikasi]</span> yang <span class="slot">[nilai utama]</span>.
+        </div>
+        <div class="us-card anim" style="--d:1;margin-top:10px">
+          <b>Contoh:</b> <em>Taruna</em> mengalami <em>kesulitan melaporkan insiden siber (phishing, akun diretas)</em> ketika <em>di luar jam kerja unit TI</em>, sehingga <em>laporan tercecer di WhatsApp dan respons tertunda berhari-hari</em>. Kami mengusulkan <em>LaporSiber Kampus</em>, yaitu web + aplikasi Android untuk pelaporan terstruktur dengan <em>status tiket dan identitas pelapor yang terlindungi</em>.
+        </div>
+        <div class="section-label anim" style="--d:2;margin-top:14px">✅ Kriteria ide proyek yang layak</div>
+        <div class="card anim" style="--d:3">
+          <ul>
+            <li><strong>Masalah nyata</strong> dengan pengguna yang bisa diwawancarai (taruna, dosen, unit kampus)</li>
+            <li><strong>Selaras dengan teknologi mata kuliah</strong>: web (PHP → Laravel + MySQL), <strong>REST API</strong>, dan aplikasi <strong>Android Kotlin</strong> (SQLite)</li>
+            <li><strong>Ada komponen keamanan</strong> yang jelas: autentikasi, peran, data sensitif</li>
+            <li><strong>Feasible</strong> dikerjakan 3 orang dalam ± 12 minggu, dengan inti yang kecil tetapi tuntas</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="section-label anim" style="--d:1">🌱 Bank ide (boleh diadaptasi)</div>
+        <div class="anim" style="--d:2;display:grid;gap:7px">
+          <div class="idea" style="border-color:#1565c0"><h5>📣 LaporSiber Kampus</h5><p>Pelaporan insiden siber + status tiket, pelapor anonim opsional</p></div>
+          <div class="idea" style="border-color:#00695c"><h5>🧪 Peminjaman Alat Lab</h5><p>Booking perangkat lab jaringan, QR check-in/out, riwayat peminjam</p></div>
+          <div class="idea" style="border-color:#e67e22"><h5>🎣 Phishing Awareness</h5><p>Kuis simulasi email phishing; skor per angkatan di dashboard web</p></div>
+          <div class="idea" style="border-color:#6a1b9a"><h5>🗳️ E-Voting Organisasi Taruna</h5><p>Satu pemilih satu suara, audit trail, hasil dapat diverifikasi</p></div>
+          <div class="idea" style="border-color:#c0392b"><h5>🪪 Presensi QR Anti-Titip</h5><p>QR dinamis berumur pendek + validasi lokasi; anti-replay</p></div>
+          <div class="idea" style="border-color:#3949ab"><h5>🔐 Inventaris Aset TI Unit</h5><p>Daftar aset, pemilik, status patch; peringatan aset belum diperbarui</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S5 – SMART ═══════════════════════════════ -->
+<div class="slide" id="s5" data-title="2b. Tujuan SMART">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Bagian 2 · Workshop Langkah 2</div><h2>Merumuskan Tujuan Proyek yang SMART</h2><p>Klik "Perbaiki" untuk melihat versi yang lebih baik dari setiap tujuan</p></div></div>
+  <div class="slide-body">
+    <div class="smart-row anim" style="--d:0">
+      <div class="smart-l"><b>S</b><span>Specific: apa persisnya, untuk siapa</span></div>
+      <div class="smart-l"><b>M</b><span>Measurable: ada angka/kriteria keberhasilan</span></div>
+      <div class="smart-l"><b>A</b><span>Achievable: realistis untuk 3 orang</span></div>
+      <div class="smart-l"><b>R</b><span>Relevant: menjawab masalah</span></div>
+      <div class="smart-l"><b>T</b><span>Time-bound: ada tenggat</span></div>
+    </div>
+    <div class="anim" style="--d:1">
+      <details class="fix"><summary>✗ "Membuat aplikasi pelaporan insiden yang aman dan canggih."</summary><div class="fix-body">✓ "Pada Minggu 14, LaporSiber memungkinkan taruna mengirim laporan insiden melalui web dan Android dalam ≤ 3 langkah, dan admin CSIRT dapat mengubah status tiket. Seluruh endpoint lolos uji OWASP ZAP tanpa temuan <em>High</em>."<div class="why">S: siapa &amp; fitur apa · M: ≤ 3 langkah, tanpa temuan High · A: fitur inti saja · R: menjawab laporan yang tercecer · T: Minggu 14</div></div></details>
+      <details class="fix"><summary>✗ "Meningkatkan keamanan data pengguna."</summary><div class="fix-body">✓ "Seluruh kata sandi disimpan dengan hash bcrypt/Argon2id, seluruh lalu lintas memakai HTTPS, dan identitas pelapor anonim tidak tersimpan di basis data. Diverifikasi melalui code review dan pengujian pada Minggu 14."<div class="why">Mengubah keinginan abstrak menjadi kontrol yang bisa diperiksa satu per satu.</div></div></details>
+      <details class="fix"><summary>✗ "Aplikasi bisa dipakai semua orang di Indonesia."</summary><div class="fix-body">✓ "Aplikasi diuji coba (UAT) oleh minimal 10 taruna dan 1 staf unit TI pada Minggu 14, dengan tingkat keberhasilan menyelesaikan tugas ≥ 80%."<div class="why">Lingkup realistis (A) dan terukur (M). "Semua orang" bukan target proyek semester.</div></div></details>
+    </div>
+    <div class="tip-box anim" style="--d:2"><div class="tip-label">📝 Latihan workshop (10 menit)</div><p>Tulis <strong>1 tujuan umum dan 2–3 tujuan khusus</strong> yang SMART untuk proyek kelompok kalian. Minimal satu tujuan harus berupa <strong>tujuan keamanan</strong>.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S6 – KOMPONEN PROPOSAL ═══════════════════════════════ -->
+<div class="slide" id="s6" data-title="3. Komponen Proposal Proyek">
+  <div class="slide-header"><div class="h-ico">📑</div><div><div class="h-num">Bagian 3</div><h2>Komponen Dokumen Proposal / Rencana Proyek</h2><p>Kerangka proposal proyek akhir RKS213 beserta contoh isian</p></div></div>
+  <div class="slide-body">
+    <table class="data-table anim" style="--d:0">
+      <thead><tr><th style="width:4%">#</th><th style="width:22%">Komponen</th><th style="width:34%">Isi yang diharapkan</th><th>Contoh (LaporSiber Kampus)</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td class="code">Judul &amp; tim</td><td data-label="Isi">Nama aplikasi, tujuan singkat, anggota + peran</td><td data-label="Contoh">LaporSiber Kampus: Sistem Pelaporan Insiden Siber Taruna</td></tr>
+        <tr><td>2</td><td class="code">Latar belakang &amp; masalah</td><td data-label="Isi">Problem statement + bukti (wawancara, data)</td><td data-label="Contoh">Laporan insiden tercecer di WhatsApp; respons tertunda</td></tr>
+        <tr><td>3</td><td class="code">Tujuan</td><td data-label="Isi">Tujuan umum + khusus yang SMART</td><td data-label="Contoh">Pelaporan ≤ 3 langkah; nol temuan High pada Mg 14</td></tr>
+        <tr><td>4</td><td class="code">Ruang lingkup</td><td data-label="Isi">Fitur in-scope (MoSCoW) &amp; <strong>out-of-scope</strong></td><td data-label="Contoh">In: login, laporan, dashboard. Out: integrasi SIAKAD</td></tr>
+        <tr><td>5</td><td class="code">Analisis kebutuhan</td><td data-label="Isi">Fungsional (user story) &amp; non-fungsional (ISO 25010)</td><td data-label="Contoh">Respons &lt; 3 detik; data lampiran terenkripsi</td></tr>
+        <tr><td>6</td><td class="code">Arsitektur &amp; teknologi</td><td data-label="Isi">Sketsa web + API + mobile, stack, model SDLC</td><td data-label="Contoh">Laravel + MySQL, REST API, Android Kotlin; Scrum 2 minggu</td></tr>
+        <tr><td>7</td><td class="code">Rencana keamanan</td><td data-label="Isi">Data sensitif, ancaman utama, target ASVS, rencana uji</td><td data-label="Contoh">ASVS L1 + kontrol L2 untuk autentikasi; uji ZAP</td></tr>
+        <tr><td>8</td><td class="code">Jadwal, peran, risiko</td><td data-label="Isi">Timeline Mg 3–15, pembagian tugas, risk register</td><td data-label="Contoh">Gantt per sprint; RACI; 5 risiko + mitigasi</td></tr>
+      </tbody>
+    </table>
+    <p class="src">Komponen 1–5 dan 8 dari materi pptx Pertemuan 3. Komponen 6–7 ditambahkan agar proposal langsung memuat hasil Pertemuan 2 (SDLC &amp; Secure SDLC). Struktur selaras dengan unsur <em>project management plan</em> pada ISO/IEC/IEEE 16326:2019.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S7 – LINGKUP & MOSCOW ═══════════════════════════════ -->
+<div class="slide" id="s7" data-title="3b. Ruang Lingkup & MoSCoW">
+  <div class="slide-header"><div class="h-ico">📦</div><div><div class="h-num">Bagian 3 · Workshop Langkah 3</div><h2>Ruang Lingkup, User Story, dan Prioritas MoSCoW</h2><p>Menulis kebutuhan yang bisa dikerjakan dan diuji, lalu memilih mana yang harus ada</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="us-card anim" style="--d:0">
+          <div style="font-size:11px;font-weight:800;color:#e67e22;letter-spacing:1px">USER STORY</div>
+          Sebagai <b>taruna pelapor</b>, saya ingin <b>mengirim laporan insiden beserta bukti tangkapan layar</b>, agar <b>unit CSIRT dapat segera menindaklanjuti</b>.
+          <div style="margin-top:8px;font-size:11px;font-weight:800;color:#e67e22;letter-spacing:1px">ACCEPTANCE CRITERIA</div>
+          <div style="font-family:Consolas,monospace;font-size:12px">Given pelapor sudah login<br>When ia mengunggah file PNG ≤ 2 MB dan menekan Kirim<br>Then laporan tersimpan dengan status "Baru" dan nomor tiket tampil<br><span style="color:#c0392b">And file selain PNG/JPG/PDF ditolak dengan pesan yang jelas</span></div>
+        </div>
+        <div class="two-col" style="gap:10px;margin-top:12px">
+          <div class="card anim" style="--d:1;border-top:4px solid var(--c-green)"><h3 style="font-size:13.5px">✅ In-scope</h3><p style="font-size:12.5px">Login &amp; peran · kirim laporan · lampiran · status tiket · dashboard admin · API untuk Android</p></div>
+          <div class="card anim" style="--d:2;border-top:4px solid var(--c-red)"><h3 style="font-size:13.5px">🚫 Out-of-scope</h3><p style="font-size:12.5px">Integrasi SIAKAD/SSO · notifikasi WhatsApp · iOS · analitik AI</p></div>
+        </div>
+        <p class="src">Menulis <strong>out-of-scope</strong> secara eksplisit adalah cara paling murah untuk mencegah <em>scope creep</em>.</p>
+      </div>
+      <div>
+        <div class="section-label anim" style="--d:1">Prioritas MoSCoW (DSDM)</div>
+        <div class="moscow anim" style="--d:2;grid-template-columns:1fr 1fr">
+          <div class="msc" style="background:#c0392b"><h5>MUST have</h5><p>Tanpa ini produk gagal</p><ul><li>Login + peran</li><li>Kirim &amp; lihat laporan</li><li>Admin ubah status</li></ul></div>
+          <div class="msc" style="background:#e67e22"><h5>SHOULD have</h5><p>Penting, tetapi ada jalan lain</p><ul><li>Unggah lampiran</li><li>Notifikasi email</li></ul></div>
+          <div class="msc" style="background:#1565c0"><h5>COULD have</h5><p>Bagus jika waktu tersisa</p><ul><li>Grafik statistik insiden</li><li>Mode gelap</li></ul></div>
+          <div class="msc" style="background:#607d8b"><h5>WON'T have (kali ini)</h5><p>Disepakati tidak dikerjakan</p><ul><li>Integrasi SSO kampus</li><li>Chat real-time</li></ul></div>
+        </div>
+        <div class="tip-box anim" style="--d:3"><div class="tip-label">Aturan praktis</div><p>Fitur <strong>Must</strong> sebaiknya hanya mengambil sekitar <strong>60%</strong> kapasitas tim. Sisanya menjadi cadangan untuk hal tak terduga dan fitur Should/Could.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S8 – NFR ISO 25010 ═══════════════════════════════ -->
+<div class="slide" id="s8" data-title="3c. Kebutuhan Non-Fungsional">
+  <div class="slide-header"><div class="h-ico">📏</div><div><div class="h-num">Bagian 3</div><h2>Kebutuhan Non-Fungsional: Model Kualitas ISO/IEC 25010:2023</h2><p>"Seberapa baik" sistem bekerja: gunakan kosakata standar dan buat terukur</p></div></div>
+  <div class="slide-body">
+    <div class="three-col anim" style="--d:0;gap:10px">
+      <div class="q-chip"><h5>⚙️ Functional suitability</h5><p>Fitur lengkap, benar, dan tepat guna</p></div>
+      <div class="q-chip"><h5>⚡ Performance efficiency</h5><p>Halaman daftar laporan &lt; 3 detik pada 50 pengguna bersamaan</p></div>
+      <div class="q-chip"><h5>🔌 Compatibility</h5><p>API JSON yang sama dipakai oleh web dan Android</p></div>
+      <div class="q-chip new"><h5>👆 Interaction capability <span class="ms">BARU</span></h5><p>Pengganti <em>usability</em>: pelaporan ≤ 3 langkah, aksesibel</p></div>
+      <div class="q-chip"><h5>🛟 Reliability</h5><p>Data tidak hilang saat koneksi Android terputus (antrian lokal SQLite)</p></div>
+      <div class="q-chip" style="border-color:#c0392b"><h5 style="color:#c0392b">🛡️ Security</h5><p>Kerahasiaan, integritas, non-repudiasi, akuntabilitas, autentisitas, dan <em>resistance</em> (baru)</p></div>
+      <div class="q-chip"><h5>🔧 Maintainability</h5><p>Struktur MVC Laravel, kode di Git, README instalasi</p></div>
+      <div class="q-chip new"><h5>🔀 Flexibility <span class="ms">BARU</span></h5><p>Pengganti <em>portability</em>, termasuk <em>scalability</em></p></div>
+      <div class="q-chip new"><h5>🦺 Safety <span class="ms">BARU</span></h5><p>Tidak membahayakan pengguna/lingkungan, misalnya salah status pada sistem kritis</p></div>
+    </div>
+    <div class="two-col" style="margin-top:14px">
+      <div class="warn-box anim" style="--d:1;margin-top:0"><div class="warn-label">Hindari</div><p>"Aplikasi harus cepat, aman, dan mudah digunakan." Pernyataan ini tidak dapat diuji.</p></div>
+      <div class="tip-box anim" style="--d:2;margin-top:0"><div class="tip-label">Lebih baik</div><p>"95% permintaan API daftar laporan selesai &lt; 1 detik pada server lab; akun terkunci 15 menit setelah 5 kali gagal login."</p></div>
+    </div>
+    <p class="src">ISO/IEC 25010:2023 (edisi ke-2) memuat 9 karakteristik kualitas produk. Dibanding edisi 2011: <em>usability</em> → <em>interaction capability</em>, <em>portability</em> → <em>flexibility</em>, dan <em>safety</em> ditambahkan.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S9 – PENDEKATAN ═══════════════════════════════ -->
+<div class="slide" id="s9" data-title="4. Pendekatan Perencanaan">
+  <div class="slide-header"><div class="h-ico">🧭</div><div><div class="h-num">Bagian 4</div><h2>Pendekatan Perencanaan Proyek</h2><p>Plan-driven, Agile, dan Prototyping, serta pilihan yang disarankan untuk proyek ini</p></div></div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="pat-card anim" style="--d:0;border-color:var(--c-plan)"><h4 style="color:var(--c-plan)">📋 Plan-Driven (Waterfall)</h4><p>Seluruh perencanaan di awal; dokumentasi kuat, tetapi kurang fleksibel terhadap perubahan.</p><div class="ex">Cocok: kebutuhan kecil dan sudah jelas</div></div>
+      <div class="pat-card anim" style="--d:1;border-color:var(--c-agile)"><h4 style="color:var(--c-agile)">🔄 Agile Planning</h4><p>Rencana per <strong>sprint</strong>, menyesuaikan umpan balik pengguna; mengutamakan kolaborasi tim.</p><div class="ex">Cocok: proyek mahasiswa dengan ide yang masih berkembang</div></div>
+      <div class="pat-card anim" style="--d:2;border-color:#00897b"><h4 style="color:#00897b">🎨 Prototyping-Oriented</h4><p>Purwarupa awal untuk memvalidasi UI/UX sebelum implementasi penuh. Risikonya <em>scope creep</em> bila perubahan tidak dikendalikan.</p><div class="ex">Contoh: prototipe Figma/Penpot + HTML statis</div></div>
+    </div>
+    <div class="card anim" style="--d:3;margin-top:16px;border-left:5px solid var(--pssn-gold)">
+      <h3>⭐ Disarankan untuk RKS213: hibrida <span class="tag gold">Prototipe → Scrum ringan 2 mingguan</span></h3>
+      <ul>
+        <li><strong>Mg 3–4:</strong> proposal + prototipe UI (low-fi) untuk validasi ke calon pengguna</li>
+        <li><strong>Mg 5–14:</strong> sprint 2 minggu yang <strong>mengikuti topik kuliah</strong>, sehingga materi tiap minggu langsung diterapkan ke proyek</li>
+        <li>Setiap sprint: <em>planning</em> singkat → kerjakan → demo ke dosen/asisten → retrospektif 10 menit</li>
+        <li><strong>Definition of Done</strong> wajib memuat butir keamanan (validasi input, tanpa secret di repo, lolos uji dasar)</li>
+      </ul>
+    </div>
+    <p class="src">Highsmith (2010); Pressman &amp; Maxim (2020); Scrum Guide (2020). Bandingkan dengan tugas pemilihan model SDLC Pertemuan 2.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S10 – GANTT ═══════════════════════════════ -->
+<div class="slide" id="s10" data-title="4b. Jadwal Proyek Selaras RPS">
+  <div class="slide-header"><div class="h-ico">🗓️</div><div><div class="h-num">Bagian 4 · Interaktif</div><h2>Jadwal Proyek yang Selaras dengan Jadwal Kuliah</h2><p>Klik kotak minggu untuk melihat topik kuliah dan target proyek pada minggu tersebut</p></div></div>
+  <div class="slide-body">
+    <div class="gantt anim" style="--d:0" id="gantt"></div>
+    <div class="g-detail anim" style="--d:1" id="gDetail" aria-live="polite"></div>
+    <div class="tip-box anim" style="--d:2"><div class="tip-label">⚠️ Catatan urutan RPS</div><p>Desain basis data (normalisasi, ERD) baru dibahas di <strong>Minggu 10</strong>, sedangkan Laravel di Minggu 9. Agar tidak membongkar ulang, buat <strong>draf ERD sejak Minggu 4–5</strong> dan sempurnakan di Minggu 10. Sisakan <strong>buffer</strong>: Minggu 8 (UTS) hampir pasti tidak produktif untuk proyek.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S11 – PERAN ═══════════════════════════════ -->
+<div class="slide" id="s11" data-title="4c. Pembagian Peran Tim">
+  <div class="slide-header"><div class="h-ico">👥</div><div><div class="h-num">Bagian 4 · Workshop Langkah 4</div><h2>Pembagian Peran Tim (3 Orang)</h2><p>Setiap anggota tetap menulis kode; peran menentukan siapa yang bertanggung jawab akhir</p></div></div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="role anim" style="--d:0;border-color:#1565c0"><div class="ri">🧑‍💼</div><h4>Ketua &amp; Backend Lead</h4><div class="rs">Laravel · API · DB</div><ul><li>Koordinasi sprint, notulen singkat</li><li>Backend, REST API, skema DB</li><li>Pemilik repositori &amp; review PR</li></ul></div>
+      <div class="role anim" style="--d:1;border-color:#27ae60"><div class="ri">📱</div><h4>Frontend &amp; Mobile Lead</h4><div class="rs">HTML/CSS/JS · Kotlin</div><ul><li>Prototipe UI &amp; halaman web</li><li>Aplikasi Android + konsumsi API</li><li>Uji kegunaan dengan pengguna</li></ul></div>
+      <div class="role anim" style="--d:2;border-color:#c0392b"><div class="ri">🕵️</div><h4>Security &amp; QA Lead</h4><div class="rs">Threat model · Testing · Docs</div><ul><li>Security requirement &amp; threat model</li><li>Rencana uji, ZAP, uji akses</li><li>Dokumentasi, laporan, video</li></ul></div>
+    </div>
+    <table class="data-table raci anim" style="--d:3;margin-top:14px">
+      <thead><tr><th style="width:34%">Aktivitas</th><th>Ketua/Backend</th><th>Frontend/Mobile</th><th>Security/QA</th></tr></thead>
+      <tbody>
+        <tr><td class="code">Proposal &amp; jadwal</td><td data-label="Ketua"><span class="rc A">A</span> <span class="rc R">R</span></td><td data-label="Frontend"><span class="rc C">C</span></td><td data-label="Security"><span class="rc C">C</span></td></tr>
+        <tr><td class="code">REST API &amp; database</td><td data-label="Ketua"><span class="rc A">A</span> <span class="rc R">R</span></td><td data-label="Frontend"><span class="rc C">C</span></td><td data-label="Security"><span class="rc C">C</span></td></tr>
+        <tr><td class="code">UI web &amp; aplikasi Android</td><td data-label="Ketua"><span class="rc I">I</span></td><td data-label="Frontend"><span class="rc A">A</span> <span class="rc R">R</span></td><td data-label="Security"><span class="rc C">C</span></td></tr>
+        <tr><td class="code">Threat model &amp; uji keamanan</td><td data-label="Ketua"><span class="rc C">C</span></td><td data-label="Frontend"><span class="rc C">C</span></td><td data-label="Security"><span class="rc A">A</span> <span class="rc R">R</span></td></tr>
+        <tr><td class="code">Laporan akhir &amp; video</td><td data-label="Ketua"><span class="rc R">R</span></td><td data-label="Frontend"><span class="rc R">R</span></td><td data-label="Security"><span class="rc A">A</span> <span class="rc R">R</span></td></tr>
+      </tbody>
+    </table>
+    <p class="src"><span class="rc R">R</span> Responsible (mengerjakan) · <span class="rc A">A</span> Accountable (penanggung jawab akhir, hanya satu) · <span class="rc C">C</span> Consulted · <span class="rc I">I</span> Informed. Kontribusi individu dinilai dari riwayat <em>commit</em> Git dan log tugas.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S12 – RISIKO ═══════════════════════════════ -->
+<div class="slide" id="s12" data-title="5. Matriks Risiko (Interaktif)">
+  <div class="slide-header"><div class="h-ico">⚠️</div><div><div class="h-num">Bagian 5 · Interaktif</div><h2>Identifikasi Risiko &amp; Mitigasi: Matriks Risiko</h2><p>Klik sebuah risiko untuk melihat posisinya (kemungkinan × dampak) dan strategi penanganannya</p></div></div>
+  <div class="slide-body">
+    <div class="rk-wrap">
+      <div class="rk-list anim" style="--d:0" id="rkList"></div>
+      <div class="anim" style="--d:1">
+        <div class="rk-grid" id="rkGrid"></div>
+        <div class="rk-detail" id="rkDetail" aria-live="polite"></div>
+      </div>
+    </div>
+    <p class="src">Proses manajemen risiko mengacu ISO 31000:2018 (identifikasi → analisis → evaluasi → perlakuan → pemantauan). Strategi perlakuan: <strong>hindari</strong>, <strong>kurangi</strong>, <strong>alihkan</strong>, <strong>terima</strong>. Level = kemungkinan × dampak (skala 1–3).</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S13 – SECURITY BY DESIGN ═══════════════════════════════ -->
+<div class="slide" id="s13" data-title="6. Security by Design di Proposal">
+  <div class="slide-header"><div class="h-ico">🛡️</div><div><div class="h-num">Bagian 6 · Workshop Langkah 5</div><h2>Security by Design: Rencana Keamanan di Proposal</h2><p>Integrasi keamanan sejak perencanaan: requirement, threat modeling, arsitektur aman, dan rencana uji</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="section-label anim" style="--d:0">4 Pertanyaan Threat Modeling (Shostack / Threat Modeling Manifesto)</div>
+        <div class="anim" style="--d:1;display:grid;gap:7px">
+          <div class="req-card" style="border-color:#1565c0"><h5>1. Apa yang sedang kita bangun?</h5><p>Sketsa arsitektur + alur data: Android/Web → API Laravel → MySQL</p></div>
+          <div class="req-card" style="border-color:#c0392b"><h5>2. Apa yang bisa salah?</h5><p>STRIDE dan OWASP Top 10:2025, mis. IDOR pada tiket, SQL injection, unggah web shell</p></div>
+          <div class="req-card" style="border-color:#27ae60"><h5>3. Apa yang akan kita lakukan?</h5><p>Kontrol: cek kepemilikan objek, prepared statement/Eloquent, validasi file</p></div>
+          <div class="req-card" style="border-color:#e67e22"><h5>4. Apakah sudah cukup baik?</h5><p>Rencana uji: ZAP, uji akses manual, code review pada setiap PR</p></div>
+        </div>
+      </div>
+      <div>
+        <div class="card anim" style="--d:2">
+          <h3>🎚️ Tentukan target OWASP ASVS 5.0</h3>
+          <p style="font-size:12.5px">ASVS memiliki 3 level kumulatif: <strong>L1</strong> baseline, <strong>L2</strong> untuk aplikasi yang menangani data sensitif, dan <strong>L3</strong> untuk aplikasi berjaminan tinggi.</p>
+          <p style="font-size:12.5px;margin-top:6px"><strong>Rekomendasi proyek:</strong> L1 penuh, ditambah kontrol L2 terpilih untuk autentikasi, manajemen sesi, dan kontrol akses.</p>
+        </div>
+        <div class="law anim" style="--d:3;margin-top:12px">
+          <h4>📍 Regulasi yang relevan</h4>
+          <p><strong>UU No. 27/2022 tentang Pelindungan Data Pribadi</strong>: kumpulkan data seminimal mungkin dan gunakan <em>data dummy</em> saat pengujian. <strong>Peraturan BSSN 4/2021 Pasal 26</strong>: 13 fungsi keamanan aplikasi web sebagai daftar periksa.</p>
+        </div>
+        <div class="tip-box anim" style="--d:4"><div class="tip-label">Isi bagian "Rencana Keamanan" di proposal</div><p>(1) data sensitif apa saja · (2) 3–5 ancaman utama · (3) kontrol untuk tiap ancaman · (4) target ASVS · (5) rencana uji keamanan dan kapan dilakukan.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S14 – PROTOTIPE ═══════════════════════════════ -->
+<div class="slide" id="s14" data-title="7. Sketsa Antarmuka (Prototipe)">
+  <div class="slide-header"><div class="h-ico">✏️</div><div><div class="h-num">Bagian 7 · Workshop Langkah 6</div><h2>Sketsa Antarmuka Awal (Low-Fidelity Prototype)</h2><p>Gambar kasar dulu, validasi dengan pengguna, baru kemudian dikoding</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <div class="card anim" style="--d:0">
+        <div class="svg-wrap">
+          <svg viewBox="0 0 600 300" role="img" aria-label="Contoh wireframe dashboard admin web dan layar form laporan di Android">
+            <g fill="none" stroke="#90a4ae" stroke-width="2">
+              <rect x="10" y="10" width="380" height="270" rx="10"/>
+              <line x1="10" y1="38" x2="390" y2="38"/>
+              <rect x="10" y="38" width="80" height="242"/>
+              <rect x="430" y="14" width="150" height="270" rx="18"/>
+            </g>
+            <g fill="#cfd8e6"><circle cx="26" cy="24" r="5"/><circle cx="42" cy="24" r="5"/><circle cx="58" cy="24" r="5"/></g>
+            <g font-size="10" fill="#607d8b" font-family="Consolas,monospace">
+              <text x="20" y="60">▣ Dashboard</text><text x="20" y="80">▤ Laporan</text><text x="20" y="100">▥ Pengguna</text><text x="20" y="120">⎋ Keluar</text>
+            </g>
+            <g fill="#e3f2fd" stroke="#90caf9"><rect x="104" y="50" width="86" height="48" rx="6"/><rect x="198" y="50" width="86" height="48" rx="6"/><rect x="292" y="50" width="86" height="48" rx="6"/></g>
+            <g font-size="10" fill="#1565c0" font-weight="700" text-anchor="middle"><text x="147" y="70">Baru</text><text x="241" y="70">Diproses</text><text x="335" y="70">Selesai</text></g>
+            <g font-size="16" fill="#0d2b6b" font-weight="900" text-anchor="middle"><text x="147" y="90">12</text><text x="241" y="90">5</text><text x="335" y="90">31</text></g>
+            <g stroke="#dfe5f0" stroke-width="10" stroke-linecap="round"><line x1="110" y1="125" x2="370" y2="125"/><line x1="110" y1="150" x2="340" y2="150"/><line x1="110" y1="175" x2="360" y2="175"/><line x1="110" y1="200" x2="320" y2="200"/></g>
+            <g fill="#ffd166"><rect x="300" y="235" width="78" height="24" rx="6"/></g><text x="339" y="251" font-size="10" text-anchor="middle" font-weight="700" fill="#081a45">Ubah status</text>
+            <text x="200" y="296" font-size="11" fill="#888" text-anchor="middle" font-weight="700">Web: Dashboard Admin CSIRT</text>
+            <rect x="470" y="22" width="70" height="6" rx="3" fill="#cfd8e6"/>
+            <text x="505" y="56" font-size="12" text-anchor="middle" font-weight="800" fill="#0d2b6b">Lapor Insiden</text>
+            <g fill="none" stroke="#b0bec5" stroke-width="1.5"><rect x="445" y="70" width="120" height="24" rx="5"/><rect x="445" y="104" width="120" height="60" rx="5"/><rect x="445" y="174" width="120" height="32" rx="5" stroke-dasharray="4 3"/></g>
+            <g font-size="9.5" fill="#90a4ae"><text x="452" y="86">Jenis insiden ▾</text><text x="452" y="120">Kronologi…</text><text x="452" y="194">📎 Lampirkan bukti</text></g>
+            <rect x="445" y="216" width="120" height="14" rx="3" fill="#e8f5e9"/><text x="452" y="226" font-size="8.5" fill="#2e7d32">☑ Kirim sebagai anonim</text>
+            <rect x="445" y="240" width="120" height="28" rx="8" fill="#0d2b6b"/><text x="505" y="258" font-size="11" text-anchor="middle" font-weight="800" fill="white">Kirim</text>
+            <text x="505" y="296" font-size="11" fill="#888" text-anchor="middle" font-weight="700">Android: Form Laporan</text>
+          </svg>
+        </div>
+      </div>
+      <div>
+        <div class="card anim" style="--d:1">
+          <h3>🧱 Prinsip sketsa awal</h3>
+          <ul>
+            <li>Mulai dari <strong>alur tugas utama</strong> (Must have): 3–5 layar inti</li>
+            <li>Hitam-putih, tanpa warna atau logo, karena yang diuji adalah <strong>alur</strong>, bukan estetika</li>
+            <li>Tandai <strong>titik keamanan</strong> di sketsa: halaman login, pilihan anonim, batas unggah file</li>
+            <li>Tunjukkan ke 2–3 calon pengguna dan catat kebingungan mereka</li>
+          </ul>
+          <div class="wf-tools"><span class="tag">Kertas + foto</span><span class="tag">Excalidraw</span><span class="tag purple">Figma</span><span class="tag teal">Penpot (open source)</span><span class="tag gold">HTML statis (Mg 6)</span></div>
+        </div>
+        <div class="tip-box anim" style="--d:2"><div class="tip-label">Untuk proposal</div><p>Lampirkan minimal <strong>3 sketsa layar</strong> (web dan/atau Android) dan <strong>1 diagram alur</strong> pengguna dari login sampai tugas utama selesai.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S15 – PEMBUAT PROPOSAL ═══════════════════════════════ -->
+<div class="slide" id="s15" data-title="Workshop: Pembuat Proposal">
+  <div class="slide-header"><div class="h-ico">🛠️</div><div><div class="h-num">Workshop · Interaktif</div><h2>Pembuat Draf Proposal</h2><p>Isi formulir bersama kelompok. Draf tersimpan otomatis di browser ini dan dapat disalin atau diunduh sebagai Markdown</p></div></div>
+  <div class="slide-body">
+    <div class="pb-wrap">
+      <form class="pb-form anim" style="--d:0" id="pbForm" onsubmit="return false" autocomplete="off">
+        <label>Judul aplikasi</label><input type="text" name="judul" placeholder="LaporSiber Kampus: Sistem Pelaporan Insiden Siber Taruna">
+        <label>Anggota &amp; peran <small>(satu per baris)</small></label><textarea name="tim" rows="3" placeholder="Nama A — Ketua & Backend&#10;Nama B — Frontend & Mobile&#10;Nama C — Security & QA"></textarea>
+        <label>Problem statement</label><textarea name="masalah" rows="3" placeholder="[Pengguna] mengalami [masalah] ketika [konteks], sehingga [dampak]…"></textarea>
+        <label>Pengguna sasaran</label><input type="text" name="pengguna" placeholder="Taruna (pelapor), admin CSIRT kampus">
+        <label>Tujuan SMART <small>(satu per baris)</small></label><textarea name="tujuan" rows="3"></textarea>
+        <label>Fitur MUST have</label><textarea name="must" rows="2"></textarea>
+        <label>Fitur SHOULD/COULD have</label><textarea name="should" rows="2"></textarea>
+        <label>Out-of-scope</label><input type="text" name="out">
+        <label>Teknologi</label>
+        <div class="pb-checks">
+          <label><input type="checkbox" name="tech" value="Laravel + MySQL" checked> Laravel + MySQL</label>
+          <label><input type="checkbox" name="tech" value="REST API (JSON)" checked> REST API</label>
+          <label><input type="checkbox" name="tech" value="Android Kotlin + SQLite" checked> Android Kotlin</label>
+          <label><input type="checkbox" name="tech" value="Git/GitHub"> Git/GitHub</label>
+        </div>
+        <label>Model SDLC</label>
+        <select name="sdlc"><option>Hibrida: Prototipe → Scrum 2 mingguan</option><option>Agile (Scrum)</option><option>Iteratif/Incremental</option><option>Waterfall</option><option>V-Model</option></select>
+        <label>Data sensitif yang diproses</label><input type="text" name="data" placeholder="Identitas pelapor, kredensial, bukti insiden">
+        <label>Ancaman utama &amp; kontrolnya <small>(satu per baris)</small></label><textarea name="ancaman" rows="3" placeholder="IDOR tiket → cek kepemilikan di server"></textarea>
+        <label>Target ASVS</label><select name="asvs"><option>L1 + kontrol L2 terpilih (autentikasi, sesi, akses)</option><option>L1</option><option>L2</option></select>
+        <label>Risiko proyek &amp; mitigasi <small>(satu per baris)</small></label><textarea name="risiko" rows="3"></textarea>
+      </form>
+      <div class="pb-side anim" style="--d:1">
+        <div class="pb-meter"><p><strong id="pbPct">0%</strong> lengkap · <span id="pbMiss"></span></p><div class="trk"><i id="pbBar"></i></div></div>
+        <div class="pb-out" id="pbOut"></div>
+        <div class="pb-btns">
+          <button class="pb-btn" style="background:#1565c0" onclick="pbCopy()">📋 Salin Markdown</button>
+          <button class="pb-btn" style="background:#27ae60" onclick="pbDownload()">⬇️ Unduh .md</button>
+          <button class="pb-btn" style="background:#e67e22" onclick="pbExample()">💡 Isi contoh</button>
+          <button class="pb-btn" style="background:#78909c" onclick="pbReset()">🗑️ Kosongkan</button>
+        </div>
+        <div class="pb-msg" id="pbMsg" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S16 – PITCH & RUBRIK ═══════════════════════════════ -->
+<div class="slide" id="s16" data-title="Pitch & Rubrik Penilaian">
+  <div class="slide-header"><div class="h-ico">🎤</div><div><div class="h-num">Presentasi</div><h2>Format Pitch dan Rubrik Penilaian Proposal</h2><p>3 menit per kelompok di akhir workshop; presentasi final dinilai dengan rubrik di bawah</p></div></div>
+  <div class="slide-body">
+    <div class="pitch anim" style="--d:0">
+      <div><b>30″</b><h5>Masalah</h5><p>Siapa yang kesulitan &amp; buktinya</p></div>
+      <div><b>20″</b><h5>Solusi</h5><p>Nama &amp; nilai utama</p></div>
+      <div><b>30″</b><h5>Fitur MUST</h5><p>+ out-of-scope</p></div>
+      <div><b>20″</b><h5>Arsitektur</h5><p>Web · API · Android</p></div>
+      <div><b>30″</b><h5>Keamanan</h5><p>Ancaman &amp; kontrol</p></div>
+      <div><b>30″</b><h5>Jadwal &amp; peran</h5><p>Milestone &amp; RACI</p></div>
+      <div><b>20″</b><h5>Risiko</h5><p>Top-3 &amp; mitigasi</p></div>
+    </div>
+    <table class="data-table anim" style="--d:1;margin-top:16px">
+      <thead><tr><th style="width:24%">Kriteria</th><th>Indikator sangat baik</th><th style="width:9%">Bobot</th></tr></thead>
+      <tbody>
+        <tr><td class="code">Kelengkapan &amp; sistematika proposal</td><td data-label="Indikator">Delapan komponen proposal lengkap dan runtut; masalah didukung bukti; tujuan SMART; lingkup memuat MoSCoW dan out-of-scope; ada sketsa UI dan jadwal Mg 3–15</td><td data-label="Bobot">40%</td></tr>
+        <tr><td class="code">Kesesuaian dengan SDLC &amp; keamanan</td><td data-label="Indikator">Model SDLC dijustifikasi; arsitektur web + API + Android realistis; rencana keamanan memuat data sensitif, ancaman, kontrol, target ASVS, dan rencana uji; risiko proyek beserta mitigasi</td><td data-label="Bobot">40%</td></tr>
+        <tr><td class="code">Presentasi &amp; argumentasi</td><td data-label="Indikator">Pitch tepat waktu, semua anggota berperan, dan menjawab pertanyaan dengan alasan yang logis</td><td data-label="Bobot">20%</td></tr>
+      </tbody>
+    </table>
+    <p class="src">Bobot rubrik mengikuti materi Pertemuan 3. Teknik penilaian RPS: penilaian proposal dan presentasi.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S17 – RANGKUMAN ═══════════════════════════════ -->
+<div class="slide" id="s17" data-title="Rangkuman">
+  <div class="slide-header"><div class="h-ico">📚</div><div><div class="h-num">Penutup</div><h2>Rangkuman</h2><p>Poin kunci Pertemuan 3</p></div></div>
+  <div class="slide-body">
+    <div class="four-col">
+      <div class="sum-card anim-pop" style="--d:0;border-color:var(--pssn-gold)"><div class="sum-ico">💡</div><h5>Masalah → Tujuan</h5><p>Problem statement nyata, tujuan SMART</p></div>
+      <div class="sum-card anim-pop" style="--d:1;border-color:var(--c-plan)"><div class="sum-ico">📦</div><h5>Lingkup Terkendali</h5><p>User story, MoSCoW, out-of-scope</p></div>
+      <div class="sum-card anim-pop" style="--d:2;border-color:var(--c-agile)"><div class="sum-ico">🗓️</div><h5>Jadwal &amp; Peran</h5><p>Sprint selaras RPS, RACI 3 orang</p></div>
+      <div class="sum-card anim-pop" style="--d:3;border-color:var(--c-sec)"><div class="sum-ico">🛡️</div><h5>Risiko &amp; Keamanan</h5><p>Matriks risiko, threat model, target ASVS</p></div>
+    </div>
+    <div class="key-points anim" style="--d:4">
+      <h4>🔑 Poin Kunci</h4>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Perencanaan proyek menetapkan <strong>lingkup, sumber daya, waktu, dan risiko</strong> sebagai dasar pengendalian. Dengan waktu dan SDM yang tetap, <strong>lingkup</strong> adalah variabel yang harus dijaga.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Proposal memuat judul &amp; tim, masalah, tujuan SMART, lingkup, kebutuhan (fungsional + ISO/IEC 25010:2023), arsitektur &amp; SDLC, rencana keamanan, serta jadwal, peran, dan risiko.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Pendekatan yang disarankan: <strong>prototipe lalu sprint 2 mingguan yang mengikuti topik kuliah</strong>, dengan butir keamanan di Definition of Done.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text"><strong>Security by design</strong> dimulai di proposal: jawab 4 pertanyaan threat modeling, tetapkan target ASVS, dan patuhi prinsip minimisasi data UU PDP.</div></div>
+    </div>
+    <div class="tip-box anim" style="--d:5"><div class="tip-label">➡️ Pertemuan berikutnya (Minggu 4)</div><p><strong>Arsitektur aplikasi berbasis web.</strong> Proposal hari ini menjadi bahan tugas Pertemuan 4: menggambar arsitektur 3-tier proyek dan menganalisis risikonya dengan OWASP Top 10:2025.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S18 – TUGAS ═══════════════════════════════ -->
+<div class="slide" id="s18" data-title="Tugas">
+  <div class="slide-header"><div class="h-ico">📝</div><div><div class="h-num">Penugasan</div><h2>Tugas Kelompok Pertemuan 3: Proposal Proyek Akhir</h2><p>Sub-CPMK 194.4 · kelompok 3 orang · lanjutan dari tugas rencana SDLC Pertemuan 2</p></div></div>
+  <div class="slide-body">
+    <div class="task-card anim" style="--d:0;border-color:var(--pssn-gold)">
+      <h4>📑 Proposal Mini Proyek Aplikasi Web + Mobile</h4>
+      <ol>
+        <li><strong>Proposal</strong> berisi 8 komponen (slide 7): judul &amp; tim, latar belakang &amp; masalah, tujuan SMART, ruang lingkup (MoSCoW + out-of-scope), kebutuhan fungsional &amp; non-fungsional, arsitektur &amp; model SDLC, rencana keamanan, serta jadwal, peran (RACI), dan risiko.</li>
+        <li><strong>Sketsa antarmuka</strong>: minimal 3 layar + 1 diagram alur pengguna.</li>
+        <li><strong>Risk register</strong>: minimal 5 risiko (proyek dan keamanan) dengan kemungkinan, dampak, strategi, dan pemilik.</li>
+        <li><strong>Pitch</strong> 3 menit di akhir workshop. Revisi berdasarkan umpan balik, lalu unggah versi final.</li>
+      </ol>
+      <div class="task-meta"><span class="task-chip"><strong>Format:</strong> PDF 5–8 halaman + lampiran sketsa</span><span class="task-chip"><strong>Deadline:</strong> unggah ke LMS sebelum Pertemuan 4</span><span class="task-chip"><strong>Penilaian:</strong> rubrik 40/40/20</span></div>
+    </div>
+    <div class="deliv">
+      <div class="d-item anim-pop" style="--d:1"><div class="d-ico">📄</div><h5>Proposal PDF</h5><p>Mulai dari ekspor Markdown di slide 16</p></div>
+      <div class="d-item anim-pop" style="--d:2"><div class="d-ico">✏️</div><h5>Sketsa UI</h5><p>Kertas, Excalidraw, Figma, atau Penpot</p></div>
+      <div class="d-item anim-pop" style="--d:3"><div class="d-ico">🗂️</div><h5>Repositori Git</h5><p>Buat repo (privat) + README berisi ringkasan proposal</p></div>
+    </div>
+    <div class="tip-box anim" style="--d:4"><div class="tip-label">🤖 Penggunaan AI</div><p>Asisten AI boleh dipakai untuk <em>brainstorming</em> dan merapikan bahasa, tetapi <strong>masalah, data pengguna, dan keputusan desain harus milik kelompok</strong>. Cantumkan bagian mana yang dibantu AI.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S19 – KUIS ═══════════════════════════════ -->
+<div class="slide" id="s19" data-title="Kuis Interaktif">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Evaluasi</div><h2>Kuis Interaktif — Pertemuan 3</h2><p>5 soal pilihan ganda · Sub-CPMK 194.4</p></div></div>
+  <div class="slide-body">
+    <div class="quiz-container anim" style="--d:0">
+      <div class="q-block" id="q1-block">
+        <div class="q-num">Soal 1 dari 5</div>
+        <div class="q-text">Manakah tujuan proyek yang paling memenuhi kriteria SMART?</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(1,'A')">A. Membuat aplikasi yang canggih dan aman</div>
+          <div class="q-option" onclick="answer(1,'B')">B. Meningkatkan kesadaran keamanan siber masyarakat</div>
+          <div class="q-option" onclick="answer(1,'C')">C. Pada Minggu 14, 10 taruna dapat mengirim laporan insiden via Android dalam ≤ 3 langkah</div>
+          <div class="q-option" onclick="answer(1,'D')">D. Aplikasi dapat dipakai seluruh kampus di Indonesia</div>
+        </div>
+        <div id="f1" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q2-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 2 dari 5</div>
+        <div class="q-text">Apa fungsi utama menuliskan daftar <strong>out-of-scope</strong> di proposal?</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(2,'A')">A. Mencegah scope creep dengan menyepakati apa yang tidak dikerjakan</div>
+          <div class="q-option" onclick="answer(2,'B')">B. Menambah jumlah halaman proposal</div>
+          <div class="q-option" onclick="answer(2,'C')">C. Menunjukkan fitur yang akan dikerjakan pertama kali</div>
+          <div class="q-option" onclick="answer(2,'D')">D. Mendaftar bug yang sudah diketahui</div>
+        </div>
+        <div id="f2" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q3-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 3 dari 5</div>
+        <div class="q-text">Dalam prioritas MoSCoW, kategori <strong>"Won't have (this time)"</strong> berarti…</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(3,'A')">A. Fitur yang dilarang selamanya</div>
+          <div class="q-option" onclick="answer(3,'B')">B. Fitur yang disepakati tidak dikerjakan pada rilis/periode ini</div>
+          <div class="q-option" onclick="answer(3,'C')">C. Fitur paling penting yang harus selesai dulu</div>
+          <div class="q-option" onclick="answer(3,'D')">D. Fitur yang dikerjakan jika dosen meminta</div>
+        </div>
+        <div id="f3" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q4-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 4 dari 5</div>
+        <div class="q-text">Risiko "kredensial database ter-commit ke repositori GitHub publik" paling tepat ditangani dengan…</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(4,'A')">A. Menerima risiko karena repositori jarang dilihat orang</div>
+          <div class="q-option" onclick="answer(4,'B')">B. Menghapus file pada commit berikutnya saja</div>
+          <div class="q-option" onclick="answer(4,'C')">C. Mengganti nama file konfigurasi</div>
+          <div class="q-option" onclick="answer(4,'D')">D. Menyimpan secret di <code>.env</code> yang di-<code>.gitignore</code>, mengaktifkan secret scanning, dan merotasi kredensial bila bocor</div>
+        </div>
+        <div id="f4" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q5-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 5 dari 5</div>
+        <div class="q-text">Pertanyaan <strong>pertama</strong> dalam kerangka 4 pertanyaan threat modeling adalah…</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(5,'A')">A. Siapa penyerangnya?</div>
+          <div class="q-option" onclick="answer(5,'B')">B. Apa yang sedang kita bangun?</div>
+          <div class="q-option" onclick="answer(5,'C')">C. Berapa biaya keamanannya?</div>
+          <div class="q-option" onclick="answer(5,'D')">D. Tools pentest apa yang dipakai?</div>
+        </div>
+        <div id="f5" class="q-feedback"></div>
+      </div>
+      <div class="quiz-score" id="quiz-score"><h3 id="score-text"></h3><p id="score-sub"></p></div>
+      <div class="quiz-nav"><button class="quiz-btn" onclick="resetQuiz()">🔄 Ulangi Kuis</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S20 – REFERENSI ═══════════════════════════════ -->
+<div class="slide" id="s20" data-title="Referensi">
+  <div class="slide-header"><div class="h-ico">📖</div><div><div class="h-num">Pustaka</div><h2>Referensi</h2><p>Sumber materi Pertemuan 3 — Sub-CPMK 194.4</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="section-label anim" style="--d:0">Buku</div>
+        <ul class="ref-list anim" style="--d:1">
+          <li><span>[1]</span> Sommerville, I. (2021). <em>Software Engineering</em> (10th ed.). Pearson. — Bab 22 <em>Project Management</em>, Bab 23 <em>Project Planning</em> <em>(pustaka RPS)</em></li>
+          <li><span>[2]</span> Pressman, R. S., &amp; Maxim, B. R. (2020). <em>Software Engineering: A Practitioner’s Approach</em> (9th ed.). McGraw-Hill.</li>
+          <li><span>[3]</span> Highsmith, J. (2010). <em>Agile Project Management: Creating Innovative Products</em> (2nd ed.). Addison-Wesley.</li>
+          <li><span>[4]</span> Project Management Institute. (2025). <em>A Guide to the Project Management Body of Knowledge (PMBOK® Guide)</em> (8th ed.). PMI. <b class="new">BARU</b></li>
+          <li><span>[5]</span> Shostack, A. (2014). <em>Threat Modeling: Designing for Security</em>. Wiley.</li>
+          <li><span>[6]</span> Doran, G. T. (1981). There's a S.M.A.R.T. way to write management's goals and objectives. <em>Management Review, 70</em>(11).</li>
+        </ul>
+      </div>
+      <div>
+        <div class="section-label">Standar, Regulasi &amp; Panduan</div>
+        <ul class="ref-list anim" style="--d:1">
+          <li><span>[7]</span> ISO/IEC/IEEE 16326:2019. <em>Systems and software engineering — Life cycle processes — Project management</em>.</li>
+          <li><span>[8]</span> ISO/IEC 25010:2023. <em>Product quality model</em> (2nd ed.). <b class="new">BARU</b></li>
+          <li><span>[9]</span> ISO 31000:2018. <em>Risk management — Guidelines</em>.</li>
+          <li><span>[10]</span> OWASP. <em>ASVS 5.0.0</em> (2025) <a href="https://asvs.owasp.org" target="_blank" rel="noopener">asvs.owasp.org</a>; <em>Top 10:2025</em> <a href="https://owasp.org/Top10/2025/" target="_blank" rel="noopener">owasp.org/Top10/2025</a> <b class="new">BARU</b></li>
+          <li><span>[11]</span> Threat Modeling Manifesto. (2020). <a href="https://www.threatmodelingmanifesto.org" target="_blank" rel="noopener">threatmodelingmanifesto.org</a></li>
+          <li><span>[12]</span> Schwaber, K., &amp; Sutherland, J. (2020). <em>The Scrum Guide</em>. <a href="https://scrumguides.org" target="_blank" rel="noopener">scrumguides.org</a></li>
+          <li><span>[13]</span> UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi; Peraturan BSSN No. 4 Tahun 2021.</li>
+          <li><span>[14]</span> Agile Business Consortium. <em>DSDM / AgilePF: MoSCoW Prioritisation</em>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end slideshow -->
+
+<div id="navbar">
+  <button class="nav-btn" id="btn-prev" onclick="changeSlide(-1)" disabled>◀ Prev</button>
+  <span id="slide-title-bar"></span>
+  <div id="progress-bar"><div id="progress-fill"></div></div>
+  <span id="slide-counter"></span>
+  <button class="nav-btn" id="btn-next" onclick="changeSlide(1)">Next ▶</button>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+let current = 0;
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ═══ Gantt proyek selaras RPS ═══ */
+const WEEKS = [
+  { w:3,  kul:'Workshop proposal proyek (Sub-CPMK 194.4)', proj:'Proposal + sketsa UI + risk register', lane:0, ms:'M0 Proposal' },
+  { w:4,  kul:'Arsitektur aplikasi web', proj:'Diagram arsitektur 3-tier + analisis OWASP; draf ERD', lane:0 },
+  { w:5,  kul:'Lingkungan pengembangan (XAMPP, Apache, MySQL)', proj:'Setup lingkungan, repositori Git, struktur folder, .gitignore/.env', lane:1 },
+  { w:6,  kul:'Web statis: HTML, CSS, JavaScript', proj:'Prototipe UI web dari sketsa (halaman statis)', lane:1 },
+  { w:7,  kul:'Web dinamis: PHP & JSON', proj:'Form + validasi server, simpan ke DB, endpoint JSON pertama', lane:1 },
+  { w:8,  kul:'UTS (tes praktik)', proj:'Buffer: fokus UTS; perbarui backlog', lane:4, ms:'M1 Prototipe web' },
+  { w:9,  kul:'Laravel & REST API', proj:'Migrasi ke Laravel: auth, CRUD, routing API', lane:2 },
+  { w:10, kul:'Desain database: normalisasi, DDL, DML', proj:'Finalisasi ERD & migrasi; kontrol akses per peran', lane:2 },
+  { w:11, kul:'Kotlin & arsitektur Android', proj:'Proyek Android, layar login & daftar', lane:3 },
+  { w:12, kul:'UI & event handling Android', proj:'Form laporan Android, navigasi, validasi input', lane:3 },
+  { w:13, kul:'SQLite & koneksi REST API mobile', proj:'Integrasi Android ↔ API, cache SQLite', lane:3, ms:'M2 Integrasi' },
+  { w:14, kul:'Finalisasi & integrasi proyek (review)', proj:'Uji keamanan (ZAP, akses), UAT, laporan & video', lane:4, ms:'M3 Rilis' },
+  { w:15, kul:'Presentasi proyek akhir (bobot 10%)', proj:'Presentasi & demo kelompok', lane:4 },
+  { w:16, kul:'UAS: tes proyek (final project)', proj:'Penilaian akhir proyek', lane:4 }
+];
+const LANES = [['Perencanaan & desain','#e8a020'],['Web dasar (PHP)','#1565c0'],['Laravel + API + DB','#6a1b9a'],['Android Kotlin','#27ae60'],['Uji · Evaluasi · Rilis','#c0392b']];
+function gRender() {
+  let h = '<div class="g-row g-head"><span></span>' + WEEKS.map(x => `<span>${x.w}</span>`).join('') + '</div>';
+  LANES.forEach((ln, li) => {
+    h += `<div class="g-row"><span class="g-lbl">${ln[0]}</span>` + WEEKS.map((x, i) => x.lane === li
+      ? `<button class="g-wk" style="background:${ln[1]}" onclick="gShow(${i})" aria-label="Minggu ${x.w}">${x.ms ? '◆' : ''}</button>`
+      : '<span class="g-empty"></span>').join('') + '</div>';
+  });
+  document.getElementById('gantt').innerHTML = h;
+}
+function gShow(i) {
+  const x = WEEKS[i];
+  document.querySelectorAll('.g-wk').forEach(b => b.classList.toggle('on', b.getAttribute('aria-label') === 'Minggu ' + x.w));
+  document.getElementById('gDetail').innerHTML =
+    `<div><h5>Minggu ${x.w} · Topik kuliah (RPS)</h5>${x.kul}</div>` +
+    `<div><h5>Target proyek ${x.ms ? '<span class="ms">◆ ' + x.ms + '</span>' : ''}</h5><b>${x.proj}</b></div>`;
+}
+gRender(); gShow(0);
+
+/* ═══ Matriks risiko ═══ */
+const RISKS = [
+  { id:'R1', t:'Anggota tim tidak aktif / mengundurkan diri', L:2, I:3, s:'Kurangi', m:'Tugas & tenggat tertulis per sprint, kontribusi terlihat di Git, pair programming; eskalasi ke dosen sejak dini.', o:'Ketua' },
+  { id:'R2', t:'Scope creep (fitur terus bertambah)', L:3, I:2, s:'Hindari', m:'Daftar MoSCoW + out-of-scope disepakati; fitur baru masuk backlog sprint berikutnya, bukan sprint berjalan.', o:'Ketua' },
+  { id:'R3', t:'Kesulitan teknis Laravel/Kotlin', L:3, I:2, s:'Kurangi', m:'Spike/tutorial 1–2 hari di awal sprint, mulai dari starter kit resmi, konsultasi saat praktikum.', o:'Lead terkait' },
+  { id:'R4', t:'Kredensial/secret ter-commit ke repo publik', L:2, I:3, s:'Hindari', m:'Secret di .env + .gitignore, repo privat, secret scanning aktif; bila bocor: rotasi kredensial segera.', o:'Security' },
+  { id:'R5', t:'Kode hilang karena laptop rusak', L:1, I:3, s:'Alihkan', m:'Push ke remote Git setiap hari; backup dump DB mingguan.', o:'Semua' },
+  { id:'R6', t:'API web dan aplikasi Android tidak sinkron', L:2, I:2, s:'Kurangi', m:'Kontrak API (format JSON/OpenAPI) disepakati sejak Mg 7; koleksi Postman bersama.', o:'Backend' },
+  { id:'R7', t:'Jadwal bentrok dengan UTS/tugas lain', L:3, I:1, s:'Terima', m:'Buffer Minggu 8; target sprint dikurangi menjelang ujian.', o:'Ketua' },
+  { id:'R8', t:'Data pribadi asli bocor saat uji coba', L:1, I:3, s:'Hindari', m:'Gunakan data dummy; minimisasi data sesuai UU PDP; hapus data UAT setelah selesai.', o:'Security' }
+];
+const lvl = (L, I) => { const v = L * I; return v >= 6 ? ['Tinggi','#c0392b'] : v >= 3 ? ['Sedang','#e67e22'] : ['Rendah','#27ae60']; };
+const CELL_BG = (L, I) => { const v = L * I; return v >= 6 ? '#ef9a9a' : v >= 3 ? '#ffe0b2' : '#c8e6c9'; };
+function rkRender() {
+  document.getElementById('rkList').innerHTML = RISKS.map((r, i) =>
+    `<button class="rk-btn" onclick="rkShow(${i})"><span class="rid" style="background:${lvl(r.L, r.I)[1]}">${r.id}</span>${r.t}</button>`).join('');
+  let g = '';
+  for (let L = 3; L >= 1; L--) {
+    g += `<div class="rk-ax v">${['','Rendah','Sedang','Tinggi'][L]}</div>`;
+    for (let I = 1; I <= 3; I++) g += `<div class="rk-cell" style="background:${CELL_BG(L, I)}">${RISKS.filter(r => r.L === L && r.I === I).map(r => `<span class="tok" data-id="${r.id}">${r.id}</span>`).join('')}</div>`;
+  }
+  g += '<div class="rk-ax">K↑ / D→</div><div class="rk-ax">Dampak rendah</div><div class="rk-ax">Dampak sedang</div><div class="rk-ax">Dampak tinggi</div>';
+  document.getElementById('rkGrid').innerHTML = g;
+}
+function rkShow(i) {
+  const r = RISKS[i], lv = lvl(r.L, r.I);
+  document.querySelectorAll('.rk-btn').forEach((b, k) => b.classList.toggle('on', k === i));
+  document.querySelectorAll('.rk-cell .tok').forEach(t => t.classList.toggle('on', t.dataset.id === r.id));
+  document.getElementById('rkDetail').innerHTML =
+    `<strong>${r.id} · ${r.t}</strong><br>Kemungkinan ${r.L} × Dampak ${r.I} = ${r.L * r.I} <span class="lvl" style="background:${lv[1]}">${lv[0]}</span> · Strategi: <strong>${r.s}</strong> · Pemilik: ${r.o}<br>🛠️ ${r.m}`;
+}
+rkRender(); rkShow(3);
+
+/* ═══ Pembuat proposal ═══ */
+const PB_KEY = 'rks213_w3_proposal';
+const PB_REQ = { judul:'judul', tim:'tim', masalah:'masalah', pengguna:'pengguna', tujuan:'tujuan', must:'fitur MUST', out:'out-of-scope', data:'data sensitif', ancaman:'ancaman', risiko:'risiko' };
+const pbForm = document.getElementById('pbForm');
+function pbData() {
+  const d = {};
+  pbForm.querySelectorAll('input[type=text], textarea, select').forEach(el => d[el.name] = el.value.trim());
+  d.tech = [...pbForm.querySelectorAll('input[name=tech]:checked')].map(c => c.value);
+  return d;
+}
+const lines = s => s.split('\n').map(x => x.trim()).filter(Boolean);
+const bullets = s => lines(s).map(x => '- ' + x).join('\n') || '- …';
+function pbMarkdown(d) {
+  return `# Proposal Proyek Akhir RKS213 — ${d.judul || '…'}
+
+## 1. Tim
+${bullets(d.tim)}
+
+## 2. Latar Belakang & Rumusan Masalah
+${d.masalah || '…'}
+
+**Pengguna sasaran:** ${d.pengguna || '…'}
+
+## 3. Tujuan (SMART)
+${bullets(d.tujuan)}
+
+## 4. Ruang Lingkup
+**MUST have**
+${bullets(d.must)}
+
+**SHOULD/COULD have**
+${bullets(d.should)}
+
+**Out-of-scope:** ${d.out || '…'}
+
+## 5. Arsitektur, Teknologi & SDLC
+- Teknologi: ${d.tech.join(', ') || '…'}
+- Model SDLC: ${d.sdlc}
+
+## 6. Rencana Keamanan
+- Data sensitif: ${d.data || '…'}
+- Target OWASP ASVS 5.0: ${d.asvs}
+- Ancaman utama & kontrol:
+${bullets(d.ancaman).replace(/^/gm, '  ')}
+
+## 7. Risiko Proyek & Mitigasi
+${bullets(d.risiko)}
+
+## 8. Jadwal
+Lihat Gantt Mg 3–16 (M0 Proposal · M1 Prototipe web Mg 8 · M2 Integrasi Mg 13 · M3 Rilis Mg 14).
+`;
+}
+function pbUpdate(save = true) {
+  const d = pbData();
+  const keys = Object.keys(PB_REQ), miss = keys.filter(k => !d[k]);
+  const pct = Math.round((keys.length - miss.length) / keys.length * 100);
+  document.getElementById('pbPct').textContent = pct + '%';
+  document.getElementById('pbBar').style.width = pct + '%';
+  document.getElementById('pbMiss').textContent = miss.length ? 'belum diisi: ' + miss.map(k => PB_REQ[k]).join(', ') : 'semua bagian terisi 🎉';
+  document.getElementById('pbOut').textContent = pbMarkdown(d);
+  if (save) try { localStorage.setItem(PB_KEY, JSON.stringify(d)); } catch (e) {}
+}
+function pbFill(d) {
+  pbForm.querySelectorAll('input[type=text], textarea, select').forEach(el => { if (d[el.name] !== undefined) el.value = d[el.name]; });
+  if (Array.isArray(d.tech)) pbForm.querySelectorAll('input[name=tech]').forEach(c => c.checked = d.tech.includes(c.value));
+}
+function pbMsg(t) { const m = document.getElementById('pbMsg'); m.textContent = t; clearTimeout(pbMsg.t); pbMsg.t = setTimeout(() => m.textContent = '', 2500); }
+function pbCopy() {
+  const txt = document.getElementById('pbOut').textContent;
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => pbMsg('✓ Markdown disalin ke clipboard'), () => pbMsg('Salin manual: pilih teks pratinjau lalu Ctrl+C'));
+}
+function pbDownload() {
+  const d = pbData(), name = (d.judul || 'proposal').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'proposal';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([pbMarkdown(d)], { type: 'text/markdown' }));
+  a.download = 'proposal-' + name + '.md'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  pbMsg('✓ File .md diunduh');
+}
+function pbExample() {
+  pbFill({
+    judul:'LaporSiber Kampus: Sistem Pelaporan Insiden Siber Taruna',
+    tim:'Anggota 1 — Ketua & Backend Lead\nAnggota 2 — Frontend & Mobile Lead\nAnggota 3 — Security & QA Lead',
+    masalah:'Taruna kesulitan melaporkan insiden siber (phishing, akun diretas) di luar jam kerja unit TI, sehingga laporan tercecer di WhatsApp dan respons tertunda berhari-hari.',
+    pengguna:'Taruna (pelapor), admin CSIRT kampus',
+    tujuan:'Pada Mg 14 taruna dapat mengirim laporan via web & Android dalam ≤ 3 langkah\nAdmin CSIRT dapat mengubah status tiket dan melihat riwayatnya\nSeluruh endpoint lolos uji OWASP ZAP tanpa temuan High pada Mg 14',
+    must:'Login & peran (pelapor, admin)\nKirim & lihat laporan milik sendiri\nAdmin mengubah status tiket',
+    should:'Unggah lampiran bukti (PNG/JPG/PDF ≤ 2 MB)\nNotifikasi email perubahan status\nGrafik statistik insiden (Could)',
+    out:'Integrasi SSO/SIAKAD, notifikasi WhatsApp, aplikasi iOS',
+    sdlc:'Hibrida: Prototipe → Scrum 2 mingguan',
+    data:'Identitas pelapor, kredensial akun, bukti insiden (tangkapan layar)',
+    ancaman:'IDOR pada tiket → cek kepemilikan objek di server\nSQL injection → Eloquent/prepared statement\nUnggah web shell → validasi tipe berdasarkan konten, simpan di luar web root\nBrute force login → rate limiting + lockout',
+    asvs:'L1 + kontrol L2 terpilih (autentikasi, sesi, akses)',
+    risiko:'Scope creep → MoSCoW & out-of-scope disepakati\nSecret ter-commit → .env + .gitignore + secret scanning\nKesulitan Kotlin → spike tutorial Mg 11 + starter kit\nAPI tidak sinkron → kontrak JSON sejak Mg 7\nAnggota tidak aktif → tugas per sprint + log Git',
+    tech:['Laravel + MySQL','REST API (JSON)','Android Kotlin + SQLite','Git/GitHub']
+  });
+  pbUpdate(); pbMsg('Contoh diisi. Ganti dengan ide kelompok kalian!');
+}
+function pbReset() {
+  if (!confirm('Kosongkan seluruh isian draf proposal?')) return;
+  pbForm.reset(); try { localStorage.removeItem(PB_KEY); } catch (e) {} pbUpdate(false); pbMsg('Draf dikosongkan');
+}
+pbForm.addEventListener('input', () => pbUpdate());
+pbForm.addEventListener('change', () => pbUpdate());
+try { const saved = JSON.parse(localStorage.getItem(PB_KEY) || 'null'); if (saved) pbFill(saved); } catch (e) {}
+pbUpdate(false);
+
+/* ═══ Kuis ═══ */
+const TOTAL_Q = 5;
+const correct = { 1:'C', 2:'A', 3:'B', 4:'D', 5:'B' };
+const explanations = {
+  1: '✅ Benar! Spesifik (taruna, laporan, Android), terukur (10 taruna, ≤ 3 langkah), realistis, relevan, dan bertenggat (Minggu 14).',
+  2: '✅ Benar! Out-of-scope membuat batas proyek eksplisit. Permintaan fitur baru dapat dirujuk ke kesepakatan itu dan dimasukkan ke backlog berikutnya.',
+  3: '✅ Benar! "Won\'t have this time": disepakati tidak dikerjakan pada periode ini, tetapi bisa dipertimbangkan di rilis mendatang.',
+  4: '✅ Benar! Secret tidak boleh masuk repo. Menghapus di commit berikutnya tidak cukup karena masih ada di riwayat Git, sehingga kredensial wajib dirotasi.',
+  5: '✅ Benar! Threat modeling dimulai dengan memahami sistem: "What are we working on?", lalu "What can go wrong?", "What are we going to do about it?", dan "Did we do a good enough job?"'
+};
+const wrongExp = {
+  1: '❌ Kurang tepat. Pilihan lain tidak terukur dan tidak bertenggat ("canggih", "kesadaran masyarakat", "seluruh kampus"). Tujuan SMART menyebut siapa, apa, ukuran, dan kapan.',
+  2: '❌ Kurang tepat. Out-of-scope bukan daftar bug atau prioritas, melainkan batas lingkup yang disepakati untuk mencegah scope creep.',
+  3: '❌ Kurang tepat. "Won\'t" bukan larangan permanen dan bukan prioritas tertinggi (itu "Must"). Artinya: tidak dikerjakan pada rilis kali ini.',
+  4: '❌ Kurang tepat. Secret yang pernah di-push tetap ada di riwayat Git dan dapat ditemukan bot pemindai. Gunakan .env + .gitignore, secret scanning, dan rotasi kredensial.',
+  5: '❌ Kurang tepat. Kerangka Shostack/Threat Modeling Manifesto dimulai dari "Apa yang sedang kita bangun?" Penyerang, biaya, dan tools dibahas setelah sistemnya dipahami.'
+};
+let answered = {};
+function answer(q, opt) {
+  if (answered[q]) return;
+  answered[q] = opt;
+  const block = document.getElementById('q'+q+'-block');
+  block.querySelectorAll('.q-option').forEach((el, i) => {
+    const ltr = String.fromCharCode(65 + i);
+    if (ltr === correct[q]) el.classList.add('correct'); else if (ltr === opt) el.classList.add('wrong');
+    el.style.pointerEvents = 'none';
+  });
+  const ok = opt === correct[q], fb = document.getElementById('f'+q);
+  fb.className = 'q-feedback show ' + (ok ? 'ok' : 'ko');
+  fb.textContent = ok ? explanations[q] : wrongExp[q];
+  setTimeout(() => {
+    if (q < TOTAL_Q) { const nb = document.getElementById('q'+(q+1)+'-block'); nb.style.display = 'block'; nb.scrollIntoView({behavior:'smooth', block:'nearest'}); }
+    else showScore();
+  }, 1200);
+}
+/* msgs harus berisi TOTAL_Q + 1 entri (skor 0..TOTAL_Q) */
+const msgs = ['Pelajari lagi materi perencanaan proyek 🔁','Masih perlu review, baca ulang slide terkait 📖','Lumayan, review poin yang salah 📖','Cukup baik, sedikit lagi 💪','Bagus! Hampir sempurna 👍','Sempurna! Semua benar 🎉'];
+function showScore() {
+  let score = 0; for (let q = 1; q <= TOTAL_Q; q++) if (answered[q] === correct[q]) score++;
+  const el = document.getElementById('quiz-score'); el.style.display = 'block';
+  document.getElementById('score-text').textContent = score + ' / ' + TOTAL_Q + ' benar';
+  document.getElementById('score-sub').textContent = msgs[score];
+  el.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function resetQuiz() {
+  answered = {};
+  for (let q = 1; q <= TOTAL_Q; q++) {
+    const block = document.getElementById('q'+q+'-block');
+    block.style.display = q === 1 ? 'block' : 'none';
+    block.querySelectorAll('.q-option').forEach(el => { el.className = 'q-option'; el.style.pointerEvents = ''; });
+    const f = document.getElementById('f'+q); f.className = 'q-feedback'; f.textContent = '';
+  }
+  document.getElementById('quiz-score').style.display = 'none';
+}
+
+/* ═══ Navigasi ═══ */
+function goTo(idx) {
+  slides[current].classList.remove('active');
+  current = Math.max(0, Math.min(idx, slides.length - 1));
+  const s = slides[current];
+  s.classList.add('active');
+  s.scrollTop = 0;
+  history.replaceState(null, '', '#slide-' + (current + 1));
+  updateNav();
+}
+function changeSlide(dir) { goTo(current + dir); }
+function updateNav() {
+  const total = slides.length;
+  document.getElementById('btn-prev').disabled = current === 0;
+  document.getElementById('btn-next').disabled = current === total - 1;
+  document.getElementById('slide-counter').textContent = (current + 1) + ' / ' + total;
+  document.getElementById('progress-fill').style.width = ((current + 1) / total * 100) + '%';
+  document.getElementById('slide-title-bar').textContent = slides[current].dataset.title || '';
+}
+document.addEventListener('keydown', e => {
+  /* jangan pindah slide saat mengetik di formulir */
+  if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+  if (e.target.closest && e.target.closest('button, summary')) { if (e.key === ' ' || e.key === 'Enter') return; }
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') changeSlide(1);
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') changeSlide(-1);
+  if (e.key === 'Home') goTo(0);
+  if (e.key === 'End') goTo(slides.length - 1);
+});
+const m = location.hash.match(/^#slide-(\d+)$/);
+if (m) goTo(parseInt(m[1], 10) - 1); else updateNav();
+</script>
+</body>
+</html>

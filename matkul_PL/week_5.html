@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pertemuan 5 – Lingkungan Pengembangan Aplikasi Web | RKS213 PSSN</title>
+<style>
+:root {
+  --pssn-blue: #0d2b6b; --pssn-darkblue: #081a45; --pssn-gold: #e8a020; --pssn-lightgold: #ffd166;
+  --bg-light: #f0f4f8; --text-dark: #1a1a2e;
+  --c-plan: #1565c0; --c-agile: #27ae60; --c-ops: #6a1b9a; --c-sec: #c0392b; --c-v: #00695c; --c-iter: #e67e22;
+  --c-red: #c0392b; --c-green: #27ae60;
+  --shadow: 0 4px 20px rgba(0,0,0,.12); --radius: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg-light); color: var(--text-dark); overflow: hidden; height: 100vh; width: 100vw; }
+code { font-family: Consolas, 'Courier New', monospace; background: #eef1f8; padding: 1px 5px; border-radius: 4px; font-size: .92em; }
+
+/* ═══ SLIDESHOW SHELL ═══ */
+#slideshow { width: 100%; height: 100vh; position: relative; }
+.slide { position: absolute; inset: 0; display: flex; flex-direction: column; opacity: 0; pointer-events: none; transition: opacity .45s ease; overflow-y: auto; }
+.slide.active { opacity: 1; pointer-events: all; }
+#navbar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 999; background: var(--pssn-darkblue); display: flex; align-items: center; justify-content: space-between; padding: 10px 24px; gap: 12px; box-shadow: 0 -2px 12px rgba(0,0,0,.3); }
+.nav-btn { background: var(--pssn-gold); color: var(--pssn-darkblue); border: none; border-radius: 8px; padding: 8px 22px; font-weight: 700; font-size: 14px; cursor: pointer; transition: background .2s, transform .1s; }
+.nav-btn:hover { background: var(--pssn-lightgold); transform: translateY(-1px); }
+.nav-btn:disabled { background: #555; color: #aaa; cursor: not-allowed; transform: none; }
+#slide-counter { color: #aaa; font-size: 13px; min-width: 70px; text-align: center; }
+#progress-bar { flex: 1; height: 6px; background: #333; border-radius: 3px; overflow: hidden; }
+#progress-fill { height: 100%; background: var(--pssn-gold); border-radius: 3px; transition: width .4s ease; }
+#slide-title-bar { color: #ccc; font-size: 12px; flex: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.slide-header { flex-shrink: 0; background: linear-gradient(120deg, var(--pssn-darkblue), var(--pssn-blue) 60%, #1a3a8f); padding: 24px 48px 20px; color: white; display: flex; align-items: center; gap: 18px; position: relative; overflow: hidden; }
+.slide-header::after { content: ''; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(232,160,32,.25), transparent 70%); }
+.slide-header .h-ico { width: 54px; height: 54px; border-radius: 14px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0; }
+.slide-header .h-num { font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--pssn-lightgold); margin-bottom: 2px; }
+.slide-header h2 { font-size: 22px; font-weight: 800; margin-bottom: 2px; }
+.slide-header p { font-size: 13.5px; color: rgba(255,255,255,.72); }
+.slide-body { padding: 24px 48px 100px; flex: 1 0 auto; max-width: 1280px; width: 100%; margin: 0 auto; }
+
+/* ═══ ANIMASI — hanya berjalan saat slide aktif ═══ */
+.anim { opacity: 0; }
+.slide.active .anim { animation: rise .6s cubic-bezier(.2,.7,.3,1) both; animation-delay: calc(var(--d, 0) * 110ms + 150ms); }
+.slide.active .anim-pop { animation: pop .55s cubic-bezier(.3,1.5,.5,1) both; animation-delay: calc(var(--d, 0) * 110ms + 150ms); }
+.slide.active .anim-left { animation: fromLeft .6s ease both; animation-delay: calc(var(--d, 0) * 110ms + 150ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes fromLeft { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: none; } }
+@keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes dash { to { stroke-dashoffset: -24; } }
+@keyframes spinSlow { to { transform: rotate(360deg); } }
+.float { animation: floaty 4s ease-in-out infinite; }
+.flow-line { stroke-dasharray: 6 6; animation: dash 1s linear infinite; }
+.draw { stroke-dasharray: 1200; stroke-dashoffset: 1200; }
+.slide.active .draw { animation: drawIn 2.2s ease forwards .3s; }
+@keyframes drawIn { to { stroke-dashoffset: 0; } }
+
+/* ═══ KOMPONEN UMUM ═══ */
+.section-label { display: inline-block; background: var(--pssn-gold); color: var(--pssn-darkblue); font-weight: 800; font-size: 11px; letter-spacing: 1.5px; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; margin-bottom: 12px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.two-col.wide-l { grid-template-columns: 1.25fr 1fr; }
+.three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.four-col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.card { background: white; border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+.card h3 { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.card p, .card li { font-size: 13.5px; line-height: 1.7; color: #444; }
+.card ul, .card ol { padding-left: 18px; }
+.card ul li, .card ol li { margin-bottom: 4px; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.tag { background: #e8eaf6; color: #3949ab; font-size: 11.5px; font-weight: 600; border-radius: 6px; padding: 4px 10px; }
+.tag.green { background: #e8f5e9; color: #2e7d32; } .tag.red { background: #ffebee; color: #c62828; }
+.tag.gold { background: #fff8e1; color: #e65100; } .tag.teal { background: #e0f7fa; color: #00695c; } .tag.purple { background: #f3e5f5; color: #6a1b9a; }
+.tip-box { background: linear-gradient(135deg, #fff8e1, #fffde7); border-left: 4px solid var(--pssn-gold); border-radius: 8px; padding: 12px 16px; margin-top: 14px; }
+.tip-box .tip-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #e67e22; margin-bottom: 4px; }
+.tip-box p, .tip-box li { font-size: 12.5px; color: #555; line-height: 1.6; }
+.info-box { background: #e3f2fd; border-left: 4px solid var(--pssn-blue); border-radius: 8px; padding: 12px 16px; margin-top: 14px; }
+.info-box p { font-size: 12.5px; color: #333; line-height: 1.6; }
+.warn-box { background: #ffebee; border-left: 4px solid var(--c-red); border-radius: 8px; padding: 12px 16px; margin-top: 12px; }
+.warn-box .warn-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--c-red); margin-bottom: 4px; }
+.warn-box p { font-size: 12.5px; color: #555; line-height: 1.6; }
+.quote-box { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 20px; border-left: 5px solid var(--pssn-gold); }
+.quote-box p { font-size: 14px; line-height: 1.65; color: #333; font-style: italic; }
+.quote-box .q-src { font-size: 11.5px; color: #888; font-style: normal; margin-top: 6px; }
+.src { font-size: 11.5px; color: #888; margin-top: 12px; }
+.src a { color: #16a085; text-decoration: none; }
+.svg-wrap svg { width: 100%; height: auto; display: block; }
+
+/* ═══ COVER ═══ */
+#s0 { background: radial-gradient(ellipse at 20% 70%, rgba(232,160,32,.15), transparent 55%), linear-gradient(135deg, #081a45 0%, #0d2b6b 45%, #3b0d74 100%); justify-content: center; align-items: center; text-align: center; padding: 40px 24px 90px; }
+#s0::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 56px 56px; }
+.cover-badge { background: rgba(232,160,32,.2); border: 1px solid var(--pssn-gold); color: var(--pssn-gold); border-radius: 20px; padding: 6px 18px; font-size: 13px; font-weight: 600; letter-spacing: 1px; margin-bottom: 18px; display: inline-block; }
+.cover-title { color: white; font-size: 40px; font-weight: 800; line-height: 1.15; margin-bottom: 10px; text-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.cover-title span { color: var(--pssn-lightgold); }
+.cover-subtitle { color: rgba(255,255,255,.8); font-size: 17px; margin-bottom: 8px; }
+.cover-art { max-width: 640px; margin: 14px auto 12px; }
+.cover-pills { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.cover-pill { background: rgba(255,255,255,.1); color: white; border: 1px solid rgba(255,255,255,.2); border-radius: 8px; padding: 7px 14px; font-size: 13px; }
+.cover-pill strong { color: var(--pssn-gold); }
+.cover-inst { color: rgba(255,255,255,.5); font-size: 12.5px; margin-top: 22px; }
+.spin-g { transform-origin: 320px 95px; animation: spinSlow 40s linear infinite; }
+
+/* ═══ TUJUAN ═══ */
+.cp-box { background: white; border-radius: var(--radius); padding: 16px 20px; box-shadow: var(--shadow); margin-bottom: 16px; border-left: 5px solid var(--pssn-blue); display: flex; gap: 16px; align-items: center; }
+.cp-box .cp-code { background: var(--pssn-blue); color: white; font-weight: 800; font-size: 12px; padding: 6px 12px; border-radius: 8px; white-space: nowrap; }
+.cp-box p { font-size: 14px; font-weight: 600; color: var(--pssn-blue); line-height: 1.5; }
+.goal-card { background: white; border-radius: var(--radius); padding: 18px 16px; box-shadow: var(--shadow); text-align: center; border-top: 4px solid; position: relative; }
+.goal-card .g-ico { width: 64px; height: 64px; margin: 0 auto 10px; display: block; }
+.goal-card .g-ltr { position: absolute; top: 10px; left: 12px; font-weight: 900; font-size: 12px; color: white; width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.goal-card h4 { font-size: 13.5px; font-weight: 800; margin-bottom: 4px; }
+.goal-card p { font-size: 12.5px; color: #555; line-height: 1.5; }
+.goal-card .bloom { display: inline-block; margin-top: 8px; font-size: 10.5px; font-weight: 700; background: #f3f4f8; color: #666; padding: 2px 8px; border-radius: 10px; }
+.rps-strip { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 16px; background: white; border-radius: 10px; padding: 12px 16px; box-shadow: var(--shadow); }
+.rps-strip b { font-size: 12px; color: var(--pssn-blue); margin-right: 4px; }
+
+/* ═══ STAT ═══ */
+.stat-card { background: white; border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); text-align: center; }
+.stat-card .big { font-size: 34px; font-weight: 900; line-height: 1.1; }
+.stat-card .lbl { font-size: 12.5px; color: #555; margin-top: 4px; line-height: 1.45; }
+.stat-card .who { font-size: 10.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #999; margin-top: 8px; }
+.donut-bg { stroke: #e8ecf4; }
+.donut-fg { stroke-dasharray: 0 400; transition: stroke-dasharray 1.6s cubic-bezier(.3,.7,.3,1) .3s; }
+
+/* ═══ STEPPER TAHAPAN SDLC ═══ */
+.ph-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; position: relative; margin-bottom: 16px; }
+.ph-row::before { content: ''; position: absolute; top: 30px; left: 7%; right: 7%; height: 4px; background: #dfe5f0; border-radius: 2px; }
+.ph-btn { position: relative; z-index: 1; background: none; border: none; cursor: pointer; text-align: center; font-family: inherit; padding: 0 2px; }
+.ph-btn .ph-dot { width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; font-size: 25px; background: white; border: 4px solid #cfd8e6; box-shadow: var(--shadow); transition: transform .2s, border-color .2s, background .2s; }
+.ph-btn .ph-n { font-size: 10px; font-weight: 800; letter-spacing: 1px; color: #999; }
+.ph-btn .ph-name { font-size: 12.5px; font-weight: 800; color: var(--pssn-blue); line-height: 1.25; }
+.ph-btn:hover .ph-dot { transform: translateY(-3px); }
+.ph-btn.on .ph-dot { border-color: var(--pssn-gold); background: #fff8e1; transform: scale(1.1); }
+.ph-btn:focus-visible { outline: 3px solid var(--pssn-gold); outline-offset: 4px; border-radius: 8px; }
+.ph-detail { background: white; border-radius: var(--radius); box-shadow: var(--shadow); display: grid; grid-template-columns: 1.1fr 1fr 1fr; overflow: hidden; }
+.ph-detail > div { padding: 14px 18px; border-right: 1px solid #edf0f6; }
+.ph-detail > div:last-child { border-right: none; background: #fff6f5; }
+.ph-detail h5 { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 6px; }
+.ph-detail ul { padding-left: 18px; } .ph-detail li, .ph-detail p { font-size: 13px; color: #333; line-height: 1.6; }
+.ph-detail .ph-title { font-size: 16px; font-weight: 800; color: var(--pssn-blue); margin-bottom: 4px; }
+.ph-anim { animation: fromLeft .35s ease both; }
+
+/* ═══ TIMELINE EVOLUSI ═══ */
+.tl { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin: 6px 0 16px; }
+.tl::before { content: ''; position: absolute; top: 44px; left: 4%; right: 4%; height: 4px; background: linear-gradient(90deg, var(--c-plan), var(--c-v), var(--c-iter), var(--c-agile), var(--c-ops), var(--c-sec)); border-radius: 2px; }
+.tl-item { text-align: center; position: relative; z-index: 1; }
+.tl-year { font-size: 13px; font-weight: 900; color: var(--pssn-blue); margin-bottom: 4px; }
+.tl-dot { width: 26px; height: 26px; border-radius: 50%; margin: 0 auto 8px; border: 4px solid white; box-shadow: 0 0 0 3px currentColor; background: currentColor; }
+.tl-item h5 { font-size: 12px; font-weight: 800; color: #222; margin-bottom: 2px; line-height: 1.3; }
+.tl-item p { font-size: 11px; color: #666; line-height: 1.4; }
+.spectrum { display: flex; align-items: center; gap: 12px; background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 18px; }
+.spectrum .bar { flex: 1; height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--c-plan), var(--c-v), var(--c-iter), var(--c-agile), var(--c-ops)); position: relative; }
+.spectrum b { font-size: 12.5px; color: var(--pssn-blue); white-space: nowrap; }
+.spectrum .sp-lbl { font-size: 11px; color: #777; }
+
+/* ═══ MODEL CARD ═══ */
+.model-hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: start; }
+.pc-list { list-style: none; padding: 0 !important; }
+.pc-list li { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; font-size: 13px; color: #333; line-height: 1.5; }
+.pc-list .pi { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: white; margin-top: 1px; }
+.pi.plus { background: var(--c-green); } .pi.minus { background: var(--c-red); } .pi.case { background: var(--pssn-gold); color: var(--pssn-darkblue); }
+.pat-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 14px 16px; border-top: 4px solid; transition: transform .2s; }
+.pat-card:hover { transform: translateY(-4px); }
+.pat-card .pat-art { height: 96px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+.pat-card .pat-art svg { height: 100%; width: auto; max-width: 100%; }
+.pat-card h4 { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+.pat-card p { font-size: 12.5px; color: #555; line-height: 1.5; }
+.pat-card .ex { font-size: 11.5px; color: #333; background: #f5f7fb; border-radius: 6px; padding: 5px 8px; margin-top: 8px; }
+.value-card { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 14px; display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.value-card .v-l { font-weight: 800; color: var(--c-agile); font-size: 13px; flex: 1; }
+.value-card .v-o { font-size: 11px; color: #999; font-weight: 700; }
+.value-card .v-r { color: #888; font-size: 12.5px; flex: 1; text-align: right; }
+.metric { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 12px; border-left: 5px solid; }
+.metric h5 { font-size: 12.5px; font-weight: 800; color: #222; }
+.metric p { font-size: 11.5px; color: #666; line-height: 1.4; margin-top: 2px; }
+.metric .grp { font-size: 9.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+
+/* ═══ TABEL ═══ */
+.data-table { width: 100%; border-collapse: collapse; table-layout: fixed; background: white; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); font-size: 12.5px; }
+.data-table th { background: var(--pssn-blue); color: white; text-align: left; padding: 10px 12px; font-size: 12px; }
+.data-table td { padding: 8px 12px; border-bottom: 1px solid #e6eaf2; vertical-align: top; line-height: 1.5; color: #333; overflow-wrap: anywhere; }
+.data-table tr:nth-child(even) td { background: #f7f9fc; }
+.data-table td.code { font-weight: 800; color: var(--pssn-blue); }
+.slide.active .data-table tbody tr { animation: fromLeft .45s ease both; }
+.slide.active .data-table tbody tr:nth-child(1) { animation-delay: .15s; } .slide.active .data-table tbody tr:nth-child(2) { animation-delay: .22s; }
+.slide.active .data-table tbody tr:nth-child(3) { animation-delay: .29s; } .slide.active .data-table tbody tr:nth-child(4) { animation-delay: .36s; }
+.slide.active .data-table tbody tr:nth-child(5) { animation-delay: .43s; } .slide.active .data-table tbody tr:nth-child(6) { animation-delay: .50s; }
+.slide.active .data-table tbody tr:nth-child(7) { animation-delay: .57s; } .slide.active .data-table tbody tr:nth-child(8) { animation-delay: .64s; }
+.dot3 { display: inline-flex; gap: 3px; vertical-align: middle; }
+.dot3 i { width: 9px; height: 9px; border-radius: 50%; background: #dfe5f0; display: inline-block; }
+.dot3 i.f { background: var(--pssn-gold); }
+
+/* ═══ PEMILIH MODEL ═══ */
+.pk-wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; }
+.pk-q { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 14px; margin-bottom: 8px; }
+.pk-q h5 { font-size: 12.5px; font-weight: 800; color: var(--pssn-blue); margin-bottom: 6px; }
+.pk-opts { display: flex; gap: 6px; flex-wrap: wrap; }
+.pk-opt { border: 2px solid #dfe5f0; background: #f7f9fc; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; color: #444; font-family: inherit; transition: all .15s; }
+.pk-opt:hover { border-color: var(--pssn-blue); }
+.pk-opt.on { border-color: var(--pssn-gold); background: #fff8e1; color: var(--pssn-darkblue); font-weight: 800; }
+.pk-presets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.pk-preset { border: none; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; color: white; font-family: inherit; }
+.pk-preset:hover { filter: brightness(1.1); }
+.pk-result { background: #0f1b3d; border-radius: var(--radius); padding: 16px 18px; color: #cdd6f4; box-shadow: var(--shadow); }
+.pk-result h4 { color: var(--pssn-lightgold); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+.pk-bar { display: grid; grid-template-columns: 112px 1fr 38px; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12.5px; }
+.pk-bar .trk { height: 16px; background: #1e2b52; border-radius: 8px; overflow: hidden; }
+.pk-bar .trk i { display: block; height: 100%; width: 0; border-radius: 8px; transition: width .6s cubic-bezier(.3,.7,.3,1); }
+.pk-bar.top b { color: var(--pssn-lightgold); }
+.pk-rec { margin-top: 12px; background: #0a1330; border-radius: 8px; padding: 10px 14px; font-size: 12.5px; line-height: 1.6; min-height: 92px; }
+.pk-rec strong { color: #a6e3a1; }
+.pk-rec em { color: #f9e2af; font-style: normal; }
+
+/* ═══ SECURE SDLC ═══ */
+.shift { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 16px; }
+.fw-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; border-top: 4px solid; }
+.fw-card h4 { font-size: 14px; font-weight: 800; margin-bottom: 2px; }
+.fw-card .fw-org { font-size: 11px; color: #888; font-weight: 700; margin-bottom: 8px; }
+.fw-card p, .fw-card li { font-size: 12.5px; color: #444; line-height: 1.55; }
+.fw-card ul { padding-left: 16px; }
+.fw-chip { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 6px; padding: 2px 8px; margin: 2px 2px 2px 0; color: white; }
+.req-card { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 12px; border-left: 5px solid; }
+.req-card h5 { font-size: 12.5px; font-weight: 800; color: #222; margin-bottom: 2px; }
+.req-card p { font-size: 11.5px; color: #555; line-height: 1.45; }
+.law { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 18px; border-left: 5px solid var(--c-sec); }
+.law h4 { font-size: 14px; font-weight: 800; color: var(--c-sec); margin-bottom: 6px; }
+.law p { font-size: 12.5px; color: #444; line-height: 1.6; }
+.law-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.law-grid span { font-size: 11px; background: #fff3f2; color: #8e2a20; border-radius: 6px; padding: 4px 6px; font-weight: 600; text-align: center; }
+
+/* ═══ DISKUSI / RUBRIK / RANGKUMAN / TUGAS / KUIS / REF ═══ */
+.disc-card { background: white; border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); display: flex; gap: 14px; align-items: flex-start; border-top: 3px solid var(--pssn-gold); }
+.disc-num { width: 40px; height: 40px; border-radius: 50%; background: var(--pssn-blue); color: var(--pssn-gold); font-size: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.disc-card p { font-size: 13.5px; color: #333; line-height: 1.6; font-weight: 500; }
+.disc-card ol { padding-left: 18px; margin-top: 4px; } .disc-card li { font-size: 13px; color: #333; line-height: 1.6; }
+.disc-card .hint { font-size: 11.5px; color: #888; margin-top: 4px; font-weight: 400; }
+.sum-card { background: white; border-radius: 12px; padding: 16px 12px; box-shadow: var(--shadow); text-align: center; border-top: 4px solid; }
+.sum-card .sum-ico { font-size: 30px; margin-bottom: 6px; }
+.sum-card h5 { font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+.sum-card p { font-size: 11.5px; color: #666; line-height: 1.4; }
+.key-points { background: white; border-radius: var(--radius); padding: 18px 22px; box-shadow: var(--shadow); margin-top: 16px; }
+.key-points h4 { font-size: 14px; font-weight: 800; color: var(--pssn-blue); margin-bottom: 12px; }
+.kp-item { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+.kp-check { width: 22px; height: 22px; background: var(--c-green); border-radius: 50%; color: white; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.kp-text { font-size: 13px; color: #333; line-height: 1.5; }
+.task-card { background: white; border-radius: var(--radius); padding: 20px 24px; box-shadow: var(--shadow); margin-bottom: 14px; border-left: 5px solid; }
+.task-card h4 { font-size: 15px; font-weight: 800; margin-bottom: 8px; }
+.task-card p, .task-card li { font-size: 13.5px; color: #444; line-height: 1.7; }
+.task-card ol, .task-card ul { padding-left: 18px; margin-top: 6px; }
+.task-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.task-chip { background: #f5f5f5; border: 1px solid #e0e0e0; border-radius: 6px; padding: 4px 10px; font-size: 11.5px; color: #555; }
+.task-chip strong { color: var(--pssn-blue); }
+.deliv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 4px; }
+.deliv .d-item { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 14px; text-align: center; }
+.deliv .d-item .d-ico { font-size: 30px; }
+.deliv .d-item h5 { font-size: 12.5px; color: var(--pssn-blue); margin: 4px 0 2px; }
+.deliv .d-item p { font-size: 11.5px; color: #666; line-height: 1.4; }
+.quiz-container { max-width: 760px; margin: 0 auto; }
+.q-num { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--pssn-gold); margin-bottom: 6px; }
+.q-text { font-size: 15px; font-weight: 600; color: var(--pssn-blue); margin-bottom: 14px; line-height: 1.5; }
+.q-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+.q-option { background: white; border: 2px solid #e0e0e0; border-radius: 10px; padding: 12px 16px; cursor: pointer; transition: all .2s; font-size: 13.5px; color: #333; font-weight: 500; }
+.q-option:hover { border-color: var(--pssn-blue); background: #f0f4ff; }
+.q-option.correct { border-color: #4caf50; background: #e8f5e9; color: #2e7d32; font-weight: 700; }
+.q-option.wrong { border-color: #ef5350; background: #ffebee; color: #c62828; }
+.q-feedback { font-size: 13px; padding: 10px 14px; border-radius: 8px; margin-top: 8px; display: none; line-height: 1.6; }
+.q-feedback.show { display: block; }
+.q-feedback.ok { background: #e8f5e9; color: #2e7d32; border-left: 3px solid #4caf50; }
+.q-feedback.ko { background: #ffebee; color: #c62828; border-left: 3px solid #ef5350; }
+.quiz-score { text-align: center; background: var(--pssn-blue); color: white; border-radius: var(--radius); padding: 16px; margin-top: 16px; display: none; }
+.quiz-score h3 { font-size: 22px; font-weight: 900; color: var(--pssn-gold); }
+.quiz-score p { font-size: 14px; color: rgba(255,255,255,.8); margin-top: 4px; }
+.quiz-nav { display: flex; gap: 10px; margin-top: 12px; justify-content: center; }
+.quiz-btn { background: #666; color: white; border: none; border-radius: 8px; padding: 10px 24px; font-weight: 700; font-size: 13px; cursor: pointer; }
+.ref-list { list-style: none; padding: 0; }
+.ref-list li { background: white; border-radius: 8px; padding: 9px 14px; margin-bottom: 7px; box-shadow: 0 2px 8px rgba(0,0,0,.07); font-size: 12.5px; color: #444; line-height: 1.5; border-left: 3px solid var(--pssn-blue); }
+.ref-list li span { font-weight: 700; color: var(--pssn-blue); }
+.ref-list li a { color: #16a085; text-decoration: none; }
+.ref-list li .new { display: inline-block; font-size: 10px; font-weight: 800; background: var(--pssn-gold); color: var(--pssn-darkblue); border-radius: 4px; padding: 0 6px; margin-left: 4px; }
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 900px) {
+  .four-col, .law-grid { grid-template-columns: 1fr 1fr; }
+  .ph-row { grid-template-columns: repeat(4, 1fr); row-gap: 14px; }
+  .ph-row::before, .tl::before { display: none; }
+  .tl { grid-template-columns: repeat(4, 1fr); row-gap: 14px; }
+  .ph-detail { grid-template-columns: 1fr; }
+  .ph-detail > div { border-right: none; border-bottom: 1px solid #edf0f6; }
+  .model-hero, .pk-wrap, .two-col.wide-l { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .slide-header { padding: 18px 16px 14px; gap: 12px; }
+  .slide-header .h-ico { width: 42px; height: 42px; font-size: 22px; }
+  .slide-header h2 { font-size: 17px; }
+  .slide-body { padding: 16px 16px 100px; }
+  .two-col, .three-col, .q-options, .deliv { grid-template-columns: 1fr; }
+  .ph-row, .tl { grid-template-columns: repeat(2, 1fr); }
+  .pipe-wrap { overflow-x: auto; } .pipe-wrap svg { min-width: 760px; }
+  .cover-title { font-size: 27px; }
+  .cp-box { flex-direction: column; align-items: flex-start; }
+  .value-card { flex-wrap: wrap; } .value-card .v-r { text-align: left; }
+  .spectrum { flex-wrap: wrap; }
+  #navbar { padding: 8px 10px; gap: 8px; }
+  #slide-title-bar { display: none; }
+  .nav-btn { padding: 8px 14px; }
+  .data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; }
+  .data-table thead { display: none; }
+  .data-table tr { border-bottom: 3px solid #e6eaf2; padding: 6px 0; }
+  .data-table td { border: none; padding: 3px 12px; }
+  .data-table td[data-label]::before { content: attr(data-label); display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; color: #888; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim, .slide.active .anim, .slide.active .anim-pop, .slide.active .anim-left { animation: none !important; opacity: 1 !important; }
+  .float, .flow-line, .spin-g, .ph-anim, .slide.active .data-table tbody tr { animation: none !important; }
+  .draw, .slide.active .draw { animation: none !important; stroke-dashoffset: 0 !important; }
+  .donut-fg, .pk-bar .trk i { transition: none !important; }
+}
+
+/* ═══ KHUSUS PERTEMUAN 5 ═══ */
+.code-block { background: #1e1e2e; color: #cdd6f4; border-radius: 8px; padding: 12px 14px; font-family: Consolas, 'Courier New', monospace; font-size: 12px; line-height: 1.6; margin: 8px 0; overflow-x: auto; white-space: pre; }
+.code-block .bad { color: #f38ba8; } .code-block .good { color: #a6e3a1; } .code-block .cm { color: #7f849c; font-style: italic; }
+.code-block .kw { color: #cba6f7; font-weight: 700; } .code-block .st { color: #f9e2af; } .code-block .fn { color: #89b4fa; }
+.code-title { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; margin-top: 6px; }
+.code-title .pill { font-size: 10.5px; border-radius: 6px; padding: 2px 8px; color: white; }
+.env-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.env { border-radius: 10px; padding: 12px 14px; color: white; position: relative; }
+.env h5 { font-size: 14px; font-weight: 900; } .env p { font-size: 12px; opacity: .92; line-height: 1.45; margin-top: 3px; }
+.ver-table td b { color: var(--pssn-blue); }
+.badge-ok, .badge-warn, .badge-bad { display: inline-block; font-size: 10.5px; font-weight: 800; border-radius: 8px; padding: 1px 8px; color: white; white-space: nowrap; }
+.badge-ok { background: #27ae60; } .badge-warn { background: #e67e22; } .badge-bad { background: #c0392b; }
+/* langkah instalasi */
+.steps { counter-reset: st; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.step { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 12px 14px 12px 52px; position: relative; }
+.step::before { counter-increment: st; content: counter(st); position: absolute; left: 12px; top: 12px; width: 30px; height: 30px; border-radius: 50%; background: var(--pssn-blue); color: var(--pssn-gold); font-weight: 900; display: flex; align-items: center; justify-content: center; }
+.step h5 { font-size: 13px; font-weight: 800; color: var(--pssn-blue); } .step p { font-size: 12px; color: #444; line-height: 1.5; margin-top: 2px; }
+/* simulator control panel */
+.xcp { background: #ececec; border-radius: 10px; border: 1px solid #bdbdbd; box-shadow: var(--shadow); overflow: hidden; font-family: 'Segoe UI', Tahoma, sans-serif; }
+.xcp-bar { background: linear-gradient(#fb8c00, #ef6c00); color: white; font-weight: 800; font-size: 13px; padding: 7px 12px; display: flex; align-items: center; gap: 8px; }
+.xcp-grid { display: grid; grid-template-columns: 90px 70px 1fr 110px; gap: 4px 8px; padding: 10px 12px; align-items: center; font-size: 12.5px; }
+.xcp-grid .hd { font-weight: 800; color: #555; font-size: 11px; }
+.xcp-mod { font-weight: 700; padding: 5px 8px; border-radius: 4px; transition: background .25s; }
+.xcp-mod.run { background: #9ccc65; } .xcp-mod.err { background: #ef9a9a; }
+.xcp-btn { border: 1px solid #9e9e9e; background: linear-gradient(#fafafa, #e0e0e0); border-radius: 4px; padding: 5px 8px; font-size: 12px; cursor: pointer; font-family: inherit; }
+.xcp-btn:hover { background: #fff; }
+.xcp-log { background: white; border-top: 1px solid #bdbdbd; height: 170px; overflow-y: auto; padding: 6px 10px; font-family: Consolas, monospace; font-size: 11.5px; line-height: 1.55; }
+.xcp-log .t { color: #888; } .xcp-log .m { color: #1565c0; font-weight: 700; } .xcp-log .e { color: #c62828; } .xcp-log .ok { color: #2e7d32; }
+.sim-tog { display: flex; flex-direction: column; gap: 6px; }
+.sim-tog label { background: white; border-radius: 8px; box-shadow: var(--shadow); padding: 8px 12px; font-size: 12.5px; display: flex; gap: 8px; align-items: center; cursor: pointer; }
+/* accordion troubleshooting */
+details.ts { background: white; border-radius: 10px; box-shadow: var(--shadow); margin-bottom: 8px; border-left: 5px solid var(--c-red); overflow: hidden; }
+details.ts summary { cursor: pointer; padding: 10px 14px; font-size: 13px; font-weight: 700; color: #333; list-style: none; display: flex; gap: 8px; align-items: center; }
+details.ts summary::-webkit-details-marker { display: none; }
+details.ts summary::after { content: '▸'; margin-left: auto; color: #999; } details.ts[open] summary::after { content: '▾'; }
+details.ts .ts-b { padding: 0 14px 12px; font-size: 12.5px; color: #444; line-height: 1.6; }
+details.ts .ts-b code { font-size: 11.5px; }
+/* URL mapper */
+.um { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+.um-tree { background: #1e1e2e; color: #cdd6f4; border-radius: 10px; padding: 12px 14px; font-family: Consolas, monospace; font-size: 12px; line-height: 1.6; white-space: pre; }
+.um-tree .pub { color: #a6e3a1; font-weight: 700; } .um-tree .sec { color: #f38ba8; } .um-tree .dim { color: #7f849c; }
+.um-in { display: flex; gap: 6px; margin: 8px 0; }
+.um-in input { flex: 1; border: 2px solid #dfe5f0; border-radius: 8px; padding: 7px 10px; font-family: Consolas, monospace; font-size: 12.5px; }
+.um-in input:focus { outline: none; border-color: var(--pssn-gold); }
+.um-res { border-radius: 10px; padding: 10px 14px; font-size: 12.5px; line-height: 1.6; min-height: 92px; background: white; box-shadow: var(--shadow); border-left: 6px solid #90a4ae; }
+.um-res.ok { border-color: #27ae60; } .um-res.warn { border-color: #e67e22; } .um-res.bad { border-color: #c0392b; background: #fff5f4; }
+.um-res code { font-size: 11.5px; }
+.seg { display: inline-flex; border-radius: 8px; overflow: hidden; border: 2px solid var(--pssn-blue); }
+.seg button { border: none; background: white; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--pssn-blue); font-family: inherit; }
+.seg button.on { background: var(--pssn-blue); color: white; }
+.chip-btn { border: 1.5px solid #cfd8e6; background: white; border-radius: 14px; padding: 3px 10px; font-size: 11.5px; font-family: Consolas, monospace; cursor: pointer; }
+.chip-btn:hover { border-color: var(--pssn-gold); }
+/* DBMS */
+.arch3 { display: flex; flex-direction: column; gap: 6px; }
+.lv { border-radius: 10px; padding: 10px 14px; color: white; }
+.lv h5 { font-size: 13.5px; font-weight: 900; } .lv p { font-size: 11.5px; opacity: .93; line-height: 1.45; }
+.sql-game { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 18px; }
+.sql-stmt { background: #1e1e2e; color: #f9e2af; font-family: Consolas, monospace; font-size: 15px; border-radius: 8px; padding: 14px 16px; margin: 8px 0 12px; min-height: 52px; }
+.sql-opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sql-opt { border: none; border-radius: 8px; padding: 10px; color: white; font-weight: 800; cursor: pointer; font-size: 13px; font-family: inherit; }
+.sql-opt small { display: block; font-weight: 600; font-size: 10.5px; opacity: .9; }
+.sql-opt:disabled { opacity: .45; cursor: default; }
+.sql-fb { font-size: 13px; margin-top: 10px; min-height: 40px; line-height: 1.55; }
+.lang-card { border-radius: 10px; padding: 10px 12px; color: white; }
+.lang-card h5 { font-size: 14px; font-weight: 900; } .lang-card p { font-size: 11.5px; line-height: 1.4; opacity: .95; }
+.lang-card code { background: rgba(255,255,255,.2); color: white; }
+.db-card { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 12px; border-top: 4px solid; }
+.db-card h5 { font-size: 13px; font-weight: 800; } .db-card p { font-size: 11.5px; color: #555; line-height: 1.45; margin-top: 2px; }
+.db-card .ty { font-size: 10px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; color: #999; }
+/* hardening */
+.hd-wrap { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+.hd-list { display: flex; flex-direction: column; gap: 5px; }
+.hd-item { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.07); padding: 7px 10px; display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 12.5px; line-height: 1.45; border-left: 4px solid #ef9a9a; transition: border-color .2s; }
+.hd-item.done { border-left-color: #27ae60; }
+.hd-item input { margin-top: 3px; width: 16px; height: 16px; flex-shrink: 0; accent-color: #27ae60; }
+.hd-item code { font-size: 11px; }
+.hd-gauge { background: #0f1b3d; color: #cdd6f4; border-radius: var(--radius); padding: 16px; text-align: center; }
+.hd-gauge .score { font-size: 46px; font-weight: 900; line-height: 1; }
+.hd-gauge .trk { height: 14px; background: #1e2b52; border-radius: 7px; overflow: hidden; margin: 10px 0; }
+.hd-gauge .trk i { display: block; height: 100%; width: 0; border-radius: 7px; transition: width .4s, background .4s; }
+.hd-left { text-align: left; font-size: 12px; line-height: 1.55; max-height: 230px; overflow-y: auto; margin-top: 8px; }
+.hd-left div { padding: 4px 0; border-bottom: 1px dashed #2c3a66; }
+/* schema review */
+.schema { background: white; border-radius: 10px; box-shadow: var(--shadow); overflow: hidden; font-family: Consolas, monospace; font-size: 12px; }
+.schema .sh { background: #90caf9; color: #0d2b6b; font-weight: 800; padding: 6px 10px; }
+.schema div.f { padding: 3px 10px; border-bottom: 1px solid #f0f2f7; }
+.schema div.f.flag { background: #ffebee; color: #b71c1c; font-weight: 700; }
+@media (max-width: 900px) {
+  .env-row, .steps, .um, .hd-wrap { grid-template-columns: 1fr; }
+  .sql-opts { grid-template-columns: 1fr 1fr; }
+  .xcp-grid { grid-template-columns: 80px 56px 1fr 96px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hd-gauge .trk i { transition: none !important; }
+}
+
+/* dipinjam dari Pertemuan 3 */
+details.fix { background: white; border-radius: 10px; box-shadow: var(--shadow); margin-bottom: 10px; overflow: hidden; }
+details.fix summary { cursor: pointer; padding: 12px 16px; font-size: 13.5px; color: #c62828; list-style: none; display: flex; gap: 10px; align-items: center; }
+details.fix summary::-webkit-details-marker { display: none; }
+details.fix summary::after { content: 'Perbaiki ▸'; margin-left: auto; font-size: 11px; font-weight: 800; color: white; background: var(--pssn-blue); border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
+details.fix[open] summary::after { content: 'Tutup ▾'; background: #888; }
+details.fix .fix-body { padding: 0 16px 12px; font-size: 13px; color: #2e7d32; line-height: 1.6; animation: fromLeft .35s ease both; }
+.fix-body .why { color: #666; font-size: 12px; margin-top: 4px; }
+.pb-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.pb-btn { border: none; border-radius: 8px; padding: 8px 14px; font-weight: 700; font-size: 12.5px; cursor: pointer; color: white; font-family: inherit; }
+.pb-btn:hover { filter: brightness(1.1); }
+</style>
+</head>
+<body>
+<div id="slideshow">
+
+<!-- ═══════════════════════════════ S0 – COVER ═══════════════════════════════ -->
+<div class="slide active" id="s0" data-title="Cover">
+  <div style="position:relative;z-index:1;width:100%;max-width:880px;margin:0 auto;">
+    <div class="cover-badge anim" style="--d:0">RKS213 · Pertemuan 5 · Praktikum · Bobot 5%</div>
+    <div class="cover-title anim" style="--d:1">Lingkungan Pengembangan<br><span>Aplikasi Web</span></div>
+    <div class="cover-subtitle anim" style="--d:2">XAMPP · Apache · PHP · MariaDB/DBMS · Hardening Dev Server</div>
+    <div class="cover-art svg-wrap anim" style="--d:3">
+      <svg viewBox="0 0 640 170" role="img" aria-label="Ilustrasi laptop yang menjalankan Apache, PHP, dan MariaDB secara lokal">
+        <g class="float">
+          <rect x="150" y="14" width="340" height="128" rx="12" fill="#1e1e2e" stroke="rgba(255,255,255,.3)" stroke-width="2"/>
+          <rect x="110" y="142" width="420" height="14" rx="7" fill="rgba(255,255,255,.25)"/>
+          <rect x="166" y="28" width="308" height="22" rx="5" fill="#ef6c00"/>
+          <text x="178" y="43" font-size="11" fill="white" font-weight="800">XAMPP Control Panel</text>
+          <g font-size="11" font-family="Consolas,monospace" font-weight="700">
+            <rect x="176" y="60" width="90" height="20" rx="4" fill="#9ccc65"/><text x="186" y="74" fill="#1b5e20">Apache  :80</text>
+            <rect x="176" y="86" width="90" height="20" rx="4" fill="#9ccc65"/><text x="186" y="100" fill="#1b5e20">MariaDB :3306</text>
+            <rect x="176" y="112" width="90" height="20" rx="4" fill="rgba(255,255,255,.15)"/><text x="186" y="126" fill="#cdd6f4">PHP 8.4</text>
+          </g>
+          <g font-size="10.5" font-family="Consolas,monospace" fill="#a6e3a1"><text x="286" y="74">$ php -v</text><text x="286" y="90" fill="#cdd6f4">PHP 8.4.28 (cli)</text><text x="286" y="108">$ curl localhost</text><text x="286" y="124" fill="#cdd6f4">HTTP/1.1 200 OK</text></g>
+        </g>
+        <g transform="translate(40 50)" class="float" style="animation-delay:-1.4s">
+          <path d="M0 10 v50 a36 10 0 0 0 72 0 v-50" fill="#26a69a"/><ellipse cx="36" cy="10" rx="36" ry="10" fill="#4db6ac"/>
+          <path d="M0 30 a36 10 0 0 0 72 0" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2"/>
+          <text x="36" y="90" font-size="11" fill="white" text-anchor="middle" font-weight="700">DBMS</text>
+        </g>
+        <g transform="translate(540 40)" class="float" style="animation-delay:-2.6s">
+          <path d="M30 2 L58 12 V34 C58 54 46 66 30 72 C14 66 2 54 2 34 V12 Z" fill="#e8a020" stroke="#081a45" stroke-width="2.5"/>
+          <path d="M18 36 l8 8 l16 -17" stroke="#081a45" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="30" y="92" font-size="11" fill="white" text-anchor="middle" font-weight="700">Hardening</text>
+        </g>
+      </svg>
+    </div>
+    <div class="cover-pills anim" style="--d:4">
+      <div class="cover-pill"><strong>Sub-CPMK</strong> 192.1</div>
+      <div class="cover-pill"><strong>Metode:</strong> Praktikum Lab Web Server</div>
+      <div class="cover-pill"><strong>Acuan:</strong> XAMPP 8.4 (Nov 2026) · OWASP A02:2025</div>
+    </div>
+    <div class="cover-inst anim" style="--d:5">Gunakan tombol ▶ atau tombol panah ← → untuk berpindah slide</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S1 – TUJUAN ═══════════════════════════════ -->
+<div class="slide" id="s1" data-title="Tujuan & Persiapan Praktikum">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Pembuka</div><h2>Tujuan Pembelajaran &amp; Persiapan Praktikum</h2><p>Sub-CPMK 192.1 · Indikator: ketepatan mengonfigurasi XAMPP dan DBMS</p></div></div>
+  <div class="slide-body">
+    <div class="cp-box anim" style="--d:0"><div class="cp-code">Sub-CPMK 192.1</div><p>Mahasiswa mampu menggunakan lingkungan pengembangan aplikasi web (XAMPP, Apache/Nginx, MySQL/MariaDB) secara benar dan aman.</p></div>
+    <div class="four-col">
+      <div class="goal-card anim" style="--d:1;border-color:var(--c-plan)"><div class="g-ltr" style="background:var(--c-plan)">a</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><rect x="6" y="10" width="52" height="12" rx="3" fill="#1565c0"/><rect x="6" y="26" width="52" height="12" rx="3" fill="#6a1b9a"/><rect x="6" y="42" width="52" height="12" rx="3" fill="#00695c"/><g fill="white" font-size="7" font-weight="700" text-anchor="middle"><text x="32" y="19">APACHE</text><text x="32" y="35">PHP</text><text x="32" y="51">MARIADB</text></g></svg>
+        <h4>Menjelaskan</h4><p>Fungsi dan komponen <strong>lingkungan pengembangan web</strong> serta konsep DBMS</p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:2;border-color:#ef6c00"><div class="g-ltr" style="background:#ef6c00">b</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><circle cx="32" cy="32" r="13" fill="none" stroke="#ef6c00" stroke-width="7"/><g stroke="#ef6c00" stroke-width="7" stroke-linecap="round"><path d="M32 6v8M32 50v8M6 32h8M50 32h8M13 13l6 6M45 45l6 6M13 51l6-6M45 19l6-6"/></g></svg>
+        <h4>Mengonfigurasi</h4><p><strong>XAMPP</strong>: Apache, PHP, dan MariaDB, termasuk mengatasi masalah umum</p><span class="bloom">P3 · Presisi</span></div>
+      <div class="goal-card anim" style="--d:3;border-color:var(--c-v)"><div class="g-ltr" style="background:var(--c-v)">c</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><path d="M10 14 v36 a22 7 0 0 0 44 0 v-36" fill="#26a69a"/><ellipse cx="32" cy="14" rx="22" ry="7" fill="#80cbc4"/><text x="32" y="40" font-size="10" fill="white" text-anchor="middle" font-weight="900">SQL</text></svg>
+        <h4>Menggunakan</h4><p><strong>DBMS</strong>: membuat database, user, tabel, dan koneksi PHP–database</p><span class="bloom">P3 · Presisi</span></div>
+      <div class="goal-card anim" style="--d:4;border-color:var(--c-sec)"><div class="g-ltr" style="background:var(--c-sec)">d</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><path d="M32 4 L56 13 V31 C56 46 45 56 32 60 C19 56 8 46 8 31 V13 Z" fill="#c0392b"/><rect x="22" y="28" width="20" height="16" rx="3" fill="white"/><path d="M26 28 v-5 a6 6 0 0 1 12 0 v5" stroke="white" stroke-width="3.5" fill="none"/></svg>
+        <h4>Menerapkan</h4><p><strong>Hardening</strong> dasar dev server dan struktur folder yang aman</p><span class="bloom">C3 · Menerapkan</span></div>
+    </div>
+    <div class="two-col" style="margin-top:14px">
+      <div class="card anim" style="--d:5"><h3>🧰 Persiapan (cek sebelum mulai)</h3><ul><li>Laptop: RAM ≥ 8 GB, prosesor setara Intel i5 (sesuai RPS)</li><li>Installer <strong>XAMPP 8.4.28</strong> dari apachefriends.org, VS Code, Git, Composer</li><li>Hak administrator untuk instalasi dan pengaturan firewall</li><li>Repositori kelompok dari tugas Pertemuan 3</li></ul></div>
+      <div class="card anim" style="--d:6"><h3>⏱️ Alur praktikum (150′)</h3><ul><li><strong>20′</strong> Konsep lingkungan dev &amp; DBMS</li><li><strong>40′</strong> Praktikum 1: instalasi + konfigurasi Apache/PHP</li><li><strong>40′</strong> Praktikum 2–3: database, user, tabel, koneksi PHP</li><li><strong>30′</strong> Praktikum 4: hardening + setup proyek kelompok</li><li><strong>20′</strong> Observasi unjuk kerja &amp; kuis</li></ul></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S2 – LINGKUNGAN DEV ═══════════════════════════════ -->
+<div class="slide" id="s2" data-title="1. Apa itu Lingkungan Pengembangan Web?">
+  <div class="slide-header"><div class="h-ico">🧪</div><div><div class="h-num">Bagian 1</div><h2>Apa itu Lingkungan Pengembangan Web?</h2><p>Perangkat lunak untuk membangun, menjalankan, dan menguji aplikasi secara lokal sebelum dipublikasikan</p></div></div>
+  <div class="slide-body">
+    <div class="env-row anim" style="--d:0">
+      <div class="env" style="background:linear-gradient(135deg,#1565c0,#0d47a1)"><h5>💻 Development (lokal)</h5><p>Laptop pengembang: <code style="background:rgba(255,255,255,.2);color:white">http://localhost</code>. Bebas bereksperimen, error ditampilkan, <strong>data dummy</strong>.</p></div>
+      <div class="env" style="background:linear-gradient(135deg,#ef6c00,#e65100)"><h5>🧪 Staging / testing</h5><p>Server uji yang semirip mungkin dengan produksi; tempat UAT dan uji keamanan (ZAP).</p></div>
+      <div class="env" style="background:linear-gradient(135deg,#c0392b,#8e1b10)"><h5>🌐 Production</h5><p>Dipakai pengguna nyata. Error disembunyikan, konfigurasi diperketat, data asli dilindungi.</p></div>
+    </div>
+    <div class="card anim" style="--d:1;margin-top:14px">
+      <div class="svg-wrap">
+        <svg viewBox="0 0 1000 200" role="img" aria-label="Alur request lokal: browser ke Apache, Apache meneruskan ke PHP, PHP mengakses MariaDB, lalu respons kembali ke browser">
+          <defs><marker id="a5" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#0d2b6b"/></marker></defs>
+          <g font-weight="800" text-anchor="middle" font-size="14">
+            <rect x="20" y="50" width="160" height="90" rx="12" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/><text x="100" y="88" fill="#1565c0">🌐 Browser</text><text x="100" y="110" font-size="11" fill="#555" font-weight="600">localhost/projek</text>
+            <rect x="280" y="50" width="180" height="90" rx="12" fill="#fff3e0" stroke="#ef6c00" stroke-width="2"/><text x="370" y="88" fill="#e65100">🪶 Apache 2.4</text><text x="370" y="110" font-size="11" fill="#555" font-weight="600">web server · port 80/443</text>
+            <rect x="560" y="50" width="160" height="90" rx="12" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="2"/><text x="640" y="88" fill="#6a1b9a">🐘 PHP 8.4</text><text x="640" y="110" font-size="11" fill="#555" font-weight="600">server-side script</text>
+            <rect x="820" y="50" width="160" height="90" rx="12" fill="#e0f2f1" stroke="#00695c" stroke-width="2"/><text x="900" y="88" fill="#00695c">🗄️ MariaDB</text><text x="900" y="110" font-size="11" fill="#555" font-weight="600">DBMS · port 3306</text>
+          </g>
+          <g stroke="#0d2b6b" stroke-width="2.5" fill="none" marker-end="url(#a5)"><path d="M180 80 H276"/><path d="M460 80 H556"/><path d="M720 80 H816"/><path d="M816 115 H724"/><path d="M556 115 H464"/><path d="M276 115 H184"/></g>
+          <g font-size="11" fill="#0d2b6b" font-weight="700" text-anchor="middle"><text x="228" y="72">HTTP request</text><text x="508" y="72">eksekusi .php</text><text x="768" y="72">query SQL</text><text x="228" y="134">HTML/JSON</text><text x="768" y="134">hasil</text></g>
+          <g font-size="12" fill="#555" text-anchor="middle"><text x="370" y="178">🛠️ Tools: VS Code · Git · phpMyAdmin · Composer · DevTools browser · terminal</text></g>
+        </svg>
+      </div>
+    </div>
+    <div class="info-box anim" style="--d:2"><p><strong>Prinsip parity:</strong> sedapat mungkin, versi PHP dan DBMS di laptop sama dengan di server produksi. Banyak bug "di laptop saya jalan" muncul karena versi atau konfigurasi yang berbeda.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S3 – XAMPP & VERSI ═══════════════════════════════ -->
+<div class="slide" id="s3" data-title="2. XAMPP & Pemilihan Versi">
+  <div class="slide-header"><div class="h-ico">📦</div><div><div class="h-num">Bagian 2</div><h2>Mengenal XAMPP dan Memilih Versi yang Tepat</h2><p>Paket all-in-one: <b>X</b> (lintas OS) · <b>A</b>pache · <b>M</b>ariaDB · <b>P</b>HP · <b>P</b>erl</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <table class="data-table anim" style="--d:0">
+          <thead><tr><th style="width:30%">Komponen</th><th>Fungsi</th><th style="width:24%">Versi (XAMPP Nov 2026)</th></tr></thead>
+          <tbody>
+            <tr><td class="code">Apache</td><td data-label="Fungsi">Web server: memproses request HTTP/HTTPS</td><td data-label="Versi">2.4.71</td></tr>
+            <tr><td class="code">MariaDB</td><td data-label="Fungsi">DBMS relasional (fork MySQL)</td><td data-label="Versi">10.11.19</td></tr>
+            <tr><td class="code">PHP</td><td data-label="Fungsi">Bahasa pemrograman server-side</td><td data-label="Versi">8.3.37 / 8.4.28 / 8.5.13</td></tr>
+            <tr><td class="code">phpMyAdmin</td><td data-label="Fungsi">Antarmuka web pengelola database</td><td data-label="Versi">5.2.3</td></tr>
+            <tr><td class="code">OpenSSL</td><td data-label="Fungsi">Pustaka TLS untuk HTTPS</td><td data-label="Versi">3.6.5</td></tr>
+          </tbody>
+        </table>
+        <div class="tip-box anim" style="--d:1"><div class="tip-label">✅ Kelebihan XAMPP</div><p>Mudah dipasang, semua kebutuhan dasar tersedia, dan cocok untuk pembelajaran serta prototyping. <strong>Bukan untuk server produksi</strong>: konfigurasi bawaannya sengaja longgar agar mudah dipakai.</p></div>
+      </div>
+      <div>
+        <div class="section-label anim" style="--d:1">Status dukungan PHP (php.net, per 23 Nov 2026)</div>
+        <table class="data-table ver-table anim" style="--d:2">
+          <thead><tr><th>Versi</th><th>Dukungan aktif s.d.</th><th>Security s.d.</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="code">8.2</td><td data-label="Aktif">31 Des 2024</td><td data-label="Security">31 Des 2026</td><td data-label="Status"><span class="badge-bad">EOL bulan ini</span></td></tr>
+            <tr><td class="code">8.3</td><td data-label="Aktif">31 Des 2025</td><td data-label="Security">31 Des 2027</td><td data-label="Status"><span class="badge-warn">security only</span></td></tr>
+            <tr><td class="code">8.4</td><td data-label="Aktif">31 Des 2026</td><td data-label="Security">31 Des 2028</td><td data-label="Status"><span class="badge-ok">direkomendasikan</span></td></tr>
+            <tr><td class="code">8.5</td><td data-label="Aktif">31 Des 2027</td><td data-label="Security">31 Des 2029</td><td data-label="Status"><span class="badge-ok">terbaru</span></td></tr>
+          </tbody>
+        </table>
+        <div class="warn-box anim" style="--d:3"><div class="warn-label">⚠️ Jangan pakai installer lama XAMPP 8.2.12 (2023)</div><p>Versi ini masih banyak beredar di lab. PHP 8.2 berakhir dukungannya 31 Des 2026, PHP 8.2.12 rentan <strong>CVE-2024-4577</strong> (lihat slide 19), dan <strong>Laravel 13 (Minggu 9) mensyaratkan PHP ≥ 8.3</strong>. Pilih <strong>XAMPP 8.4.28</strong>.</p></div>
+      </div>
+    </div>
+    <p class="src">Sumber: apachefriends.org (rilis 8.3.37/8.4.28/8.5.13, 20 Nov 2026) · php.net/supported-versions · laravel.com/docs/13.x/releases.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S4 – ALTERNATIF ═══════════════════════════════ -->
+<div class="slide" id="s4" data-title="2b. Alternatif Lingkungan Dev">
+  <div class="slide-header"><div class="h-ico">🔀</div><div><div class="h-num">Bagian 2</div><h2>XAMPP dan Alternatifnya</h2><p>Mata kuliah ini memakai XAMPP; alternatif berikut perlu dikenal untuk kebutuhan profesional</p></div></div>
+  <div class="slide-body">
+    <table class="data-table anim" style="--d:0">
+      <thead><tr><th style="width:18%">Pilihan</th><th>Isi / cara kerja</th><th style="width:24%">Kelebihan</th><th style="width:24%">Catatan</th></tr></thead>
+      <tbody>
+        <tr><td class="code">XAMPP</td><td data-label="Isi">Apache + MariaDB + PHP + phpMyAdmin dalam satu installer (Windows, Linux, macOS)</td><td data-label="Kelebihan">Paling mudah, standar praktikum</td><td data-label="Catatan">Satu versi PHP per instalasi; konfigurasi default longgar</td></tr>
+        <tr><td class="code">Laragon</td><td data-label="Isi">Stack portabel untuk Windows, mendukung Apache/Nginx, banyak versi PHP</td><td data-label="Kelebihan">Virtual host <code>.test</code> otomatis</td><td data-label="Catatan">Khusus Windows</td></tr>
+        <tr><td class="code">Laravel Herd</td><td data-label="Isi">Lingkungan PHP + Nginx dari tim Laravel (Windows/macOS)</td><td data-label="Kelebihan">Cepat; cocok untuk Laravel (Mg 9)</td><td data-label="Catatan">Database perlu dipasang terpisah atau versi Pro</td></tr>
+        <tr><td class="code">Docker Compose</td><td data-label="Isi">Setiap layanan (web, PHP, DB) berjalan di container dengan versi yang dikunci di file YAML</td><td data-label="Kelebihan">Parity dev–prod, mudah dibagikan ke tim</td><td data-label="Catatan">Butuh RAM lebih dan pemahaman container</td></tr>
+        <tr><td class="code">WSL2 + LAMP</td><td data-label="Isi">Linux di Windows; Apache/Nginx, PHP, MariaDB dipasang via apt</td><td data-label="Kelebihan">Paling mirip server produksi Linux</td><td data-label="Catatan">Perlu terbiasa dengan terminal Linux</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box anim" style="--d:1"><p><strong>Apache vs Nginx:</strong> Apache memproses konfigurasi per direktori (<code>.htaccess</code>) dan modul PHP secara langsung. Nginx berbasis event dan meneruskan PHP ke <strong>PHP-FPM</strong>. Keduanya banyak dipakai di produksi. Konsep document root, virtual host, dan hardening yang dipelajari hari ini berlaku untuk keduanya.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S5 – INSTALASI ═══════════════════════════════ -->
+<div class="slide" id="s5" data-title="3. Praktikum 1: Instalasi XAMPP">
+  <div class="slide-header"><div class="h-ico">⬇️</div><div><div class="h-num">Bagian 3 · Praktikum 1</div><h2>Instalasi dan Verifikasi XAMPP</h2><p>Ikuti langkah berikut, lalu tunjukkan hasil langkah 6 kepada dosen/asisten</p></div></div>
+  <div class="slide-body">
+    <div class="steps anim" style="--d:0">
+      <div class="step"><h5>Unduh dari sumber resmi</h5><p>Hanya dari <code>apachefriends.org</code>. Pilih <strong>8.4.28 (64-bit)</strong>. Installer dari situs pihak ketiga berisiko disisipi malware.</p></div>
+      <div class="step"><h5>Instal ke <code>C:\xampp</code></h5><p>Hindari <code>C:\Program Files</code> karena UAC Windows membatasi penulisan file konfigurasi di sana.</p></div>
+      <div class="step"><h5>Pilih komponen</h5><p>Cukup Apache, MySQL (MariaDB), PHP, phpMyAdmin. Fitur yang tidak dipakai (FileZilla, Mercury, Tomcat) jangan dipasang, agar permukaan serangan lebih kecil.</p></div>
+      <div class="step"><h5>Jalankan Control Panel</h5><p>Klik <strong>Start</strong> pada Apache dan MySQL. Saat firewall bertanya, izinkan <strong>hanya jaringan privat</strong>.</p></div>
+      <div class="step"><h5>Uji di browser</h5><p>Buka <code>http://localhost/</code> (dashboard XAMPP) dan <code>http://localhost/phpmyadmin/</code>.</p></div>
+      <div class="step"><h5>Verifikasi via terminal</h5><p>Buka <em>Shell</em> di Control Panel lalu jalankan <code>php -v</code>, <code>mysql --version</code>, <code>composer -V</code> (Composer dipasang terpisah dari getcomposer.org).</p></div>
+    </div>
+    <div class="code-block anim" style="--d:1"><span class="cm"># Hasil yang diharapkan (contoh)</span>
+<span class="good">C:\xampp&gt; php -v</span>
+PHP 8.4.28 (cli) ... Copyright (c) The PHP Group
+<span class="good">C:\xampp&gt; mysql --version</span>
+mysql  Ver 15.1 Distrib 10.11.19-MariaDB, for Win64 (AMD64)
+<span class="good">C:\xampp&gt; netstat -ano | findstr ":80 :3306"</span>   <span class="cm"># pastikan port terpakai oleh httpd.exe &amp; mysqld.exe</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S6 – SIMULATOR CONTROL PANEL ═══════════════════════════════ -->
+<div class="slide" id="s6" data-title="3b. Simulasi XAMPP Control Panel">
+  <div class="slide-header"><div class="h-ico">🕹️</div><div><div class="h-num">Bagian 3 · Simulasi</div><h2>Simulasi XAMPP Control Panel &amp; Konflik Port</h2><p>Aktifkan skenario masalah di kanan, lalu coba Start/Stop dan baca log seperti di Control Panel asli</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <div class="xcp anim" style="--d:0">
+        <div class="xcp-bar">⚙️ XAMPP Control Panel v3.2.4 <span style="margin-left:auto;font-weight:600;font-size:11px">(simulasi)</span></div>
+        <div class="xcp-grid">
+          <span class="hd">Module</span><span class="hd">PID</span><span class="hd">Port(s)</span><span class="hd">Actions</span>
+          <span class="xcp-mod" id="mApache">Apache</span><span id="pApache">–</span><span id="oApache">–</span><button class="xcp-btn" id="bApache" onclick="xToggle('Apache')">Start</button>
+          <span class="xcp-mod" id="mMySQL">MySQL</span><span id="pMySQL">–</span><span id="oMySQL">–</span><button class="xcp-btn" id="bMySQL" onclick="xToggle('MySQL')">Start</button>
+        </div>
+        <div class="xcp-log" id="xLog" aria-live="polite"></div>
+      </div>
+      <div>
+        <div class="section-label anim" style="--d:1">Skenario masalah</div>
+        <div class="sim-tog anim" style="--d:2">
+          <label><input type="checkbox" id="xP80" onchange="xScen()"> Port 80 dipakai layanan lain (IIS / World Wide Web Publishing, PID 4)</label>
+          <label><input type="checkbox" id="xP3306" onchange="xScen()"> Port 3306 dipakai MySQL lain (mis. MySQL Installer/Workbench)</label>
+          <label><input type="checkbox" id="xFix" onchange="xScen()"> Solusi: ubah Apache ke <code>Listen 8080</code> &amp; MariaDB ke <code>port=3307</code></label>
+        </div>
+        <div class="tip-box anim" style="--d:3"><div class="tip-label">🔎 Cara mencari proses yang memakai port</div><p><code>netstat -ano | findstr :80</code> → catat PID → <code>tasklist /FI "PID eq 4"</code>. Jika PID 4 (System/http.sys), hentikan layanan <em>World Wide Web Publishing Service</em> atau pindahkan port Apache.</p></div>
+        <div class="info-box anim" style="--d:4"><p>Jika port diubah, akses menjadi <code>http://localhost:8080/</code>, dan koneksi PHP ke DB memakai <code>port=3307</code>. Catat perubahan ini di README proyek!</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S7 – TROUBLESHOOTING ═══════════════════════════════ -->
+<div class="slide" id="s7" data-title="3c. Troubleshooting Umum">
+  <div class="slide-header"><div class="h-ico">🩺</div><div><div class="h-num">Bagian 3</div><h2>Troubleshooting: 6 Masalah yang Paling Sering Muncul</h2><p>Klik tiap masalah untuk melihat penyebab dan solusinya. Selalu baca log terlebih dahulu</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="anim" style="--d:0">
+        <details class="ts" open><summary>🚫 "Port 80 in use by … with PID 4!"</summary><div class="ts-b"><strong>Penyebab:</strong> IIS/World Wide Web Publishing Service, VMware, atau aplikasi lain memakai port 80/443.<br><strong>Solusi:</strong> hentikan layanan tersebut, atau ubah <code>Listen 8080</code> di <code>apache\conf\httpd.conf</code> dan <code>Listen 4433</code> di <code>extra\httpd-ssl.conf</code>.</div></details>
+        <details class="ts"><summary>💥 "Error: MySQL shutdown unexpectedly"</summary><div class="ts-b"><strong>Penyebab:</strong> port 3306 dipakai server MySQL lain, layanan dihentikan paksa, atau file data rusak.<br><strong>Solusi:</strong> cek <code>mysql\data\mysql_error.log</code>. Jika port bentrok, ubah <code>port=</code> di <code>mysql\bin\my.ini</code>. Jika data rusak, pulihkan dari backup. <strong>Jangan asal menghapus</strong> <code>ibdata1</code> karena semua tabel InnoDB bisa hilang.</div></details>
+        <details class="ts"><summary>⛔ 403 Forbidden</summary><div class="ts-b"><strong>Penyebab:</strong> direktori tanpa <code>index.php</code> sementara <code>Options -Indexes</code> aktif (ini benar!), atau aturan <code>Require</code> membatasi akses.<br><strong>Solusi:</strong> tambahkan <code>index.php</code> atau periksa blok <code>&lt;Directory&gt;</code>.</div></details>
+      </div>
+      <div class="anim" style="--d:1">
+        <details class="ts"><summary>🔑 phpMyAdmin: "Access denied for user 'root'@'localhost'"</summary><div class="ts-b"><strong>Penyebab:</strong> password root sudah diganti, tetapi <code>phpMyAdmin\config.inc.php</code> masih memakai password kosong dengan <code>auth_type = 'config'</code>.<br><strong>Solusi:</strong> ubah ke <code>$cfg['Servers'][$i]['auth_type'] = 'cookie';</code> agar phpMyAdmin meminta login (lebih aman daripada menyimpan password di file).</div></details>
+        <details class="ts"><summary>🔌 PHP: "SQLSTATE[HY000] [1045] Access denied"</summary><div class="ts-b"><strong>Penyebab:</strong> user, password, host, atau port di konfigurasi koneksi salah; atau user tidak punya hak atas database tersebut.<br><strong>Solusi:</strong> uji login dengan <code>mysql -u app_projek -p</code>, lalu periksa <code>SHOW GRANTS FOR 'app_projek'@'localhost';</code></div></details>
+        <details class="ts"><summary>⬜ Halaman putih / 500 Internal Server Error</summary><div class="ts-b"><strong>Penyebab:</strong> error PHP yang tidak ditampilkan (bagus untuk produksi).<br><strong>Solusi:</strong> baca <code>apache\logs\error.log</code> dan <code>php\logs\php_error_log</code>. Di lingkungan dev boleh <code>display_errors=On</code>, tetapi <strong>jangan pernah</strong> di produksi.</div></details>
+      </div>
+    </div>
+    <div class="tip-box anim" style="--d:2"><div class="tip-label">🧭 Kebiasaan debugging</div><p><strong>Baca log → reproduksi → ubah satu hal → uji ulang → catat.</strong> Simpan solusi di README atau wiki repo kelompok, agar anggota lain tidak mengulang masalah yang sama.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S8 – APACHE CONFIG ═══════════════════════════════ -->
+<div class="slide" id="s8" data-title="4. Konfigurasi Apache & Virtual Host">
+  <div class="slide-header"><div class="h-ico">🪶</div><div><div class="h-num">Bagian 4 · Praktikum 1 (lanjutan)</div><h2>Mengonfigurasi Apache: Direktif Penting &amp; Virtual Host</h2><p>Arahkan document root ke folder <code style="background:rgba(255,255,255,.15);color:white">public/</code> proyek, bukan ke seluruh folder proyek</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="code-title anim" style="--d:0"><span class="pill" style="background:#ef6c00">httpd.conf</span> C:\xampp\apache\conf\httpd.conf</div>
+        <div class="code-block anim" style="--d:0"><span class="kw">Listen</span> 127.0.0.1:80            <span class="cm"># hanya dari laptop sendiri</span>
+<span class="kw">ServerName</span> localhost:80
+<span class="kw">DocumentRoot</span> <span class="st">"C:/xampp/htdocs"</span>
+<span class="kw">&lt;Directory</span> <span class="st">"C:/xampp/htdocs"</span><span class="kw">&gt;</span>
+    <span class="kw">Options</span> <span class="good">-Indexes</span> +FollowSymLinks  <span class="cm"># matikan directory listing</span>
+    <span class="kw">AllowOverride</span> All              <span class="cm"># izinkan .htaccess (Laravel)</span>
+    <span class="kw">Require</span> all granted
+<span class="kw">&lt;/Directory&gt;</span>
+<span class="kw">ServerTokens</span> Prod                 <span class="cm"># sembunyikan versi di header</span>
+<span class="kw">ServerSignature</span> Off</div>
+        <p class="src">Setelah mengubah konfigurasi: Stop → Start Apache. Jika gagal start, jalankan <code>apache\bin\httpd -t</code> untuk memeriksa sintaks.</p>
+      </div>
+      <div>
+        <div class="code-title anim" style="--d:1"><span class="pill" style="background:#6a1b9a">httpd-vhosts.conf</span> apache\conf\extra\httpd-vhosts.conf</div>
+        <div class="code-block anim" style="--d:1"><span class="kw">&lt;VirtualHost</span> 127.0.0.1:80<span class="kw">&gt;</span>
+    <span class="kw">ServerName</span> laporsiber.test
+    <span class="kw">DocumentRoot</span> <span class="st">"C:/xampp/htdocs/laporsiber/public"</span>
+    <span class="kw">&lt;Directory</span> <span class="st">"C:/xampp/htdocs/laporsiber/public"</span><span class="kw">&gt;</span>
+        <span class="kw">Options</span> -Indexes
+        <span class="kw">AllowOverride</span> All
+        <span class="kw">Require</span> local
+    <span class="kw">&lt;/Directory&gt;</span>
+    <span class="kw">ErrorLog</span> <span class="st">"logs/laporsiber-error.log"</span>
+<span class="kw">&lt;/VirtualHost&gt;</span></div>
+        <div class="code-title anim" style="--d:2"><span class="pill" style="background:#455a64">hosts</span> C:\Windows\System32\drivers\etc\hosts (buka sebagai Administrator)</div>
+        <div class="code-block anim" style="--d:2">127.0.0.1   laporsiber.test</div>
+        <div class="tip-box anim" style="--d:3"><div class="tip-label">Kenapa <code>.test</code>?</div><p>TLD <code>.test</code> dicadangkan khusus untuk pengujian (RFC 2606), jadi tidak akan bentrok dengan domain asli. Hindari <code>.dev</code>: itu TLD nyata yang dipaksa HTTPS oleh browser.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S9 – STRUKTUR FOLDER & URL MAPPER ═══════════════════════════════ -->
+<div class="slide" id="s9" data-title="4b. Struktur Folder & Simulasi URL">
+  <div class="slide-header"><div class="h-ico">🗂️</div><div><div class="h-num">Bagian 4 · Simulasi</div><h2>Struktur Folder Aplikasi: Apa yang Bisa Diakses dari Browser?</h2><p>Bandingkan document root di <code style="background:rgba(255,255,255,.15);color:white">htdocs</code> (struktur materi lama) dengan document root di <code style="background:rgba(255,255,255,.15);color:white">public/</code></p></div></div>
+  <div class="slide-body">
+    <div class="um">
+      <div class="anim" style="--d:0">
+        <div class="um-tree" id="umTree"></div>
+        <p class="src">Hijau = folder publik (document root). Merah = file sensitif yang <strong>tidak boleh</strong> dapat diakses lewat URL. Pola <code>public/</code> ini sama dengan struktur Laravel (Minggu 9).</p>
+      </div>
+      <div class="anim" style="--d:1">
+        <div class="seg" role="group" aria-label="Pilih document root">
+          <button id="umModeA" class="on" onclick="umMode('htdocs')">DocumentRoot = htdocs</button>
+          <button id="umModeB" onclick="umMode('public')">VirtualHost → public/</button>
+        </div>
+        <label style="display:flex;gap:6px;align-items:center;font-size:12.5px;margin-top:8px"><input type="checkbox" id="umIdx" checked onchange="umRun()"> <code>Options -Indexes</code> aktif</label>
+        <div class="um-in"><input id="umUrl" type="text" aria-label="URL yang diuji" onkeydown="if(event.key==='Enter')umRun()"><button class="pb-btn" style="background:#1565c0" onclick="umRun()">Akses ▶</button></div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap" id="umPresets"></div>
+        <div class="um-res" id="umRes" aria-live="polite" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S10 – PHP.INI ═══════════════════════════════ -->
+<div class="slide" id="s10" data-title="4c. Konfigurasi PHP (php.ini)">
+  <div class="slide-header"><div class="h-ico">🐘</div><div><div class="h-num">Bagian 4</div><h2>Konfigurasi PHP: <code style="background:rgba(255,255,255,.15);color:white">php.ini</code> untuk Dev vs Produksi</h2><p>File: C:\xampp\php\php.ini · cek nilai aktif dengan <code style="background:rgba(255,255,255,.15);color:white">php -i</code> atau <code style="background:rgba(255,255,255,.15);color:white">php --ini</code></p></div></div>
+  <div class="slide-body">
+    <table class="data-table anim" style="--d:0">
+      <thead><tr><th style="width:27%">Direktif</th><th style="width:16%">Dev (laptop)</th><th style="width:16%">Produksi</th><th>Alasan</th></tr></thead>
+      <tbody>
+        <tr><td class="code">display_errors</td><td data-label="Dev">On</td><td data-label="Produksi">Off</td><td data-label="Alasan">Pesan error membocorkan path, query, dan struktur kode</td></tr>
+        <tr><td class="code">log_errors</td><td data-label="Dev">On</td><td data-label="Produksi">On</td><td data-label="Alasan">Error tetap tercatat di log untuk investigasi</td></tr>
+        <tr><td class="code">error_reporting</td><td data-label="Dev">E_ALL</td><td data-label="Produksi">E_ALL &amp; ~E_DEPRECATED</td><td data-label="Alasan">Di dev semua peringatan harus terlihat dan diperbaiki</td></tr>
+        <tr><td class="code">expose_php</td><td data-label="Dev">Off</td><td data-label="Produksi">Off</td><td data-label="Alasan">Header <code>X-Powered-By: PHP/8.x</code> memudahkan penyerang memetakan versi</td></tr>
+        <tr><td class="code">date.timezone</td><td data-label="Dev">Asia/Jakarta</td><td data-label="Produksi">Asia/Jakarta</td><td data-label="Alasan">Timestamp log &amp; data konsisten (penting untuk audit)</td></tr>
+        <tr><td class="code">session.cookie_httponly</td><td data-label="Dev">1</td><td data-label="Produksi">1 (+ cookie_secure=1)</td><td data-label="Alasan">Cookie sesi tidak bisa dibaca JavaScript (mitigasi pencurian sesi via XSS)</td></tr>
+        <tr><td class="code">upload_max_filesize</td><td data-label="Dev">2M</td><td data-label="Produksi">sesuai kebutuhan</td><td data-label="Alasan">Batasi ukuran unggahan sesuai requirement (mis. lampiran ≤ 2 MB)</td></tr>
+        <tr><td class="code">extension=…</td><td data-label="Dev" colspan="2">pdo_mysql, mbstring, openssl, fileinfo, zip, intl</td><td data-label="Alasan">Dibutuhkan Composer &amp; Laravel. Hapus tanda <code>;</code> di depannya lalu restart Apache</td></tr>
+      </tbody>
+    </table>
+    <div class="warn-box anim" style="--d:1"><div class="warn-label">Hapus setelah dipakai</div><p>File <code>phpinfo.php</code> (berisi <code>&lt;?php phpinfo();</code>) memang praktis untuk mengecek konfigurasi, tetapi membocorkan versi, path, ekstensi, dan variabel lingkungan. <strong>Jangan pernah</strong> ikut di-commit atau di-deploy.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S11 – DBMS KONSEP ═══════════════════════════════ -->
+<div class="slide" id="s11" data-title="5. Konsep DBMS & Istilah">
+  <div class="slide-header"><div class="h-ico">🗄️</div><div><div class="h-num">Bagian 5 · DBMS</div><h2>Database Management System (DBMS) dan Istilah Dasar</h2><p>Perangkat lunak yang menjadi perantara antara data dan program/pengguna yang mengaksesnya</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="quote-box anim" style="--d:0"><p><strong>DBMS</strong> adalah sistem perangkat lunak untuk mendefinisikan, membuat, memanipulasi, dan mengendalikan akses ke basis data. DBMS menghubungkan programmer dan pengguna dengan data secara sistematis, aman, dan konsisten.</p><div class="q-src">Disarikan dari Connolly &amp; Begg; Elmasri &amp; Navathe; materi pptx Pertemuan 5.</div></div>
+        <div class="three-col anim" style="--d:1;margin-top:12px;gap:8px">
+          <div class="db-card" style="border-color:#1565c0"><div class="ty">Mengelola</div><h5>⚙️ Database engine</h5><p>Menyimpan, mengunci, dan mengubah data (mis. InnoDB)</p></div>
+          <div class="db-card" style="border-color:#6a1b9a"><div class="ty">Mengelola</div><h5>📐 Schema</h5><p>Struktur logis: tabel, kolom, tipe, relasi</p></div>
+          <div class="db-card" style="border-color:#00695c"><div class="ty">Mengelola</div><h5>📚 Data</h5><p>Kumpulan data yang saling berhubungan</p></div>
+        </div>
+        <div class="card anim" style="--d:2;margin-top:12px">
+          <h3>⚖️ DBMS vs spreadsheet / flat file</h3>
+          <ul><li><strong>Integritas</strong>: constraint (PK, FK, UNIQUE, NOT NULL) mencegah data tidak valid</li><li><strong>Redundansi rendah</strong>: data tidak disalin di banyak file</li><li><strong>Akses bersamaan</strong> dengan transaksi dan <em>recovery</em> saat crash</li><li><strong>Keamanan</strong>: hak akses per user (GRANT/REVOKE)</li><li><strong>Independensi data</strong>: struktur bisa diubah tanpa mengubah semua aplikasi</li></ul>
+          <p style="font-size:12px;color:#888;margin-top:4px">Kelemahan: butuh keahlian dan biaya pengelolaan; data terpusat menjadi titik risiko sehingga backup wajib.</p>
+        </div>
+      </div>
+      <div class="card anim" style="--d:1">
+        <h3>🏷️ Istilah dalam basis data</h3>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 470 270" role="img" aria-label="Tabel mahasiswa dengan anotasi entitas, field, elemen kunci, record, dan data value">
+            <text x="235" y="28" font-size="20" font-weight="900" text-anchor="middle" fill="#0d2b6b">mahasiswa</text>
+            <text x="350" y="28" font-size="11.5" fill="#6a1b9a" font-weight="800">← Entitas</text>
+            <g font-size="13" font-weight="800" fill="white" text-anchor="middle">
+              <rect x="40" y="70" width="130" height="30" fill="#0d2b6b"/><text x="105" y="90">nim 🔑</text>
+              <rect x="170" y="70" width="140" height="30" fill="#0d2b6b"/><text x="240" y="90">nama</text>
+              <rect x="310" y="70" width="120" height="30" fill="#0d2b6b"/><text x="370" y="90">kota</text>
+            </g>
+            <g font-size="13" fill="#333" text-anchor="middle">
+              <rect x="40" y="100" width="390" height="30" fill="#eef1f8"/><text x="105" y="120">2410101</text><text x="240" y="120">Andi Saputra</text><text x="370" y="120">Bogor</text>
+              <rect x="40" y="130" width="390" height="30" fill="#e3f2fd" stroke="#e8a020" stroke-width="2.5"/><text x="105" y="150">2410102</text><text x="240" y="150">Rina Lestari</text><text x="370" y="150">Depok</text>
+              <rect x="40" y="160" width="390" height="30" fill="#eef1f8"/><text x="105" y="180">2410103</text><text x="240" y="180">Bima Pratama</text><text x="370" y="180">Bekasi</text>
+            </g>
+            <circle cx="240" cy="180" r="0"/>
+            <ellipse cx="240" cy="176" rx="58" ry="17" fill="none" stroke="#c0392b" stroke-width="2.5"/>
+            <g font-size="11.5" font-weight="800">
+              <path d="M240 66 V48" stroke="#00695c" stroke-width="2"/><text x="248" y="52" fill="#00695c">Field / atribut</text>
+              <path d="M70 66 L50 46" stroke="#e67e22" stroke-width="2"/><text x="10" y="42" fill="#e67e22">Elemen kunci (PK)</text>
+              <path d="M432 145 H448" stroke="#e8a020" stroke-width="2.5"/><text x="440" y="164" fill="#b26a00" text-anchor="middle">Record</text><text x="440" y="177" fill="#b26a00" text-anchor="middle">/tuple</text>
+              <path d="M240 194 V222" stroke="#c0392b" stroke-width="2"/><text x="240" y="238" fill="#c0392b" text-anchor="middle">Data value</text>
+            </g>
+          </svg>
+        </div>
+        <p style="font-size:12.5px"><strong>Enterprise</strong> = organisasi pemilik data (kampus). <strong>Entitas</strong> = objek yang dicatat (mahasiswa). <strong>Atribut</strong> = ciri entitas (nim, nama). <strong>Record</strong> = satu baris lengkap. <strong>Data value</strong> = isi satu sel. <strong>Kunci</strong> = pengenal unik.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S12 – ARSITEKTUR & MODEL DATA ═══════════════════════════════ -->
+<div class="slide" id="s12" data-title="5b. Arsitektur 3 Level & Model Data">
+  <div class="slide-header"><div class="h-ico">🏛️</div><div><div class="h-num">Bagian 5 · DBMS</div><h2>Arsitektur 3 Level (ANSI-SPARC) dan Model Data</h2><p>Pemisahan level membuat aplikasi tidak bergantung pada cara data disimpan secara fisik</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="anim" style="--d:0">
+        <div class="arch3">
+          <div class="lv" style="background:#1565c0"><h5>👁️ External level (user views)</h5><p>Tampilan sesuai kebutuhan pengguna. Contoh: pelapor hanya melihat laporannya sendiri, admin CSIRT melihat semua laporan (VIEW, hak akses).</p></div>
+          <div style="text-align:center;font-size:11px;color:#888;font-weight:700">⇅ independensi data logis</div>
+          <div class="lv" style="background:#6a1b9a"><h5>🧩 Conceptual level (community view)</h5><p>Skema logis seluruh basis data: tabel <code style="background:rgba(255,255,255,.2);color:white">users</code>, <code style="background:rgba(255,255,255,.2);color:white">laporan</code>, relasi, constraint.</p></div>
+          <div style="text-align:center;font-size:11px;color:#888;font-weight:700">⇅ independensi data fisik</div>
+          <div class="lv" style="background:#00695c"><h5>💾 Internal level (physical)</h5><p>Cara data disimpan: storage engine InnoDB, file <code style="background:rgba(255,255,255,.2);color:white">.ibd</code>, indeks B-tree.</p></div>
+        </div>
+      </div>
+      <div class="anim" style="--d:1">
+        <div class="three-col" style="gap:8px">
+          <div class="db-card" style="border-color:#27ae60"><div class="ty">Paling banyak dipakai</div><h5>Relasional</h5>
+            <svg viewBox="0 0 120 60" style="width:100%;height:60px"><rect x="4" y="8" width="46" height="44" rx="4" fill="#e8f5e9" stroke="#27ae60"/><rect x="70" y="8" width="46" height="44" rx="4" fill="#e8f5e9" stroke="#27ae60"/><path d="M50 30 H70" stroke="#27ae60" stroke-width="2"/><g stroke="#a5d6a7"><path d="M4 20 H50 M4 32 H50 M4 44 H50 M70 20 H116 M70 32 H116 M70 44 H116"/></g></svg>
+            <p>Tabel (relasi) dihubungkan oleh kunci; query dengan SQL. MariaDB, MySQL, PostgreSQL, SQLite.</p></div>
+          <div class="db-card" style="border-color:#e67e22"><div class="ty">Historis</div><h5>Hierarki</h5>
+            <svg viewBox="0 0 120 60" style="width:100%;height:60px"><g fill="#ffcc80"><circle cx="60" cy="10" r="7"/><circle cx="30" cy="34" r="7"/><circle cx="90" cy="34" r="7"/><circle cx="18" cy="54" r="5"/><circle cx="42" cy="54" r="5"/></g><g stroke="#e67e22" stroke-width="2"><path d="M60 17 L30 27 M60 17 L90 27 M30 41 L18 49 M30 41 L42 49"/></g></svg>
+            <p>Pohon parent–child; satu anak hanya satu induk (contoh: IBM IMS).</p></div>
+          <div class="db-card" style="border-color:#6a1b9a"><div class="ty">Historis</div><h5>Jaringan</h5>
+            <svg viewBox="0 0 120 60" style="width:100%;height:60px"><g fill="#ce93d8"><circle cx="30" cy="12" r="7"/><circle cx="90" cy="12" r="7"/><circle cx="30" cy="48" r="7"/><circle cx="90" cy="48" r="7"/></g><g stroke="#6a1b9a" stroke-width="2"><path d="M30 19 V41 M90 19 V41 M30 19 L90 41 M90 19 L30 41"/></g></svg>
+            <p>Record dan link; anak boleh punya banyak induk (model CODASYL).</p></div>
+        </div>
+        <div class="info-box" style="margin-top:10px"><p><strong>Selain relasional:</strong> basis data <em>NoSQL</em> (dokumen seperti MongoDB, key-value seperti Redis) banyak dipakai untuk cache dan data semi-terstruktur. Di mata kuliah ini kita memakai <strong>MariaDB</strong> (web, Mg 5–10) dan <strong>SQLite</strong> (Android, Mg 13).</p></div>
+        <div class="tip-box"><div class="tip-label">Model data berbasis objek</div><p>Model E-R (Entity–Relationship) dipakai untuk merancang di level konseptual sebelum diubah menjadi tabel. Normalisasi dan ERD dibahas mendalam di <strong>Minggu 10</strong>.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S13 – BAHASA SQL ═══════════════════════════════ -->
+<div class="slide" id="s13" data-title="5c. Bahasa DBMS: DDL, DML, DCL, TCL">
+  <div class="slide-header"><div class="h-ico">🔤</div><div><div class="h-num">Bagian 5 · Interaktif</div><h2>Bahasa DBMS: DDL, DML, DCL, dan TCL</h2><p>Kenali kategorinya, lalu uji diri dengan menebak kategori setiap perintah SQL</p></div></div>
+  <div class="slide-body">
+    <div class="four-col anim" style="--d:0">
+      <div class="lang-card" style="background:#1565c0"><h5>DDL</h5><p><em>Data Definition</em>: mendefinisikan struktur objek.<br><code>CREATE</code> <code>ALTER</code> <code>DROP</code> <code>TRUNCATE</code></p></div>
+      <div class="lang-card" style="background:#27ae60"><h5>DML</h5><p><em>Data Manipulation</em>: mengolah isi data.<br><code>SELECT</code> <code>INSERT</code> <code>UPDATE</code> <code>DELETE</code></p></div>
+      <div class="lang-card" style="background:#c0392b"><h5>DCL</h5><p><em>Data Control</em>: mengatur hak akses user.<br><code>GRANT</code> <code>REVOKE</code></p></div>
+      <div class="lang-card" style="background:#6a1b9a"><h5>TCL</h5><p><em>Transaction Control</em>: mengendalikan transaksi.<br><code>START TRANSACTION</code> <code>COMMIT</code> <code>ROLLBACK</code></p></div>
+    </div>
+    <div class="sql-game anim" style="--d:1;margin-top:14px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--pssn-blue)"><span id="sgNum">Perintah 1 dari 8</span><span id="sgScore">Skor: 0</span></div>
+      <div class="sql-stmt" id="sgStmt"></div>
+      <div class="sql-opts">
+        <button class="sql-opt" style="background:#1565c0" onclick="sgAns('DDL')">DDL<small>definisi</small></button>
+        <button class="sql-opt" style="background:#27ae60" onclick="sgAns('DML')">DML<small>manipulasi</small></button>
+        <button class="sql-opt" style="background:#c0392b" onclick="sgAns('DCL')">DCL<small>kontrol akses</small></button>
+        <button class="sql-opt" style="background:#6a1b9a" onclick="sgAns('TCL')">TCL<small>transaksi</small></button>
+      </div>
+      <div class="sql-fb" id="sgFb" aria-live="polite"></div>
+      <div style="display:flex;gap:8px"><button class="quiz-btn" id="sgNext" style="background:var(--pssn-blue)" onclick="sgNext()">Berikutnya ▶</button><button class="quiz-btn" onclick="sgReset()">🔄 Ulangi</button></div>
+    </div>
+    <p class="src">Catatan: di MariaDB/MySQL, <code>TRUNCATE</code> tergolong DDL (menghapus seluruh isi dengan membuat ulang tabel), berbeda dengan <code>DELETE</code> (DML).</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S14 – LANSKAP DBMS ═══════════════════════════════ -->
+<div class="slide" id="s14" data-title="5d. Lanskap DBMS Terkini">
+  <div class="slide-header"><div class="h-ico">🌐</div><div><div class="h-num">Bagian 5 · DBMS</div><h2>Lanskap DBMS Terkini</h2><p>Pembaruan dari daftar lama (Visual FoxPro, Paradox, SQL Server 2000) ke DBMS yang dipakai saat ini</p></div></div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="db-card anim" style="--d:0;border-color:#00695c"><div class="ty">Open source · dipakai di kuliah</div><h5>🦭 MariaDB</h5><p>Fork MySQL oleh pencipta MySQL setelah MySQL diakuisisi Oracle. Bawaan XAMPP (10.11). Rilis LTS terbaru: <strong>11.8 LTS</strong> (GA Jun 2025) dan <strong>12.3 LTS</strong> (GA Mei 2026). Sejak 11.8, LTS didukung 3 tahun.</p></div>
+      <div class="db-card anim" style="--d:1;border-color:#1565c0"><div class="ty">Open source (Oracle)</div><h5>🐬 MySQL</h5><p>DBMS web paling populer; kompatibel di level SQL dasar dengan MariaDB, tetapi fitur lanjutannya mulai berbeda. Banyak hosting dan cloud memakainya.</p></div>
+      <div class="db-card anim" style="--d:2;border-color:#3949ab"><div class="ty">Open source</div><h5>🐘 PostgreSQL</h5><p>RDBMS kaya fitur (JSONB, ekstensi, kepatuhan standar SQL yang kuat); populer untuk sistem besar dan didukung Laravel.</p></div>
+      <div class="db-card anim" style="--d:3;border-color:#27ae60"><div class="ty">Embedded</div><h5>🪶 SQLite</h5><p>Basis data dalam satu file, tanpa server. Bawaan Android, sehingga dipakai pada <strong>Minggu 13</strong> untuk penyimpanan lokal aplikasi Kotlin.</p></div>
+      <div class="db-card anim" style="--d:4;border-color:#c0392b"><div class="ty">Komersial</div><h5>🏢 Oracle Database · SQL Server</h5><p>Dominan di enterprise, perbankan, dan pemerintahan; berlisensi. SQL Server kini juga tersedia untuk Linux.</p></div>
+      <div class="db-card anim" style="--d:5;border-color:#90a4ae"><div class="ty">Usang</div><h5>🗃️ Visual FoxPro · Paradox</h5><p>Sudah tidak dikembangkan; dukungan Visual FoxPro dari Microsoft berakhir 2015. Hanya relevan untuk sistem warisan (<em>legacy</em>).</p></div>
+    </div>
+    <div class="warn-box anim" style="--d:6"><div class="warn-label">Sudut pandang keamanan</div><p>DBMS yang sudah tidak didukung tidak lagi mendapat patch. Ini termasuk risiko <strong>A03:2025 Software Supply Chain Failures</strong> (komponen usang/rentan). Perhatikan juga XAMPP 10.11: MariaDB 10.11 adalah LTS lama yang masih didukung, tetapi selalu cek tanggal EOL komponen proyek.</p></div>
+    <p class="src">Sumber: mariadb.org (pengumuman LTS 11.8 dan rilis Q3 2026) · endoflife.date/mariadb.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S15 – PRAKTIKUM 2: DB & USER ═══════════════════════════════ -->
+<div class="slide" id="s15" data-title="6. Praktikum 2: Database & User">
+  <div class="slide-header"><div class="h-ico">🧱</div><div><div class="h-num">Bagian 6 · Praktikum 2</div><h2>Membuat Database, User Aplikasi, dan Tabel</h2><p>Lewat phpMyAdmin (tab SQL) atau terminal <code style="background:rgba(255,255,255,.15);color:white">mysql -u root -p</code></p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="code-title anim" style="--d:0"><span class="pill" style="background:#c0392b">Langkah 0</span> Amankan akun root (XAMPP default: tanpa password!)</div>
+        <div class="code-block anim" style="--d:0"><span class="kw">ALTER USER</span> <span class="st">'root'</span>@<span class="st">'localhost'</span> <span class="kw">IDENTIFIED BY</span> <span class="st">'Ganti-Dengan-Password-Kuat!'</span>;</div>
+        <div class="code-title anim" style="--d:1"><span class="pill" style="background:#1565c0">DDL</span> Database dengan utf8mb4</div>
+        <div class="code-block anim" style="--d:1"><span class="kw">CREATE DATABASE</span> db_laporsiber
+  <span class="kw">CHARACTER SET</span> utf8mb4 <span class="kw">COLLATE</span> utf8mb4_unicode_ci;
+<span class="cm">-- gunakan underscore, bukan tanda hubung (db-projek perlu `backtick`)</span></div>
+        <div class="code-title anim" style="--d:2"><span class="pill" style="background:#c0392b">DCL</span> User khusus aplikasi (least privilege)</div>
+        <div class="code-block anim" style="--d:2"><span class="kw">CREATE USER</span> <span class="st">'app_laporsiber'</span>@<span class="st">'localhost'</span>
+  <span class="kw">IDENTIFIED BY</span> <span class="st">'password-acak-panjang'</span>;
+<span class="kw">GRANT</span> <span class="good">SELECT, INSERT, UPDATE, DELETE</span>
+  <span class="kw">ON</span> db_laporsiber.* <span class="kw">TO</span> <span class="st">'app_laporsiber'</span>@<span class="st">'localhost'</span>;
+<span class="cm">-- tanpa DROP/ALTER/GRANT: jika aplikasi dibobol (SQLi), kerusakan terbatas</span></div>
+      </div>
+      <div>
+        <div class="code-title anim" style="--d:2"><span class="pill" style="background:#1565c0">DDL</span> Tabel users (versi materi, diperkuat)</div>
+        <div class="code-block anim" style="--d:2"><span class="kw">USE</span> db_laporsiber;
+<span class="kw">CREATE TABLE</span> users (
+  id         <span class="kw">INT UNSIGNED AUTO_INCREMENT PRIMARY KEY</span>,
+  username   <span class="kw">VARCHAR</span>(50)  <span class="kw">NOT NULL</span> <span class="good">UNIQUE</span>,
+  password   <span class="kw">VARCHAR</span>(255) <span class="kw">NOT NULL</span>,  <span class="cm">-- hasil password_hash()</span>
+  role       <span class="kw">ENUM</span>(<span class="st">'admin'</span>,<span class="st">'user'</span>) <span class="kw">NOT NULL DEFAULT</span> <span class="st">'user'</span>,
+  created_at <span class="kw">TIMESTAMP DEFAULT CURRENT_TIMESTAMP</span>
+) <span class="kw">ENGINE</span>=InnoDB;</div>
+        <div class="code-title anim" style="--d:3"><span class="pill" style="background:#27ae60">DML</span> Uji dengan data dummy</div>
+        <div class="code-block anim" style="--d:3"><span class="kw">INSERT INTO</span> users (username, password, role) <span class="kw">VALUES</span>
+ (<span class="st">'admin_uji'</span>, <span class="st">'$2y$12$…hash…'</span>, <span class="st">'admin'</span>);
+<span class="kw">SELECT</span> id, username, role <span class="kw">FROM</span> users;</div>
+        <div class="tip-box anim" style="--d:4"><div class="tip-label">Kenapa VARCHAR(255) untuk password?</div><p>Yang disimpan adalah <strong>hash</strong> dari <code>password_hash()</code> (bcrypt/Argon2), bukan password asli. Panjangnya bisa bertambah jika algoritma diganti. Kolom 50 karakter adalah tanda penyimpanan password teks asli!</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S16 – PRAKTIKUM 3: KONEKSI PHP ═══════════════════════════════ -->
+<div class="slide" id="s16" data-title="6b. Praktikum 3: Koneksi PHP–Database">
+  <div class="slide-header"><div class="h-ico">🔌</div><div><div class="h-num">Bagian 6 · Praktikum 3</div><h2>Pengujian Koneksi PHP ke Database: Versi Materi vs Versi Aman</h2><p>Keduanya "berhasil terkoneksi", tetapi hanya satu yang layak dibawa ke proyek</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="code-title anim" style="--d:0"><span class="pill" style="background:#c0392b">❌ Versi materi lama</span> htdocs/projek-web/koneksi.php</div>
+        <div class="code-block anim" style="--d:0">&lt;?php
+$koneksi = <span class="kw">new</span> <span class="fn">mysqli</span>(<span class="st">"localhost"</span>, <span class="bad">"root"</span>, <span class="bad">""</span>, <span class="st">"db_projek"</span>);
+<span class="kw">if</span> ($koneksi-&gt;connect_error) {
+    <span class="fn">die</span>(<span class="st">"Koneksi gagal: "</span> . <span class="bad">$koneksi-&gt;connect_error</span>);
+}
+<span class="fn">echo</span> <span class="st">"Koneksi ke database berhasil!"</span>;</div>
+        <ul class="pc-list anim" style="--d:1">
+          <li><span class="pi minus">1</span><span>Memakai <strong>root tanpa password</strong>: hak penuh atas semua database</span></li>
+          <li><span class="pi minus">2</span><span>Kredensial <strong>ditulis langsung di kode</strong> di folder publik dan ikut ter-commit ke Git</span></li>
+          <li><span class="pi minus">3</span><span>Pesan error mentah ditampilkan ke pengguna (<strong>information disclosure</strong>)</span></li>
+          <li><span class="pi minus">4</span><span>Charset tidak diset (potensi masalah encoding)</span></li>
+        </ul>
+      </div>
+      <div>
+        <div class="code-title anim" style="--d:1"><span class="pill" style="background:#27ae60">✅ Versi aman (PDO)</span> laporsiber/config/database.php · <em>di luar public/</em></div>
+        <div class="code-block anim" style="--d:1">&lt;?php
+<span class="kw">return</span> [
+  <span class="st">'dsn'</span>  =&gt; <span class="st">'mysql:host=127.0.0.1;port=3306;dbname=db_laporsiber;charset=utf8mb4'</span>,
+  <span class="st">'user'</span> =&gt; <span class="fn">getenv</span>(<span class="st">'DB_USER'</span>) ?: <span class="st">'app_laporsiber'</span>,
+  <span class="st">'pass'</span> =&gt; <span class="fn">getenv</span>(<span class="st">'DB_PASS'</span>) ?: <span class="st">''</span>,   <span class="cm">// isi via environment, bukan Git</span>
+];</div>
+        <div class="code-title anim" style="--d:2"><span class="pill" style="background:#27ae60">✅</span> laporsiber/public/cek-db.php</div>
+        <div class="code-block anim" style="--d:2">&lt;?php
+$cfg = <span class="kw">require</span> __DIR__ . <span class="st">'/../config/database.php'</span>;
+<span class="kw">try</span> {
+  $pdo = <span class="kw">new</span> <span class="fn">PDO</span>($cfg[<span class="st">'dsn'</span>], $cfg[<span class="st">'user'</span>], $cfg[<span class="st">'pass'</span>], [
+    PDO::ATTR_ERRMODE =&gt; PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_EMULATE_PREPARES =&gt; <span class="kw">false</span>,  <span class="cm">// prepared statement asli</span>
+  ]);
+  <span class="fn">echo</span> <span class="st">'Koneksi OK, MariaDB '</span> . $pdo-&gt;query(<span class="st">'SELECT VERSION()'</span>)-&gt;fetchColumn();
+} <span class="kw">catch</span> (PDOException $e) {
+  <span class="fn">error_log</span>($e-&gt;getMessage());              <span class="cm">// detail hanya ke log</span>
+  <span class="fn">http_response_code</span>(500);
+  <span class="fn">echo</span> <span class="st">'Layanan sedang bermasalah.'</span>;       <span class="cm">// pesan generik</span>
+}</div>
+        <p class="src">Hapus <code>cek-db.php</code> setelah pengujian. PDO juga menjadi dasar Eloquent di Laravel (Mg 9). mysqli tetap boleh dipakai dengan prinsip yang sama.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S17 – HARDENING ═══════════════════════════════ -->
+<div class="slide" id="s17" data-title="7. Praktikum 4: Hardening (Interaktif)">
+  <div class="slide-header"><div class="h-ico">🛡️</div><div><div class="h-num">Bagian 7 · Praktikum 4</div><h2>Hardening Lingkungan Dev: Checklist Interaktif</h2><p>Centang setiap kontrol yang sudah kalian terapkan di laptop. Skor dan risiko tersisa diperbarui otomatis</p></div></div>
+  <div class="slide-body">
+    <div class="hd-wrap">
+      <div class="hd-list anim" style="--d:0" id="hdList"></div>
+      <div class="anim" style="--d:1">
+        <div class="hd-gauge">
+          <div style="font-size:11px;letter-spacing:1px;color:#ffd166;font-weight:800">SKOR KEAMANAN DEV SERVER</div>
+          <div class="score" id="hdScore">0</div><div style="font-size:12px">dari 100</div>
+          <div class="trk"><i id="hdBar"></i></div>
+          <div id="hdVerdict" style="font-size:13px;font-weight:700"></div>
+          <div class="hd-left" id="hdLeft"></div>
+        </div>
+        <p class="src">"Hanya di laptop" bukan alasan: dev server sering terekspos di Wi-Fi kampus/kos, dan laptop yang sama menyimpan kode serta kredensial proyek. Kategori risiko: <strong>OWASP Top 10:2025 A02 Security Misconfiguration</strong>.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S18 – STUDI KASUS CVE ═══════════════════════════════ -->
+<div class="slide" id="s18" data-title="7b. Studi Kasus: CVE-2024-4577">
+  <div class="slide-header"><div class="h-ico">🧨</div><div><div class="h-num">Bagian 7 · Studi Kasus</div><h2>Studi Kasus: CVE-2024-4577 dan XAMPP di Windows</h2><p>Bukti nyata bahwa konfigurasi bawaan lingkungan dev bisa menjadi pintu masuk penyerang</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="card anim" style="--d:0">
+        <h3>📰 Apa yang terjadi?</h3>
+        <ul>
+          <li><strong>Juni 2024</strong>: DEVCORE melaporkan <em>argument injection</em> pada PHP-CGI di Windows yang dapat berujung <strong>eksekusi kode jarak jauh (RCE)</strong>.</li>
+          <li>Penyebabnya: fitur konversi karakter "Best-Fit" Windows membuat karakter tertentu diterjemahkan menjadi <code>-</code>, sehingga lolos dari perlindungan lama PHP.</li>
+          <li>Menurut DEVCORE, <strong>instalasi XAMPP Windows bawaan</strong> terdampak karena mengekspos binary PHP melalui <code>ScriptAlias /php-cgi/</code>. Beberapa analis menyebut kondisi ini terutama pada locale tertentu (mis. Tionghoa/Jepang).</li>
+          <li>Diperbaiki di <strong>PHP 8.1.29, 8.2.20, 8.3.8</strong>. CISA memasukkannya ke katalog <em>Known Exploited Vulnerabilities</em> karena dieksploitasi di dunia nyata.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="card anim" style="--d:1">
+          <h3>🧠 Pelajaran untuk kita</h3>
+          <ul class="pc-list">
+            <li><span class="pi case">1</span><span><strong>Perbarui komponen</strong>: XAMPP 8.2.12 (PHP 8.2.12) masih rentan; gunakan rilis terbaru.</span></li>
+            <li><span class="pi case">2</span><span><strong>Matikan yang tidak dipakai</strong>: komentari baris <code>ScriptAlias /php-cgi/</code> di <code>httpd-xampp.conf</code> bila tidak dibutuhkan.</span></li>
+            <li><span class="pi case">3</span><span><strong>Batasi eksposur</strong>: <code>Listen 127.0.0.1</code> dan firewall, agar layanan tidak terjangkau dari jaringan.</span></li>
+            <li><span class="pi case">4</span><span><strong>Default ≠ aman</strong>: konfigurasi bawaan dirancang untuk mudah dipakai, bukan untuk aman.</span></li>
+          </ul>
+        </div>
+        <div class="info-box anim" style="--d:2"><p><strong>Diskusi (5′):</strong> jika laptop dengan XAMPP rentan terhubung ke Wi-Fi kampus, siapa saja yang bisa menyerang? Data apa yang berisiko? Kaitkan dengan prinsip <em>defense in depth</em> (Pertemuan 4).</p></div>
+      </div>
+    </div>
+    <p class="src">Sumber: DEVCORE Security Advisory (6 Jun 2024); Rapid7; Qualys ThreatPROTECT; Keysight (versi terdampak). Pembahasan untuk tujuan defensif.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S19 – REVIEW SKEMA ═══════════════════════════════ -->
+<div class="slide" id="s19" data-title="7c. Review Skema Tugas (Keamanan)">
+  <div class="slide-header"><div class="h-ico">🔍</div><div><div class="h-num">Bagian 7 · Latihan Analisis</div><h2>Review Keamanan Skema: Tabel <code style="background:rgba(255,255,255,.15);color:white">mahasiswa</code> pada Tugas</h2><p>Skema dari tugas pptx (psdp-v1). Temukan masalahnya sebelum membuka jawaban</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="schema anim" style="--d:0">
+        <div class="sh">psdp-v1 · mahasiswa</div>
+        <div class="f">🔑 id_mahasiswa : int(11)</div><div class="f">nim : varchar(50)</div><div class="f">nama_lengkap : varchar(100)</div><div class="f">username : varchar(50)</div>
+        <div class="f flag">password : varchar(50) ⚠</div><div class="f flag">password2 : varchar(50) ⚠</div>
+        <div class="f"># id_prodi : int(11) → prodi</div><div class="f"># id_kelas : int(11) → kelas</div>
+        <div class="f">alamat : text · tempat_lahir · tgl_lahir : date</div><div class="f">jenis_kelamin : enum('L','P') · agama : varchar(20)</div>
+        <div class="f">email : varchar(50) · no_telp : varchar(20) · foto : varchar(150)</div>
+        <div class="f">blokir : enum('N','Y')</div>
+        <div class="f flag">id_session : varchar(100) ⚠ · id_session_soal ⚠</div>
+        <div class="f flag">level : varchar(20) ⚠</div>
+      </div>
+      <div class="anim" style="--d:1">
+        <details class="fix"><summary>❓ Masalah pada kolom password</summary><div class="fix-body">VARCHAR(50) mengindikasikan password disimpan <strong>apa adanya</strong> (plaintext atau hash lemah seperti MD5). Hash bcrypt saja sudah 60 karakter. Kolom <code>password2</code> (konfirmasi) tidak perlu disimpan sama sekali. <div class="why">Perbaikan: satu kolom <code>password VARCHAR(255)</code> berisi hasil <code>password_hash()</code>.</div></div></details>
+        <details class="fix"><summary>❓ Masalah pada id_session</summary><div class="fix-body">Menyimpan ID sesi aktif di tabel pengguna berarti siapa pun yang bisa membaca tabel (mis. lewat SQL injection) dapat <strong>membajak sesi</strong>. <div class="why">Perbaikan: gunakan mekanisme sesi bawaan PHP/Laravel; jika harus disimpan, simpan hash-nya di tabel sesi terpisah dengan masa berlaku.</div></div></details>
+        <details class="fix"><summary>❓ Masalah pada level &amp; data pribadi</summary><div class="fix-body"><code>level VARCHAR(20)</code> bebas diisi apa saja, sehingga rawan salah ketik atau eskalasi peran; gunakan ENUM atau tabel <code>roles</code> + FK. Data seperti agama, tanggal lahir, dan alamat adalah <strong>data pribadi</strong> (UU PDP 27/2022), jadi kumpulkan hanya bila memang diperlukan. <div class="why">Tambahkan juga <code>UNIQUE</code> pada nim, username, dan email.</div></div></details>
+        <details class="fix"><summary>❓ Masalah pada nama database</summary><div class="fix-body"><code>psdp-v1</code> memakai tanda hubung, sehingga setiap query harus memakai backtick (<code>`psdp-v1`</code>). <div class="why">Gunakan <code>psdp_v1</code> atau <code>psdp_&lt;inisial&gt;</code>.</div></div></details>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S20 – TUGAS ═══════════════════════════════ -->
+<div class="slide" id="s20" data-title="Tugas & Latihan">
+  <div class="slide-header"><div class="h-ico">📝</div><div><div class="h-num">Penugasan</div><h2>Tugas &amp; Latihan Pertemuan 5</h2><p>Sub-CPMK 192.1 · individu (1–2) dan kelompok (3)</p></div></div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="task-card anim" style="--d:0;border-color:var(--c-v)">
+        <h4>🗄️ 1. MariaDB/MySQL + DB psdp (individu)</h4>
+        <ul><li>Jelaskan MariaDB/MySQL: pengertian, fungsi, cara kerja (client–server, storage engine), dan fitur utama.</li><li>Buat database <code>psdp_&lt;inisial&gt;</code> dengan tabel <strong>prodi, kelas, mahasiswa</strong> beserta relasinya (FK).</li><li><strong>Terapkan perbaikan keamanan</strong> dari slide 20 dan jelaskan perubahannya.</li></ul>
+      </div>
+      <div class="task-card anim" style="--d:1;border-color:#e67e22">
+        <h4>📚 2. Kasus Perpustakaan Smart (individu)</h4>
+        <ul><li>Perpustakaan umum (anggota: pelajar, mahasiswa, masyarakat), biaya pendaftaran Rp10.000, pinjam maks. 3 buku selama 7 hari, denda terlambat Rp500/hari, denda rusak/hilang, serta donasi.</li><li>Tentukan <strong>enterprise, entitas, atribut, data value, record</strong>.</li><li>Buat tabel relasionalnya di MariaDB (DDL + contoh DML).</li></ul>
+      </div>
+      <div class="task-card anim" style="--d:2;border-color:var(--pssn-gold)">
+        <h4>🚀 3. Setup Proyek Akhir (kelompok)</h4>
+        <ul><li>Struktur folder dengan <code>public/</code> + virtual host <code>&lt;nama&gt;.test</code></li><li>Database proyek + <strong>user aplikasi least privilege</strong></li><li><code>cek-db.php</code> versi PDO aman berjalan</li><li>Repo Git: <code>.gitignore</code> (abaikan <code>.env</code>, backup SQL), README berisi cara setup</li></ul>
+      </div>
+    </div>
+    <div class="task-meta anim" style="--d:3"><span class="task-chip"><strong>Format:</strong> PDF + file .sql (ekspor phpMyAdmin) + screenshot</span><span class="task-chip"><strong>Deadline:</strong> sebelum Pertemuan 6</span><span class="task-chip"><strong>Unggah:</strong> LMS</span><span class="task-chip"><strong>Catatan:</strong> gunakan data dummy, bukan data pribadi asli</span></div>
+    <table class="data-table anim" style="--d:4;margin-top:14px">
+      <thead><tr><th style="width:5%">#</th><th>Lembar observasi unjuk kerja (dinilai saat praktikum)</th><th style="width:12%">Skor</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td data-label="Aspek">XAMPP versi didukung terpasang; Apache &amp; MariaDB berjalan; <code>php -v</code> sesuai</td><td data-label="Skor">20</td></tr>
+        <tr><td>2</td><td data-label="Aspek">Virtual host <code>.test</code> mengarah ke <code>public/</code>; <code>Options -Indexes</code>; <code>ServerTokens Prod</code></td><td data-label="Skor">20</td></tr>
+        <tr><td>3</td><td data-label="Aspek">Root berpassword; database utf8mb4; user aplikasi dengan GRANT minimal (bukti <code>SHOW GRANTS</code>)</td><td data-label="Skor">25</td></tr>
+        <tr><td>4</td><td data-label="Aspek">Koneksi PDO dari config di luar document root; error generik ke pengguna, detail ke log</td><td data-label="Skor">25</td></tr>
+        <tr><td>5</td><td data-label="Aspek">Mampu menjelaskan &amp; mengatasi satu masalah troubleshooting (konflik port/akses ditolak)</td><td data-label="Skor">10</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S21 – RANGKUMAN ═══════════════════════════════ -->
+<div class="slide" id="s21" data-title="Rangkuman">
+  <div class="slide-header"><div class="h-ico">📚</div><div><div class="h-num">Penutup</div><h2>Rangkuman</h2><p>Poin kunci Pertemuan 5</p></div></div>
+  <div class="slide-body">
+    <div class="four-col">
+      <div class="sum-card anim-pop" style="--d:0;border-color:#ef6c00"><div class="sum-ico">📦</div><h5>XAMPP Terkini</h5><p>8.4.28: Apache 2.4.71, PHP 8.4, MariaDB 10.11</p></div>
+      <div class="sum-card anim-pop" style="--d:1;border-color:var(--c-plan)"><div class="sum-ico">🗂️</div><h5>Document Root</h5><p>Hanya <code>public/</code> yang dapat diakses browser</p></div>
+      <div class="sum-card anim-pop" style="--d:2;border-color:var(--c-v)"><div class="sum-ico">🗄️</div><h5>DBMS &amp; SQL</h5><p>DDL · DML · DCL · TCL; user least privilege</p></div>
+      <div class="sum-card anim-pop" style="--d:3;border-color:var(--c-sec)"><div class="sum-ico">🛡️</div><h5>Hardening</h5><p>Default ≠ aman; perbarui &amp; batasi eksposur</p></div>
+    </div>
+    <div class="key-points anim" style="--d:4">
+      <h4>🔑 Poin Kunci</h4>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Lingkungan pengembangan web = <strong>web server + PHP + DBMS + tools</strong>, berjalan lokal di <code>localhost</code>. Usahakan versinya selaras dengan produksi (parity).</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Gunakan <strong>XAMPP versi yang didukung</strong> (8.4.28). PHP 8.2 EOL 31 Des 2026, dan Laravel 13 butuh PHP ≥ 8.3.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text"><strong>DBMS</strong> mengelola engine, schema, dan data, dengan arsitektur 3 level. SQL terbagi menjadi DDL, DML, DCL, dan TCL. Aplikasi memakai <strong>user khusus</strong>, bukan root.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Hardening dev: root berpassword, <code>Listen 127.0.0.1</code>, <code>-Indexes</code>, sembunyikan versi, config/.env di luar document root, hapus phpinfo, matikan fitur tak terpakai. Pelajaran nyatanya: <strong>CVE-2024-4577</strong>.</div></div>
+    </div>
+    <div class="tip-box anim" style="--d:5"><div class="tip-label">➡️ Pertemuan berikutnya (Minggu 6)</div><p><strong>Web statis: HTML, CSS, JavaScript.</strong> Siapkan lingkungan yang sudah berjalan, karena prototipe UI proyek (Gantt Mg 6) dibangun di folder <code>public/</code>.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S22 – KUIS ═══════════════════════════════ -->
+<div class="slide" id="s22" data-title="Kuis Interaktif">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Evaluasi</div><h2>Kuis Interaktif — Pertemuan 5</h2><p>5 soal pilihan ganda · Sub-CPMK 192.1</p></div></div>
+  <div class="slide-body">
+    <div class="quiz-container anim" style="--d:0">
+      <div class="q-block" id="q1-block">
+        <div class="q-num">Soal 1 dari 5</div>
+        <div class="q-text">XAMPP Control Panel menampilkan "Port 80 in use by … with PID 4!". Langkah yang paling tepat adalah…</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(1,'A')">A. Menginstal ulang XAMPP</div>
+          <div class="q-option" onclick="answer(1,'B')">B. Menghentikan layanan yang memakai port 80 (mis. World Wide Web Publishing) atau mengubah <code>Listen</code> Apache ke port lain</div>
+          <div class="q-option" onclick="answer(1,'C')">C. Menghapus folder <code>htdocs</code></div>
+          <div class="q-option" onclick="answer(1,'D')">D. Mematikan MariaDB</div>
+        </div>
+        <div id="f1" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q2-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 2 dari 5</div>
+        <div class="q-text">Mengapa document root sebaiknya diarahkan ke folder <code>public/</code>, bukan ke seluruh folder proyek?</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(2,'A')">A. Agar file sensitif (.env, config, backup .sql, .git) tidak dapat diakses lewat URL</div>
+          <div class="q-option" onclick="answer(2,'B')">B. Agar halaman tampil lebih cepat</div>
+          <div class="q-option" onclick="answer(2,'C')">C. Karena Apache hanya bisa membaca folder bernama public</div>
+          <div class="q-option" onclick="answer(2,'D')">D. Agar tidak perlu database</div>
+        </div>
+        <div id="f2" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q3-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 3 dari 5</div>
+        <div class="q-text">Perintah <code>GRANT SELECT, INSERT ON db_projek.* TO 'app'@'localhost';</code> termasuk kategori…</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(3,'A')">A. DDL</div>
+          <div class="q-option" onclick="answer(3,'B')">B. DML</div>
+          <div class="q-option" onclick="answer(3,'C')">C. DCL</div>
+          <div class="q-option" onclick="answer(3,'D')">D. TCL</div>
+        </div>
+        <div id="f3" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q4-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 4 dari 5</div>
+        <div class="q-text">Aplikasi web proyek sebaiknya terhubung ke database menggunakan…</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(4,'A')">A. User root agar tidak pernah gagal karena hak akses</div>
+          <div class="q-option" onclick="answer(4,'B')">B. User anonim tanpa password</div>
+          <div class="q-option" onclick="answer(4,'C')">C. User khusus aplikasi dengan hak minimal (mis. SELECT/INSERT/UPDATE/DELETE pada satu database)</div>
+          <div class="q-option" onclick="answer(4,'D')">D. Akun phpMyAdmin dosen</div>
+        </div>
+        <div id="f4" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q5-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 5 dari 5</div>
+        <div class="q-text">Pengaturan <code>display_errors</code> yang benar adalah…</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(5,'A')">A. On di dev dan produksi agar mudah debugging</div>
+          <div class="q-option" onclick="answer(5,'B')">B. On di dev, Off di produksi (error tetap dicatat di log)</div>
+          <div class="q-option" onclick="answer(5,'C')">C. Off di dev, On di produksi</div>
+          <div class="q-option" onclick="answer(5,'D')">D. Tidak berpengaruh terhadap keamanan</div>
+        </div>
+        <div id="f5" class="q-feedback"></div>
+      </div>
+      <div class="quiz-score" id="quiz-score"><h3 id="score-text"></h3><p id="score-sub"></p></div>
+      <div class="quiz-nav"><button class="quiz-btn" onclick="resetQuiz()">🔄 Ulangi Kuis</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S23 – REFERENSI ═══════════════════════════════ -->
+<div class="slide" id="s23" data-title="Referensi">
+  <div class="slide-header"><div class="h-ico">📖</div><div><div class="h-num">Pustaka</div><h2>Referensi</h2><p>Sumber materi Pertemuan 5 — Sub-CPMK 192.1</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="section-label anim" style="--d:0">Buku</div>
+        <ul class="ref-list anim" style="--d:1">
+          <li><span>[1]</span> Welling, L., &amp; Thomson, L. (2022). <em>PHP and MySQL Web Development</em>. Addison-Wesley. <em>(pustaka utama RPS)</em></li>
+          <li><span>[2]</span> Connolly, T., &amp; Begg, C. (2015). <em>Database Systems: A Practical Approach to Design, Implementation, and Management</em> (6th ed.). Pearson.</li>
+          <li><span>[3]</span> Elmasri, R., &amp; Navathe, S. B. (2016). <em>Fundamentals of Database Systems</em> (7th ed.). Pearson.</li>
+          <li><span>[4]</span> Date, C. J. (2004). <em>An Introduction to Database Systems</em> (8th ed.). Addison-Wesley.</li>
+        </ul>
+        <div class="section-label">Dokumentasi Resmi</div>
+        <ul class="ref-list anim" style="--d:2">
+          <li><span>[5]</span> Apache Friends. (2026). <em>XAMPP 8.3.37, 8.4.28 &amp; 8.5.13</em>. <a href="https://www.apachefriends.org/download.html" target="_blank" rel="noopener">apachefriends.org</a> <b class="new">BARU</b></li>
+          <li><span>[6]</span> Apache HTTP Server 2.4 Documentation: <em>Security Tips; Virtual Hosts</em>. <a href="https://httpd.apache.org/docs/2.4/" target="_blank" rel="noopener">httpd.apache.org</a></li>
+          <li><span>[7]</span> PHP Group. <em>Supported Versions</em>; <em>PDO</em>. <a href="https://www.php.net/supported-versions.php" target="_blank" rel="noopener">php.net</a> <b class="new">BARU</b></li>
+        </ul>
+      </div>
+      <div>
+        <div class="section-label">Dokumentasi, Standar &amp; Keamanan</div>
+        <ul class="ref-list anim" style="--d:1">
+          <li><span>[8]</span> MariaDB Foundation. <em>MariaDB Knowledge Base; 11.8 LTS; Q3 2026 maintenance releases</em>. <a href="https://mariadb.org" target="_blank" rel="noopener">mariadb.org</a> <b class="new">BARU</b></li>
+          <li><span>[9]</span> Laravel. (2026). <em>Laravel 13.x Release Notes &amp; Server Requirements</em>. <a href="https://laravel.com/docs/13.x" target="_blank" rel="noopener">laravel.com/docs/13.x</a> <b class="new">BARU</b></li>
+          <li><span>[10]</span> OWASP. (2025). <em>Top 10:2025, A02 Security Misconfiguration</em>. <a href="https://owasp.org/Top10/2025/" target="_blank" rel="noopener">owasp.org/Top10/2025</a></li>
+          <li><span>[11]</span> DEVCORE. (2024). <em>Security Alert: CVE-2024-4577, PHP CGI Argument Injection</em>. <a href="https://devco.re/blog/2024/06/06/security-alert-cve-2024-4577-php-cgi-argument-injection-vulnerability-en/" target="_blank" rel="noopener">devco.re</a></li>
+          <li><span>[12]</span> Eastlake, D., &amp; Panitz, A. (1999). <em>RFC 2606: Reserved Top Level DNS Names</em> (<code>.test</code>). IETF.</li>
+          <li><span>[13]</span> OWASP Cheat Sheet Series: <em>Password Storage; Database Security; Error Handling</em>. <a href="https://cheatsheetseries.owasp.org" target="_blank" rel="noopener">cheatsheetseries.owasp.org</a></li>
+          <li><span>[14]</span> UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end slideshow -->
+
+<div id="navbar">
+  <button class="nav-btn" id="btn-prev" onclick="changeSlide(-1)" disabled>◀ Prev</button>
+  <span id="slide-title-bar"></span>
+  <div id="progress-bar"><div id="progress-fill"></div></div>
+  <span id="slide-counter"></span>
+  <button class="nav-btn" id="btn-next" onclick="changeSlide(1)">Next ▶</button>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+let current = 0;
+
+/* ═══ Simulator XAMPP Control Panel ═══ */
+const X = { Apache:{ on:false, pid:7312, ports:'80, 443', alt:'8080, 4433', svc:'httpd.exe' }, MySQL:{ on:false, pid:5540, ports:'3306', alt:'3307', svc:'mysqld.exe' } };
+function xTime() { const d = new Date(); return d.toTimeString().slice(0, 8); }
+function xLog(mod, msg, cls) {
+  const box = document.getElementById('xLog'), d = document.createElement('div');
+  d.innerHTML = `<span class="t">${xTime()}</span>  <span class="m">[${mod}]</span>  <span class="${cls || ''}">${msg}</span>`;
+  box.appendChild(d); box.scrollTop = box.scrollHeight;
+}
+function xBlocked(mod) {
+  const fix = document.getElementById('xFix').checked;
+  if (fix) return false;
+  return mod === 'Apache' ? document.getElementById('xP80').checked : document.getElementById('xP3306').checked;
+}
+function xRender(mod) {
+  const s = X[mod], fix = document.getElementById('xFix').checked;
+  const el = document.getElementById('m' + mod);
+  el.className = 'xcp-mod' + (s.on ? ' run' : s.err ? ' err' : '');
+  document.getElementById('p' + mod).textContent = s.on ? s.pid : '–';
+  document.getElementById('o' + mod).textContent = s.on ? (fix ? s.alt : s.ports) : '–';
+  document.getElementById('b' + mod).textContent = s.on ? 'Stop' : 'Start';
+}
+function xToggle(mod) {
+  const s = X[mod], fix = document.getElementById('xFix').checked;
+  if (s.on) { s.on = false; xLog(mod, `Attempting to stop ${mod} app...`); xLog(mod, 'Status change detected: stopped'); xRender(mod); return; }
+  if (xBlocked(mod)) {
+    s.err = true;
+    if (mod === 'Apache') {
+      xLog(mod, 'Problem detected!', 'e');
+      xLog(mod, 'Port 80 in use by "Unable to open process" with PID 4!', 'e');
+      xLog(mod, 'Apache WILL NOT start without the configured ports free!', 'e');
+      xLog(mod, 'You need to uninstall/disable/reconfigure the blocking application', 'e');
+      xLog(mod, 'or reconfigure Apache and the Control Panel to listen on a different port', 'e');
+    } else {
+      xLog(mod, 'Attempting to start MySQL app...');
+      xLog(mod, 'Error: MySQL shutdown unexpectedly.', 'e');
+      xLog(mod, 'This may be due to a blocked port, missing dependencies,', 'e');
+      xLog(mod, 'improper privileges, a crash, or a shutdown by another method.', 'e');
+      xLog(mod, 'Press the Logs button to view error logs (mysql_error.log)', 'e');
+    }
+  } else {
+    s.on = true; s.err = false;
+    xLog(mod, `Attempting to start ${mod} app...`);
+    xLog(mod, `Status change detected: running (${s.svc}, port ${fix ? s.alt : s.ports})`, 'ok');
+    if (mod === 'Apache') xLog(mod, `Buka http://localhost${fix ? ':8080' : ''}/ di browser`, 'ok');
+  }
+  xRender(mod);
+}
+function xScen() {
+  ['Apache', 'MySQL'].forEach(m => { if (X[m].on) { X[m].on = false; xLog(m, 'Konfigurasi berubah: modul dihentikan, silakan Start ulang'); } X[m].err = false; xRender(m); });
+  if (document.getElementById('xFix').checked) xLog('main', 'httpd.conf: Listen 8080 · httpd-ssl.conf: Listen 4433 · my.ini: port=3307', 'ok');
+}
+document.getElementById('xLog').innerHTML = '';
+xLog('main', 'Initializing Control Panel (simulasi)');
+xLog('main', 'XAMPP Installation Directory: "c:\\xampp\\"');
+xLog('main', 'All prerequisites found · Control Panel Ready');
+xRender('Apache'); xRender('MySQL');
+
+/* ═══ Simulasi URL → file ═══ */
+const UM_FILES = ['.env', '.git/config', 'app/controllers/LaporanController.php', 'config/database.php', 'backup/db_laporsiber.sql', 'public/index.php', 'public/assets/css/style.css', 'public/phpinfo.php', 'public/uploads/'];
+const UM_PRESETS = ['.env', 'backup/db_laporsiber.sql', '.git/config', 'config/database.php', 'app/', 'public/phpinfo.php', 'public/index.php'];
+let umM = 'htdocs';
+function umBase() { return umM === 'htdocs' ? 'http://localhost/laporsiber/' : 'http://laporsiber.test/'; }
+function umTree() {
+  const pub = umM === 'public';
+  const L = (t, cls) => `<span class="${cls}">${t}</span>`;
+  document.getElementById('umTree').innerHTML =
+    (pub ? L('C:/xampp/htdocs/laporsiber/', 'dim') : L('C:/xampp/htdocs/  ← DocumentRoot', 'pub') + '\n└── ' + L('laporsiber/', 'pub')) + '\n' +
+    '    ├── ' + L('.env', 'sec') + '              ' + L('# DB_PASS=…', 'dim') + '\n' +
+    '    ├── ' + L('.git/', 'sec') + '\n' +
+    '    ├── app/controllers/\n' +
+    '    ├── ' + L('config/database.php', 'sec') + '\n' +
+    '    ├── ' + L('backup/db_laporsiber.sql', 'sec') + '\n' +
+    '    └── ' + L('public/' + (pub ? '  ← DocumentRoot' : ''), 'pub') + '\n' +
+    '        ├── index.php\n        ├── assets/css/style.css\n        ├── ' + L('phpinfo.php', 'sec') + '\n        └── uploads/';
+}
+function umMode(m) {
+  umM = m;
+  document.getElementById('umModeA').classList.toggle('on', m === 'htdocs');
+  document.getElementById('umModeB').classList.toggle('on', m === 'public');
+  umTree();
+  document.getElementById('umPresets').innerHTML = UM_PRESETS.map(p => {
+    const rel = m === 'public' ? p.replace(/^public\//, '') : p;
+    return `<button class="chip-btn" onclick="umGo('${rel}')">/${rel}</button>`;
+  }).join('');
+  umGo(m === 'public' ? '.env' : '.env');
+}
+function umGo(rel) { document.getElementById('umUrl').value = umBase() + rel; umRun(); }
+function umRun() {
+  const res = document.getElementById('umRes'), url = document.getElementById('umUrl').value.trim();
+  const base = umBase();
+  let rel;
+  if (url.startsWith(base)) rel = url.slice(base.length);
+  else { const m = url.match(/^https?:\/\/[^/]+\/?(.*)$/); rel = m ? m[1] : url.replace(/^\//, ''); if (umM === 'htdocs') rel = rel.replace(/^laporsiber\//, ''); }
+  rel = rel.split('?')[0];
+  const fsRel = umM === 'public' ? 'public/' + rel : rel;
+  const path = 'C:/xampp/htdocs/laporsiber/' + fsRel;
+  const isDir = fsRel === '' || fsRel.endsWith('/');
+  const exists = isDir ? UM_FILES.some(f => f.startsWith(fsRel)) || fsRel === '' : UM_FILES.includes(fsRel);
+  let cls = 'ok', out;
+  if (!exists) { cls = 'ok'; out = `<strong>404 Not Found</strong>. Tidak ada file di <code>${path}</code>. ${umM === 'public' ? 'File di luar <code>public/</code> memang <strong>tidak dapat dijangkau</strong> dari URL. ✅' : ''}`; }
+  else if (isDir) {
+    const hasIndex = UM_FILES.includes(fsRel + 'index.php');
+    if (hasIndex) out = `<strong>200 OK</strong>: Apache menjalankan <code>${fsRel}index.php</code>.`;
+    else if (document.getElementById('umIdx').checked) { out = `<strong>403 Forbidden</strong>. Direktori tanpa index dan <code>Options -Indexes</code> aktif, sehingga isi folder tidak dibeberkan. ✅`; }
+    else { cls = 'bad'; out = `<strong>200 OK: "Index of /${rel}"</strong>. <em>Directory listing</em> menampilkan semua nama file di folder ini. Penyerang bisa menemukan file sensitif. ❌ Aktifkan <code>Options -Indexes</code>.`; }
+  } else if (/\.env$|\.sql$|\.git\//.test(fsRel)) {
+    cls = 'bad'; out = `<strong>200 OK: file diunduh mentah!</strong> <code>${path}</code><br>${fsRel.endsWith('.env') ? 'Isi: <code>DB_USER=app_laporsiber · DB_PASS=…</code>, sehingga kredensial bocor.' : fsRel.endsWith('.sql') ? 'Seluruh dump database (termasuk hash password &amp; data pribadi) dapat diunduh siapa saja.' : 'Konfigurasi repo Git bocor; dari folder <code>.git</code> penyerang bisa merekonstruksi kode sumber.'} ❌ Pindahkan document root ke <code>public/</code>.`;
+  } else if (fsRel.endsWith('phpinfo.php')) {
+    cls = 'warn'; out = `<strong>200 OK</strong>: halaman <code>phpinfo()</code> tampil, berisi versi PHP, path, ekstensi, dan variabel lingkungan (<em>information disclosure</em>). ⚠️ Hapus file ini setelah dipakai.`;
+  } else if (fsRel.endsWith('.php') && !fsRel.startsWith('public/')) {
+    cls = 'warn'; out = `<strong>200 OK (halaman kosong)</strong>: <code>${fsRel}</code> dieksekusi PHP. Kodenya tidak tampil, tetapi file internal ini <strong>tetap bisa dipanggil langsung</strong> dari luar. Jika handler PHP rusak/salah konfigurasi, kode sumber berikut kredensialnya akan terbaca. ⚠️`;
+  } else out = `<strong>200 OK</strong>: <code>${fsRel}</code> disajikan${fsRel.endsWith('.php') ? ' setelah dieksekusi PHP' : ' sebagai file statis'}. Ini memang file publik. ✅`;
+  res.className = 'um-res ' + cls;
+  res.innerHTML = `<div style="font-family:Consolas,monospace;font-size:11.5px;color:#777">GET ${url}<br>→ ${path}</div>${out}`;
+}
+umMode('htdocs');
+
+/* ═══ Kuis kategori SQL ═══ */
+const SG = [
+  ['CREATE TABLE laporan (id INT PRIMARY KEY, judul VARCHAR(150));', 'DDL'],
+  ["INSERT INTO laporan VALUES (1, 'Email phishing');", 'DML'],
+  ["GRANT SELECT ON db_laporsiber.* TO 'auditor'@'localhost';", 'DCL'],
+  ['START TRANSACTION;', 'TCL'],
+  ["UPDATE laporan SET judul = 'Phishing akun SIAKAD' WHERE id = 1;", 'DML'],
+  ['ALTER TABLE laporan ADD status VARCHAR(20);', 'DDL'],
+  ["REVOKE INSERT ON db_laporsiber.* FROM 'magang'@'localhost';", 'DCL'],
+  ['ROLLBACK;', 'TCL']
+];
+const SG_WHY = { DDL:'mengubah/membuat struktur objek database', DML:'membaca/mengubah isi data', DCL:'mengatur hak akses user', TCL:'mengendalikan transaksi' };
+let sgI = 0, sgS = 0, sgDone = false;
+function sgShow() {
+  sgDone = false;
+  document.getElementById('sgNum').textContent = `Perintah ${sgI + 1} dari ${SG.length}`;
+  document.getElementById('sgScore').textContent = `Skor: ${sgS}`;
+  document.getElementById('sgStmt').textContent = SG[sgI][0];
+  document.getElementById('sgFb').textContent = '';
+  document.querySelectorAll('.sql-opt').forEach(b => b.disabled = false);
+  document.getElementById('sgNext').disabled = true;
+}
+function sgAns(c) {
+  if (sgDone) return; sgDone = true;
+  const ans = SG[sgI][1], ok = c === ans; if (ok) sgS++;
+  document.querySelectorAll('.sql-opt').forEach(b => b.disabled = true);
+  const fb = document.getElementById('sgFb');
+  fb.style.color = ok ? '#2e7d32' : '#c62828';
+  fb.textContent = (ok ? '✅ Benar! ' : `❌ Kurang tepat. Jawabannya ${ans}: `) + `${ans} ${SG_WHY[ans]}.`;
+  document.getElementById('sgScore').textContent = `Skor: ${sgS}`;
+  if (sgI < SG.length - 1) document.getElementById('sgNext').disabled = false;
+  else fb.textContent += `  Selesai, skor akhir ${sgS}/${SG.length}.`;
+}
+function sgNext() { if (sgI < SG.length - 1) { sgI++; sgShow(); } }
+function sgReset() { sgI = 0; sgS = 0; sgShow(); }
+sgShow();
+
+/* ═══ Checklist hardening ═══ */
+const HD = [
+  ['Password <strong>root</strong> MariaDB sudah diganti (default XAMPP kosong)', 'Root tanpa password: siapa pun yang menjangkau port 3306/phpMyAdmin menguasai semua DB', 12],
+  ['Aplikasi memakai <strong>user khusus</strong> dengan GRANT minimal', 'Jika ada SQL injection, penyerang mewarisi hak root (DROP, baca semua DB)', 12],
+  ['phpMyAdmin <code>Require local</code> + <code>auth_type=cookie</code>', 'phpMyAdmin bisa dibuka dari perangkat lain di Wi-Fi yang sama', 10],
+  ['Apache <code>Listen 127.0.0.1</code> &amp; MariaDB <code>bind-address=127.0.0.1</code>', 'Layanan terbuka ke jaringan lokal/kampus', 10],
+  ['<code>Options -Indexes</code> aktif', 'Directory listing membeberkan nama file (backup, upload)', 8],
+  ['<code>ServerTokens Prod</code>, <code>ServerSignature Off</code>, <code>expose_php=Off</code>', 'Versi server &amp; PHP terlihat sehingga mudah dicocokkan dengan CVE', 6],
+  ['Config / <code>.env</code> / backup .sql di <strong>luar document root</strong>', 'Kredensial dan dump DB dapat diunduh lewat URL', 12],
+  ['File <code>phpinfo.php</code>, dashboard &amp; contoh XAMPP dihapus', 'Information disclosure dan file contoh yang mungkin rentan', 6],
+  ['<code>ScriptAlias /php-cgi/</code> dinonaktifkan (tidak dipakai)', 'Permukaan serangan seperti kasus CVE-2024-4577', 8],
+  ['XAMPP/PHP <strong>versi yang masih didukung</strong> (≥ 8.3)', 'Komponen usang tanpa patch keamanan (A03:2025)', 10],
+  ['Layanan dihentikan saat tidak dipakai; firewall hanya jaringan privat', 'Layanan selalu terbuka meski tidak dibutuhkan', 6]
+];
+function hdRender() {
+  document.getElementById('hdList').innerHTML = HD.map((h, i) =>
+    `<label class="hd-item" id="hdi${i}"><input type="checkbox" onchange="hdUpdate()"><span>${h[0]}</span></label>`).join('');
+  hdUpdate();
+}
+function hdUpdate() {
+  let s = 0, left = [];
+  HD.forEach((h, i) => { const on = document.querySelector(`#hdi${i} input`).checked; document.getElementById('hdi' + i).classList.toggle('done', on); if (on) s += h[2]; else left.push(h[1]); });
+  const total = HD.reduce((a, h) => a + h[2], 0), pct = Math.round(s / total * 100);
+  document.getElementById('hdScore').textContent = pct;
+  const bar = document.getElementById('hdBar'); bar.style.width = pct + '%';
+  bar.style.background = pct >= 85 ? '#27ae60' : pct >= 50 ? '#e67e22' : '#c0392b';
+  document.getElementById('hdVerdict').textContent = pct >= 85 ? '✅ Siap dipakai untuk proyek' : pct >= 50 ? '⚠️ Sebagian terlindungi' : '❌ Konfigurasi bawaan: rentan';
+  document.getElementById('hdLeft').innerHTML = left.length ? '<div style="color:#ffd166;font-weight:800">Risiko tersisa:</div>' + left.map(t => `<div>• ${t}</div>`).join('') : '<div style="color:#a6e3a1">Semua kontrol diterapkan 🎉</div>';
+}
+hdRender();
+
+/* ═══ Kuis ═══ */
+const TOTAL_Q = 5;
+const correct = { 1:'B', 2:'A', 3:'C', 4:'C', 5:'B' };
+const explanations = {
+  1: '✅ Benar! PID 4 adalah proses System (http.sys), biasanya dari IIS/World Wide Web Publishing Service. Hentikan layanannya atau pindahkan Apache ke port lain (Listen 8080).',
+  2: '✅ Benar! Hanya isi public/ yang dapat dijangkau URL. File .env, config, backup, dan .git berada di luar document root sehingga tidak dapat diunduh.',
+  3: '✅ Benar! GRANT dan REVOKE adalah Data Control Language, yaitu pengaturan hak akses user.',
+  4: '✅ Benar! Least privilege: jika aplikasi dibobol, penyerang hanya mendapat hak terbatas pada satu database, bukan hak root.',
+  5: '✅ Benar! Di dev error perlu terlihat. Di produksi error disembunyikan dari pengguna (mencegah information disclosure) tetapi tetap dicatat dengan log_errors.'
+};
+const wrongExp = {
+  1: '❌ Kurang tepat. Masalahnya adalah port yang sudah dipakai aplikasi lain, bukan instalasi XAMPP atau MariaDB. Cari pemilik port (netstat), hentikan, atau ubah Listen.',
+  2: '❌ Kurang tepat. Alasannya keamanan: document root menentukan file apa saja yang dapat diakses dari browser. Apache bisa memakai folder apa pun sebagai root.',
+  3: '❌ Kurang tepat. GRANT tidak membuat struktur (DDL), tidak mengubah data (DML), dan tidak mengendalikan transaksi (TCL). GRANT adalah DCL.',
+  4: '❌ Kurang tepat. Root atau user anonim melanggar prinsip least privilege. Buat user khusus aplikasi dengan hak seminimal mungkin.',
+  5: '❌ Kurang tepat. Menampilkan error di produksi membocorkan path, query, dan versi. Aturan yang benar: On di dev, Off di produksi, log tetap aktif.'
+};
+let answered = {};
+function answer(q, opt) {
+  if (answered[q]) return;
+  answered[q] = opt;
+  const block = document.getElementById('q'+q+'-block');
+  block.querySelectorAll('.q-option').forEach((el, i) => {
+    const ltr = String.fromCharCode(65 + i);
+    if (ltr === correct[q]) el.classList.add('correct'); else if (ltr === opt) el.classList.add('wrong');
+    el.style.pointerEvents = 'none';
+  });
+  const ok = opt === correct[q], fb = document.getElementById('f'+q);
+  fb.className = 'q-feedback show ' + (ok ? 'ok' : 'ko');
+  fb.textContent = ok ? explanations[q] : wrongExp[q];
+  setTimeout(() => {
+    if (q < TOTAL_Q) { const nb = document.getElementById('q'+(q+1)+'-block'); nb.style.display = 'block'; nb.scrollIntoView({behavior:'smooth', block:'nearest'}); }
+    else showScore();
+  }, 1200);
+}
+/* msgs harus berisi TOTAL_Q + 1 entri (skor 0..TOTAL_Q) */
+const msgs = ['Pelajari lagi materi lingkungan pengembangan 🔁','Masih perlu review, baca ulang slide terkait 📖','Lumayan, review poin yang salah 📖','Cukup baik, sedikit lagi 💪','Bagus! Hampir sempurna 👍','Sempurna! Semua benar 🎉'];
+function showScore() {
+  let score = 0; for (let q = 1; q <= TOTAL_Q; q++) if (answered[q] === correct[q]) score++;
+  const el = document.getElementById('quiz-score'); el.style.display = 'block';
+  document.getElementById('score-text').textContent = score + ' / ' + TOTAL_Q + ' benar';
+  document.getElementById('score-sub').textContent = msgs[score];
+  el.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function resetQuiz() {
+  answered = {};
+  for (let q = 1; q <= TOTAL_Q; q++) {
+    const block = document.getElementById('q'+q+'-block');
+    block.style.display = q === 1 ? 'block' : 'none';
+    block.querySelectorAll('.q-option').forEach(el => { el.className = 'q-option'; el.style.pointerEvents = ''; });
+    const f = document.getElementById('f'+q); f.className = 'q-feedback'; f.textContent = '';
+  }
+  document.getElementById('quiz-score').style.display = 'none';
+}
+
+/* ═══ Navigasi ═══ */
+function goTo(idx) {
+  slides[current].classList.remove('active');
+  current = Math.max(0, Math.min(idx, slides.length - 1));
+  const s = slides[current];
+  s.classList.add('active');
+  s.scrollTop = 0;
+  history.replaceState(null, '', '#slide-' + (current + 1));
+  updateNav();
+}
+function changeSlide(dir) { goTo(current + dir); }
+function updateNav() {
+  const total = slides.length;
+  document.getElementById('btn-prev').disabled = current === 0;
+  document.getElementById('btn-next').disabled = current === total - 1;
+  document.getElementById('slide-counter').textContent = (current + 1) + ' / ' + total;
+  document.getElementById('progress-fill').style.width = ((current + 1) / total * 100) + '%';
+  document.getElementById('slide-title-bar').textContent = slides[current].dataset.title || '';
+}
+document.addEventListener('keydown', e => {
+  /* jangan pindah slide saat mengetik di formulir */
+  if (e.target.closest && e.target.closest('input[type=text], textarea, select, [contenteditable]')) return;
+  if (e.target.closest && e.target.closest('button, summary, label')) { if (e.key === ' ' || e.key === 'Enter') return; }
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') changeSlide(1);
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') changeSlide(-1);
+  if (e.key === 'Home') goTo(0);
+  if (e.key === 'End') goTo(slides.length - 1);
+});
+const m = location.hash.match(/^#slide-(\d+)$/);
+if (m) goTo(parseInt(m[1], 10) - 1); else updateNav();
+</script>
+</body>
+</html>

@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pertemuan 2 – Software Development Life Cycle (SDLC) &amp; Secure SDLC | RKS213 PSSN</title>
+<style>
+:root {
+  --pssn-blue: #0d2b6b; --pssn-darkblue: #081a45; --pssn-gold: #e8a020; --pssn-lightgold: #ffd166;
+  --bg-light: #f0f4f8; --text-dark: #1a1a2e;
+  --c-plan: #1565c0; --c-agile: #27ae60; --c-ops: #6a1b9a; --c-sec: #c0392b; --c-v: #00695c; --c-iter: #e67e22;
+  --c-red: #c0392b; --c-green: #27ae60;
+  --shadow: 0 4px 20px rgba(0,0,0,.12); --radius: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg-light); color: var(--text-dark); overflow: hidden; height: 100vh; width: 100vw; }
+code { font-family: Consolas, 'Courier New', monospace; background: #eef1f8; padding: 1px 5px; border-radius: 4px; font-size: .92em; }
+
+/* ═══ SLIDESHOW SHELL ═══ */
+#slideshow { width: 100%; height: 100vh; position: relative; }
+.slide { position: absolute; inset: 0; display: flex; flex-direction: column; opacity: 0; pointer-events: none; transition: opacity .45s ease; overflow-y: auto; }
+.slide.active { opacity: 1; pointer-events: all; }
+#navbar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 999; background: var(--pssn-darkblue); display: flex; align-items: center; justify-content: space-between; padding: 10px 24px; gap: 12px; box-shadow: 0 -2px 12px rgba(0,0,0,.3); }
+.nav-btn { background: var(--pssn-gold); color: var(--pssn-darkblue); border: none; border-radius: 8px; padding: 8px 22px; font-weight: 700; font-size: 14px; cursor: pointer; transition: background .2s, transform .1s; }
+.nav-btn:hover { background: var(--pssn-lightgold); transform: translateY(-1px); }
+.nav-btn:disabled { background: #555; color: #aaa; cursor: not-allowed; transform: none; }
+#slide-counter { color: #aaa; font-size: 13px; min-width: 70px; text-align: center; }
+#progress-bar { flex: 1; height: 6px; background: #333; border-radius: 3px; overflow: hidden; }
+#progress-fill { height: 100%; background: var(--pssn-gold); border-radius: 3px; transition: width .4s ease; }
+#slide-title-bar { color: #ccc; font-size: 12px; flex: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.slide-header { flex-shrink: 0; background: linear-gradient(120deg, var(--pssn-darkblue), var(--pssn-blue) 60%, #1a3a8f); padding: 24px 48px 20px; color: white; display: flex; align-items: center; gap: 18px; position: relative; overflow: hidden; }
+.slide-header::after { content: ''; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(232,160,32,.25), transparent 70%); }
+.slide-header .h-ico { width: 54px; height: 54px; border-radius: 14px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0; }
+.slide-header .h-num { font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--pssn-lightgold); margin-bottom: 2px; }
+.slide-header h2 { font-size: 22px; font-weight: 800; margin-bottom: 2px; }
+.slide-header p { font-size: 13.5px; color: rgba(255,255,255,.72); }
+.slide-body { padding: 24px 48px 100px; flex: 1 0 auto; max-width: 1280px; width: 100%; margin: 0 auto; }
+
+/* ═══ ANIMASI — hanya berjalan saat slide aktif ═══ */
+.anim { opacity: 0; }
+.slide.active .anim { animation: rise .6s cubic-bezier(.2,.7,.3,1) both; animation-delay: calc(var(--d, 0) * 110ms + 150ms); }
+.slide.active .anim-pop { animation: pop .55s cubic-bezier(.3,1.5,.5,1) both; animation-delay: calc(var(--d, 0) * 110ms + 150ms); }
+.slide.active .anim-left { animation: fromLeft .6s ease both; animation-delay: calc(var(--d, 0) * 110ms + 150ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes fromLeft { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: none; } }
+@keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes dash { to { stroke-dashoffset: -24; } }
+@keyframes spinSlow { to { transform: rotate(360deg); } }
+.float { animation: floaty 4s ease-in-out infinite; }
+.flow-line { stroke-dasharray: 6 6; animation: dash 1s linear infinite; }
+.draw { stroke-dasharray: 1200; stroke-dashoffset: 1200; }
+.slide.active .draw { animation: drawIn 2.2s ease forwards .3s; }
+@keyframes drawIn { to { stroke-dashoffset: 0; } }
+
+/* ═══ KOMPONEN UMUM ═══ */
+.section-label { display: inline-block; background: var(--pssn-gold); color: var(--pssn-darkblue); font-weight: 800; font-size: 11px; letter-spacing: 1.5px; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; margin-bottom: 12px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.two-col.wide-l { grid-template-columns: 1.25fr 1fr; }
+.three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.four-col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.card { background: white; border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+.card h3 { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.card p, .card li { font-size: 13.5px; line-height: 1.7; color: #444; }
+.card ul, .card ol { padding-left: 18px; }
+.card ul li, .card ol li { margin-bottom: 4px; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.tag { background: #e8eaf6; color: #3949ab; font-size: 11.5px; font-weight: 600; border-radius: 6px; padding: 4px 10px; }
+.tag.green { background: #e8f5e9; color: #2e7d32; } .tag.red { background: #ffebee; color: #c62828; }
+.tag.gold { background: #fff8e1; color: #e65100; } .tag.teal { background: #e0f7fa; color: #00695c; } .tag.purple { background: #f3e5f5; color: #6a1b9a; }
+.tip-box { background: linear-gradient(135deg, #fff8e1, #fffde7); border-left: 4px solid var(--pssn-gold); border-radius: 8px; padding: 12px 16px; margin-top: 14px; }
+.tip-box .tip-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #e67e22; margin-bottom: 4px; }
+.tip-box p, .tip-box li { font-size: 12.5px; color: #555; line-height: 1.6; }
+.info-box { background: #e3f2fd; border-left: 4px solid var(--pssn-blue); border-radius: 8px; padding: 12px 16px; margin-top: 14px; }
+.info-box p { font-size: 12.5px; color: #333; line-height: 1.6; }
+.warn-box { background: #ffebee; border-left: 4px solid var(--c-red); border-radius: 8px; padding: 12px 16px; margin-top: 12px; }
+.warn-box .warn-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--c-red); margin-bottom: 4px; }
+.warn-box p { font-size: 12.5px; color: #555; line-height: 1.6; }
+.quote-box { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 20px; border-left: 5px solid var(--pssn-gold); }
+.quote-box p { font-size: 14px; line-height: 1.65; color: #333; font-style: italic; }
+.quote-box .q-src { font-size: 11.5px; color: #888; font-style: normal; margin-top: 6px; }
+.src { font-size: 11.5px; color: #888; margin-top: 12px; }
+.src a { color: #16a085; text-decoration: none; }
+.svg-wrap svg { width: 100%; height: auto; display: block; }
+
+/* ═══ COVER ═══ */
+#s0 { background: radial-gradient(ellipse at 20% 70%, rgba(232,160,32,.15), transparent 55%), linear-gradient(135deg, #081a45 0%, #0d2b6b 45%, #3b0d74 100%); justify-content: center; align-items: center; text-align: center; padding: 40px 24px 90px; }
+#s0::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 56px 56px; }
+.cover-badge { background: rgba(232,160,32,.2); border: 1px solid var(--pssn-gold); color: var(--pssn-gold); border-radius: 20px; padding: 6px 18px; font-size: 13px; font-weight: 600; letter-spacing: 1px; margin-bottom: 18px; display: inline-block; }
+.cover-title { color: white; font-size: 40px; font-weight: 800; line-height: 1.15; margin-bottom: 10px; text-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.cover-title span { color: var(--pssn-lightgold); }
+.cover-subtitle { color: rgba(255,255,255,.8); font-size: 17px; margin-bottom: 8px; }
+.cover-art { max-width: 640px; margin: 14px auto 12px; }
+.cover-pills { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.cover-pill { background: rgba(255,255,255,.1); color: white; border: 1px solid rgba(255,255,255,.2); border-radius: 8px; padding: 7px 14px; font-size: 13px; }
+.cover-pill strong { color: var(--pssn-gold); }
+.cover-inst { color: rgba(255,255,255,.5); font-size: 12.5px; margin-top: 22px; }
+.spin-g { transform-origin: 320px 95px; animation: spinSlow 40s linear infinite; }
+
+/* ═══ TUJUAN ═══ */
+.cp-box { background: white; border-radius: var(--radius); padding: 16px 20px; box-shadow: var(--shadow); margin-bottom: 16px; border-left: 5px solid var(--pssn-blue); display: flex; gap: 16px; align-items: center; }
+.cp-box .cp-code { background: var(--pssn-blue); color: white; font-weight: 800; font-size: 12px; padding: 6px 12px; border-radius: 8px; white-space: nowrap; }
+.cp-box p { font-size: 14px; font-weight: 600; color: var(--pssn-blue); line-height: 1.5; }
+.goal-card { background: white; border-radius: var(--radius); padding: 18px 16px; box-shadow: var(--shadow); text-align: center; border-top: 4px solid; position: relative; }
+.goal-card .g-ico { width: 64px; height: 64px; margin: 0 auto 10px; display: block; }
+.goal-card .g-ltr { position: absolute; top: 10px; left: 12px; font-weight: 900; font-size: 12px; color: white; width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.goal-card h4 { font-size: 13.5px; font-weight: 800; margin-bottom: 4px; }
+.goal-card p { font-size: 12.5px; color: #555; line-height: 1.5; }
+.goal-card .bloom { display: inline-block; margin-top: 8px; font-size: 10.5px; font-weight: 700; background: #f3f4f8; color: #666; padding: 2px 8px; border-radius: 10px; }
+.rps-strip { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 16px; background: white; border-radius: 10px; padding: 12px 16px; box-shadow: var(--shadow); }
+.rps-strip b { font-size: 12px; color: var(--pssn-blue); margin-right: 4px; }
+
+/* ═══ STAT ═══ */
+.stat-card { background: white; border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); text-align: center; }
+.stat-card .big { font-size: 34px; font-weight: 900; line-height: 1.1; }
+.stat-card .lbl { font-size: 12.5px; color: #555; margin-top: 4px; line-height: 1.45; }
+.stat-card .who { font-size: 10.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #999; margin-top: 8px; }
+.donut-bg { stroke: #e8ecf4; }
+.donut-fg { stroke-dasharray: 0 400; transition: stroke-dasharray 1.6s cubic-bezier(.3,.7,.3,1) .3s; }
+
+/* ═══ STEPPER TAHAPAN SDLC ═══ */
+.ph-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; position: relative; margin-bottom: 16px; }
+.ph-row::before { content: ''; position: absolute; top: 30px; left: 7%; right: 7%; height: 4px; background: #dfe5f0; border-radius: 2px; }
+.ph-btn { position: relative; z-index: 1; background: none; border: none; cursor: pointer; text-align: center; font-family: inherit; padding: 0 2px; }
+.ph-btn .ph-dot { width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; font-size: 25px; background: white; border: 4px solid #cfd8e6; box-shadow: var(--shadow); transition: transform .2s, border-color .2s, background .2s; }
+.ph-btn .ph-n { font-size: 10px; font-weight: 800; letter-spacing: 1px; color: #999; }
+.ph-btn .ph-name { font-size: 12.5px; font-weight: 800; color: var(--pssn-blue); line-height: 1.25; }
+.ph-btn:hover .ph-dot { transform: translateY(-3px); }
+.ph-btn.on .ph-dot { border-color: var(--pssn-gold); background: #fff8e1; transform: scale(1.1); }
+.ph-btn:focus-visible { outline: 3px solid var(--pssn-gold); outline-offset: 4px; border-radius: 8px; }
+.ph-detail { background: white; border-radius: var(--radius); box-shadow: var(--shadow); display: grid; grid-template-columns: 1.1fr 1fr 1fr; overflow: hidden; }
+.ph-detail > div { padding: 14px 18px; border-right: 1px solid #edf0f6; }
+.ph-detail > div:last-child { border-right: none; background: #fff6f5; }
+.ph-detail h5 { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 6px; }
+.ph-detail ul { padding-left: 18px; } .ph-detail li, .ph-detail p { font-size: 13px; color: #333; line-height: 1.6; }
+.ph-detail .ph-title { font-size: 16px; font-weight: 800; color: var(--pssn-blue); margin-bottom: 4px; }
+.ph-anim { animation: fromLeft .35s ease both; }
+
+/* ═══ TIMELINE EVOLUSI ═══ */
+.tl { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin: 6px 0 16px; }
+.tl::before { content: ''; position: absolute; top: 44px; left: 4%; right: 4%; height: 4px; background: linear-gradient(90deg, var(--c-plan), var(--c-v), var(--c-iter), var(--c-agile), var(--c-ops), var(--c-sec)); border-radius: 2px; }
+.tl-item { text-align: center; position: relative; z-index: 1; }
+.tl-year { font-size: 13px; font-weight: 900; color: var(--pssn-blue); margin-bottom: 4px; }
+.tl-dot { width: 26px; height: 26px; border-radius: 50%; margin: 0 auto 8px; border: 4px solid white; box-shadow: 0 0 0 3px currentColor; background: currentColor; }
+.tl-item h5 { font-size: 12px; font-weight: 800; color: #222; margin-bottom: 2px; line-height: 1.3; }
+.tl-item p { font-size: 11px; color: #666; line-height: 1.4; }
+.spectrum { display: flex; align-items: center; gap: 12px; background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 18px; }
+.spectrum .bar { flex: 1; height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--c-plan), var(--c-v), var(--c-iter), var(--c-agile), var(--c-ops)); position: relative; }
+.spectrum b { font-size: 12.5px; color: var(--pssn-blue); white-space: nowrap; }
+.spectrum .sp-lbl { font-size: 11px; color: #777; }
+
+/* ═══ MODEL CARD ═══ */
+.model-hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: start; }
+.pc-list { list-style: none; padding: 0 !important; }
+.pc-list li { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; font-size: 13px; color: #333; line-height: 1.5; }
+.pc-list .pi { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: white; margin-top: 1px; }
+.pi.plus { background: var(--c-green); } .pi.minus { background: var(--c-red); } .pi.case { background: var(--pssn-gold); color: var(--pssn-darkblue); }
+.pat-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 14px 16px; border-top: 4px solid; transition: transform .2s; }
+.pat-card:hover { transform: translateY(-4px); }
+.pat-card .pat-art { height: 96px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+.pat-card .pat-art svg { height: 100%; width: auto; max-width: 100%; }
+.pat-card h4 { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+.pat-card p { font-size: 12.5px; color: #555; line-height: 1.5; }
+.pat-card .ex { font-size: 11.5px; color: #333; background: #f5f7fb; border-radius: 6px; padding: 5px 8px; margin-top: 8px; }
+.value-card { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 14px; display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.value-card .v-l { font-weight: 800; color: var(--c-agile); font-size: 13px; flex: 1; }
+.value-card .v-o { font-size: 11px; color: #999; font-weight: 700; }
+.value-card .v-r { color: #888; font-size: 12.5px; flex: 1; text-align: right; }
+.metric { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 12px; border-left: 5px solid; }
+.metric h5 { font-size: 12.5px; font-weight: 800; color: #222; }
+.metric p { font-size: 11.5px; color: #666; line-height: 1.4; margin-top: 2px; }
+.metric .grp { font-size: 9.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+
+/* ═══ TABEL ═══ */
+.data-table { width: 100%; border-collapse: collapse; table-layout: fixed; background: white; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); font-size: 12.5px; }
+.data-table th { background: var(--pssn-blue); color: white; text-align: left; padding: 10px 12px; font-size: 12px; }
+.data-table td { padding: 8px 12px; border-bottom: 1px solid #e6eaf2; vertical-align: top; line-height: 1.5; color: #333; overflow-wrap: anywhere; }
+.data-table tr:nth-child(even) td { background: #f7f9fc; }
+.data-table td.code { font-weight: 800; color: var(--pssn-blue); }
+.slide.active .data-table tbody tr { animation: fromLeft .45s ease both; }
+.slide.active .data-table tbody tr:nth-child(1) { animation-delay: .15s; } .slide.active .data-table tbody tr:nth-child(2) { animation-delay: .22s; }
+.slide.active .data-table tbody tr:nth-child(3) { animation-delay: .29s; } .slide.active .data-table tbody tr:nth-child(4) { animation-delay: .36s; }
+.slide.active .data-table tbody tr:nth-child(5) { animation-delay: .43s; } .slide.active .data-table tbody tr:nth-child(6) { animation-delay: .50s; }
+.slide.active .data-table tbody tr:nth-child(7) { animation-delay: .57s; } .slide.active .data-table tbody tr:nth-child(8) { animation-delay: .64s; }
+.dot3 { display: inline-flex; gap: 3px; vertical-align: middle; }
+.dot3 i { width: 9px; height: 9px; border-radius: 50%; background: #dfe5f0; display: inline-block; }
+.dot3 i.f { background: var(--pssn-gold); }
+
+/* ═══ PEMILIH MODEL ═══ */
+.pk-wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; }
+.pk-q { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 14px; margin-bottom: 8px; }
+.pk-q h5 { font-size: 12.5px; font-weight: 800; color: var(--pssn-blue); margin-bottom: 6px; }
+.pk-opts { display: flex; gap: 6px; flex-wrap: wrap; }
+.pk-opt { border: 2px solid #dfe5f0; background: #f7f9fc; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; color: #444; font-family: inherit; transition: all .15s; }
+.pk-opt:hover { border-color: var(--pssn-blue); }
+.pk-opt.on { border-color: var(--pssn-gold); background: #fff8e1; color: var(--pssn-darkblue); font-weight: 800; }
+.pk-presets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.pk-preset { border: none; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; color: white; font-family: inherit; }
+.pk-preset:hover { filter: brightness(1.1); }
+.pk-result { background: #0f1b3d; border-radius: var(--radius); padding: 16px 18px; color: #cdd6f4; box-shadow: var(--shadow); }
+.pk-result h4 { color: var(--pssn-lightgold); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+.pk-bar { display: grid; grid-template-columns: 112px 1fr 38px; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12.5px; }
+.pk-bar .trk { height: 16px; background: #1e2b52; border-radius: 8px; overflow: hidden; }
+.pk-bar .trk i { display: block; height: 100%; width: 0; border-radius: 8px; transition: width .6s cubic-bezier(.3,.7,.3,1); }
+.pk-bar.top b { color: var(--pssn-lightgold); }
+.pk-rec { margin-top: 12px; background: #0a1330; border-radius: 8px; padding: 10px 14px; font-size: 12.5px; line-height: 1.6; min-height: 92px; }
+.pk-rec strong { color: #a6e3a1; }
+.pk-rec em { color: #f9e2af; font-style: normal; }
+
+/* ═══ SECURE SDLC ═══ */
+.shift { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 16px; }
+.fw-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; border-top: 4px solid; }
+.fw-card h4 { font-size: 14px; font-weight: 800; margin-bottom: 2px; }
+.fw-card .fw-org { font-size: 11px; color: #888; font-weight: 700; margin-bottom: 8px; }
+.fw-card p, .fw-card li { font-size: 12.5px; color: #444; line-height: 1.55; }
+.fw-card ul { padding-left: 16px; }
+.fw-chip { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 6px; padding: 2px 8px; margin: 2px 2px 2px 0; color: white; }
+.req-card { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 12px; border-left: 5px solid; }
+.req-card h5 { font-size: 12.5px; font-weight: 800; color: #222; margin-bottom: 2px; }
+.req-card p { font-size: 11.5px; color: #555; line-height: 1.45; }
+.law { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 18px; border-left: 5px solid var(--c-sec); }
+.law h4 { font-size: 14px; font-weight: 800; color: var(--c-sec); margin-bottom: 6px; }
+.law p { font-size: 12.5px; color: #444; line-height: 1.6; }
+.law-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.law-grid span { font-size: 11px; background: #fff3f2; color: #8e2a20; border-radius: 6px; padding: 4px 6px; font-weight: 600; text-align: center; }
+
+/* ═══ DISKUSI / RUBRIK / RANGKUMAN / TUGAS / KUIS / REF ═══ */
+.disc-card { background: white; border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); display: flex; gap: 14px; align-items: flex-start; border-top: 3px solid var(--pssn-gold); }
+.disc-num { width: 40px; height: 40px; border-radius: 50%; background: var(--pssn-blue); color: var(--pssn-gold); font-size: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.disc-card p { font-size: 13.5px; color: #333; line-height: 1.6; font-weight: 500; }
+.disc-card ol { padding-left: 18px; margin-top: 4px; } .disc-card li { font-size: 13px; color: #333; line-height: 1.6; }
+.disc-card .hint { font-size: 11.5px; color: #888; margin-top: 4px; font-weight: 400; }
+.sum-card { background: white; border-radius: 12px; padding: 16px 12px; box-shadow: var(--shadow); text-align: center; border-top: 4px solid; }
+.sum-card .sum-ico { font-size: 30px; margin-bottom: 6px; }
+.sum-card h5 { font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+.sum-card p { font-size: 11.5px; color: #666; line-height: 1.4; }
+.key-points { background: white; border-radius: var(--radius); padding: 18px 22px; box-shadow: var(--shadow); margin-top: 16px; }
+.key-points h4 { font-size: 14px; font-weight: 800; color: var(--pssn-blue); margin-bottom: 12px; }
+.kp-item { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+.kp-check { width: 22px; height: 22px; background: var(--c-green); border-radius: 50%; color: white; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.kp-text { font-size: 13px; color: #333; line-height: 1.5; }
+.task-card { background: white; border-radius: var(--radius); padding: 20px 24px; box-shadow: var(--shadow); margin-bottom: 14px; border-left: 5px solid; }
+.task-card h4 { font-size: 15px; font-weight: 800; margin-bottom: 8px; }
+.task-card p, .task-card li { font-size: 13.5px; color: #444; line-height: 1.7; }
+.task-card ol, .task-card ul { padding-left: 18px; margin-top: 6px; }
+.task-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.task-chip { background: #f5f5f5; border: 1px solid #e0e0e0; border-radius: 6px; padding: 4px 10px; font-size: 11.5px; color: #555; }
+.task-chip strong { color: var(--pssn-blue); }
+.deliv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 4px; }
+.deliv .d-item { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 14px; text-align: center; }
+.deliv .d-item .d-ico { font-size: 30px; }
+.deliv .d-item h5 { font-size: 12.5px; color: var(--pssn-blue); margin: 4px 0 2px; }
+.deliv .d-item p { font-size: 11.5px; color: #666; line-height: 1.4; }
+.quiz-container { max-width: 760px; margin: 0 auto; }
+.q-num { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--pssn-gold); margin-bottom: 6px; }
+.q-text { font-size: 15px; font-weight: 600; color: var(--pssn-blue); margin-bottom: 14px; line-height: 1.5; }
+.q-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+.q-option { background: white; border: 2px solid #e0e0e0; border-radius: 10px; padding: 12px 16px; cursor: pointer; transition: all .2s; font-size: 13.5px; color: #333; font-weight: 500; }
+.q-option:hover { border-color: var(--pssn-blue); background: #f0f4ff; }
+.q-option.correct { border-color: #4caf50; background: #e8f5e9; color: #2e7d32; font-weight: 700; }
+.q-option.wrong { border-color: #ef5350; background: #ffebee; color: #c62828; }
+.q-feedback { font-size: 13px; padding: 10px 14px; border-radius: 8px; margin-top: 8px; display: none; line-height: 1.6; }
+.q-feedback.show { display: block; }
+.q-feedback.ok { background: #e8f5e9; color: #2e7d32; border-left: 3px solid #4caf50; }
+.q-feedback.ko { background: #ffebee; color: #c62828; border-left: 3px solid #ef5350; }
+.quiz-score { text-align: center; background: var(--pssn-blue); color: white; border-radius: var(--radius); padding: 16px; margin-top: 16px; display: none; }
+.quiz-score h3 { font-size: 22px; font-weight: 900; color: var(--pssn-gold); }
+.quiz-score p { font-size: 14px; color: rgba(255,255,255,.8); margin-top: 4px; }
+.quiz-nav { display: flex; gap: 10px; margin-top: 12px; justify-content: center; }
+.quiz-btn { background: #666; color: white; border: none; border-radius: 8px; padding: 10px 24px; font-weight: 700; font-size: 13px; cursor: pointer; }
+.ref-list { list-style: none; padding: 0; }
+.ref-list li { background: white; border-radius: 8px; padding: 9px 14px; margin-bottom: 7px; box-shadow: 0 2px 8px rgba(0,0,0,.07); font-size: 12.5px; color: #444; line-height: 1.5; border-left: 3px solid var(--pssn-blue); }
+.ref-list li span { font-weight: 700; color: var(--pssn-blue); }
+.ref-list li a { color: #16a085; text-decoration: none; }
+.ref-list li .new { display: inline-block; font-size: 10px; font-weight: 800; background: var(--pssn-gold); color: var(--pssn-darkblue); border-radius: 4px; padding: 0 6px; margin-left: 4px; }
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 900px) {
+  .four-col, .law-grid { grid-template-columns: 1fr 1fr; }
+  .ph-row { grid-template-columns: repeat(4, 1fr); row-gap: 14px; }
+  .ph-row::before, .tl::before { display: none; }
+  .tl { grid-template-columns: repeat(4, 1fr); row-gap: 14px; }
+  .ph-detail { grid-template-columns: 1fr; }
+  .ph-detail > div { border-right: none; border-bottom: 1px solid #edf0f6; }
+  .model-hero, .pk-wrap, .two-col.wide-l { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .slide-header { padding: 18px 16px 14px; gap: 12px; }
+  .slide-header .h-ico { width: 42px; height: 42px; font-size: 22px; }
+  .slide-header h2 { font-size: 17px; }
+  .slide-body { padding: 16px 16px 100px; }
+  .two-col, .three-col, .q-options, .deliv { grid-template-columns: 1fr; }
+  .ph-row, .tl { grid-template-columns: repeat(2, 1fr); }
+  .pipe-wrap { overflow-x: auto; } .pipe-wrap svg { min-width: 760px; }
+  .cover-title { font-size: 27px; }
+  .cp-box { flex-direction: column; align-items: flex-start; }
+  .value-card { flex-wrap: wrap; } .value-card .v-r { text-align: left; }
+  .spectrum { flex-wrap: wrap; }
+  #navbar { padding: 8px 10px; gap: 8px; }
+  #slide-title-bar { display: none; }
+  .nav-btn { padding: 8px 14px; }
+  .data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; }
+  .data-table thead { display: none; }
+  .data-table tr { border-bottom: 3px solid #e6eaf2; padding: 6px 0; }
+  .data-table td { border: none; padding: 3px 12px; }
+  .data-table td[data-label]::before { content: attr(data-label); display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; color: #888; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim, .slide.active .anim, .slide.active .anim-pop, .slide.active .anim-left { animation: none !important; opacity: 1 !important; }
+  .float, .flow-line, .spin-g, .ph-anim, .slide.active .data-table tbody tr { animation: none !important; }
+  .draw, .slide.active .draw { animation: none !important; stroke-dashoffset: 0 !important; }
+  .donut-fg, .pk-bar .trk i { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div id="slideshow">
+
+<!-- ═══════════════════════════════ S0 – COVER ═══════════════════════════════ -->
+<div class="slide active" id="s0" data-title="Cover">
+  <div style="position:relative;z-index:1;width:100%;max-width:880px;margin:0 auto;">
+    <div class="cover-badge anim" style="--d:0">RKS213 · Pertemuan 2 · Bobot 5%</div>
+    <div class="cover-title anim" style="--d:1">Software Development<br><span>Life Cycle (SDLC)</span></div>
+    <div class="cover-subtitle anim" style="--d:2">Tahapan SDLC · Waterfall · Agile · DevOps · Secure SDLC</div>
+    <div class="cover-art svg-wrap anim" style="--d:3">
+      <svg viewBox="0 0 640 190" role="img" aria-label="Siklus SDLC tujuh tahap dengan perisai keamanan di tengah">
+        <g class="spin-g">
+          <circle cx="320" cy="95" r="78" fill="none" stroke="rgba(255,209,102,.35)" stroke-width="3" class="flow-line"/>
+        </g>
+        <g font-size="11" font-weight="700" text-anchor="middle" fill="white">
+          <g><circle cx="320" cy="17" r="17" fill="#1565c0"/><text x="320" y="21">1</text></g>
+          <g><circle cx="381" cy="46" r="17" fill="#00695c"/><text x="381" y="50">2</text></g>
+          <g><circle cx="396" cy="112" r="17" fill="#e67e22"/><text x="396" y="116">3</text></g>
+          <g><circle cx="354" cy="165" r="17" fill="#27ae60"/><text x="354" y="169">4</text></g>
+          <g><circle cx="286" cy="165" r="17" fill="#6a1b9a"/><text x="286" y="169">5</text></g>
+          <g><circle cx="244" cy="112" r="17" fill="#3949ab"/><text x="244" y="116">6</text></g>
+          <g><circle cx="259" cy="46" r="17" fill="#c0392b"/><text x="259" y="50">7</text></g>
+        </g>
+        <g fill="rgba(255,255,255,.75)" font-size="12" font-weight="600">
+          <text x="345" y="14">Planning</text><text x="404" y="44">Requirements</text><text x="420" y="116">Design</text>
+          <text x="378" y="182">Implementation</text><text x="262" y="182" text-anchor="end">Testing</text>
+          <text x="220" y="116" text-anchor="end">Deployment</text><text x="235" y="44" text-anchor="end">Maintenance</text>
+        </g>
+        <g transform="translate(296 66)" class="float">
+          <path d="M24 2 L46 10 V27 C46 41 37 50 24 55 C11 50 2 41 2 27 V10 Z" fill="#e8a020" stroke="#081a45" stroke-width="2.5"/>
+          <path d="M14 28 l7 7 l13 -14" stroke="#081a45" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <!-- Waterfall kiri -->
+        <g opacity=".9">
+          <rect x="20" y="40" width="58" height="16" rx="4" fill="#42a5f5"/><rect x="44" y="64" width="58" height="16" rx="4" fill="#26a69a"/>
+          <rect x="68" y="88" width="58" height="16" rx="4" fill="#ffb74d"/><rect x="92" y="112" width="58" height="16" rx="4" fill="#81c784"/>
+          <text x="85" y="152" fill="white" font-size="12" text-anchor="middle" font-weight="700">Waterfall</text>
+        </g>
+        <!-- DevOps kanan (infinity) -->
+        <g transform="translate(500 70)">
+          <path d="M60 30 C40 0 0 0 0 30 C0 60 40 60 60 30 C80 0 120 0 120 30 C120 60 80 60 60 30 Z" fill="none" stroke="#ce93d8" stroke-width="7"/>
+          <circle r="6" fill="#ffd166"><animateMotion dur="4s" repeatCount="indefinite" path="M60 30 C40 0 0 0 0 30 C0 60 40 60 60 30 C80 0 120 0 120 30 C120 60 80 60 60 30 Z"/></circle>
+          <text x="60" y="82" fill="white" font-size="12" text-anchor="middle" font-weight="700">Agile · DevOps</text>
+        </g>
+      </svg>
+    </div>
+    <div class="cover-pills anim" style="--d:4">
+      <div class="cover-pill"><strong>Sub-CPMK</strong> 191.2</div>
+      <div class="cover-pill"><strong>Metode:</strong> Ceramah + Diskusi Studi Kasus</div>
+      <div class="cover-pill"><strong>Acuan:</strong> NIST SSDF · OWASP SAMM · DORA 2025</div>
+    </div>
+    <div class="cover-inst anim" style="--d:5">Gunakan tombol ▶ atau tombol panah ← → untuk berpindah slide</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S1 – TUJUAN ═══════════════════════════════ -->
+<div class="slide" id="s1" data-title="Tujuan Pembelajaran">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Pembuka</div><h2>Tujuan Pembelajaran</h2><p>Sub-CPMK 191.2 · Indikator: ketepatan menguraikan tahapan SDLC &amp; metodologi (Waterfall, Agile, DevOps)</p></div></div>
+  <div class="slide-body">
+    <div class="cp-box anim" style="--d:0"><div class="cp-code">Sub-CPMK 191.2</div><p>Mahasiswa mampu menjelaskan konsep Software Development Life Cycle (SDLC): tahapan, metodologi, dan penerapan keamanannya (Secure SDLC).</p></div>
+    <div class="four-col">
+      <div class="goal-card anim" style="--d:1;border-color:var(--c-plan)">
+        <div class="g-ltr" style="background:var(--c-plan)">a</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="none" stroke="#bbdefb" stroke-width="6"/><path d="M32 8 A24 24 0 0 1 56 32" fill="none" stroke="#1565c0" stroke-width="6" stroke-linecap="round"/><g fill="#1565c0"><circle cx="32" cy="8" r="5"/><circle cx="56" cy="32" r="5"/><circle cx="32" cy="56" r="5" fill="#90caf9"/><circle cx="8" cy="32" r="5" fill="#90caf9"/></g></svg>
+        <h4>Menguraikan</h4><p><strong>Tahapan SDLC</strong> beserta aktivitas dan <em>deliverable</em> tiap tahap</p><span class="bloom">C2 · Memahami</span>
+      </div>
+      <div class="goal-card anim" style="--d:2;border-color:var(--c-agile)">
+        <div class="g-ltr" style="background:var(--c-agile)">b</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><rect x="4" y="8" width="20" height="10" rx="3" fill="#1565c0"/><rect x="14" y="22" width="20" height="10" rx="3" fill="#00695c"/><rect x="24" y="36" width="20" height="10" rx="3" fill="#e67e22"/><path d="M40 14 a10 10 0 1 1 0 0.1" fill="none"/><circle cx="50" cy="16" r="10" fill="none" stroke="#27ae60" stroke-width="4"/><path d="M50 6 l4 -3 M50 6 l4 3" stroke="#27ae60" stroke-width="3" stroke-linecap="round"/><text x="32" y="60" font-size="8" text-anchor="middle" fill="#555" font-weight="700">W · V · Agile · DevOps</text></svg>
+        <h4>Membandingkan</h4><p>Metodologi <strong>Waterfall, V-Model, Iteratif, Agile, DevOps</strong></p><span class="bloom">C2–C4</span>
+      </div>
+      <div class="goal-card anim" style="--d:3;border-color:var(--c-sec)">
+        <div class="g-ltr" style="background:var(--c-sec)">c</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><path d="M32 4 L56 13 V31 C56 46 45 56 32 60 C19 56 8 46 8 31 V13 Z" fill="#c0392b"/><path d="M21 31 l8 8 l14 -15" stroke="white" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h4>Menjelaskan</h4><p><strong>Secure SDLC</strong>, yaitu aktivitas keamanan di setiap tahap dan kerangka acuannya</p><span class="bloom">C2 · Memahami</span>
+      </div>
+      <div class="goal-card anim" style="--d:4;border-color:var(--pssn-gold)">
+        <div class="g-ltr" style="background:var(--pssn-gold)">d</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><path d="M32 6 V24 M32 24 L14 42 M32 24 L50 42" stroke="#e8a020" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="32" cy="10" r="7" fill="#0d2b6b"/><rect x="4" y="42" width="20" height="14" rx="4" fill="#90a4ae"/><rect x="40" y="42" width="20" height="14" rx="4" fill="#27ae60"/><path d="M45 49 l3 3 l6 -6" stroke="white" stroke-width="2.5" fill="none"/></svg>
+        <h4>Memilih</h4><p>Model SDLC yang tepat <strong>berdasarkan kebutuhan proyek</strong>, disertai justifikasi</p><span class="bloom">C4 · Menganalisis</span>
+      </div>
+    </div>
+    <div class="rps-strip anim" style="--d:5">
+      <b>🗺️ Peta materi:</b>
+      <span class="tag">Mengapa SDLC</span><span>→</span><span class="tag">Definisi</span><span>→</span><span class="tag">7 Tahapan</span><span>→</span><span class="tag teal">Evolusi Model</span><span>→</span><span class="tag">Waterfall · V · Iteratif</span><span>→</span><span class="tag green">Agile</span><span>→</span><span class="tag purple">DevOps</span><span>→</span><span class="tag gold">Pemilih Model</span><span>→</span><span class="tag red">Secure SDLC &amp; DevSecOps</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S2 – MENGAPA SDLC ═══════════════════════════════ -->
+<div class="slide" id="s2" data-title="Mengapa SDLC Penting?">
+  <div class="slide-header"><div class="h-ico">❓</div><div><div class="h-num">Pendahuluan</div><h2>Mengapa Perlu SDLC?</h2><p>Kode bisa ditulis makin cepat, sehingga proses pengembangan justru makin menentukan hasil</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <div class="shift anim" style="--d:0">
+        <div class="section-label">Konsep "Shift Left"</div>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 560 250" role="img" aria-label="Kurva konseptual: makin lambat cacat ditemukan, makin besar dampak dan upaya perbaikannya">
+            <line x1="50" y1="210" x2="540" y2="210" stroke="#90a4ae" stroke-width="2"/>
+            <line x1="50" y1="210" x2="50" y2="20" stroke="#90a4ae" stroke-width="2"/>
+            <text x="20" y="115" font-size="11" fill="#777" transform="rotate(-90 20 115)" text-anchor="middle">Upaya &amp; dampak perbaikan</text>
+            <g font-size="11" fill="#555" text-anchor="middle" font-weight="600">
+              <text x="95" y="228">Requirement</text><text x="185" y="228">Desain</text><text x="275" y="228">Coding</text><text x="365" y="228">Testing</text><text x="455" y="228">Produksi</text>
+            </g>
+            <path d="M80 200 C200 196 300 180 360 150 C420 120 460 70 520 30" fill="none" stroke="#c0392b" stroke-width="4" class="draw"/>
+            <g>
+              <circle cx="95" cy="199" r="7" fill="#27ae60"/><circle cx="185" cy="195" r="7" fill="#8bc34a"/><circle cx="275" cy="183" r="7" fill="#ffc107"/><circle cx="365" cy="147" r="7" fill="#ff7043"/><circle cx="455" cy="85" r="7" fill="#c0392b"/>
+            </g>
+            <rect x="70" y="40" width="200" height="72" rx="10" fill="#e8f5e9" stroke="#27ae60"/>
+            <text x="170" y="62" font-size="12.5" text-anchor="middle" font-weight="800" fill="#2e7d32">⬅ SHIFT LEFT</text>
+            <text x="170" y="80" font-size="11" text-anchor="middle" fill="#2e7d32">Temukan cacat &amp; celah keamanan</text>
+            <text x="170" y="96" font-size="11" text-anchor="middle" fill="#2e7d32">sedini mungkin</text>
+            <text x="420" y="40" font-size="11" text-anchor="end" fill="#c0392b" font-weight="700">insiden, patch darurat,</text>
+            <text x="420" y="55" font-size="11" text-anchor="end" fill="#c0392b" font-weight="700">kebocoran data</text>
+          </svg>
+        </div>
+        <p class="src" style="margin-top:4px">Ilustrasi konseptual, bukan data kuantitatif. Angka "biaya 100×" yang sering dikutip tidak memiliki sumber primer yang dapat diverifikasi, jadi tidak dipakai di sini.</p>
+      </div>
+      <div>
+        <div class="stat-card anim" style="--d:1;display:flex;gap:14px;align-items:center;text-align:left">
+          <svg viewBox="0 0 120 120" style="width:110px;height:110px;flex-shrink:0">
+            <circle cx="60" cy="60" r="48" fill="none" stroke-width="14" class="donut-bg"/>
+            <circle cx="60" cy="60" r="48" fill="none" stroke="#6a1b9a" stroke-width="14" stroke-linecap="round" class="donut-fg" data-pct="90" transform="rotate(-90 60 60)"/>
+            <text x="60" y="67" text-anchor="middle" font-size="24" font-weight="900" fill="#6a1b9a"><tspan data-count="90">0</tspan>%</text>
+          </svg>
+          <div>
+            <div class="lbl" style="margin:0">profesional pengembang perangkat lunak <strong>sudah memakai AI</strong> dalam pekerjaannya (naik 14% dari tahun sebelumnya). Temuan utama laporan ini: <strong>AI adalah "amplifier"</strong>, yang memperkuat kekuatan maupun kelemahan proses tim.</div>
+            <div class="who">DORA · State of AI-assisted Software Development 2025</div>
+          </div>
+        </div>
+        <div class="law anim" style="--d:2;margin-top:14px">
+          <h4>📍 Kewajiban di Indonesia</h4>
+          <p>Peraturan BSSN No. 4 Tahun 2021, <strong>Pasal 25 ayat (4) huruf d</strong>: pengujian keamanan Aplikasi SPBE dilakukan dengan <em>"mengidentifikasi kerentanan dan mengelola ancaman <strong>sejak awal siklus pengembangan</strong> Aplikasi SPBE."</em></p>
+        </div>
+        <div class="card anim" style="--d:3;margin-top:14px">
+          <h3>🧩 Tanpa SDLC, yang terjadi…</h3>
+          <ul>
+            <li>Kebutuhan tidak jelas, fitur dibangun lalu dibongkar ulang</li>
+            <li>Tidak ada jejak (<em>traceability</em>) dari kebutuhan → kode → uji</li>
+            <li>Keamanan baru dipikirkan setelah insiden terjadi</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S3 – DEFINISI ═══════════════════════════════ -->
+<div class="slide" id="s3" data-title="1. Definisi & Fungsi SDLC">
+  <div class="slide-header"><div class="h-ico">📘</div><div><div class="h-num">Bagian 1</div><h2>Definisi dan Fungsi SDLC</h2><p>Software Development Life Cycle dan proses perangkat lunak</p></div></div>
+  <div class="slide-body">
+    <div class="quote-box anim" style="--d:0">
+      <p>SDLC adalah <strong>kerangka proses yang sistematis</strong> untuk merencanakan, menganalisis kebutuhan, merancang, membangun, menguji, merilis, dan memelihara perangkat lunak, sehingga produk yang dihasilkan berkualitas, sesuai kebutuhan pengguna, dan dapat dipertanggungjawabkan.</p>
+      <div class="q-src">Disarikan dari Sommerville (2021) Bab 2 <em>Software Processes</em>; Pressman &amp; Maxim (2020); ISO/IEC/IEEE 12207 <em>Software Life Cycle Processes</em>.</div>
+    </div>
+    <div class="two-col" style="margin-top:16px">
+      <div class="card anim" style="--d:1">
+        <h3>⚙️ 4 Aktivitas Fundamental Proses Perangkat Lunak <span class="tag" style="margin-left:auto">Sommerville</span></h3>
+        <div class="four-col" style="gap:8px;margin-top:6px">
+          <div style="background:#e3f2fd;border-radius:8px;padding:8px;text-align:center"><div style="font-size:22px">📝</div><b style="font-size:12px;color:#1565c0">Specification</b><p style="font-size:11px;line-height:1.35">menetapkan apa yang harus dilakukan sistem</p></div>
+          <div style="background:#e0f2f1;border-radius:8px;padding:8px;text-align:center"><div style="font-size:22px">🛠️</div><b style="font-size:12px;color:#00695c">Design &amp; Implementation</b><p style="font-size:11px;line-height:1.35">merancang dan membangun</p></div>
+          <div style="background:#fff3e0;border-radius:8px;padding:8px;text-align:center"><div style="font-size:22px">✅</div><b style="font-size:12px;color:#e65100">Validation</b><p style="font-size:11px;line-height:1.35">memastikan sesuai kebutuhan</p></div>
+          <div style="background:#f3e5f5;border-radius:8px;padding:8px;text-align:center"><div style="font-size:22px">🔁</div><b style="font-size:12px;color:#6a1b9a">Evolution</b><p style="font-size:11px;line-height:1.35">berubah mengikuti kebutuhan</p></div>
+        </div>
+        <p style="margin-top:10px;font-size:12.5px">Setiap model SDLC (Waterfall, Agile, DevOps, dst.) adalah <strong>cara berbeda untuk mengatur urutan dan pengulangan</strong> keempat aktivitas ini.</p>
+      </div>
+      <div class="card anim" style="--d:2">
+        <h3>🎯 Fungsi SDLC</h3>
+        <ul>
+          <li><strong>Struktur &amp; panduan</strong>: urutan kerja, input/output yang jelas antartahap</li>
+          <li><strong>Komunikasi</strong> antara tim pengembang dan pemangku kepentingan</li>
+          <li><strong>Pembagian peran</strong>: analis, desainer, developer, tester, manajer proyek</li>
+          <li><strong>Traceability</strong>: kebutuhan → desain → kode → kasus uji</li>
+          <li><strong>Pengendalian risiko</strong>, termasuk risiko desain dan keamanan</li>
+          <li><strong>Dasar audit</strong> dan dokumentasi teknis</li>
+        </ul>
+      </div>
+    </div>
+    <div class="info-box anim" style="--d:3"><p><strong>System vs Software Development Life Cycle.</strong> Istilah <em>System</em> DLC lebih luas: mencakup perangkat keras, jaringan, prosedur, dan manusia dalam sistem informasi. <em>Software</em> DLC berfokus pada perangkat lunaknya. Tahapannya mirip, sehingga di mata kuliah ini "SDLC" berarti <em>Software</em> DLC.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S4 – TAHAPAN (STEPPER) ═══════════════════════════════ -->
+<div class="slide" id="s4" data-title="2. Tahapan SDLC (Interaktif)">
+  <div class="slide-header"><div class="h-ico">🪜</div><div><div class="h-num">Bagian 2 · Interaktif</div><h2>Tahapan Utama SDLC</h2><p>Klik tiap tahap. Contoh berjalan: <strong>"LaporSiber Kampus"</strong>, sistem pelaporan insiden siber berbasis web</p></div></div>
+  <div class="slide-body">
+    <div class="ph-row anim" style="--d:0" id="phRow"></div>
+    <div class="ph-detail anim" style="--d:1" id="phDetail" aria-live="polite"></div>
+    <div class="tip-box anim" style="--d:2"><div class="tip-label">💡 Catatan</div><p>Jumlah dan nama tahap berbeda antarbuku: ada yang menggabungkan Planning dengan Requirements, atau Testing dengan Implementation. Yang penting adalah <strong>aktivitas dan deliverable-nya</strong>. Kolom merah menunjukkan sisipan keamanan yang akan dibahas di bagian Secure SDLC.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S5 – EVOLUSI ═══════════════════════════════ -->
+<div class="slide" id="s5" data-title="3. Evolusi Metodologi SDLC">
+  <div class="slide-header"><div class="h-ico">🕰️</div><div><div class="h-num">Bagian 3 · Model SDLC</div><h2>Evolusi Metodologi Pengembangan Perangkat Lunak</h2><p>Dari rencana besar di awal ke umpan balik cepat yang terus-menerus</p></div></div>
+  <div class="slide-body">
+    <div class="tl anim" style="--d:0">
+      <div class="tl-item" style="color:var(--c-plan)"><div class="tl-year">1970</div><div class="tl-dot"></div><h5>Waterfall</h5><p>Royce: model berurutan (yang ia sendiri kritik)</p></div>
+      <div class="tl-item" style="color:#1e88e5"><div class="tl-year">1988</div><div class="tl-dot"></div><h5>Spiral</h5><p>Boehm: iterasi berbasis risiko</p></div>
+      <div class="tl-item" style="color:var(--c-v)"><div class="tl-year">1991</div><div class="tl-dot"></div><h5>V-Model · RAD</h5><p>Verifikasi–validasi berpasangan; RAD (Martin)</p></div>
+      <div class="tl-item" style="color:var(--c-iter)"><div class="tl-year">1990-an</div><div class="tl-dot"></div><h5>Iteratif &amp; Prototype</h5><p>RUP, Scrum (1995), XP (1999)</p></div>
+      <div class="tl-item" style="color:var(--c-agile)"><div class="tl-year">2001</div><div class="tl-dot"></div><h5>Agile Manifesto</h5><p>4 nilai, 12 prinsip</p></div>
+      <div class="tl-item" style="color:var(--c-ops)"><div class="tl-year">2009</div><div class="tl-dot"></div><h5>DevOps</h5><p>Dev + Ops, CI/CD, otomasi</p></div>
+      <div class="tl-item" style="color:#ad1457"><div class="tl-year">2010-an</div><div class="tl-dot"></div><h5>DevSecOps</h5><p>Keamanan masuk pipeline</p></div>
+      <div class="tl-item" style="color:var(--c-sec)"><div class="tl-year">2022–25</div><div class="tl-dot"></div><h5>SSDF &amp; AI-assisted</h5><p>NIST SSDF 1.1; DORA 2025</p></div>
+    </div>
+    <div class="spectrum anim" style="--d:1">
+      <div><b>Plan-driven</b><div class="sp-lbl">rencana &amp; dokumen lengkap di awal</div></div>
+      <div class="bar"></div>
+      <div style="text-align:right"><b>Adaptif / Agile</b><div class="sp-lbl">rencana berkembang tiap iterasi</div></div>
+    </div>
+    <div class="two-col" style="margin-top:14px">
+      <div class="info-box anim" style="--d:2;margin-top:0"><p><strong>Fakta menarik:</strong> makalah Winston Royce (1970), yang sering disebut "asal Waterfall", justru menyatakan bahwa pendekatan berurutan murni <em>"berisiko dan mengundang kegagalan"</em>. Royce menyarankan umpan balik antartahap dan membuat prototipe lebih dulu.</p></div>
+      <div class="tip-box anim" style="--d:3;margin-top:0"><div class="tip-label">Model lain di materi pptx</div><p>Fountain, Synchronize &amp; Stabilize, Build &amp; Fix, dan Big Bang adalah variasi historis. Fokus kita: <strong>Waterfall, V-Model, Iteratif/Incremental, Agile, DevOps</strong>, karena kelimanya paling banyak dipakai dan diminta oleh RPS.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S6 – WATERFALL ═══════════════════════════════ -->
+<div class="slide" id="s6" data-title="3a. Waterfall">
+  <div class="slide-header"><div class="h-ico">🌊</div><div><div class="h-num">Bagian 3 · Model SDLC</div><h2>a. Waterfall (Model Sekuensial Linier)</h2><p>Setiap tahap selesai dan disetujui sebelum tahap berikutnya dimulai</p></div></div>
+  <div class="slide-body">
+    <div class="model-hero">
+      <div class="card anim" style="--d:0">
+        <div class="svg-wrap">
+          <svg viewBox="0 0 520 260" role="img" aria-label="Diagram waterfall: requirements, design, implementation, testing, deployment, maintenance menurun bertingkat">
+            <defs><marker id="arW" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#0d2b6b"/></marker></defs>
+            <g font-size="13" font-weight="700" fill="white" text-anchor="middle">
+              <rect x="10" y="10" width="140" height="34" rx="7" fill="#1565c0"/><text x="80" y="32">Requirements</text>
+              <rect x="80" y="52" width="140" height="34" rx="7" fill="#00695c"/><text x="150" y="74">Design</text>
+              <rect x="150" y="94" width="140" height="34" rx="7" fill="#e67e22"/><text x="220" y="116">Implementation</text>
+              <rect x="220" y="136" width="140" height="34" rx="7" fill="#27ae60"/><text x="290" y="158">Testing</text>
+              <rect x="290" y="178" width="140" height="34" rx="7" fill="#6a1b9a"/><text x="360" y="200">Deployment</text>
+              <rect x="360" y="220" width="150" height="34" rx="7" fill="#3949ab"/><text x="435" y="242">Maintenance</text>
+            </g>
+            <g stroke="#0d2b6b" stroke-width="2" fill="none" marker-end="url(#arW)">
+              <path d="M150 27 H165 V50"/><path d="M220 69 H235 V92"/><path d="M290 111 H305 V134"/><path d="M360 153 H375 V176"/><path d="M430 195 H445 V218"/>
+            </g>
+                        <text x="20" y="150" font-size="11.5" fill="#c0392b" font-weight="700">✗ kembali ke tahap</text>
+            <text x="20" y="166" font-size="11.5" fill="#c0392b" font-weight="700">sebelumnya = mahal</text>
+            <text x="20" y="190" font-size="11" fill="#777">Kebutuhan dikunci di awal;</text>
+            <text x="20" y="205" font-size="11" fill="#777">produk baru terlihat di akhir</text>
+          </svg>
+        </div>
+      </div>
+      <div class="card anim" style="--d:1">
+        <ul class="pc-list">
+          <li><span class="pi plus">+</span><span>Sederhana, mudah dipahami dan dikelola; tonggak (<em>milestone</em>) jelas</span></li>
+          <li><span class="pi plus">+</span><span>Dokumentasi lengkap, cocok untuk kontrak tetap dan audit</span></li>
+          <li><span class="pi minus">−</span><span>Sulit menampung perubahan kebutuhan di tengah proyek</span></li>
+          <li><span class="pi minus">−</span><span>Pengguna baru melihat produk di akhir; cacat ditemukan terlambat</span></li>
+          <li><span class="pi minus">−</span><span>Pengujian keamanan sering terjepit di akhir jadwal</span></li>
+          <li><span class="pi case">✓</span><span><strong>Cocok untuk:</strong> kebutuhan jelas &amp; stabil, ruang lingkup kecil, regulasi tetap</span></li>
+        </ul>
+        <div class="tip-box"><div class="tip-label">📘 Contoh kasus</div><p>Aplikasi presensi taruna berbasis web dengan fitur yang sudah ditetapkan dan tidak akan berubah selama satu semester.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S7 – V-MODEL ═══════════════════════════════ -->
+<div class="slide" id="s7" data-title="3b. V-Model">
+  <div class="slide-header"><div class="h-ico">✌️</div><div><div class="h-num">Bagian 3 · Model SDLC</div><h2>b. V-Model (Verification &amp; Validation)</h2><p>Setiap tahap pengembangan dipasangkan dengan tahap pengujian yang sejajar</p></div></div>
+  <div class="slide-body">
+    <div class="model-hero">
+      <div class="card anim" style="--d:0">
+        <div class="svg-wrap">
+          <svg viewBox="0 0 540 270" role="img" aria-label="Diagram V-Model: sisi kiri verifikasi, sisi kanan validasi, coding di dasar">
+            <g font-size="12" font-weight="700" fill="white" text-anchor="middle">
+              <rect x="10" y="14" width="150" height="34" rx="7" fill="#1565c0"/><text x="85" y="36">Kebutuhan Pengguna</text>
+              <rect x="50" y="70" width="150" height="34" rx="7" fill="#1e88e5"/><text x="125" y="92">Desain Sistem</text>
+              <rect x="90" y="126" width="150" height="34" rx="7" fill="#42a5f5"/><text x="165" y="148">Desain Arsitektur</text>
+              <rect x="130" y="182" width="150" height="34" rx="7" fill="#64b5f6"/><text x="205" y="204">Desain Modul</text>
+              <rect x="380" y="14" width="150" height="34" rx="7" fill="#00695c"/><text x="455" y="36">Uji Penerimaan (UAT)</text>
+              <rect x="340" y="70" width="150" height="34" rx="7" fill="#00897b"/><text x="415" y="92">Uji Sistem</text>
+              <rect x="300" y="126" width="150" height="34" rx="7" fill="#26a69a"/><text x="375" y="148">Uji Integrasi</text>
+              <rect x="260" y="182" width="150" height="34" rx="7" fill="#4db6ac"/><text x="335" y="204">Uji Unit</text>
+              <rect x="205" y="230" width="130" height="34" rx="7" fill="#e67e22"/><text x="270" y="252">Coding</text>
+            </g>
+            <g stroke="#e8a020" stroke-width="2" stroke-dasharray="5 5" class="flow-line">
+              <line x1="160" y1="31" x2="380" y2="31"/><line x1="200" y1="87" x2="340" y2="87"/><line x1="240" y1="143" x2="300" y2="143"/>
+            </g>
+            <text x="270" y="26" font-size="10.5" fill="#b26a00" text-anchor="middle" font-weight="700">rencana uji disusun di sini</text>
+            <text x="30" y="250" font-size="11" fill="#1565c0" font-weight="800">VERIFIKASI ↘</text>
+            <text x="440" y="250" font-size="11" fill="#00695c" font-weight="800">↗ VALIDASI</text>
+          </svg>
+        </div>
+      </div>
+      <div class="card anim" style="--d:1">
+        <ul class="pc-list">
+          <li><span class="pi plus">+</span><span><strong>Rencana uji disusun sejak awal</strong>: tiap kebutuhan langsung punya kriteria uji</span></li>
+          <li><span class="pi plus">+</span><span>Traceability kuat, cocok untuk sistem yang menuntut keandalan dan keamanan tinggi</span></li>
+          <li><span class="pi minus">−</span><span>Tetap kaku seperti Waterfall; perubahan kebutuhan mahal</span></li>
+          <li><span class="pi minus">−</span><span>Tidak ada prototipe kerja sampai fase coding</span></li>
+          <li><span class="pi case">✓</span><span><strong>Cocok untuk:</strong> sistem kritis/terregulasi, misalnya modul kriptografi, autentikasi, dan sistem kendali</span></li>
+        </ul>
+        <div class="tip-box"><div class="tip-label">📘 Contoh kasus</div><p>Sistem login multi-faktor instansi pemerintah: setiap kebutuhan keamanan (mis. "OTP kedaluwarsa dalam 5 menit") langsung punya kasus uji di level unit, integrasi, dan penerimaan.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S8 – ITERATIF & LAINNYA ═══════════════════════════════ -->
+<div class="slide" id="s8" data-title="3c. Iteratif, Prototype, Spiral, RAD">
+  <div class="slide-header"><div class="h-ico">🔂</div><div><div class="h-num">Bagian 3 · Model SDLC</div><h2>c. Iteratif/Incremental dan Model Evolusioner Lain</h2><p>Membangun sedikit demi sedikit, lalu belajar dari setiap putaran</p></div></div>
+  <div class="slide-body">
+    <div class="four-col">
+      <div class="pat-card anim" style="--d:0;border-color:var(--c-iter)">
+        <div class="pat-art"><svg viewBox="0 0 140 96"><g font-size="9" font-weight="700" fill="white" text-anchor="middle"><rect x="6" y="60" width="38" height="28" rx="5" fill="#ffb74d"/><text x="25" y="78">v1</text><rect x="50" y="40" width="38" height="48" rx="5" fill="#ff9800"/><text x="69" y="68">v2</text><rect x="94" y="14" width="38" height="74" rx="5" fill="#e65100"/><text x="113" y="56">v3</text></g></svg></div>
+        <h4 style="color:var(--c-iter)">Iteratif / Incremental</h4>
+        <p>Sistem dibangun dalam beberapa <strong>increment</strong>. Tiap iterasi menghasilkan versi yang berfungsi dan menambah fitur.</p>
+        <div class="ex">📘 Dashboard monitoring server: login → modul log → notifikasi keamanan</div>
+      </div>
+      <div class="pat-card anim" style="--d:1;border-color:#00897b">
+        <div class="pat-art"><svg viewBox="0 0 140 96"><rect x="20" y="10" width="100" height="70" rx="8" fill="none" stroke="#00897b" stroke-width="3" stroke-dasharray="6 4"/><rect x="32" y="22" width="40" height="8" rx="4" fill="#80cbc4"/><rect x="32" y="36" width="76" height="8" rx="4" fill="#b2dfdb"/><rect x="32" y="52" width="30" height="14" rx="4" fill="#00897b"/><text x="104" y="92" font-size="18">🗣️</text></svg></div>
+        <h4 style="color:#00897b">Prototype</h4>
+        <p>Purwarupa cepat ditunjukkan ke pengguna untuk <strong>menggali dan memvalidasi kebutuhan</strong>, lalu diperbaiki atau dibuang.</p>
+        <div class="ex">📘 Mockup form pelaporan insiden diuji ke 5 taruna sebelum dikoding</div>
+      </div>
+      <div class="pat-card anim" style="--d:2;border-color:#1e88e5">
+        <div class="pat-art"><svg viewBox="0 0 140 96"><path d="M70 48 m0 -6 a6 6 0 1 1 -6 6 a14 14 0 1 1 14 14 a22 22 0 1 1 -22 -22 a30 30 0 1 1 30 30 a38 38 0 0 1 -38 -38" fill="none" stroke="#1e88e5" stroke-width="3"/><line x1="70" y1="6" x2="70" y2="90" stroke="#bbdefb"/><line x1="26" y1="48" x2="114" y2="48" stroke="#bbdefb"/><text x="88" y="20" font-size="9" fill="#c0392b" font-weight="800">RISIKO</text></svg></div>
+        <h4 style="color:#1e88e5">Spiral (Boehm)</h4>
+        <p>Tiap putaran: tentukan tujuan → <strong>analisis risiko</strong> → bangun &amp; uji → rencanakan putaran berikutnya.</p>
+        <div class="ex">📘 Proyek besar berisiko tinggi, mis. sistem kendali lalu lintas udara</div>
+      </div>
+      <div class="pat-card anim" style="--d:3;border-color:#8e24aa">
+        <div class="pat-art"><svg viewBox="0 0 140 96"><g fill="#ce93d8"><rect x="10" y="20" width="34" height="24" rx="4"/><rect x="53" y="20" width="34" height="24" rx="4" fill="#ba68c8"/><rect x="96" y="20" width="34" height="24" rx="4" fill="#ab47bc"/></g><path d="M10 64 H130" stroke="#8e24aa" stroke-width="4" marker-end=""/><path d="M124 58 l8 6 l-8 6" fill="#8e24aa"/><text x="70" y="86" font-size="10" text-anchor="middle" fill="#6a1b9a" font-weight="700">komponen + waktu singkat</text></svg></div>
+        <h4 style="color:#8e24aa">RAD</h4>
+        <p><em>Rapid Application Development</em>: siklus sangat pendek dengan <strong>komponen siap pakai</strong> dan keterlibatan pengguna yang intens.</p>
+        <div class="ex">📘 Aplikasi internal berbasis low-code atau framework admin</div>
+      </div>
+    </div>
+    <div class="info-box anim" style="--d:4"><p><strong>Benang merah:</strong> model-model ini menjadi cikal bakal <strong>Agile</strong>. Keempatnya menerima bahwa kebutuhan <em>akan</em> berubah, sehingga memilih umpan balik yang cepat daripada rencana yang sempurna di awal.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S9 – AGILE ═══════════════════════════════ -->
+<div class="slide" id="s9" data-title="3d. Agile & Scrum">
+  <div class="slide-header"><div class="h-ico">🏃</div><div><div class="h-num">Bagian 3 · Model SDLC</div><h2>d. Agile: Manifesto, Scrum, dan Kanban</h2><p>Adaptif, kolaboratif, dan menghasilkan perangkat lunak yang berfungsi secara berkala</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="section-label anim" style="--d:0">Manifesto for Agile Software Development (2001)</div>
+        <div class="anim" style="--d:1">
+          <div class="value-card"><span class="v-l">Individu &amp; interaksi</span><span class="v-o">di atas</span><span class="v-r">proses &amp; alat</span></div>
+          <div class="value-card"><span class="v-l">Perangkat lunak yang berfungsi</span><span class="v-o">di atas</span><span class="v-r">dokumentasi menyeluruh</span></div>
+          <div class="value-card"><span class="v-l">Kolaborasi dengan pelanggan</span><span class="v-o">di atas</span><span class="v-r">negosiasi kontrak</span></div>
+          <div class="value-card"><span class="v-l">Merespons perubahan</span><span class="v-o">di atas</span><span class="v-r">mengikuti rencana</span></div>
+        </div>
+        <p class="src anim" style="--d:2">"Walaupun ada nilai pada hal di sebelah kanan, kami lebih menghargai hal di sebelah kiri." (agilemanifesto.org)</p>
+        <div class="warn-box anim" style="--d:3"><div class="warn-label">⚠️ Miskonsepsi</div><p>Agile <strong>bukan</strong> berarti "tanpa dokumentasi" atau "tanpa keamanan". Kebutuhan keamanan tetap ditulis sebagai item backlog dan <em>Definition of Done</em>.</p></div>
+      </div>
+      <div>
+        <div class="card anim" style="--d:1">
+          <h3>🔄 Scrum (Scrum Guide 2020)</h3>
+          <div class="svg-wrap">
+            <svg viewBox="0 0 460 170" role="img" aria-label="Siklus Scrum: product backlog, sprint planning, sprint backlog, sprint dengan daily scrum, increment, review dan retrospective">
+              <g font-size="11" font-weight="700" text-anchor="middle">
+                <rect x="4" y="60" width="86" height="50" rx="6" fill="#e8f5e9" stroke="#27ae60"/><text x="47" y="82" fill="#2e7d32">Product</text><text x="47" y="97" fill="#2e7d32">Backlog</text>
+                <rect x="112" y="60" width="86" height="50" rx="6" fill="#e8f5e9" stroke="#27ae60"/><text x="155" y="82" fill="#2e7d32">Sprint</text><text x="155" y="97" fill="#2e7d32">Backlog</text>
+                <rect x="370" y="60" width="86" height="50" rx="6" fill="#27ae60"/><text x="413" y="90" fill="white">Increment</text>
+              </g>
+              <path d="M90 85 H110" stroke="#27ae60" stroke-width="2.5"/><text x="100" y="54" font-size="9" fill="#555" text-anchor="middle">Planning</text>
+              <path d="M198 85 C230 85 230 85 240 85" stroke="#27ae60" stroke-width="2.5"/>
+              <circle cx="295" cy="85" r="52" fill="none" stroke="#27ae60" stroke-width="5" class="flow-line"/>
+              <circle cx="295" cy="40" r="15" fill="none" stroke="#81c784" stroke-width="3"/>
+              <text x="295" y="44" font-size="9" text-anchor="middle" fill="#2e7d32" font-weight="700">24 jam</text>
+              <text x="295" y="82" font-size="12" text-anchor="middle" fill="#2e7d32" font-weight="800">SPRINT</text>
+              <text x="295" y="98" font-size="10" text-anchor="middle" fill="#555">≤ 1 bulan</text>
+              <path d="M347 85 H368" stroke="#27ae60" stroke-width="2.5"/>
+              <text x="295" y="158" font-size="10" text-anchor="middle" fill="#555">Sprint Review &amp; Retrospective ↺</text>
+            </svg>
+          </div>
+          <div class="three-col" style="gap:8px;margin-top:6px">
+            <div><b style="font-size:12px;color:#2e7d32">3 Akuntabilitas</b><p style="font-size:11.5px;line-height:1.45">Product Owner · Scrum Master · Developers</p></div>
+            <div><b style="font-size:12px;color:#2e7d32">5 Event</b><p style="font-size:11.5px;line-height:1.45">Sprint · Planning · Daily Scrum · Review · Retrospective</p></div>
+            <div><b style="font-size:12px;color:#2e7d32">3 Artefak + komitmen</b><p style="font-size:11.5px;line-height:1.45">Product Backlog (Product Goal) · Sprint Backlog (Sprint Goal) · Increment (Definition of Done)</p></div>
+          </div>
+        </div>
+        <div class="tip-box anim" style="--d:2"><div class="tip-label">📋 Kanban</div><p>Papan <strong>To Do → In Progress → Done</strong> dengan batas WIP (<em>work in progress</em>), aliran kontinu tanpa sprint. Cocok untuk tim operasional dan penanganan tiket insiden.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S10 – DEVOPS ═══════════════════════════════ -->
+<div class="slide" id="s10" data-title="3e. DevOps & DORA Metrics">
+  <div class="slide-header"><div class="h-ico">♾️</div><div><div class="h-num">Bagian 3 · Model SDLC</div><h2>e. DevOps: Menyatukan Development dan Operations</h2><p>Budaya, otomasi, dan pengukuran agar perubahan bisa dirilis cepat <em>dan</em> stabil</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <div class="card anim" style="--d:0">
+        <div class="svg-wrap">
+          <svg viewBox="0 0 560 230" role="img" aria-label="Siklus DevOps berbentuk angka delapan: plan, code, build, test di sisi Dev; release, deploy, operate, monitor di sisi Ops">
+            <path id="inf" d="M280 115 C230 30 70 30 70 115 C70 200 230 200 280 115 C330 30 490 30 490 115 C490 200 330 200 280 115 Z" fill="none" stroke="#e8eaf6" stroke-width="34"/>
+            <path d="M280 115 C230 30 70 30 70 115 C70 200 230 200 280 115" fill="none" stroke="#1565c0" stroke-width="10" class="draw"/>
+            <path d="M280 115 C330 30 490 30 490 115 C490 200 330 200 280 115" fill="none" stroke="#6a1b9a" stroke-width="10" class="draw"/>
+            <circle r="8" fill="#e8a020"><animateMotion dur="6s" repeatCount="indefinite" path="M280 115 C230 30 70 30 70 115 C70 200 230 200 280 115 C330 30 490 30 490 115 C490 200 330 200 280 115 Z"/></circle>
+            <text x="165" y="120" font-size="22" font-weight="900" fill="#1565c0" text-anchor="middle">DEV</text>
+            <text x="395" y="120" font-size="22" font-weight="900" fill="#6a1b9a" text-anchor="middle">OPS</text>
+            <g font-size="12" font-weight="700" fill="#0d2b6b" text-anchor="middle">
+              <text x="200" y="36">Plan</text><text x="70" y="40">Code</text><text x="30" y="120">Build</text><text x="110" y="210">Test</text>
+              <text x="360" y="36">Release</text><text x="490" y="40">Deploy</text><text x="530" y="120">Operate</text><text x="450" y="210">Monitor</text>
+            </g>
+          </svg>
+        </div>
+        <div class="tag-row" style="justify-content:center">
+          <span class="tag">CI: Continuous Integration</span><span class="tag purple">CD: Continuous Delivery/Deployment</span><span class="tag teal">Infrastructure as Code</span><span class="tag gold">Observability</span>
+        </div>
+      </div>
+      <div>
+        <div class="section-label anim" style="--d:1">5 Metrik Kinerja Software Delivery · DORA</div>
+        <div class="anim" style="--d:2;display:grid;gap:7px">
+          <div class="metric" style="border-color:#1565c0"><div class="grp" style="color:#1565c0">Throughput</div><h5>Change lead time</h5><p>Waktu dari commit sampai perubahan berjalan di produksi</p></div>
+          <div class="metric" style="border-color:#1565c0"><div class="grp" style="color:#1565c0">Throughput</div><h5>Deployment frequency</h5><p>Seberapa sering perubahan dirilis ke produksi</p></div>
+          <div class="metric" style="border-color:#1565c0"><div class="grp" style="color:#1565c0">Throughput</div><h5>Failed deployment recovery time</h5><p>Waktu pulih dari deployment yang gagal (pengganti MTTR)</p></div>
+          <div class="metric" style="border-color:#c0392b"><div class="grp" style="color:#c0392b">Instability</div><h5>Change fail rate</h5><p>Persentase deployment yang perlu ditangani segera</p></div>
+          <div class="metric" style="border-color:#c0392b"><div class="grp" style="color:#c0392b">Instability</div><h5>Deployment rework rate</h5><p>Persentase deployment tak terencana akibat insiden di produksi</p></div>
+        </div>
+        <p class="src">Sumber: dora.dev, <em>DORA's software delivery performance metrics</em> (diperbarui 5 Jan 2026).</p>
+      </div>
+    </div>
+    <div class="info-box anim" style="--d:3"><p><strong>DevOps vs Agile:</strong> Agile mempercepat siklus <em>membangun</em> (dev). DevOps memperluasnya sampai <em>merilis dan mengoperasikan</em> (ops) dengan pipeline otomatis. Keduanya saling melengkapi.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S11 – PERBANDINGAN ═══════════════════════════════ -->
+<div class="slide" id="s11" data-title="3f. Perbandingan Metodologi">
+  <div class="slide-header"><div class="h-ico">⚖️</div><div><div class="h-num">Bagian 3 · Analisis</div><h2>Perbandingan Waterfall, V-Model, Agile, dan DevOps</h2><p>Tidak ada model terbaik untuk semua proyek; yang ada model yang paling sesuai konteksnya</p></div></div>
+  <div class="slide-body">
+    <table class="data-table anim" style="--d:0">
+      <thead><tr><th style="width:19%">Aspek</th><th>Waterfall</th><th>V-Model</th><th>Agile (Scrum)</th><th>DevOps</th></tr></thead>
+      <tbody>
+        <tr><td class="code">Alur</td><td data-label="Waterfall">Linier, sekali jalan</td><td data-label="V-Model">Linier + uji berpasangan</td><td data-label="Agile">Iteratif (sprint ≤ 1 bulan)</td><td data-label="DevOps">Kontinu (pipeline CI/CD)</td></tr>
+        <tr><td class="code">Perubahan kebutuhan</td><td data-label="Waterfall">Sulit &amp; mahal</td><td data-label="V-Model">Sulit &amp; mahal</td><td data-label="Agile">Diterima tiap sprint</td><td data-label="DevOps">Diterima, dirilis kecil-kecil</td></tr>
+        <tr><td class="code">Pengujian</td><td data-label="Waterfall">Di akhir</td><td data-label="V-Model">Direncanakan sejak awal</td><td data-label="Agile">Tiap sprint</td><td data-label="DevOps">Otomatis di setiap commit</td></tr>
+        <tr><td class="code">Rilis ke pengguna</td><td data-label="Waterfall">Sekali di akhir</td><td data-label="V-Model">Sekali di akhir</td><td data-label="Agile">Increment tiap sprint</td><td data-label="DevOps">Harian/mingguan</td></tr>
+        <tr><td class="code">Dokumentasi</td><td data-label="Waterfall"><span class="dot3"><i class="f"></i><i class="f"></i><i class="f"></i></span> sangat lengkap</td><td data-label="V-Model"><span class="dot3"><i class="f"></i><i class="f"></i><i class="f"></i></span> sangat lengkap</td><td data-label="Agile"><span class="dot3"><i class="f"></i><i></i><i></i></span> secukupnya</td><td data-label="DevOps"><span class="dot3"><i class="f"></i><i class="f"></i><i></i></span> as-code (pipeline, IaC)</td></tr>
+        <tr><td class="code">Keterlibatan pengguna</td><td data-label="Waterfall">Awal &amp; akhir</td><td data-label="V-Model">Awal &amp; akhir (UAT)</td><td data-label="Agile">Terus-menerus (review)</td><td data-label="DevOps">Terus-menerus (umpan balik produksi)</td></tr>
+        <tr><td class="code">Titik keamanan</td><td data-label="Waterfall">Rawan "pentest di akhir"</td><td data-label="V-Model">Uji keamanan per level</td><td data-label="Agile">Security story &amp; DoD</td><td data-label="DevOps">DevSecOps: security gate otomatis</td></tr>
+        <tr><td class="code">Contoh cocok</td><td data-label="Waterfall">Presensi statis</td><td data-label="V-Model">Modul kriptografi/MFA</td><td data-label="Agile">Aplikasi mobile kampus</td><td data-label="DevOps">Layanan SaaS / e-gov skala besar</td></tr>
+      </tbody>
+    </table>
+    <p class="src">Diolah dari Sommerville (2021) Bab 2–3; Pressman &amp; Maxim (2020); Scrum Guide (2020); Kim et al. (2021) <em>The DevOps Handbook</em>.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S12 – PEMILIH MODEL ═══════════════════════════════ -->
+<div class="slide" id="s12" data-title="4. Simulasi: Pemilih Model SDLC">
+  <div class="slide-header"><div class="h-ico">🧭</div><div><div class="h-num">Bagian 4 · Simulasi</div><h2>Simulasi: Model SDLC Mana yang Paling Sesuai?</h2><p>Pilih karakteristik proyek atau gunakan kasus contoh, lalu analisis rekomendasinya (indikator d)</p></div></div>
+  <div class="slide-body">
+    <div class="pk-presets anim" style="--d:0">
+      <button class="pk-preset" style="background:#27ae60" onclick="pkPreset('lapor')">📣 LaporSiber Kampus</button>
+      <button class="pk-preset" style="background:#00695c" onclick="pkPreset('mfa')">🔐 Modul MFA Instansi</button>
+      <button class="pk-preset" style="background:#6a1b9a" onclick="pkPreset('saas')">☁️ Marketplace SaaS</button>
+      <button class="pk-preset" style="background:#1565c0" onclick="pkPreset('presensi')">🗓️ Presensi Taruna</button>
+    </div>
+    <div class="pk-wrap">
+      <div class="anim" style="--d:1" id="pkQs"></div>
+      <div class="pk-result anim" style="--d:2">
+        <h4>📊 Skor Kesesuaian</h4>
+        <div id="pkBars"></div>
+        <div class="pk-rec" id="pkRec" aria-live="polite"></div>
+      </div>
+    </div>
+    <p class="src">Skor adalah <strong>alat bantu diskusi</strong> berdasarkan karakteristik umum tiap model (Sommerville, 2021; Boehm &amp; Turner, 2003). Keputusan akhir tetap membutuhkan justifikasi. Banyak organisasi memakai model <em>hibrida</em>.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S13 – SECURE SDLC ═══════════════════════════════ -->
+<div class="slide" id="s13" data-title="5. Secure SDLC per Tahap">
+  <div class="slide-header"><div class="h-ico">🛡️</div><div><div class="h-num">Bagian 5 · Secure SDLC</div><h2>Secure SDLC: Keamanan di Setiap Tahap</h2><p>Bukan sekadar fungsional, tetapi juga tahan terhadap ancaman siber sejak dirancang</p></div></div>
+  <div class="slide-body">
+    <div class="info-box anim" style="--d:0;margin-top:0"><p><strong>Secure SDLC (SSDLC)</strong> mengintegrasikan praktik keamanan ke <strong>setiap</strong> tahap SDLC, tidak hanya pentest sebelum rilis. Prinsipnya <strong>security by design</strong> dan <strong>shift left</strong>, dan berlaku untuk model apa pun: Waterfall, Agile, maupun DevOps.</p></div>
+    <table class="data-table anim" style="--d:1;margin-top:14px">
+      <thead><tr><th style="width:15%">Tahap SDLC</th><th style="width:37%">Aktivitas keamanan</th><th style="width:26%">Contoh output / alat</th><th>Praktik NIST SSDF</th></tr></thead>
+      <tbody>
+        <tr><td class="code">Requirements</td><td data-label="Aktivitas">Security requirements (CIA + autentikasi, otorisasi, audit), <strong>abuse case</strong>, klasifikasi data &amp; regulasi</td><td data-label="Output">Daftar security requirement mengacu ASVS 5.0 / Peraturan BSSN 4/2021</td><td data-label="SSDF">PO.1</td></tr>
+        <tr><td class="code">Design</td><td data-label="Aktivitas"><strong>Threat modeling</strong> (mis. STRIDE), arsitektur aman: least privilege, defense in depth, secure defaults</td><td data-label="Output">Data-flow diagram + daftar ancaman &amp; mitigasi</td><td data-label="SSDF">PW.1, PW.2</td></tr>
+        <tr><td class="code">Implementation</td><td data-label="Aktivitas">Secure coding (validasi input, parameterized query), code review, <strong>SAST</strong>, manajemen dependensi (<strong>SCA</strong>)</td><td data-label="Output">Semgrep/SonarQube, Dependabot, secret scanning</td><td data-label="SSDF">PW.4–PW.7</td></tr>
+        <tr><td class="code">Testing</td><td data-label="Aktivitas"><strong>DAST</strong>, uji berbasis risiko, uji logika bisnis, <strong>penetration test</strong></td><td data-label="Output">OWASP ZAP, Burp Suite, laporan pentest</td><td data-label="SSDF">PW.8</td></tr>
+        <tr><td class="code">Deployment</td><td data-label="Aktivitas">Hardening server, konfigurasi aman default, manajemen secret, integritas rilis (tanda tangan digital), <strong>SBOM</strong></td><td data-label="Output">Checklist hardening, SBOM (CycloneDX/SPDX)</td><td data-label="SSDF">PS.1–PS.3, PW.9</td></tr>
+        <tr><td class="code">Maintenance</td><td data-label="Aktivitas">Monitoring &amp; logging, patch management, penanganan laporan kerentanan, analisis akar masalah</td><td data-label="Output">SIEM/log, kebijakan vulnerability disclosure, advisori</td><td data-label="SSDF">RV.1–RV.3</td></tr>
+      </tbody>
+    </table>
+    <p class="src">Pemetaan praktik mengacu NIST SP 800-218 (SSDF v1.1, Feb 2022). Kelompok praktik: <b>PO</b> Prepare the Organization · <b>PS</b> Protect the Software · <b>PW</b> Produce Well-Secured Software · <b>RV</b> Respond to Vulnerabilities.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S14 – SECURITY REQUIREMENTS ═══════════════════════════════ -->
+<div class="slide" id="s14" data-title="5b. Security Requirements">
+  <div class="slide-header"><div class="h-ico">📋</div><div><div class="h-num">Bagian 5 · Secure SDLC</div><h2>b. Security Requirements: Keamanan Dimulai dari Kebutuhan</h2><p>Kebutuhan keamanan harus spesifik dan dapat diuji, sama seperti kebutuhan fungsional</p></div></div>
+  <div class="slide-body">
+    <div class="four-col anim" style="--d:0">
+      <div class="req-card" style="border-color:#1565c0"><h5>🔒 Confidentiality</h5><p>Password di-<em>masking</em> saat diketik dan disimpan dalam bentuk <strong>hash</strong> (bcrypt/Argon2), bukan teks asli.</p></div>
+      <div class="req-card" style="border-color:#00695c"><h5>🧾 Integrity</h5><p>Setiap perubahan data harga dicatat dengan <strong>timestamp dan identitas pengguna</strong>; transaksi diberi checksum/hash.</p></div>
+      <div class="req-card" style="border-color:#e67e22"><h5>⏱️ Availability</h5><p>Tingkat ketersediaan sesuai kritikalitas: apakah sistem "hidup-mati organisasi" atau hanya mengganggu kenyamanan?</p></div>
+      <div class="req-card" style="border-color:#6a1b9a"><h5>🪪 Authentication</h5><p>Tidak ada pengguna anonim pada fitur sensitif; admin wajib <strong>autentikasi dua faktor</strong>.</p></div>
+      <div class="req-card" style="border-color:#3949ab"><h5>🎭 Authorization</h5><p>Hak akses berdasarkan <strong>peran</strong> (guest, pengguna terdaftar, penyedia informasi, admin), dicek di sisi server.</p></div>
+      <div class="req-card" style="border-color:#c0392b"><h5>📜 Audit / Logging</h5><p>Waktu start/shutdown aplikasi dan semua transaksi dicatat; log disimpan di dua tempat agar tidak mudah dihapus.</p></div>
+      <div class="req-card" style="border-color:#455a64"><h5>⏳ Session Management</h5><p>Bolehkah login bersamaan dari dua tempat? Layanan transaksi (mis. internet banking) umumnya melarang.</p></div>
+      <div class="req-card" style="border-color:#8d6e63"><h5>⚠️ Error &amp; Configuration</h5><p>Pesan error tidak membocorkan detail sistem; parameter konfigurasi dan secret tidak di-hardcode.</p></div>
+    </div>
+    <div class="two-col" style="margin-top:14px">
+      <div class="card anim" style="--d:1">
+        <h3>✍️ Contoh requirement yang baik vs buruk</h3>
+        <p style="color:#c62828">✗ "Sistem harus aman."</p>
+        <p style="color:#2e7d32">✓ "Akun dikunci sementara 15 menit setelah 5 kali gagal login berturut-turut, dan kejadian ini dicatat di log audit."</p>
+        <p style="font-size:12px;color:#777;margin-top:6px">Requirement yang baik bersifat <strong>spesifik, terukur, dan dapat diuji</strong>, sehingga di V-Model langsung bisa dipasangkan dengan kasus uji.</p>
+      </div>
+      <div class="law anim" style="--d:2">
+        <h4>📍 Acuan: Peraturan BSSN 4/2021, Pasal 26</h4>
+        <p>Standar teknis keamanan <strong>aplikasi berbasis web</strong> terdiri atas terpenuhinya 13 fungsi:</p>
+        <div class="law-grid">
+          <span>Autentikasi</span><span>Manajemen sesi</span><span>Kontrol akses</span><span>Validasi input</span><span>Kriptografi</span><span>Error &amp; log</span><span>Proteksi data</span><span>Keamanan komunikasi</span><span>Kode berbahaya</span><span>Logika bisnis</span><span>File</span><span>API &amp; web service</span><span>Konfigurasi</span>
+        </div>
+      </div>
+    </div>
+    <p class="src">Kategori requirement mengacu Paul, M. (ISC)² <em>Official Guide to the CSSLP</em>; contoh diadaptasi dari materi pptx Pertemuan 2. Daftar verifikasi teknis yang lebih rinci: OWASP ASVS 5.0.0 (rilis 30 Mei 2025).</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S15 – ABUSE CASE & THREAT MODELING ═══════════════════════════════ -->
+<div class="slide" id="s15" data-title="5c. Abuse Case & Threat Modeling">
+  <div class="slide-header"><div class="h-ico">🦹</div><div><div class="h-num">Bagian 5 · Secure SDLC</div><h2>c. Abuse Case dan Threat Modeling</h2><p>Berpikir seperti penyerang sejak tahap requirement dan desain</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="card anim" style="--d:0">
+        <h3>🎭 Use Case vs Abuse Case</h3>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 460 200" role="img" aria-label="Diagram use case pelapor mengirim laporan, dan abuse case penyerang yang mengancamnya, dimitigasi oleh kontrol keamanan">
+            <g font-size="11" text-anchor="middle">
+              <circle cx="40" cy="40" r="11" fill="none" stroke="#1565c0" stroke-width="2.5"/><path d="M40 51 V78 M24 62 H56 M40 78 L28 98 M40 78 L52 98" stroke="#1565c0" stroke-width="2.5" fill="none"/>
+              <text x="40" y="116" fill="#1565c0" font-weight="700">Pelapor</text>
+              <circle cx="420" cy="40" r="11" fill="#c0392b"/><path d="M420 51 V78 M404 62 H436 M420 78 L408 98 M420 78 L432 98" stroke="#c0392b" stroke-width="2.5" fill="none"/>
+              <text x="420" y="116" fill="#c0392b" font-weight="700">Penyerang</text>
+              <ellipse cx="170" cy="45" rx="78" ry="22" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/><text x="170" y="49" fill="#0d47a1" font-weight="700">Kirim laporan insiden</text>
+              <ellipse cx="300" cy="105" rx="86" ry="22" fill="#ffebee" stroke="#c0392b" stroke-width="2"/><text x="300" y="102" fill="#b71c1c" font-weight="700">Unggah file berbahaya /</text><text x="300" y="116" fill="#b71c1c" font-weight="700">bongkar identitas pelapor</text>
+              <ellipse cx="160" cy="165" rx="92" ry="22" fill="#e8f5e9" stroke="#27ae60" stroke-width="2"/><text x="160" y="162" fill="#1b5e20" font-weight="700">Mitigasi: validasi tipe file,</text><text x="160" y="176" fill="#1b5e20" font-weight="700">enkripsi data, kontrol akses</text>
+            </g>
+            <path d="M52 45 H92" stroke="#1565c0" stroke-width="2"/>
+            <path d="M408 70 L386 98" stroke="#c0392b" stroke-width="2"/>
+            <path d="M236 92 L212 60" stroke="#c0392b" stroke-width="2" stroke-dasharray="5 4"/><text x="236" y="72" font-size="10" fill="#c0392b" font-weight="700">«mengancam»</text>
+            <path d="M190 143 L250 124" stroke="#27ae60" stroke-width="2" stroke-dasharray="5 4"/><text x="262" y="148" font-size="10" fill="#27ae60" font-weight="700">«memitigasi»</text>
+          </svg>
+        </div>
+        <p style="font-size:12.5px">Security requirement menjelaskan apa yang <em>diinginkan</em>; <strong>abuse case</strong> menjelaskan apa yang <em>mungkin disalahgunakan</em> dan harus dicegah.</p>
+      </div>
+      <div class="card anim" style="--d:1">
+        <h3>🧠 Threat Modeling dengan STRIDE</h3>
+        <table class="data-table" style="box-shadow:none">
+          <thead><tr><th style="width:30%">Ancaman</th><th>Contoh pada LaporSiber</th><th style="width:24%">Properti</th></tr></thead>
+          <tbody>
+            <tr><td class="code">Spoofing</td><td data-label="Contoh">Login sebagai admin dengan kredensial curian</td><td data-label="Properti">Autentikasi</td></tr>
+            <tr><td class="code">Tampering</td><td data-label="Contoh">Mengubah status laporan lewat parameter request</td><td data-label="Properti">Integritas</td></tr>
+            <tr><td class="code">Repudiation</td><td data-label="Contoh">Admin menyangkal telah menghapus laporan</td><td data-label="Properti">Non-repudiasi</td></tr>
+            <tr><td class="code">Info Disclosure</td><td data-label="Contoh">Identitas pelapor bocor lewat API</td><td data-label="Properti">Kerahasiaan</td></tr>
+            <tr><td class="code">Denial of Service</td><td data-label="Contoh">Spam ribuan laporan otomatis</td><td data-label="Properti">Ketersediaan</td></tr>
+            <tr><td class="code">Elevation of Privilege</td><td data-label="Contoh">Pelapor biasa mengakses menu admin</td><td data-label="Properti">Otorisasi</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S16 – FRAMEWORK ═══════════════════════════════ -->
+<div class="slide" id="s16" data-title="5d. Kerangka Acuan Secure SDLC">
+  <div class="slide-header"><div class="h-ico">🏗️</div><div><div class="h-num">Bagian 5 · Secure SDLC</div><h2>d. Kerangka Acuan Secure SDLC</h2><p>Dari Touchpoints (2006) hingga NIST SSDF dan profil AI generatif</p></div></div>
+  <div class="slide-body">
+    <div class="four-col">
+      <div class="fw-card anim" style="--d:0;border-color:#c0392b">
+        <h4>NIST SSDF</h4><div class="fw-org">SP 800-218 v1.1 · Feb 2022</div>
+        <p>Kerangka praktik pengembangan aman yang bisa dipadukan dengan model SDLC apa pun.</p>
+        <div style="margin-top:6px"><span class="fw-chip" style="background:#1565c0">PO</span><span class="fw-chip" style="background:#00695c">PS</span><span class="fw-chip" style="background:#e67e22">PW</span><span class="fw-chip" style="background:#c0392b">RV</span></div>
+        <ul style="margin-top:6px">
+          <li><strong>v1.2</strong> (SP 800-218r1): <em>draft</em> publik Des 2025, menambah praktik PO.6 (perbaikan berkelanjutan) dan PW.10 (pembaruan yang andal)</li>
+          <li><strong>SP 800-218A</strong> (Jul 2024): profil untuk AI generatif</li>
+        </ul>
+      </div>
+      <div class="fw-card anim" style="--d:1;border-color:#1565c0">
+        <h4>OWASP SAMM v2</h4><div class="fw-org">Software Assurance Maturity Model · 2020</div>
+        <p>Model <strong>kematangan</strong> (level 1–3) untuk menilai dan meningkatkan program keamanan perangkat lunak organisasi.</p>
+        <div style="margin-top:6px"><span class="fw-chip" style="background:#455a64">Governance</span><span class="fw-chip" style="background:#1565c0">Design</span><span class="fw-chip" style="background:#e67e22">Implementation</span><span class="fw-chip" style="background:#27ae60">Verification</span><span class="fw-chip" style="background:#6a1b9a">Operations</span></div>
+        <p style="margin-top:6px;font-size:11.5px;color:#777">5 fungsi bisnis × 3 praktik</p>
+      </div>
+      <div class="fw-card anim" style="--d:2;border-color:#00897b">
+        <h4>Microsoft SDL</h4><div class="fw-org">Security Development Lifecycle</div>
+        <p>Pelopor SDL di industri. Fasenya: requirements → design → implementation → verification → release.</p>
+        <ul style="margin-top:6px">
+          <li>2024: beralih ke <strong>"continuous SDL"</strong>, yaitu pengukuran keamanan yang lebih sering karena produk dirilis harian</li>
+          <li>Menambahkan kewajiban <strong>SBOM</strong></li>
+        </ul>
+      </div>
+      <div class="fw-card anim" style="--d:3;border-color:#8d6e63">
+        <h4>McGraw Touchpoints</h4><div class="fw-org">Software Security · 2006 (historis)</div>
+        <p>7 titik sentuh keamanan pada artefak SDLC:</p>
+        <ul style="margin-top:4px">
+          <li>Code review · Architectural risk analysis</li>
+          <li>Penetration testing · Risk-based security tests</li>
+          <li>Abuse cases · Security requirements</li>
+          <li>Security operations</li>
+        </ul>
+      </div>
+    </div>
+    <div class="two-col" style="margin-top:14px">
+      <div class="info-box anim" style="--d:4;margin-top:0"><p><strong>Secure by Design (CISA):</strong> pada Mei 2024 CISA meluncurkan <em>Secure by Design Pledge</em>, yaitu komitmen sukarela produsen perangkat lunak untuk menanggung tanggung jawab keamanan sejak desain, bukan membebankannya kepada pengguna.</p></div>
+      <div class="tip-box anim" style="--d:5;margin-top:0"><div class="tip-label">🎓 Relevansi bagi lulusan PSSN</div><p>Jika menjadi pengembang atau auditor aplikasi SPBE, kalian memakai SSDF/SAMM sebagai <em>proses</em>, ASVS/Peraturan BSSN 4/2021 sebagai <em>daftar kontrol</em>, dan Peraturan BSSN 8/2024 untuk <em>audit keamanan SPBE</em>.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S17 – DEVSECOPS ═══════════════════════════════ -->
+<div class="slide" id="s17" data-title="5e. DevSecOps Pipeline">
+  <div class="slide-header"><div class="h-ico">🔐</div><div><div class="h-num">Bagian 5 · Secure SDLC</div><h2>e. DevSecOps: Security Gate di Pipeline CI/CD</h2><p>Secure SDLC versi DevOps: pemeriksaan keamanan berjalan otomatis di setiap perubahan</p></div></div>
+  <div class="slide-body">
+    <div class="card anim" style="--d:0">
+      <div class="svg-wrap pipe-wrap">
+        <svg viewBox="0 0 1100 230" role="img" aria-label="Pipeline DevSecOps dari commit hingga monitoring dengan pemeriksaan keamanan di tiap tahap">
+          <defs><marker id="arP" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#0d2b6b"/></marker></defs>
+          <line x1="40" y1="70" x2="1060" y2="70" stroke="#dfe5f0" stroke-width="10" stroke-linecap="round"/>
+          <line x1="40" y1="70" x2="1060" y2="70" stroke="#e8a020" stroke-width="4" class="flow-line"/>
+          <circle r="9" fill="#0d2b6b"><animateMotion dur="7s" repeatCount="indefinite" path="M40 70 H1060"/></circle>
+          <g font-size="13" font-weight="800" text-anchor="middle">
+            <g><circle cx="80" cy="70" r="30" fill="#1565c0"/><text x="80" y="76" fill="white" font-size="20">💻</text><text x="80" y="122" fill="#0d2b6b">Code</text></g>
+            <g><circle cx="250" cy="70" r="30" fill="#1e88e5"/><text x="250" y="76" fill="white" font-size="20">📥</text><text x="250" y="122" fill="#0d2b6b">Commit/PR</text></g>
+            <g><circle cx="420" cy="70" r="30" fill="#00897b"/><text x="420" y="76" fill="white" font-size="20">🏗️</text><text x="420" y="122" fill="#0d2b6b">Build</text></g>
+            <g><circle cx="590" cy="70" r="30" fill="#e67e22"/><text x="590" y="76" fill="white" font-size="20">🧪</text><text x="590" y="122" fill="#0d2b6b">Test (staging)</text></g>
+            <g><circle cx="760" cy="70" r="30" fill="#6a1b9a"/><text x="760" y="76" fill="white" font-size="20">🚀</text><text x="760" y="122" fill="#0d2b6b">Release/Deploy</text></g>
+            <g><circle cx="930" cy="70" r="30" fill="#c0392b"/><text x="930" y="76" fill="white" font-size="20">📡</text><text x="930" y="122" fill="#0d2b6b">Operate/Monitor</text></g>
+          </g>
+          <g font-size="11.5" fill="#444" text-anchor="middle">
+            <rect x="15" y="140" width="130" height="78" rx="8" fill="#fff6f5" stroke="#f3c6c1"/><text x="80" y="160" font-weight="800" fill="#c0392b">🔒 IDE &amp; pre-commit</text><text x="80" y="178">secure coding lint</text><text x="80" y="194">secret scanning</text><text x="80" y="210">asisten AI ditinjau</text>
+            <rect x="185" y="140" width="130" height="78" rx="8" fill="#fff6f5" stroke="#f3c6c1"/><text x="250" y="160" font-weight="800" fill="#c0392b">🔒 Code review</text><text x="250" y="178">SAST</text><text x="250" y="194">branch protection</text><text x="250" y="210">2 reviewer</text>
+            <rect x="355" y="140" width="130" height="78" rx="8" fill="#fff6f5" stroke="#f3c6c1"/><text x="420" y="160" font-weight="800" fill="#c0392b">🔒 SCA + SBOM</text><text x="420" y="178">CVE dependensi</text><text x="420" y="194">scan image container</text><text x="420" y="210">IaC scan</text>
+            <rect x="525" y="140" width="130" height="78" rx="8" fill="#fff6f5" stroke="#f3c6c1"/><text x="590" y="160" font-weight="800" fill="#c0392b">🔒 DAST</text><text x="590" y="178">OWASP ZAP</text><text x="590" y="194">uji ASVS otomatis</text><text x="590" y="210">pentest berkala</text>
+            <rect x="695" y="140" width="130" height="78" rx="8" fill="#fff6f5" stroke="#f3c6c1"/><text x="760" y="160" font-weight="800" fill="#c0392b">🔒 Rilis tepercaya</text><text x="760" y="178">artefak ditandatangani</text><text x="760" y="194">hardening config</text><text x="760" y="210">secret manager</text>
+            <rect x="865" y="140" width="130" height="78" rx="8" fill="#fff6f5" stroke="#f3c6c1"/><text x="930" y="160" font-weight="800" fill="#c0392b">🔒 Runtime</text><text x="930" y="178">WAF, log, SIEM</text><text x="930" y="194">alert anomali</text><text x="930" y="210">patch &amp; disclosure</text>
+          </g>
+          <path d="M1000 70 C1060 70 1080 20 1040 14 C900 0 200 0 70 14 C40 18 40 30 50 40" fill="none" stroke="#90a4ae" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arP)"/>
+          <text x="560" y="14" font-size="11" fill="#78909c" text-anchor="middle" font-weight="700">umpan balik: temuan &amp; insiden kembali menjadi backlog</text>
+        </svg>
+      </div>
+    </div>
+    <div class="three-col" style="margin-top:14px">
+      <div class="card anim" style="--d:1"><h3>🚦 Security gate</h3><p>Pipeline <strong>berhenti otomatis</strong> jika ditemukan temuan kritis, misalnya secret ter-commit atau CVE berisiko tinggi di dependensi.</p></div>
+      <div class="card anim" style="--d:2"><h3>🤖 Kode dari AI</h3><p>Kode dari asisten AI diperlakukan seperti kode dari kontributor baru: <strong>tetap melewati review, SAST, dan pengujian</strong>. Lihat juga NIST SP 800-218A.</p></div>
+      <div class="card anim" style="--d:3"><h3>📦 Rantai pasok</h3><p>Aplikasi modern sangat bergantung pada pustaka pihak ketiga. SCA dan SBOM membantu menjawab pertanyaan "apa saja isi aplikasi kita?" saat CVE baru muncul.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S18 – DISKUSI ═══════════════════════════════ -->
+<div class="slide" id="s18" data-title="Diskusi Kelompok & Rubrik">
+  <div class="slide-header"><div class="h-ico">💬</div><div><div class="h-num">Diskusi Kelompok</div><h2>Studi Kasus Diskusi Kelompok</h2><p>20 menit diskusi, 5 menit presentasi per kelompok · dinilai dengan rubrik uraian tertulis</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="disc-card anim" style="--d:0"><div class="disc-num">📣</div><div>
+        <p><strong>Kasus A — "LaporSiber Kampus".</strong> Tim mahasiswa membuat sistem pelaporan insiden siber kampus berbasis web. Pelapor boleh anonim, ada admin CSIRT kampus, dan kebutuhan masih bisa berubah sesuai masukan unit TI.</p>
+        <ol>
+          <li>Model SDLC apa yang paling sesuai? Justifikasikan dengan minimal 3 karakteristik proyek.</li>
+          <li>Tahap mana yang paling kritis terhadap <strong>keamanan data pelapor</strong>? Mengapa?</li>
+          <li>Rancang penerapan Secure SDLC untuk aplikasi ini, minimal satu aktivitas per tahap.</li>
+        </ol>
+      </div></div>
+      <div class="disc-card anim" style="--d:1"><div class="disc-num">🏛️</div><div>
+        <p><strong>Kasus B — Portal layanan instansi.</strong> Sebuah instansi pemerintah membuat portal perizinan dan data statistik untuk publik dan internal. Peran pengguna: <em>guest</em> (hanya melihat), <em>pengguna terdaftar</em>, dan <em>penyedia informasi</em>.</p>
+        <ol>
+          <li>Susun minimal <strong>6 security requirement</strong> yang spesifik dan dapat diuji (CIA, autentikasi, otorisasi, audit).</li>
+          <li>Buat <strong>2 abuse case</strong> beserta mitigasinya.</li>
+          <li>Petakan requirement kalian ke fungsi pada Pasal 26 Peraturan BSSN 4/2021.</li>
+        </ol>
+      </div></div>
+    </div>
+    <table class="data-table anim" style="--d:2;margin-top:16px">
+      <thead><tr><th style="width:26%">Kriteria rubrik uraian tertulis</th><th>Indikator jawaban sangat baik</th><th style="width:10%">Bobot</th></tr></thead>
+      <tbody>
+        <tr><td class="code">Ketepatan tahapan SDLC</td><td data-label="Indikator">Menguraikan tahapan secara runtut, lengkap dengan aktivitas dan deliverable yang sesuai kasus</td><td data-label="Bobot">25%</td></tr>
+        <tr><td class="code">Ketepatan metodologi</td><td data-label="Indikator">Memilih model (Waterfall/V/Agile/DevOps/hibrida) dengan justifikasi berbasis karakteristik proyek, serta menyebut kelemahan yang harus diantisipasi</td><td data-label="Bobot">30%</td></tr>
+        <tr><td class="code">Penerapan Secure SDLC</td><td data-label="Indikator">Aktivitas keamanan relevan di setiap tahap; requirement spesifik dan dapat diuji; mengacu kerangka/regulasi</td><td data-label="Bobot">30%</td></tr>
+        <tr><td class="code">Kejelasan argumentasi</td><td data-label="Indikator">Uraian logis, istilah tepat, dan presentasi kelompok jelas</td><td data-label="Bobot">15%</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S19 – RANGKUMAN ═══════════════════════════════ -->
+<div class="slide" id="s19" data-title="Rangkuman">
+  <div class="slide-header"><div class="h-ico">📚</div><div><div class="h-num">Penutup</div><h2>Rangkuman</h2><p>Poin kunci Pertemuan 2</p></div></div>
+  <div class="slide-body">
+    <div class="four-col">
+      <div class="sum-card anim-pop" style="--d:0;border-color:var(--c-plan)"><div class="sum-ico">🪜</div><h5>Tahapan SDLC</h5><p>Planning → Requirements → Design → Implementation → Testing → Deployment → Maintenance</p></div>
+      <div class="sum-card anim-pop" style="--d:1;border-color:var(--c-agile)"><div class="sum-ico">⚖️</div><h5>Pilih Sesuai Konteks</h5><p>Waterfall/V untuk kebutuhan stabil; Agile untuk kebutuhan berubah; DevOps untuk rilis kontinu</p></div>
+      <div class="sum-card anim-pop" style="--d:2;border-color:var(--c-ops)"><div class="sum-ico">♾️</div><h5>DevOps Terukur</h5><p>5 metrik DORA: throughput &amp; instability</p></div>
+      <div class="sum-card anim-pop" style="--d:3;border-color:var(--c-sec)"><div class="sum-ico">🛡️</div><h5>Secure SDLC</h5><p>Keamanan di setiap tahap: shift left, NIST SSDF, DevSecOps</p></div>
+    </div>
+    <div class="key-points anim" style="--d:4">
+      <h4>🔑 Poin Kunci</h4>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">SDLC adalah kerangka sistematis untuk empat aktivitas fundamental: <strong>spesifikasi, desain &amp; implementasi, validasi, dan evolusi</strong>. Model SDLC berbeda dalam cara menyusun urutan dan pengulangan keempatnya.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text"><strong>Waterfall</strong> dan <strong>V-Model</strong> bersifat plan-driven. <strong>Iteratif</strong> dan <strong>Agile/Scrum</strong> bersifat adaptif. <strong>DevOps</strong> memperluas Agile sampai rilis dan operasi dengan otomasi CI/CD.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text"><strong>Secure SDLC</strong> memasukkan security requirement, abuse case, threat modeling, secure coding, SAST/DAST, hardening, dan respons kerentanan ke setiap tahap. Di Indonesia, hal ini sejalan dengan Peraturan BSSN 4/2021.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Di era kode berbantuan AI, proses yang disiplin <strong>makin penting</strong>, karena AI memperkuat kekuatan maupun kelemahan proses tim (DORA 2025).</div></div>
+    </div>
+    <div class="tip-box anim" style="--d:5"><div class="tip-label">➡️ Pertemuan berikutnya (Minggu 3)</div><p><strong>Workshop proposal proyek akhir</strong> (Sub-CPMK 194.4). Pilihan model SDLC dan security requirement dari tugas hari ini menjadi bagian dari proposal kelompok.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S20 – TUGAS ═══════════════════════════════ -->
+<div class="slide" id="s20" data-title="Tugas">
+  <div class="slide-header"><div class="h-ico">📝</div><div><div class="h-num">Penugasan</div><h2>Tugas Kelompok Pertemuan 2</h2><p>Sub-CPMK 191.2 · Rencana SDLC &amp; Secure SDLC untuk Proyek Akhir</p></div></div>
+  <div class="slide-body">
+    <div class="task-card anim" style="--d:0;border-color:var(--c-agile)">
+      <h4>🧭 Rencana SDLC Proyek Akhir Kelompok (aplikasi web/mobile)</h4>
+      <ol>
+        <li><strong>Deskripsi singkat ide proyek</strong> (1 paragraf): masalah, pengguna, dan fitur utama.</li>
+        <li><strong>Pilih model SDLC</strong> dan justifikasikan dengan 5 faktor pada slide simulasi (stabilitas kebutuhan, kritikalitas keamanan, frekuensi rilis, keterlibatan pengguna, kesiapan otomasi). Sebutkan juga model yang <em>tidak</em> dipilih beserta alasannya.</li>
+        <li><strong>Rencana tahapan</strong> dalam jadwal semester (Minggu 3–14): aktivitas dan deliverable tiap tahap/sprint.</li>
+        <li>Minimal <strong>6 security requirement</strong> yang spesifik dan dapat diuji, dipetakan ke Pasal 26 Peraturan BSSN 4/2021 atau OWASP ASVS 5.0, ditambah <strong>2 abuse case</strong>.</li>
+        <li><strong>Tabel Secure SDLC</strong>: satu aktivitas keamanan per tahap beserta alat yang akan dipakai.</li>
+      </ol>
+      <div class="task-meta"><span class="task-chip"><strong>Format:</strong> PDF 3–5 halaman</span><span class="task-chip"><strong>Deadline:</strong> sebelum Pertemuan 3</span><span class="task-chip"><strong>Penilaian:</strong> rubrik uraian tertulis</span><span class="task-chip"><strong>Unggah:</strong> LMS</span></div>
+    </div>
+    <div class="deliv">
+      <div class="d-item anim-pop" style="--d:1"><div class="d-ico">📄</div><h5>Dokumen PDF</h5><p>Model + justifikasi + rencana tahapan</p></div>
+      <div class="d-item anim-pop" style="--d:2"><div class="d-ico">🛡️</div><h5>Security Requirements</h5><p>≥ 6 requirement + 2 abuse case</p></div>
+      <div class="d-item anim-pop" style="--d:3"><div class="d-ico">🗂️</div><h5>Bahan Proposal</h5><p>Dipakai di workshop Minggu 3</p></div>
+    </div>
+    <div class="tip-box anim" style="--d:4"><div class="tip-label">💬 Forum LMS (daring)</div><p>Setiap mahasiswa menanggapi rencana SDLC <strong>satu kelompok lain</strong> di forum LMS: satu kekuatan dan satu risiko yang belum diantisipasi.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S21 – KUIS ═══════════════════════════════ -->
+<div class="slide" id="s21" data-title="Kuis Interaktif">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Evaluasi</div><h2>Kuis Interaktif — Pertemuan 2</h2><p>5 soal pilihan ganda · Sub-CPMK 191.2</p></div></div>
+  <div class="slide-body">
+    <div class="quiz-container anim" style="--d:0">
+      <div class="q-block" id="q1-block">
+        <div class="q-num">Soal 1 dari 5</div>
+        <div class="q-text">Sebuah modul enkripsi untuk instansi pemerintah memiliki kebutuhan yang sudah dibakukan dan wajib diverifikasi ketat di setiap level pengujian. Model SDLC yang paling sesuai adalah…</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(1,'A')">A. Kanban</div>
+          <div class="q-option" onclick="answer(1,'B')">B. V-Model</div>
+          <div class="q-option" onclick="answer(1,'C')">C. Build &amp; Fix</div>
+          <div class="q-option" onclick="answer(1,'D')">D. RAD</div>
+        </div>
+        <div id="f1" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q2-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 2 dari 5</div>
+        <div class="q-text">Pernyataan mana yang <strong>sesuai</strong> dengan nilai Manifesto Agile?</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(2,'A')">A. Dokumentasi menyeluruh lebih penting daripada perangkat lunak yang berfungsi</div>
+          <div class="q-option" onclick="answer(2,'B')">B. Mengikuti rencana lebih penting daripada merespons perubahan</div>
+          <div class="q-option" onclick="answer(2,'C')">C. Kolaborasi dengan pelanggan lebih dihargai daripada negosiasi kontrak</div>
+          <div class="q-option" onclick="answer(2,'D')">D. Agile tidak memerlukan dokumentasi sama sekali</div>
+        </div>
+        <div id="f2" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q3-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 3 dari 5</div>
+        <div class="q-text">Menurut DORA, metrik mana yang termasuk kelompok <em>instability</em> (ketidakstabilan) software delivery?</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(3,'A')">A. Deployment frequency</div>
+          <div class="q-option" onclick="answer(3,'B')">B. Change lead time</div>
+          <div class="q-option" onclick="answer(3,'C')">C. Jumlah baris kode per hari</div>
+          <div class="q-option" onclick="answer(3,'D')">D. Change fail rate</div>
+        </div>
+        <div id="f3" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q4-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 4 dari 5</div>
+        <div class="q-text">Dalam Secure SDLC, <strong>threat modeling</strong> (mis. dengan STRIDE) paling tepat dilakukan pada tahap…</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(4,'A')">A. Design, saat arsitektur dan alur data dirancang</div>
+          <div class="q-option" onclick="answer(4,'B')">B. Maintenance, setelah terjadi insiden</div>
+          <div class="q-option" onclick="answer(4,'C')">C. Deployment, tepat sebelum rilis</div>
+          <div class="q-option" onclick="answer(4,'D')">D. Tidak perlu jika sudah ada pentest</div>
+        </div>
+        <div id="f4" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q5-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 5 dari 5</div>
+        <div class="q-text">Manakah yang merupakan <strong>security requirement</strong> yang baik (spesifik dan dapat diuji)?</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(5,'A')">A. "Aplikasi harus aman dari hacker."</div>
+          <div class="q-option" onclick="answer(5,'B')">B. "Password disimpan dalam bentuk hash Argon2id/bcrypt dan tidak pernah dicatat di log."</div>
+          <div class="q-option" onclick="answer(5,'C')">C. "Gunakan keamanan terbaik."</div>
+          <div class="q-option" onclick="answer(5,'D')">D. "Server harus kuat."</div>
+        </div>
+        <div id="f5" class="q-feedback"></div>
+      </div>
+      <div class="quiz-score" id="quiz-score"><h3 id="score-text"></h3><p id="score-sub"></p></div>
+      <div class="quiz-nav"><button class="quiz-btn" onclick="resetQuiz()">🔄 Ulangi Kuis</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S22 – REFERENSI ═══════════════════════════════ -->
+<div class="slide" id="s22" data-title="Referensi">
+  <div class="slide-header"><div class="h-ico">📖</div><div><div class="h-num">Pustaka</div><h2>Referensi</h2><p>Sumber materi Pertemuan 2 — Sub-CPMK 191.2</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="section-label anim" style="--d:0">Buku &amp; Artikel</div>
+        <ul class="ref-list anim" style="--d:1">
+          <li><span>[1]</span> Sommerville, I. (2021). <em>Software Engineering</em> (10th ed.). Pearson. — Bab 2 <em>Software Processes</em>, Bab 3 <em>Agile Software Development</em> <em>(pustaka RPS)</em></li>
+          <li><span>[2]</span> Pressman, R. S., &amp; Maxim, B. R. (2020). <em>Software Engineering: A Practitioner’s Approach</em> (9th ed.). McGraw-Hill.</li>
+          <li><span>[3]</span> Royce, W. W. (1970). Managing the development of large software systems. <em>Proc. IEEE WESCON</em>.</li>
+          <li><span>[4]</span> Boehm, B. W. (1988). A spiral model of software development and enhancement. <em>IEEE Computer, 21</em>(5).</li>
+          <li><span>[5]</span> Boehm, B., &amp; Turner, R. (2003). <em>Balancing Agility and Discipline</em>. Addison-Wesley.</li>
+          <li><span>[6]</span> Highsmith, J. (2010). <em>Agile Project Management: Creating Innovative Products</em> (2nd ed.). Addison-Wesley.</li>
+          <li><span>[7]</span> Kim, G., Humble, J., Debois, P., Willis, J., &amp; Forsgren, N. (2021). <em>The DevOps Handbook</em> (2nd ed.). IT Revolution.</li>
+          <li><span>[8]</span> McGraw, G. (2006). <em>Software Security: Building Security In</em>. Addison-Wesley.</li>
+          <li><span>[9]</span> Paul, M. (2011). <em>Official (ISC)² Guide to the CSSLP</em>. CRC Press.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="section-label">Standar, Regulasi &amp; Laporan</div>
+        <ul class="ref-list anim" style="--d:1">
+          <li><span>[10]</span> NIST. (2022). <em>SP 800-218: SSDF Version 1.1</em>; (2024) <em>SP 800-218A</em>; (2025) <em>SP 800-218r1 ipd: SSDF v1.2 (draft)</em>. <a href="https://csrc.nist.gov/projects/ssdf" target="_blank" rel="noopener">csrc.nist.gov/projects/ssdf</a> <b class="new">BARU</b></li>
+          <li><span>[11]</span> DORA. (2025). <em>State of AI-assisted Software Development</em>; <em>DORA's software delivery performance metrics</em>. <a href="https://dora.dev" target="_blank" rel="noopener">dora.dev</a> <b class="new">BARU</b></li>
+          <li><span>[12]</span> OWASP. <em>SAMM v2</em> (2020) <a href="https://owaspsamm.org" target="_blank" rel="noopener">owaspsamm.org</a>; <em>ASVS 5.0.0</em> (2025) <a href="https://asvs.owasp.org" target="_blank" rel="noopener">asvs.owasp.org</a> <b class="new">BARU</b></li>
+          <li><span>[13]</span> Microsoft. (2024). <em>Evolving the Microsoft SDL: Continuous SDL</em>. <a href="https://www.microsoft.com/en-us/securityengineering/sdl" target="_blank" rel="noopener">microsoft.com/securityengineering/sdl</a></li>
+          <li><span>[14]</span> CISA. (2024). <em>Secure by Design Pledge</em>. <a href="https://www.cisa.gov/securebydesign/pledge" target="_blank" rel="noopener">cisa.gov</a></li>
+          <li><span>[15]</span> Schwaber, K., &amp; Sutherland, J. (2020). <em>The Scrum Guide</em>. <a href="https://scrumguides.org" target="_blank" rel="noopener">scrumguides.org</a>; Beck, K. et al. (2001). <em>Manifesto for Agile Software Development</em>. <a href="https://agilemanifesto.org" target="_blank" rel="noopener">agilemanifesto.org</a></li>
+          <li><span>[16]</span> Peraturan BSSN No. 4 Tahun 2021 tentang Pedoman Manajemen Keamanan Informasi SPBE dan Standar Teknis dan Prosedur Keamanan SPBE; Peraturan BSSN No. 8 Tahun 2024 (audit keamanan SPBE).</li>
+          <li><span>[17]</span> ISO/IEC/IEEE 12207:2017. <em>Software Life Cycle Processes</em>. (Edisi ke-2 tahun 2026 sedang diterbitkan untuk menggantikannya.)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end slideshow -->
+
+<div id="navbar">
+  <button class="nav-btn" id="btn-prev" onclick="changeSlide(-1)" disabled>◀ Prev</button>
+  <span id="slide-title-bar"></span>
+  <div id="progress-bar"><div id="progress-fill"></div></div>
+  <span id="slide-counter"></span>
+  <button class="nav-btn" id="btn-next" onclick="changeSlide(1)">Next ▶</button>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+let current = 0;
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ═══ Animasi berbasis slide aktif: counter & donut ═══ */
+function runSlideFx(slide) {
+  slide.querySelectorAll('[data-count]').forEach(el => {
+    const target = parseFloat(el.dataset.count), dec = parseInt(el.dataset.dec || '0', 10);
+    const fmt = v => v.toLocaleString('id-ID', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    if (reduceMotion) { el.textContent = fmt(target); return; }
+    const t0 = performance.now(), dur = 1600;
+    (function tick(t) {
+      const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(target * e);
+      if (p < 1) requestAnimationFrame(tick);
+    })(t0);
+  });
+  slide.querySelectorAll('.donut-fg').forEach(c => {
+    const len = 2 * Math.PI * c.r.baseVal.value;
+    c.style.strokeDasharray = '0 ' + len;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      c.style.strokeDasharray = (len * parseFloat(c.dataset.pct) / 100) + ' ' + len;
+    }));
+  });
+}
+
+/* ═══ Stepper tahapan SDLC ═══ */
+const PHASES = [
+  { ico:'🧭', name:'Planning', act:['Studi kelayakan (teknis, biaya, waktu, hukum)','Menetapkan tujuan &amp; ruang lingkup','Membentuk tim, jadwal, estimasi biaya'], out:'Project charter, jadwal, estimasi biaya, analisis risiko awal', ex:'Tujuan: taruna dapat melaporkan insiden 24/7. Lingkup: web responsif, 1 semester, 3 orang.', sec:'Identifikasi regulasi (Peraturan BSSN 4/2021, UU PDP) dan klasifikasi data: identitas pelapor = <b>data sensitif</b>.' },
+  { ico:'📝', name:'Requirements', act:['Menggali kebutuhan pengguna (wawancara, observasi)','Kebutuhan fungsional &amp; non-fungsional','Validasi kebutuhan bersama pengguna'], out:'SRS (Software Requirements Specification), use case, user story', ex:'"Pelapor dapat mengunggah bukti tangkapan layar"; "Admin CSIRT dapat mengubah status laporan".', sec:'Security requirement (pelapor boleh anonim, data terenkripsi) dan <b>abuse case</b> (unggah file berbahaya).' },
+  { ico:'📐', name:'Design', act:['Arsitektur sistem (3-tier, API)','Rancangan basis data (ERD)','Rancangan antarmuka (UI/UX) &amp; alur proses'], out:'Diagram arsitektur, ERD, mockup UI, spesifikasi API', ex:'Laravel + MySQL; tabel <code>laporan</code>, <code>lampiran</code>, <code>pengguna</code>; mockup form laporan.', sec:'<b>Threat modeling</b> STRIDE pada diagram alur data; least privilege untuk akun DB.' },
+  { ico:'💻', name:'Implementation', act:['Menulis kode sesuai desain','Code review antaranggota','Integrasi modul &amp; version control (Git)'], out:'Source code, repositori Git, dokumentasi teknis', ex:'Modul autentikasi, form pelaporan, dashboard admin dikerjakan paralel di branch masing-masing.', sec:'Secure coding (validasi input, prepared statement), <b>SAST</b>, cek dependensi (SCA), tanpa secret di repo.' },
+  { ico:'🧪', name:'Testing', act:['Uji unit, integrasi, sistem','User Acceptance Test (UAT)','Uji kinerja'], out:'Rencana &amp; laporan pengujian, daftar bug', ex:'UAT dengan 10 taruna dan 1 staf unit TI; 12 bug ditemukan dan diperbaiki.', sec:'<b>DAST</b> (OWASP ZAP), uji logika bisnis (pelapor A tidak bisa melihat laporan B), pentest.' },
+  { ico:'🚀', name:'Deployment', act:['Instalasi ke server produksi','Migrasi data &amp; konfigurasi','Pelatihan pengguna'], out:'Sistem berjalan di produksi, panduan pengguna, catatan rilis', ex:'Rilis v1.0 di server kampus dengan HTTPS; panduan singkat untuk admin CSIRT.', sec:'Hardening server, matikan mode debug, secret di environment, backup, <b>SBOM</b>.' },
+  { ico:'🔧', name:'Maintenance', act:['Perbaikan bug (korektif)','Penyesuaian lingkungan (adaptif)','Penambahan fitur (perfektif)'], out:'Patch, log perubahan, versi baru', ex:'v1.1 menambah notifikasi email; patch dependensi Laravel saat ada advisori.', sec:'Monitoring log, <b>patch management</b>, penanganan laporan kerentanan, audit berkala.' }
+];
+function phRender(i) {
+  document.querySelectorAll('.ph-btn').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); });
+  const p = PHASES[i];
+  document.getElementById('phDetail').innerHTML =
+    `<div class="ph-anim"><div class="ph-title">${p.ico} ${i + 1}. ${p.name}</div><h5>Aktivitas</h5><ul>${p.act.map(a => `<li>${a}</li>`).join('')}</ul></div>` +
+    `<div class="ph-anim"><h5>Deliverable</h5><p>${p.out}</p><h5 style="margin-top:10px">Contoh: LaporSiber Kampus</h5><p>${p.ex}</p></div>` +
+    `<div class="ph-anim"><h5 style="color:#c0392b">🛡️ Sisipan keamanan (Secure SDLC)</h5><p>${p.sec}</p></div>`;
+}
+document.getElementById('phRow').innerHTML = PHASES.map((p, i) =>
+  `<button class="ph-btn" onclick="phRender(${i})" aria-pressed="false"><div class="ph-dot">${p.ico}</div><div class="ph-n">TAHAP ${i + 1}</div><div class="ph-name">${p.name}</div></button>`).join('');
+phRender(0);
+
+/* ═══ Pemilih model SDLC ═══ */
+const MODELS = [
+  { k:'W', name:'Waterfall', color:'#1565c0' },
+  { k:'V', name:'V-Model', color:'#00897b' },
+  { k:'I', name:'Iteratif', color:'#e67e22' },
+  { k:'A', name:'Agile (Scrum)', color:'#27ae60' },
+  { k:'D', name:'DevOps', color:'#8e24aa' }
+];
+/* skor tiap opsi untuk [W, V, I, A, D] */
+const PK_Q = [
+  { id:'req', q:'1. Stabilitas kebutuhan', opts:[['Jelas &amp; stabil',[3,3,1,0,0]],['Sebagian jelas',[1,1,3,2,1]],['Sering berubah',[0,0,1,3,3]]] },
+  { id:'sec', q:'2. Kritikalitas keamanan / tuntutan verifikasi formal', opts:[['Rendah',[1,0,1,2,2]],['Sedang',[1,1,2,2,2]],['Tinggi (terregulasi)',[1,3,1,1,1]]] },
+  { id:'rel', q:'3. Frekuensi rilis yang diharapkan', opts:[['Sekali di akhir',[3,3,0,0,0]],['Berkala (2–4 minggu)',[0,0,3,3,1]],['Kontinu (harian/mingguan)',[0,0,0,1,3]]] },
+  { id:'usr', q:'4. Keterlibatan pengguna selama proyek', opts:[['Jarang (awal &amp; akhir)',[2,2,1,0,1]],['Aktif memberi umpan balik',[0,0,2,3,2]]] },
+  { id:'auto', q:'5. Kesiapan otomasi (CI/CD, cloud, tim ops)', opts:[['Belum ada',[1,1,1,1,0]],['Siap CI/CD',[0,0,1,1,3]]] }
+];
+const PK_NOTE = {
+  W: 'Kebutuhan stabil dan rilis tunggal. Antisipasi kelemahannya: jadwalkan <em>security review</em> di tiap tahap, jangan hanya pentest di akhir.',
+  V: 'Kebutuhan stabil dan tuntutan verifikasi tinggi. Susun <em>rencana uji keamanan</em> sejak requirement agar setiap kontrol punya kasus uji.',
+  I: 'Kebutuhan sebagian jelas, sehingga fitur bisa dibangun bertahap. Tetapkan <em>security requirement minimum</em> yang wajib ada di setiap increment.',
+  A: 'Kebutuhan berubah dan pengguna aktif. Masukkan security story ke backlog dan kriteria keamanan ke <em>Definition of Done</em>.',
+  D: 'Rilis kontinu dengan otomasi. Terapkan <em>DevSecOps</em>: SAST/SCA/DAST sebagai security gate di pipeline.'
+};
+const PRESETS = {
+  lapor:    { req:2, sec:2, rel:1, usr:1, auto:0 },
+  mfa:      { req:0, sec:2, rel:0, usr:0, auto:0 },
+  saas:     { req:2, sec:0, rel:2, usr:1, auto:1 },
+  presensi: { req:0, sec:0, rel:0, usr:0, auto:0 }
+};
+let pkSel = { ...PRESETS.lapor };
+document.getElementById('pkQs').innerHTML = PK_Q.map(g =>
+  `<div class="pk-q"><h5>${g.q}</h5><div class="pk-opts">${g.opts.map((o, i) =>
+    `<button class="pk-opt" data-g="${g.id}" data-i="${i}" onclick="pkPick('${g.id}',${i})">${o[0]}</button>`).join('')}</div></div>`).join('');
+document.getElementById('pkBars').innerHTML = MODELS.map(m =>
+  `<div class="pk-bar" id="pkb-${m.k}"><b>${m.name}</b><div class="trk"><i style="background:${m.color}"></i></div><span>0</span></div>`).join('');
+/* dinormalisasi terhadap skor maksimum tertinggi semua model agar antarmodel sebanding */
+const PK_MAX = Math.max(...MODELS.map((_, mi) => PK_Q.reduce((s, g) => s + Math.max(...g.opts.map(o => o[1][mi])), 0)));
+function pkPick(g, i) { pkSel[g] = i; pkUpdate(); }
+function pkPreset(name) { pkSel = { ...PRESETS[name] }; pkUpdate(); }
+function pkUpdate() {
+  document.querySelectorAll('.pk-opt').forEach(b => b.classList.toggle('on', pkSel[b.dataset.g] === +b.dataset.i));
+  const scores = MODELS.map((m, mi) => PK_Q.reduce((s, g) => s + g.opts[pkSel[g.id]][1][mi], 0));
+  const pct = scores.map((s, mi) => Math.round(s / PK_MAX * 100));
+  const order = pct.map((p, i) => i).sort((a, b) => pct[b] - pct[a]);
+  MODELS.forEach((m, mi) => {
+    const row = document.getElementById('pkb-' + m.k);
+    row.classList.toggle('top', mi === order[0]);
+    row.querySelector('i').style.width = pct[mi] + '%';
+    row.querySelector('span').textContent = pct[mi] + '%';
+  });
+  const top = MODELS[order[0]], second = MODELS[order[1]];
+  let html = `Rekomendasi utama: <strong>${top.name}</strong>. ${PK_NOTE[top.k]}`;
+  if (pct[order[0]] - pct[order[1]] <= 10) html += `<br>Skor <strong>${second.name}</strong> berdekatan, jadi pertimbangkan <em>model hibrida</em> dan diskusikan faktor penentunya.`;
+  html += `<br><span style="color:#7f849c">Apa pun modelnya, terapkan Secure SDLC di setiap tahap.</span>`;
+  document.getElementById('pkRec').innerHTML = html;
+}
+pkUpdate();
+
+/* ═══ Kuis ═══ */
+const TOTAL_Q = 5;
+const correct = { 1:'B', 2:'C', 3:'D', 4:'A', 5:'B' };
+const explanations = {
+  1: '✅ Benar! V-Model memasangkan setiap tahap pengembangan dengan tahap pengujian (unit, integrasi, sistem, penerimaan). Model ini cocok untuk kebutuhan yang stabil dengan tuntutan verifikasi ketat.',
+  2: '✅ Benar! Salah satu dari empat nilai Manifesto Agile: "Customer collaboration over contract negotiation". Hal di sebelah kanan tetap bernilai, tetapi yang kiri lebih dihargai.',
+  3: '✅ Benar! Change fail rate dan deployment rework rate termasuk kelompok instability. Change lead time, deployment frequency, dan failed deployment recovery time termasuk kelompok throughput.',
+  4: '✅ Benar! Threat modeling dilakukan saat desain, ketika arsitektur dan alur data masih mudah diubah. Inilah inti "shift left".',
+  5: '✅ Benar! Requirement ini spesifik (algoritma hash, larangan logging) sehingga dapat diverifikasi lewat code review dan pengujian.'
+};
+const wrongExp = {
+  1: '❌ Kurang tepat. Kanban untuk aliran kerja kontinu, Build & Fix tidak terstruktur, dan RAD mengutamakan kecepatan. Kebutuhan stabil + verifikasi ketat di tiap level → V-Model.',
+  2: '❌ Kurang tepat. Manifesto Agile menghargai perangkat lunak yang berfungsi, kolaborasi dengan pelanggan, dan respons terhadap perubahan. Agile tetap memakai dokumentasi secukupnya.',
+  3: '❌ Kurang tepat. Deployment frequency dan change lead time termasuk kelompok throughput, sedangkan jumlah baris kode bukan metrik DORA. Jawaban yang benar: change fail rate.',
+  4: '❌ Kurang tepat. Menunggu insiden atau mengandalkan pentest saja berarti celah desain ditemukan terlambat. Threat modeling dilakukan di tahap Design.',
+  5: '❌ Kurang tepat. Pernyataan seperti "harus aman" atau "server kuat" tidak dapat diuji. Requirement yang baik menyebut kontrol yang spesifik dan terukur.'
+};
+let answered = {};
+function answer(q, opt) {
+  if (answered[q]) return;
+  answered[q] = opt;
+  const block = document.getElementById('q'+q+'-block');
+  block.querySelectorAll('.q-option').forEach((el, i) => {
+    const ltr = String.fromCharCode(65 + i);
+    if (ltr === correct[q]) el.classList.add('correct'); else if (ltr === opt) el.classList.add('wrong');
+    el.style.pointerEvents = 'none';
+  });
+  const ok = opt === correct[q], fb = document.getElementById('f'+q);
+  fb.className = 'q-feedback show ' + (ok ? 'ok' : 'ko');
+  fb.textContent = ok ? explanations[q] : wrongExp[q];
+  setTimeout(() => {
+    if (q < TOTAL_Q) { const nb = document.getElementById('q'+(q+1)+'-block'); nb.style.display = 'block'; nb.scrollIntoView({behavior:'smooth', block:'nearest'}); }
+    else showScore();
+  }, 1200);
+}
+/* msgs harus berisi TOTAL_Q + 1 entri (skor 0..TOTAL_Q) */
+const msgs = ['Pelajari lagi materi SDLC 🔁','Masih perlu review, baca ulang slide terkait 📖','Lumayan, review poin yang salah 📖','Cukup baik, sedikit lagi 💪','Bagus! Hampir sempurna 👍','Sempurna! Semua benar 🎉'];
+function showScore() {
+  let score = 0; for (let q = 1; q <= TOTAL_Q; q++) if (answered[q] === correct[q]) score++;
+  const el = document.getElementById('quiz-score'); el.style.display = 'block';
+  document.getElementById('score-text').textContent = score + ' / ' + TOTAL_Q + ' benar';
+  document.getElementById('score-sub').textContent = msgs[score];
+  el.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function resetQuiz() {
+  answered = {};
+  for (let q = 1; q <= TOTAL_Q; q++) {
+    const block = document.getElementById('q'+q+'-block');
+    block.style.display = q === 1 ? 'block' : 'none';
+    block.querySelectorAll('.q-option').forEach(el => { el.className = 'q-option'; el.style.pointerEvents = ''; });
+    const f = document.getElementById('f'+q); f.className = 'q-feedback'; f.textContent = '';
+  }
+  document.getElementById('quiz-score').style.display = 'none';
+}
+
+/* ═══ Navigasi ═══ */
+function goTo(idx) {
+  slides[current].classList.remove('active');
+  current = Math.max(0, Math.min(idx, slides.length - 1));
+  const s = slides[current];
+  s.classList.add('active');
+  s.scrollTop = 0;
+  runSlideFx(s);
+  history.replaceState(null, '', '#slide-' + (current + 1));
+  updateNav();
+}
+function changeSlide(dir) { goTo(current + dir); }
+function updateNav() {
+  const total = slides.length;
+  document.getElementById('btn-prev').disabled = current === 0;
+  document.getElementById('btn-next').disabled = current === total - 1;
+  document.getElementById('slide-counter').textContent = (current + 1) + ' / ' + total;
+  document.getElementById('progress-fill').style.width = ((current + 1) / total * 100) + '%';
+  document.getElementById('slide-title-bar').textContent = slides[current].dataset.title || '';
+}
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('button')) { if (e.key === ' ' || e.key === 'Enter') return; }
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') changeSlide(1);
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') changeSlide(-1);
+  if (e.key === 'Home') goTo(0);
+  if (e.key === 'End') goTo(slides.length - 1);
+});
+const m = location.hash.match(/^#slide-(\d+)$/);
+if (m) goTo(parseInt(m[1], 10) - 1); else { runSlideFx(slides[0]); updateNav(); }
+</script>
+</body>
+</html>

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pertemuan 14–15 – Mitigasi Risiko &amp; Rencana Keberlangsungan Bisnis (BCP) | Cyber Security in Aviation</title>
+<link rel="stylesheet" href="assets/deck.css">
+<style>
+.bia { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; align-content: start; }
+.bia label { font-size: 11.5px; font-weight: 800; color: #5a6475; text-transform: uppercase; letter-spacing: .5px; display: block; }
+.bia input, .bia select { width: 100%; padding: 7px 9px; border: 2px solid #dde4ee; border-radius: 8px; font-family: inherit; font-size: 13px; margin-top: 3px; background: white; }
+.tlbar { position: relative; height: 70px; margin: 18px 6px 6px; }
+.tlbar .axis { position: absolute; left: 0; right: 0; top: 34px; height: 6px; background: #d6dfeb; border-radius: 3px; }
+.tlbar .mark { position: absolute; top: 0; transform: translateX(-50%); text-align: center; font-size: 11px; font-weight: 800; white-space: nowrap; transition: left .5s; }
+.tlbar .mark i { display: block; width: 4px; height: 30px; margin: 4px auto 0; border-radius: 2px; }
+.tlbar .incident { position: absolute; top: 24px; left: 0; transform: translateX(-50%); font-size: 22px; }
+.bia-out { background: #0f1b33; color: #d9e3f2; border-radius: var(--radius); padding: 12px 16px; font-size: 13.2px; line-height: 1.7; }
+.bia-out b { color: var(--amber-l); } .bia-out .bad { color: #f5a3a3; font-weight: 700; } .bia-out .good { color: #a6e3a1; font-weight: 700; }
+.opt-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; border-top: 5px solid var(--c); }
+.opt-card .ic { font-size: 30px; } .opt-card h4 { font-size: 15px; font-weight: 800; color: var(--c); margin: 4px 0; }
+.opt-card .en { font-size: 11px; font-weight: 800; color: #8a93a3; letter-spacing: .5px; text-transform: uppercase; }
+.opt-card p { font-size: 12.8px; color: #444; line-height: 1.55; margin-top: 6px; }
+.opt-card .ex { font-size: 12px; background: #f4f7fb; border-radius: 6px; padding: 6px 8px; margin-top: 8px; color: #333; }
+</style>
+</head>
+<body>
+<div id="slideshow">
+
+<!-- ═══ COVER ═══ -->
+<div class="slide cover active" data-title="Cover">
+  <div>
+    <div class="cover-badge anim" style="--d:0">Cyber Security in Aviation · Pertemuan 14–15 · Bobot 15%</div>
+    <div class="cover-title anim" style="--d:1">Mitigasi Risiko &amp;<br><span>Rencana Keberlangsungan Bisnis</span></div>
+    <div class="cover-subtitle anim" style="--d:2">Opsi Perlakuan · Rencana Perlakuan Risiko · BIA · RTO/RPO · BCP &amp; DRP</div>
+    <div class="cover-art anim" style="--d:3">
+      <svg viewBox="0 0 660 170" role="img" aria-label="Pesawat tetap berangkat melalui jalur cadangan ketika sistem utama terganggu">
+        <rect x="0" y="140" width="660" height="30" fill="rgba(255,255,255,.06)"/>
+        <g stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-dasharray="18 14"><line x1="0" y1="155" x2="660" y2="155"/></g>
+        <path d="M40 100 L250 100" stroke="#8ecae6" stroke-width="6" stroke-linecap="round"/>
+        <path d="M250 100 L330 100" stroke="#e53935" stroke-width="6" stroke-dasharray="6 8"/>
+        <text x="290" y="88" fill="#f5a3a3" font-size="20" text-anchor="middle">✕</text>
+        <path d="M250 100 C 280 40, 360 40, 390 100" stroke="#ffd166" stroke-width="5" fill="none" class="flow-line"/>
+        <text x="320" y="38" fill="#ffd166" font-size="12" font-weight="700" text-anchor="middle">PROSEDUR CADANGAN</text>
+        <path d="M390 100 L620 100" stroke="#a6e3a1" stroke-width="6" stroke-linecap="round"/>
+        <g class="plane-fly"><text x="0" y="132" font-size="30" fill="white">✈</text></g>
+        <g transform="translate(70 30)"><rect width="110" height="44" rx="8" fill="rgba(255,255,255,.1)" stroke="#8ecae6"/><text x="55" y="27" fill="white" font-size="12" font-weight="700" text-anchor="middle">RTO ≤ MTPD</text></g>
+        <g transform="translate(480 30)"><rect width="120" height="44" rx="8" fill="rgba(255,255,255,.1)" stroke="#a6e3a1"/><text x="60" y="27" fill="white" font-size="12" font-weight="700" text-anchor="middle">Operasi berlanjut</text></g>
+      </svg>
+    </div>
+    <div class="cover-pills anim" style="--d:4">
+      <div class="cover-pill"><strong>Sub-CPMK</strong> 1.5</div>
+      <div class="cover-pill"><strong>Metode:</strong> Diskusi, Presentasi, Simulasi &amp; Praktik</div>
+      <div class="cover-pill"><strong>Acuan:</strong> ISO/IEC 27005:2022 · ISO 22301:2019 · NIST SP 800-34r1 · KM 39/2024</div>
+    </div>
+    <div class="cover-inst anim" style="--d:5">Gunakan tombol ▶ atau tombol panah ← → untuk berpindah slide</div>
+  </div>
+</div>
+
+<!-- ═══ TUJUAN ═══ -->
+<div class="slide" data-title="Tujuan Pembelajaran">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Pembuka</div><h2>Tujuan Pembelajaran</h2><p>Pertemuan 14–15 dari RPS · Indikator: ketepatan dan kecekatan mengikuti standar praktik</p></div></div>
+  <div class="slide-body">
+    <div class="cp-box anim" style="--d:0"><span class="cp-code">Sub-CPMK 1.5</span><p>Mampu menyusun rencana mitigasi dan rencana keberlangsungan bisnis jika terjadi risiko keamanan siber di sektor penerbangan.</p></div>
+    <div class="four-col">
+      <div class="goal-card anim" style="--d:1;--c:var(--c-rc)"><div class="g-ico">🛡️</div><h4>Memilih</h4><p>Opsi perlakuan risiko yang tepat: modifikasi, hindari, bagi, atau pertahankan.</p><span class="bloom">C3 · Menerapkan</span></div>
+      <div class="goal-card anim" style="--d:2;--c:var(--c-id)"><div class="g-ico">📝</div><h4>Menyusun</h4><p>Rencana perlakuan risiko lengkap dengan kontrol, PIC, tenggat, dan risiko sisa.</p><span class="bloom">C6 · Mencipta</span></div>
+      <div class="goal-card anim" style="--d:3;--c:var(--c-de)"><div class="g-ico">⏱️</div><h4>Menghitung</h4><p>BIA: MTPD, RTO, RPO untuk layanan kritis bandara.</p><span class="bloom">C3 · Menerapkan</span></div>
+      <div class="goal-card anim" style="--d:4;--c:var(--c-rs)"><div class="g-ico">📘</div><h4>Merancang</h4><p>Rencana keberlangsungan bisnis (BCP) dan cara mengujinya.</p><span class="bloom">C6 · Mencipta</span></div>
+    </div>
+    <div class="rps-strip anim" style="--d:5"><b>Bahan kajian RPS:</b><span class="tag">6. Mitigasi risiko</span><span class="tag">7. BCP</span><span class="tag purple">Keterampilan khusus 2: menyusun rencana keberlangsungan bisnis</span><span class="tag gold">TM 1×50′ + Praktik 1×170′ per minggu</span></div>
+  </div>
+</div>
+
+<!-- ═══ OPSI PERLAKUAN ═══ -->
+<div class="slide" data-title="Empat Opsi Perlakuan Risiko">
+  <div class="slide-header"><div class="h-ico">🛡️</div><div><div class="h-num">Bagian 1 · Mitigasi</div><h2>Empat Opsi Perlakuan Risiko</h2><p>ISO/IEC 27005:2022 klausul 8 · Satu risiko dapat memakai lebih dari satu opsi</p></div></div>
+  <div class="slide-body">
+    <div class="four-col">
+      <div class="opt-card anim" style="--d:0;--c:#2e7d32"><div class="ic">🔧</div><div class="en">Risk modification</div><h4>Modifikasi (kurangi)</h4><p>Menambah atau memperbaiki kontrol agar kemungkinan dan/atau dampak turun. Opsi yang paling sering dipakai.</p><div class="ex">MFA &amp; jump server untuk akses vendor DCS; backup offline harian.</div></div>
+      <div class="opt-card anim" style="--d:1;--c:#c62828"><div class="ic">🚫</div><div class="en">Risk avoidance</div><h4>Hindari</h4><p>Menghentikan aktivitas atau mengubah rancangan sehingga sumber risikonya hilang.</p><div class="ex">Mencabut koneksi internet langsung dari VMS CCTV; tidak menyimpan data paspor di PC konter.</div></div>
+      <div class="opt-card anim" style="--d:2;--c:#1565c0"><div class="ic">🤝</div><div class="en">Risk sharing</div><h4>Bagi (transfer)</h4><p>Membagi konsekuensi dengan pihak lain melalui kontrak, SLA, atau asuransi siber. <b>Akuntabilitas tetap pada pemilik risiko.</b></p><div class="ex">Klausul SLA pemulihan &amp; kewajiban notifikasi insiden pada kontrak vendor check-in.</div></div>
+      <div class="opt-card anim" style="--d:3;--c:#f57c00"><div class="ic">✍️</div><div class="en">Risk retention</div><h4>Pertahankan (terima)</h4><p>Menerima risiko secara sadar dan terdokumentasi karena sudah di bawah kriteria penerimaan atau biaya kontrol tidak sepadan.</p><div class="ex">Risiko XSS rendah pada situs informasi publik diterima dan dipantau.</div></div>
+    </div>
+    <div class="two-col mt">
+      <div class="info-box anim" style="--d:4"><div class="box-label">Kaitan dengan KM 39/2024</div><p>Kontrol modifikasi risiko dipilih dari empat kelompok proteksi <span class="butir">16.3.1</span>: <b>administratif, mutu, logical/teknikal, dan fisik</b>, ditambah langkah deteksi <span class="butir">16.4</span> dan penanganan insiden <span class="butir">16.5</span>.</p></div>
+      <div class="warn-box anim" style="--d:5"><div class="box-label">⚠️ Transfer ≠ lepas tanggung jawab</div><p>Kasus MUSE 2025: sistem milik vendor, tetapi <b>bandara</b> yang menanggung antrean dan pembatalan. Kontrak membantu, tetapi bandara tetap membutuhkan prosedur cadangan sendiri.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MEMILIH KONTROL ═══ -->
+<div class="slide" data-title="Memilih Kontrol">
+  <div class="slide-header"><div class="h-ico">🧱</div><div><div class="h-num">Bagian 1 · Mitigasi</div><h2>Memilih Kontrol: Berlapis, Seimbang, dan Sepadan</h2><p>Kombinasikan jenis kontrol, fungsi kontrol, dan pertimbangan biaya–manfaat</p></div></div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="card top anim" style="--d:0;--c:var(--c-gv)"><h3>🧩 Jenis (KM 39 16.3.1)</h3><ul><li><b>Administratif:</b> kebijakan, manajemen akses, pemeriksaan latar belakang, pemisahan tugas</li><li><b>Mutu:</b> keamanan rantai pasok, rencana insiden, pengendalian konfigurasi</li><li><b>Teknikal:</b> akses kontrol, enkripsi, IDS/anti-malware, segmentasi, patch, log</li><li><b>Fisik:</b> pembatasan akses data center, biometrik/RFID/PIN, sistem cadangan terpisah</li></ul></div>
+      <div class="card top anim" style="--d:1;--c:var(--c-de)"><h3>⏳ Fungsi kontrol</h3><ul><li><b>Preventif:</b> mencegah (MFA, segmentasi)</li><li><b>Detektif:</b> mendeteksi (SIEM, alarm pintu)</li><li><b>Korektif:</b> memperbaiki (restore backup, patch)</li><li><b>Pemulihan / kontinjensi:</b> menjaga operasi tetap jalan (check-in manual, situs cadangan)</li></ul><p class="mt-s">Risiko prioritas tinggi sebaiknya memiliki <b>minimal satu kontrol dari tiap fungsi</b>.</p></div>
+      <div class="card top anim" style="--d:2;--c:var(--c-rc)"><h3>💵 Sepadan</h3><p>Bandingkan <b>ALE sebelum</b> dan <b>sesudah</b> kontrol dengan biaya tahunan kontrol:</p><div class="info-box" style="margin-top:8px"><p><b>Nilai kontrol = ALE<sub>sebelum</sub> − ALE<sub>sesudah</sub> − biaya kontrol</b></p></div><p class="mt-s">Untuk dampak <b>keselamatan</b> penerbangan, pertimbangan biaya tidak boleh menjadi satu-satunya penentu.</p></div>
+    </div>
+    <div class="tip-box anim" style="--d:3"><div class="box-label">💡 Pemetaan ke NIST CSF 2.0</div><p>Preventif ≈ <b>PROTECT</b> (PR.AA, PR.DS, PR.PS, PR.IR) · Detektif ≈ <b>DETECT</b> (DE.CM, DE.AE) · Korektif ≈ <b>RESPOND</b> · Pemulihan ≈ <b>RECOVER</b> (RC.RP). Rencana perlakuan yang baik menyentuh beberapa fungsi sekaligus (defense in depth).</p></div>
+  </div>
+</div>
+
+<!-- ═══ DRILL OPSI ═══ -->
+<div class="slide" data-title="Simulasi: Pilih Opsi Perlakuan">
+  <div class="slide-header"><div class="h-ico">🧪</div><div><div class="h-num">Simulasi 1 · Interaktif</div><h2>Simulasi: Opsi Perlakuan Mana yang Paling Tepat?</h2><p>Lanjutan register risiko sistem check-in dari Mg 10–13</p></div></div>
+  <div class="slide-body"><div data-drill="opsi" class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ RENCANA PERLAKUAN ═══ -->
+<div class="slide" data-title="Rencana Perlakuan Risiko">
+  <div class="slide-header"><div class="h-ico">📝</div><div><div class="h-num">Bagian 2 · Dokumen</div><h2>Rencana Perlakuan Risiko (Risk Treatment Plan)</h2><p>Mengubah keputusan menjadi pekerjaan: siapa, apa, kapan, berapa, dan hasil akhirnya</p></div></div>
+  <div class="slide-body">
+    <table class="data-table anim" style="--d:0">
+      <thead><tr><th style="width:6%">ID</th><th style="width:8%">Nilai awal</th><th style="width:10%">Opsi</th><th>Kontrol yang direncanakan</th><th style="width:13%">PIC</th><th style="width:9%">Tenggat</th><th style="width:10%">Risiko sisa</th></tr></thead>
+      <tbody>
+        <tr><td class="code" data-label="ID">R-01</td><td data-label="Nilai awal"><span class="lvl vh">16</span></td><td data-label="Opsi">Modifikasi + Bagi</td><td data-label="Kontrol">MFA &amp; jump server untuk vendor; akses vendor berbasis jadwal; backup offline/immutable; klausul SLA &amp; notifikasi insiden 24 jam; prosedur check-in manual</td><td data-label="PIC">Unit TI + Pengadaan + Pelayanan Terminal</td><td data-label="Tenggat">Mar 2027</td><td data-label="Sisa"><span class="lvl m">K2×D3 = 6</span></td></tr>
+        <tr><td class="code" data-label="ID">R-04</td><td data-label="Nilai awal"><span class="lvl h">12</span></td><td data-label="Opsi">Hindari</td><td data-label="Kontrol">Pisahkan Wi-Fi publik dari jaringan operasional (VLAN + firewall internal); larang perangkat operasional memakai Wi-Fi publik</td><td data-label="PIC">Unit TI</td><td data-label="Tenggat">Feb 2027</td><td data-label="Sisa"><span class="lvl l">K1×D4 = 4</span></td></tr>
+        <tr><td class="code" data-label="ID">R-06</td><td data-label="Nilai awal"><span class="lvl h">12</span></td><td data-label="Opsi">Modifikasi</td><td data-label="Kontrol">Pelatihan kesadaran tahunan <span class="butir">16.3.6</span>; simulasi phishing per triwulan; MFA untuk akun petugas</td><td data-label="PIC">SDM + Fungsi Keamanan Siber</td><td data-label="Tenggat">Apr 2027</td><td data-label="Sisa"><span class="lvl m">K2×D3 = 6</span></td></tr>
+        <tr><td class="code" data-label="ID">R-05</td><td data-label="Nilai awal"><span class="lvl h">10</span></td><td data-label="Opsi">Modifikasi</td><td data-label="Kontrol">Sensor air &amp; pompa; rak server dinaikkan; replikasi ke ruang server cadangan di lantai atas <span class="butir">16.3.5 d</span></td><td data-label="PIC">Fasilitas + Unit TI</td><td data-label="Tenggat">Jun 2027</td><td data-label="Sisa"><span class="lvl l">K1×D4 = 4</span></td></tr>
+        <tr><td class="code" data-label="ID">R-02</td><td data-label="Nilai awal"><span class="lvl m">9</span></td><td data-label="Opsi">Modifikasi</td><td data-label="Kontrol">Kebijakan media lepasan; blokir USB storage via kebijakan endpoint</td><td data-label="PIC">Unit TI</td><td data-label="Tenggat">Jan 2027</td><td data-label="Sisa"><span class="lvl l">K1×D3 = 3</span></td></tr>
+        <tr><td class="code" data-label="ID">R-03</td><td data-label="Nilai awal"><span class="lvl m">8</span></td><td data-label="Opsi">Modifikasi</td><td data-label="Kontrol">Akun individual; tinjauan log akses bulanan; prinsip need-to-know</td><td data-label="PIC">Pelayanan Terminal + Unit TI</td><td data-label="Tenggat">Feb 2027</td><td data-label="Sisa"><span class="lvl l">K1×D4 = 4</span></td></tr>
+      </tbody>
+    </table>
+    <div class="tip-box anim" style="--d:1"><div class="box-label">💡 Jangan lupa</div><p>Rencana ditandatangani <b>pemilik risiko</b> (penerimaan risiko sisa), dipantau progresnya setiap bulan, dan hasilnya masuk laporan tahunan penerapan langkah perlindungan <span class="butir">KM39 16.6.4 c</span>.</p></div>
+  </div>
+</div>
+
+<!-- ═══ BCM KONSEP ═══ -->
+<div class="slide" data-title="Konsep Keberlangsungan Bisnis">
+  <div class="slide-header"><div class="h-ico">📘</div><div><div class="h-num">Bagian 3 · BCP</div><h2>Mitigasi Saja Tidak Cukup: Keberlangsungan Bisnis</h2><p>Sebagian risiko tetap bisa terjadi. Organisasi harus mampu terus beroperasi dan pulih</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <div>
+        <div class="card left anim" style="--d:0;--c:var(--navy)"><h3>⚖️ Amanat KM 39/2024 <span class="butir">16.5.3</span></h3><p>Rencana penanganan insiden siber harus memuat antara lain:</p><ul><li><b>b.</b> rencana penanganan langsung untuk <b>menjamin kelanjutan operasi penerbangan</b>;</li><li><b>c.</b> <b>rencana kesinambungan operasi</b>, termasuk petunjuk pemulihan sistem pada waktu tertentu dan <b>rencana alternatif</b> jika sistem tidak dapat segera dipulihkan;</li><li><b>e.</b> rencana pemulihan yang mengembalikan operasi <b>secara penuh</b>.</li></ul></div>
+        <div class="card left anim mt" style="--d:1;--c:var(--c-rc)"><h3>📏 ISO 22301:2019</h3><p>Standar <b>Business Continuity Management System</b> (BCMS). Inti operasionalnya klausul 8: <b>BIA &amp; penilaian risiko → strategi &amp; solusi → rencana &amp; prosedur → program latihan &amp; pengujian → evaluasi</b>. Amandemen 1:2024 menambahkan pertimbangan perubahan iklim.</p></div>
+      </div>
+      <div>
+        <table class="data-table anim" style="--d:2">
+          <thead><tr><th style="width:26%">Rencana</th><th>Fokus</th></tr></thead>
+          <tbody>
+            <tr><td class="code" data-label="Rencana">BCP</td><td data-label="Fokus">Menjaga <b>proses bisnis</b> tetap berjalan (mis. check-in manual, boarding dengan daftar cetak)</td></tr>
+            <tr><td class="code" data-label="Rencana">DRP</td><td data-label="Fokus">Memulihkan <b>sistem TI</b> di lokasi/infra cadangan (restore server DCS, failover)</td></tr>
+            <tr><td class="code" data-label="Rencana">IRP</td><td data-label="Fokus">Menangani <b>insiden siber</b>: deteksi, containment, eradikasi (Mg 7–8)</td></tr>
+            <tr><td class="code" data-label="Rencana">Crisis Comms</td><td data-label="Fokus">Komunikasi ke penumpang, maskapai, media, regulator <span class="butir">16.5.4 d</span></td></tr>
+          </tbody>
+        </table>
+        <div class="src">Istilah merujuk ISO 22301:2019 dan NIST SP 800-34 Rev. 1 (Contingency Planning Guide).</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ BIA ═══ -->
+<div class="slide" data-title="Business Impact Analysis">
+  <div class="slide-header"><div class="h-ico">⏱️</div><div><div class="h-num">Bagian 3 · BIA</div><h2>Business Impact Analysis: MTPD, RTO, RPO, MBCO</h2><p>BIA menjawab: berapa lama dan seberapa banyak data yang boleh hilang sebelum dampaknya tidak dapat diterima?</p></div></div>
+  <div class="slide-body">
+    <div class="four-col">
+      <div class="card top anim" style="--d:0;--c:#c62828"><h4>MTPD</h4><p><b>Maximum Tolerable Period of Disruption</b>: batas waktu terlama layanan boleh terhenti sebelum dampaknya tidak dapat diterima.</p></div>
+      <div class="card top anim" style="--d:1;--c:#f57c00"><h4>RTO</h4><p><b>Recovery Time Objective</b>: target waktu layanan kembali berjalan (minimal pada level MBCO). Harus <b>lebih kecil dari MTPD</b>.</p></div>
+      <div class="card top anim" style="--d:2;--c:#1565c0"><h4>RPO</h4><p><b>Recovery Point Objective</b>: titik data terakhir yang harus bisa dipulihkan; menentukan <b>frekuensi backup/replikasi</b>.</p></div>
+      <div class="card top anim" style="--d:3;--c:#2e7d32"><h4>MBCO</h4><p><b>Minimum Business Continuity Objective</b>: level layanan minimum yang dapat diterima selama gangguan (mis. 50% konter, manual).</p></div>
+    </div>
+    <div class="card anim mt" style="--d:4">
+      <h3>🧮 Simulasi BIA: layanan check-in penumpang</h3>
+      <div class="two-col">
+        <div class="bia">
+          <div><label>MTPD (jam)</label><input type="number" id="bMTPD" value="6" min="1"></div>
+          <div><label>RTO rencana (jam)</label><input type="number" id="bRTO" value="4" min="0" step="0.5"></div>
+          <div><label>RPO dibutuhkan (menit)</label><input type="number" id="bRPO" value="15" min="0"></div>
+          <div><label>Backup / replikasi tiap</label><select id="bBK"><option value="1440">24 jam (harian)</option><option value="240">4 jam</option><option value="60">1 jam</option><option value="15" selected>15 menit</option><option value="1">kontinu (≈1 menit)</option></select></div>
+        </div>
+        <div><div class="tlbar" id="bTL"></div><div class="bia-out" id="bOut"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STRATEGI ═══ -->
+<div class="slide" data-title="Strategi Keberlangsungan">
+  <div class="slide-header"><div class="h-ico">🧭</div><div><div class="h-num">Bagian 3 · Strategi</div><h2>Strategi Keberlangsungan untuk Layanan Bandara</h2><p>Belajar dari dua gangguan besar: satu serangan, satu bukan serangan</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="card left anim" style="--d:0;--c:var(--c-rs)"><h3>🦠 MUSE, September 2025 (ransomware)</h3><p>Bandara yang terdampak beralih ke <b>check-in &amp; boarding manual</b> (laptop terpisah, daftar cetak). Upaya pemulihan awal vendor terhambat karena penyerang masih berada di sistem.</p><div class="tag-row"><span class="tag">BCP: prosedur manual</span><span class="tag">DRP: rebuild bersih</span><span class="tag">IRP: pastikan eradikasi sebelum pulih</span></div></div>
+      <div class="card left anim" style="--d:1;--c:var(--c-id)"><h3>⚙️ CrowdStrike, 19 Juli 2024 (bukan serangan)</h3><p>Pembaruan konten sensor yang cacat membuat banyak komputer Windows gagal boot. Maskapai dan bandara di berbagai negara mengalami pembatalan dan check-in manual. Sumbernya <b>kegagalan struktural</b> di rantai pasok perangkat lunak.</p><div class="tag-row"><span class="tag">Risiko pihak ketiga</span><span class="tag">Prosedur pemulihan massal endpoint</span></div></div>
+    </div>
+    <div class="four-col mt">
+      <div class="card center anim" style="--d:2"><div class="big-ico">📋</div><h4>Prosedur manual</h4><p>Formulir check-in cetak, daftar manifest offline, pengumuman PA untuk gerbang.</p></div>
+      <div class="card center anim" style="--d:3"><div class="big-ico">💾</div><h4>Backup 3-2-1</h4><p>3 salinan, 2 media, 1 di luar lokasi, ditambah satu salinan <b>offline/immutable</b> yang diuji pemulihannya.</p></div>
+      <div class="card center anim" style="--d:4"><div class="big-ico">🏢</div><h4>Situs &amp; sistem cadangan</h4><p>Ruang server cadangan terpisah <span class="butir">16.3.5 d</span>, failover, perangkat cadangan siap pakai.</p></div>
+      <div class="card center anim" style="--d:5"><div class="big-ico">📞</div><h4>Komunikasi</h4><p>Daftar kontak darurat offline, templat pesan untuk penumpang, maskapai, media, Ditjen Hubud &amp; BSSN.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STRUKTUR BCP + UJI ═══ -->
+<div class="slide" data-title="Struktur Dokumen BCP & Pengujian">
+  <div class="slide-header"><div class="h-ico">📑</div><div><div class="h-num">Bagian 4 · Dokumen &amp; Uji</div><h2>Isi Dokumen BCP dan Cara Mengujinya</h2><p>Rencana yang tidak pernah diuji hanyalah asumsi</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="card top anim" style="--d:0;--c:var(--navy)"><h3>📑 Kerangka isi BCP</h3><ol><li>Tujuan, ruang lingkup, asumsi</li><li>Hasil BIA: layanan kritis, MTPD, RTO, RPO, MBCO</li><li>Organisasi &amp; peran: koordinator, tim teknologi, manajemen, hukum, komunikasi publik <span class="butir">16.5.4</span></li><li><b>Kriteria aktivasi</b> dan alur eskalasi</li><li>Prosedur keberlangsungan per layanan (langkah demi langkah)</li><li>Prosedur pemulihan &amp; kembali normal <span class="butir">16.5.11</span></li><li>Rencana komunikasi &amp; pelaporan <span class="butir">16.5.16</span></li><li>Daftar kontak, sumber daya, lokasi alternatif</li><li>Jadwal latihan, pemeliharaan, dan revisi dokumen</li></ol></div>
+      <div>
+        <div data-stepper="uji" class="anim" style="--d:1"></div>
+        <div class="info-box anim" style="--d:2"><div class="box-label">KM 39/2024 <span class="butir">16.6.4 d</span></div><p>Penyelenggara wajib menugaskan personel unit/fungsi keamanan siber mengikuti <b>cyber exercise</b> yang diselenggarakan Ditjen Hubud dan/atau BSSN. Latihan internal mempersiapkan personel untuk itu.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CHECKLIST ═══ -->
+<div class="slide" data-title="Simulasi: Kesiapan BCP">
+  <div class="slide-header"><div class="h-ico">✅</div><div><div class="h-num">Simulasi 2 · Interaktif</div><h2>Simulasi: Seberapa Siap BCP Sistem Check-in Kita?</h2><p>Centang yang sudah dimiliki unit Anda (atau studi kasus kelompok) · Tersimpan otomatis di peramban</p></div></div>
+  <div class="slide-body"><div data-check="bcp" class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ PRAKTIK ═══ -->
+<div class="slide" data-title="Praktik 170 Menit">
+  <div class="slide-header"><div class="h-ico">🛠️</div><div><div class="h-num">Latihan Praktik · 2 × 170 menit</div><h2>Praktik: Rencana Mitigasi &amp; BCP Mini</h2><p>Lanjutan register risiko Mg 10–13 · Hasil ini menjadi inti proyek UAS</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <div class="task-card anim" style="--d:0">
+        <h4>📌 Langkah kerja</h4>
+        <ol>
+          <li>Ambil <b>5 risiko teratas</b> hasil evaluasi Mg 12–13.</li>
+          <li>Susun <b>rencana perlakuan risiko</b>: opsi, kontrol (sebut kelompok KM 39 16.3), PIC, tenggat, biaya kasar, risiko sisa.</li>
+          <li>Lakukan <b>BIA</b> untuk layanan yang didukung sistem pilihan kelompok: MTPD, RTO, RPO, MBCO, dan dependensinya.</li>
+          <li>Tulis <b>BCP mini</b> (3–5 halaman) memakai kerangka isi di slide sebelumnya, termasuk prosedur manual langkah demi langkah.</li>
+          <li><b>Mg 15:</b> jalankan <b>tabletop exercise</b> 20 menit dengan skenario dari kelompok lain; catat kesenjangan dan revisi BCP.</li>
+        </ol>
+        <div class="task-meta"><span class="task-chip"><strong>Mg 14:</strong> langkah 1–3</span><span class="task-chip"><strong>Mg 15:</strong> langkah 4–5 + presentasi</span><span class="task-chip"><strong>Keluaran:</strong> RTP + BIA + BCP mini + notulen tabletop</span></div>
+      </div>
+      <div class="card top anim" style="--d:1;--c:var(--c-green)"><h3>✅ Rubrik singkat</h3>
+        <table class="data-table" style="box-shadow:none"><tbody>
+          <tr><td>Ketepatan opsi &amp; kontrol</td><td style="width:22%"><b>25%</b></td></tr>
+          <tr><td>Kelengkapan RTP (PIC, tenggat, sisa)</td><td><b>15%</b></td></tr>
+          <tr><td>BIA logis (RTO &lt; MTPD, RPO ↔ backup)</td><td><b>20%</b></td></tr>
+          <tr><td>BCP dapat dijalankan</td><td><b>25%</b></td></tr>
+          <tr><td>Tabletop &amp; perbaikan</td><td><b>15%</b></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RANGKUMAN ═══ -->
+<div class="slide" data-title="Rangkuman">
+  <div class="slide-header"><div class="h-ico">📚</div><div><div class="h-num">Penutup</div><h2>Rangkuman</h2><p>Poin kunci Pertemuan 14–15</p></div></div>
+  <div class="slide-body">
+    <div class="key-points anim" style="--d:0">
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Empat opsi perlakuan: <b>modifikasi, hindari, bagi, pertahankan</b>; transfer risiko tidak memindahkan akuntabilitas.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Kontrol dipilih berlapis (preventif, detektif, korektif, pemulihan) dari kelompok <b>administratif, mutu, teknikal, fisik</b> (KM 39 16.3) dan sepadan biayanya.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Rencana perlakuan memuat kontrol, PIC, tenggat, biaya, dan <b>risiko sisa</b> yang disetujui pemilik risiko.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">BIA menetapkan <b>MTPD, RTO, RPO, MBCO</b>; RTO harus lebih kecil dari MTPD dan frekuensi backup harus memenuhi RPO.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">KM 39/2024 <span class="butir">16.5.3</span> mewajibkan rencana kesinambungan operasi dan rencana alternatif; BCP harus <b>diuji</b> melalui latihan.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ KUIS ═══ -->
+<div class="slide" data-title="Kuis Interaktif">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Evaluasi</div><h2>Kuis Interaktif — Pertemuan 14–15</h2><p>5 soal pilihan ganda · Sub-CPMK 1.5</p></div></div>
+  <div class="slide-body"><div data-quiz class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ REFERENSI ═══ -->
+<div class="slide" data-title="Referensi">
+  <div class="slide-header"><div class="h-ico">📖</div><div><div class="h-num">Pustaka</div><h2>Referensi</h2><p>Sumber materi Pertemuan 14–15</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <ul class="ref-list anim" style="--d:0">
+        <li><span>[1]</span> Kementerian Perhubungan. (2024). <em>KM 39 Tahun 2024</em>, Bab XVI butir 16.3, 16.5.3, 16.6.4. <em>(pustaka utama RPS)</em></li>
+        <li><span>[2]</span> ISO/IEC 27005:2022, klausul 8 <em>Information security risk treatment</em>. <em>(pustaka utama RPS)</em></li>
+        <li><span>[3]</span> ISO 22301:2019 + Amd 1:2024. <em>Business continuity management systems — Requirements</em>.</li>
+        <li><span>[4]</span> ISO/TS 22317:2021. <em>Guidelines for business impact analysis</em>.</li>
+        <li><span>[5]</span> NIST. (2010). <em>SP 800-34 Rev. 1: Contingency Planning Guide for Federal Information Systems</em>. <a href="https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final" target="_blank" rel="noopener">csrc.nist.gov</a></li>
+      </ul>
+      <ul class="ref-list anim" style="--d:1">
+        <li><span>[6]</span> NIST. (2024). <em>CSF 2.0</em>, fungsi RECOVER (RC.RP, RC.CO). <a href="https://www.nist.gov/cyberframework" target="_blank" rel="noopener">nist.gov</a></li>
+        <li><span>[7]</span> Laporan gangguan MUSE (Collins Aerospace), 19–22 September 2025: SecurityWeek, Computer Weekly (konfirmasi ENISA). <a href="https://www.computerweekly.com/news/366631592/Cyber-attack-that-downed-airport-systems-confirmed-as-ransomware" target="_blank" rel="noopener">computerweekly.com</a> <b class="new">BARU</b></li>
+        <li><span>[8]</span> CrowdStrike. (2024). <em>Channel File 291 Incident: Root Cause Analysis</em>. <a href="https://www.crowdstrike.com/falcon-content-update-remediation-and-guidance-hub/" target="_blank" rel="noopener">crowdstrike.com</a></li>
+        <li><span>[9]</span> CISA. <em>#StopRansomware Guide</em> (backup offline &amp; terenkripsi). <a href="https://www.cisa.gov/stopransomware/ransomware-guide" target="_blank" rel="noopener">cisa.gov</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+window.DRILLS = {
+  opsi: { steps: [
+    { inject:'<b>R-01 (nilai 16)</b> · Ransomware masuk melalui akses VPN vendor DCS tanpa MFA. Bandara tidak dapat mengganti vendor dalam 2 tahun ke depan.', q:'Kombinasi perlakuan yang paling tepat?',
+      opts:[ { t:'Pertahankan: vendor yang bertanggung jawab', ok:false, fb:'Nilai 16 di atas kriteria penerimaan, dan dampaknya ditanggung bandara. Risiko ini tidak boleh hanya diterima.' },
+             { t:'Modifikasi (MFA, jump server, backup offline, prosedur manual) + bagi (SLA &amp; notifikasi insiden di kontrak)', ok:true, fb:'Kontrol teknis menurunkan kemungkinan, prosedur manual membatasi dampak, dan kontrak membagi konsekuensi finansial.' },
+             { t:'Hindari: hentikan layanan check-in', ok:false, fb:'Check-in adalah layanan inti; menghentikannya bukan pilihan realistis.' },
+             { t:'Bagi saja: beli asuransi siber', ok:false, fb:'Asuransi tidak mencegah antrean dan pembatalan. Kontrol dan BCP tetap diperlukan.' } ] },
+    { inject:'<b>R-04 (nilai 12)</b> · Wi-Fi publik terminal berada dalam satu segmen dengan jaringan check-in.', q:'Opsi apa yang paling efektif?',
+      opts:[ { t:'Hindari, dengan memisahkan Wi-Fi publik dari jaringan operasional sepenuhnya', ok:true, fb:'Menghilangkan jalur serangan langsung adalah bentuk penghindaran risiko yang paling bersih.' },
+             { t:'Pertahankan, karena Wi-Fi publik dibutuhkan penumpang', ok:false, fb:'Wi-Fi publik tetap bisa ada, tetapi tidak di segmen yang sama dengan sistem operasional.' },
+             { t:'Pasang poster larangan meretas', ok:false, fb:'Kontrol administratif semacam ini tidak menghentikan penyerang.' },
+             { t:'Transfer ke penyedia Wi-Fi', ok:false, fb:'Masalahnya ada pada arsitektur jaringan bandara, bukan pada penyedia.' } ] },
+    { inject:'<b>R-07 (nilai 3)</b> · Situs informasi publik bandara menampilkan versi server web di header HTTP (severity Low).', q:'Keputusan yang wajar?',
+      opts:[ { t:'Darurat: matikan situs', ok:false, fb:'Reaksi berlebihan untuk risiko bernilai 3.' },
+             { t:'Pertahankan (terima) dan perbaiki saat pemeliharaan rutin; dicatat dan dipantau', ok:true, fb:'Nilai di bawah kriteria penerimaan. Perbaikan murah bisa dilakukan saat pemeliharaan rutin.' },
+             { t:'Beli WAF mahal khusus untuk ini', ok:false, fb:'Biaya tidak sepadan dengan risikonya.' },
+             { t:'Hapus dari register', ok:false, fb:'Risiko yang diterima tetap dicatat agar dapat dipantau.' } ] },
+    { inject:'<b>R-08</b> · Sistem CCTV area steril bergantung pada satu server VMS tanpa cadangan. Jika mati, AVSEC harus menambah patroli manual.', q:'Selain kontrol pencegahan, apa yang wajib disiapkan?',
+      opts:[ { t:'Tidak perlu apa-apa, patroli sudah cukup', ok:false, fb:'Patroli adalah bagian dari rencana kontinjensi dan perlu ditulis, dilatih, serta diberi kriteria aktivasi.' },
+             { t:'Rencana kontinjensi: server/rekaman cadangan terpisah, prosedur patroli tertulis, dan RTO yang disepakati dengan unit AVSEC', ok:true, fb:'Sesuai KM 39 16.3.5 d (sistem cadangan terpisah) dan 16.5.3 c (rencana kesinambungan operasi).' },
+             { t:'Mengganti CCTV dengan kamera rumah tangga', ok:false, fb:'Menambah kerawanan baru dan tidak sesuai standar keamanan penerbangan.' },
+             { t:'Menunggu insiden untuk menentukan langkah', ok:false, fb:'BCP disusun dan diuji sebelum insiden, bukan sesudahnya.' } ] }
+  ], end: (s, m) => `Skor <b>${s} dari ${m}</b>. Ingat: <b>modifikasi</b> untuk menurunkan risiko, <b>hindari</b> bila sumbernya bisa dihilangkan, <b>bagi</b> untuk konsekuensi finansial, <b>pertahankan</b> hanya untuk risiko di bawah kriteria penerimaan, dan selalu siapkan <b>rencana kontinjensi</b> untuk layanan kritis.` }
+};
+
+window.STEPPERS = {
+  uji: [
+    { ico:'📖', name:'Tinjauan dokumen', c:'#1565c0', title:'Checklist / tinjauan dokumen', html:'<p>Pemilik proses membaca BCP dan memeriksa kelengkapan serta kemutakhiran kontak. <b>Biaya rendah</b>, dilakukan minimal tahunan.</p>' },
+    { ico:'🚶', name:'Walkthrough', c:'#00897b', title:'Walkthrough terstruktur', html:'<p>Tim menelusuri langkah prosedur satu per satu di ruang rapat untuk menemukan langkah yang hilang atau tidak jelas.</p>' },
+    { ico:'🗺️', name:'Tabletop', c:'#f57c00', title:'Tabletop exercise', html:'<p>Fasilitator memberi skenario dan <i>inject</i> bertahap (mis. "Pukul 05.10 kios check-in menampilkan catatan tebusan"). Tim mendiskusikan keputusan. Cocok untuk melatih koordinasi lintas unit.</p>' },
+    { ico:'🎬', name:'Simulasi', c:'#c62828', title:'Simulasi fungsional', html:'<p>Menjalankan prosedur nyata secara terbatas: check-in manual di 2 konter, restore DCS di lingkungan uji, uji daftar kontak darurat.</p>' },
+    { ico:'🔌', name:'Interupsi penuh', c:'#0b2545', title:'Interupsi penuh (full interruption)', html:'<p>Sistem utama benar-benar dimatikan dan operasi dialihkan ke cadangan. Paling meyakinkan, tetapi <b>berisiko tinggi</b> di bandara; jarang dilakukan dan perlu persetujuan pimpinan.</p>' }
+  ]
+};
+
+window.CHECKS = {
+  bcp: { items: [
+    { t:'Layanan kritis &amp; dependensinya sudah diidentifikasi (BIA)', sub:'ISO 22301 8.2.2', c:'#1565c0' },
+    { t:'MTPD, RTO, RPO, MBCO ditetapkan dan disetujui pimpinan', sub:'BIA', c:'#1565c0' },
+    { t:'Prosedur check-in &amp; boarding manual tertulis dan formulirnya tersedia', sub:'KM 39 16.5.3 c', c:'#2e7d32' },
+    { t:'Backup harian, salah satunya offline/immutable', sub:'KM 39 16.5.11 a', c:'#2e7d32' },
+    { t:'Restore backup diuji minimal setiap triwulan', sub:'Uji pemulihan', c:'#2e7d32' },
+    { t:'Sistem/ruang cadangan terpisah tersedia', sub:'KM 39 16.3.5 d', c:'#2e7d32' },
+    { t:'Tim penanganan insiden lengkap: teknologi, manajemen, hukum, komunikasi publik', sub:'KM 39 16.5.4', c:'#f57c00' },
+    { t:'Kriteria aktivasi BCP dan alur eskalasi jelas', sub:'Siapa memutuskan, kapan', c:'#f57c00' },
+    { t:'Daftar kontak darurat tersedia offline (cetak)', sub:'Termasuk vendor, maskapai, Ditjen Hubud, BSSN', c:'#f57c00' },
+    { t:'Templat komunikasi penumpang &amp; media sudah disiapkan', sub:'KM 39 16.5.17', c:'#f57c00' },
+    { t:'Kontrak vendor memuat SLA pemulihan &amp; notifikasi insiden', sub:'KM 39 16.3.3 a (rantai pasok)', c:'#7b1fa2' },
+    { t:'Tabletop exercise dilakukan minimal setahun sekali', sub:'KM 39 16.6.4 d', c:'#7b1fa2' }
+  ], levels: [[0,'Belum siap: mulai dari BIA'],[34,'Dasar: lengkapi prosedur & backup'],[67,'Cukup: fokus pada pengujian'],[92,'Siap: pertahankan dengan latihan rutin']] }
+};
+
+window.QUIZ = [
+  { q:'Bandara memutus koneksi internet langsung dari server VMS CCTV agar tidak dapat diserang dari luar. Ini contoh opsi perlakuan…', o:['Modifikasi','Penghindaran','Berbagi','Retensi'], a:1, why:'Sumber risikonya (jalur dari internet) dihilangkan, sehingga termasuk penghindaran (avoidance).' },
+  { q:'Pernyataan yang BENAR tentang berbagi (transfer) risiko melalui kontrak vendor…', o:['Tanggung jawab sepenuhnya pindah ke vendor','Akuntabilitas tetap pada pemilik risiko','Tidak perlu prosedur cadangan lagi','Hanya berlaku untuk risiko rendah'], a:1, why:'Konsekuensi finansial bisa dibagi, tetapi operasional dan akuntabilitas tetap ada di organisasi.' },
+  { q:'MTPD layanan check-in 6 jam. RTO mana yang dapat diterima?', o:['8 jam','6 jam tepat','4 jam','12 jam'], a:2, why:'RTO harus lebih kecil dari MTPD agar ada margin sebelum dampak menjadi tidak dapat diterima.' },
+  { q:'RPO 15 menit, tetapi backup hanya dilakukan sekali sehari. Apa akibatnya?', o:['Tidak masalah','Potensi kehilangan data hingga 24 jam melampaui RPO','RTO otomatis turun','MTPD naik'], a:1, why:'Frekuensi backup/replikasi harus sesuai RPO; backup harian berarti data hingga 24 jam bisa hilang.' },
+  { q:'Butir KM 39/2024 yang mensyaratkan rencana kesinambungan operasi dan rencana alternatif bila sistem tidak dapat segera dipulihkan adalah…', o:['16.2.2','16.3.4','16.5.3','16.6.2'], a:2, why:'16.5.3 c: rencana kesinambungan operasi termasuk petunjuk pemulihan sistem pada waktu tertentu dan rencana alternatif.' }
+];
+
+/* ═══ Simulasi BIA ═══ */
+(function () {
+  const g = id => document.getElementById(id);
+  const run = () => {
+    const mtpd = +g('bMTPD').value || 1, rto = +g('bRTO').value || 0, rpo = +g('bRPO').value || 0, bk = +g('bBK').value;
+    const span = Math.max(mtpd, rto) * 1.15, pos = h => Math.min(100, h / span * 100);
+    g('bTL').innerHTML = '<div class="axis"></div><div class="incident" title="Insiden">⚡</div>' +
+      `<div class="mark" style="left:${pos(rto)}%;color:#f57c00">RTO ${rto} j<i style="background:#f57c00"></i></div>` +
+      `<div class="mark" style="left:${pos(mtpd)}%;color:#c62828">MTPD ${mtpd} j<i style="background:#c62828"></i></div>`;
+    const okT = rto < mtpd, okP = bk <= rpo;
+    const bkTxt = bk >= 60 ? (bk / 60) + ' jam' : bk + ' menit';
+    g('bOut').innerHTML =
+      (okT ? `<span class="good">✔ RTO ${rto} j &lt; MTPD ${mtpd} j</span>, ada margin ${(mtpd - rto).toFixed(1)} jam.` : `<span class="bad">✘ RTO ${rto} j ≥ MTPD ${mtpd} j</span>. Pemulihan terlambat; perlu strategi lebih cepat (failover, prosedur manual).`) + '<br>' +
+      (okP ? `<span class="good">✔ Backup tiap ${bkTxt} memenuhi RPO ${rpo} menit.</span>` : `<span class="bad">✘ Backup tiap ${bkTxt} tidak memenuhi RPO ${rpo} menit.</span> Data hingga <b>${bkTxt}</b> bisa hilang; pertimbangkan replikasi lebih sering.`) +
+      '<br><span style="color:#8a93a3">Untuk check-in, MBCO bisa berupa: 50% konter beroperasi manual dengan daftar penumpang cetak.</span>';
+  };
+  ['bMTPD','bRTO','bRPO','bBK'].forEach(id => g(id).addEventListener('input', run)); run();
+})();
+</script>
+<script src="assets/deck.js"></script>
+</body>
+</html>

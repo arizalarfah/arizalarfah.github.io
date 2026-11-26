@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pertemuan 16–17 – Program Kesadaran Keamanan Siber Sektor Penerbangan | Cyber Security in Aviation</title>
+<link rel="stylesheet" href="assets/deck.css">
+<style>
+.pb { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; align-content: start; }
+.pb label { font-size: 11.5px; font-weight: 800; color: #5a6475; text-transform: uppercase; letter-spacing: .5px; display: block; }
+.pb select { width: 100%; margin-top: 3px; padding: 7px 9px; border: 2px solid #dde4ee; border-radius: 8px; font-family: inherit; font-size: 12.8px; background: white; }
+.pb-card { background: #0f1b33; color: #d9e3f2; border-radius: var(--radius); padding: 14px 18px; font-size: 13px; line-height: 1.65; }
+.pb-card h4 { color: var(--amber-l); font-size: 14px; margin-bottom: 6px; }
+.pb-card b { color: #a6e3a1; }
+.cal { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; }
+.cal div { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.07); padding: 6px 4px; text-align: center; font-size: 11px; line-height: 1.35; border-top: 4px solid var(--c, #d6dfeb); min-height: 96px; }
+.cal b { display: block; font-size: 11.5px; color: var(--navy); margin-bottom: 3px; }
+.email { background: white; color: #222; border-radius: 8px; padding: 10px 12px; margin-top: 6px; font-size: 12.5px; line-height: 1.55; }
+.email .hd { font-size: 11.5px; color: #555; border-bottom: 1px solid #e3e8ef; padding-bottom: 5px; margin-bottom: 6px; }
+.email a { color: #1565c0; }
+@media (max-width: 900px) { .cal { grid-template-columns: repeat(4, 1fr); } }
+</style>
+</head>
+<body>
+<div id="slideshow">
+
+<!-- ═══ COVER ═══ -->
+<div class="slide cover active" data-title="Cover">
+  <div>
+    <div class="cover-badge anim" style="--d:0">Cyber Security in Aviation · Pertemuan 16–17 · Bobot 15%</div>
+    <div class="cover-title anim" style="--d:1">Program Kesadaran<br><span>Keamanan Siber Sektor Penerbangan</span></div>
+    <div class="cover-subtitle anim" style="--d:2">Budaya Keamanan · Pelatihan Berbasis Peran · Simulasi Phishing · Mengukur Perubahan Perilaku</div>
+    <div class="cover-art anim" style="--d:3">
+      <svg viewBox="0 0 660 160" role="img" aria-label="Petugas bandara dengan perisai sebagai lapisan pertahanan manusia">
+        <g transform="translate(90 20)">
+          <g fill="#8ecae6"><circle cx="40" cy="30" r="18"/><rect x="18" y="52" width="44" height="60" rx="14"/></g>
+          <g fill="#ffd166"><circle cx="150" cy="30" r="18"/><rect x="128" y="52" width="44" height="60" rx="14"/></g>
+          <g fill="#a6e3a1"><circle cx="260" cy="30" r="18"/><rect x="238" y="52" width="44" height="60" rx="14"/></g>
+          <g fill="#f5a3a3"><circle cx="370" cy="30" r="18"/><rect x="348" y="52" width="44" height="60" rx="14"/></g>
+          <g font-size="11" font-weight="700" fill="white" text-anchor="middle"><text x="40" y="132">Check-in</text><text x="150" y="132">AVSEC</text><text x="260" y="132">Teknisi</text><text x="370" y="132">Pimpinan</text></g>
+        </g>
+        <g transform="translate(540 30)" class="float"><path d="M40 0 L78 14 V46 C78 72 62 88 40 98 C18 88 2 72 2 46 V14 Z" fill="#f2a900" stroke="#0b2545" stroke-width="3"/><path d="M22 50 l12 12 l24 -26" stroke="#0b2545" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+      </svg>
+    </div>
+    <div class="cover-pills anim" style="--d:4">
+      <div class="cover-pill"><strong>Sub-CPMK</strong> 1.6</div>
+      <div class="cover-pill"><strong>Metode:</strong> Ceramah, Diskusi, Presentasi, Simulasi &amp; Praktik</div>
+      <div class="cover-pill"><strong>Acuan:</strong> KM 39/2024 16.3.6 · NIST SP 800-50r1 · NIST CSF PR.AT</div>
+    </div>
+    <div class="cover-inst anim" style="--d:5">Gunakan tombol ▶ atau tombol panah ← → untuk berpindah slide</div>
+  </div>
+</div>
+
+<!-- ═══ TUJUAN ═══ -->
+<div class="slide" data-title="Tujuan Pembelajaran">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Pembuka</div><h2>Tujuan Pembelajaran</h2><p>Pertemuan 16–17 dari RPS · Indikator: ketepatan dan kecekatan mengikuti standar praktik</p></div></div>
+  <div class="slide-body">
+    <div class="cp-box anim" style="--d:0"><span class="cp-code">Sub-CPMK 1.6</span><p>Mampu menyusun program kesadaran keamanan siber di sektor penerbangan.</p></div>
+    <div class="four-col">
+      <div class="goal-card anim" style="--d:1;--c:var(--c-id)"><div class="g-ico">🧠</div><h4>Membedakan</h4><p>Kesadaran (awareness), pelatihan (training), dan pendidikan (education).</p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:2;--c:var(--c-gv)"><div class="g-ico">📜</div><h4>Menguraikan</h4><p>Ketentuan pelatihan staf dalam KM 39/2024 butir 16.3.6.</p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:3;--c:var(--c-de)"><div class="g-ico">👥</div><h4>Merancang</h4><p>Materi dan metode berbasis peran untuk personel bandara.</p><span class="bloom">C6 · Mencipta</span></div>
+      <div class="goal-card anim" style="--d:4;--c:var(--c-rc)"><div class="g-ico">📈</div><h4>Mengukur</h4><p>Keberhasilan program dengan metrik perilaku, bukan hanya kehadiran.</p><span class="bloom">C5 · Mengevaluasi</span></div>
+    </div>
+    <div class="rps-strip anim" style="--d:5"><b>Bahan kajian RPS:</b><span class="tag">Program cyber security awareness</span><span class="tag purple">Keterampilan khusus 3: menyusun program kesadaran keamanan siber</span><span class="tag gold">TM 1×50′ + Praktik 1×170′ per minggu</span></div>
+  </div>
+</div>
+
+<!-- ═══ MENGAPA ═══ -->
+<div class="slide" data-title="Mengapa Faktor Manusia?">
+  <div class="slide-header"><div class="h-ico">🧑‍✈️</div><div><div class="h-num">Pendahuluan</div><h2>Manusia: Titik Masuk Favorit, Sekaligus Pertahanan Terbaik</h2><p>Teknologi secanggih apa pun dapat dilewati dengan satu klik atau satu pintu yang ditahan</p></div></div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="stat-card anim" style="--d:0;--c:#c62828"><div class="big" data-count="26771610">0</div><div class="lbl">aktivitas phishing terpantau di Indonesia sepanjang 2024 (2023: 47.231.390)</div><div class="who">BSSN · Lanskap Keamanan Siber Indonesia 2024</div></div>
+      <div class="stat-card anim" style="--d:1;--c:#f57c00"><div class="big" data-count="5780">0</div><div class="lbl">kasus web defacement pada 2024, sebagian besar penyisipan konten judi online (4.071 kasus)</div><div class="who">BSSN · Lanskap 2024</div></div>
+      <div class="stat-card anim" style="--d:2;--c:#1565c0"><div class="big">2021</div><div class="lbl">ICAO menetapkan <b>Year of Security Culture</b>: budaya keamanan adalah tanggung jawab semua personel, bukan hanya petugas keamanan</div><div class="who">ICAO</div></div>
+    </div>
+    <div class="two-col mt">
+      <div class="card left anim" style="--d:3;--c:var(--c-rs)"><h3>🎣 Pola serangan berbasis manusia di bandara</h3><ul><li>Email phishing berpura-pura dari vendor sistem, maskapai, atau Ditjen</li><li><i>Tailgating</i> di pintu akses area terbatas</li><li>USB "tercecer" di area kerja atau apron</li><li>Telepon palsu meminta reset kata sandi (vishing)</li><li>QR code palsu dan Wi-Fi tiruan di terminal</li></ul></div>
+      <div class="card left anim" style="--d:4;--c:var(--c-rc)"><h3>🛡️ Personel sebagai sensor</h3><p>Petugas yang terlatih <b>mengenali dan melaporkan</b> kejanggalan lebih awal. Laporan cepat dari pengguna sering menjadi indikator pertama insiden, sehingga sangat membantu fungsi <b>DETECT</b> (Mg 6) dan <b>penanganan insiden</b> (Mg 7–8).</p><div class="tip-box"><p>Tujuan program bukan menakut-nakuti, melainkan <b>mengubah perilaku</b>: berhenti, periksa, laporkan.</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ REGULASI ═══ -->
+<div class="slide" data-title="Dasar Regulasi">
+  <div class="slide-header"><div class="h-ico">⚖️</div><div><div class="h-num">Bagian 1 · Regulasi</div><h2>Dasar Regulasi Program Kesadaran</h2><p>KM 39/2024 mengatur pelatihan staf secara eksplisit</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <div class="card top anim" style="--d:0;--c:var(--navy)">
+        <h3>📜 KM 39/2024 <span class="butir">16.3.6</span> Ketentuan pelatihan staf</h3>
+        <ul>
+          <li><b>a.</b> Penyelenggara membuat <b>pedoman pelatihan</b> untuk <b>semua personel</b> yang menggunakan, menangani, memasang (install software), dan merawat sistem elektronik penerbangan.</li>
+          <li><b>b.</b> Pedoman memuat sekurang-kurangnya:
+            <div class="five-col mt-s" style="grid-template-columns:repeat(5,1fr)">
+              <span class="tag" style="text-align:center">1. Kesadaran terhadap kerentanan</span><span class="tag" style="text-align:center">2. Jenis &amp; pola serangan</span><span class="tag" style="text-align:center">3. Pencegahan / minimalisir konsekuensi</span><span class="tag" style="text-align:center">4. Aktivitas serangan siber</span><span class="tag" style="text-align:center">5. Penanggulangan &amp; pemulihan</span>
+            </div></li>
+          <li><b>c.</b> Pedoman <b>ditinjau berkala</b> sesuai perkembangan teknologi.</li>
+          <li><b>d.</b> Pelatihan dilaksanakan <b>sekurang-kurangnya satu tahun sekali</b>.</li>
+          <li><b>e.</b> Diselenggarakan oleh penyelenggara sistem elektronik penerbangan atau <b>lembaga pendidikan lain yang berkompeten</b>.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="card left anim" style="--d:1;--c:var(--c-gv)"><h4>KM 39/2024 <span class="butir">16.3.2 c</span> &amp; <span class="butir">16.6.4 e</span></h4><p>Pemeriksaan latar belakang, kriteria seleksi, dan pelatihan staf (terutama pemegang hak admin); serta kewajiban memiliki <b>program peningkatan kapasitas SDM</b>.</p></div>
+        <div class="card left anim mt-s" style="--d:2;--c:var(--c-id)"><h4>NIST CSF 2.0 · PR.AT</h4><p><i>Awareness and Training</i>: personel diberi kesadaran dan pelatihan agar dapat menjalankan tugas terkait keamanan siber.</p></div>
+        <div class="card left anim mt-s" style="--d:3;--c:var(--c-de)"><h4>Peraturan BSSN 4/2021 · Pasal 8</h4><p>Program kerja keamanan SPBE meliputi <b>edukasi kesadaran keamanan</b>, penilaian kerentanan, peningkatan keamanan, penanganan insiden, dan audit.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ AWARENESS - TRAINING - EDUCATION ═══ -->
+<div class="slide" data-title="Awareness, Training, Education">
+  <div class="slide-header"><div class="h-ico">🪜</div><div><div class="h-num">Bagian 2 · Konsep</div><h2>Kesadaran, Pelatihan, dan Pendidikan</h2><p>Tiga tingkat pembelajaran dengan sasaran dan kedalaman berbeda</p></div></div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="card top anim" style="--d:0;--c:#2e7d32"><div class="big-ico">💡</div><h3>Awareness (kesadaran)</h3><p><b>Sasaran:</b> semua personel, termasuk vendor dan ground handling.</p><p><b>Tujuan:</b> mengenali ancaman dan tahu cara melapor ("apa").</p><p><b>Bentuk:</b> poster, video 60 detik, briefing pagi, email bulanan, simulasi phishing.</p></div>
+      <div class="card top anim" style="--d:1;--c:#1565c0"><div class="big-ico">🛠️</div><h3>Training (pelatihan)</h3><p><b>Sasaran:</b> peran tertentu (admin TI, operator CCTV, petugas DCS).</p><p><b>Tujuan:</b> keterampilan menjalankan prosedur ("bagaimana").</p><p><b>Bentuk:</b> pelatihan berbasis peran, praktik lab, tabletop, cyber exercise <span class="butir">16.6.4 d</span>.</p></div>
+      <div class="card top anim" style="--d:2;--c:#6a1b9a"><div class="big-ico">🎓</div><h3>Education (pendidikan)</h3><p><b>Sasaran:</b> profesional keamanan siber, unit/fungsi keamanan siber <span class="butir">16.6.1</span>.</p><p><b>Tujuan:</b> pemahaman mendalam ("mengapa"), mampu merancang solusi.</p><p><b>Bentuk:</b> pendidikan formal, sertifikasi profesi, mata kuliah seperti ini.</p></div>
+    </div>
+    <div class="info-box anim" style="--d:3"><div class="box-label">NIST SP 800-50 Rev. 1 (September 2024)</div><p>Revisi ini menggantikan SP 800-50 (2003) dan memperkenalkan <b>Cybersecurity and Privacy Learning Program (CPLP)</b> dengan pendekatan siklus hidup, memadukan privasi ke dalam program pembelajaran, dan menyertakan saran <b>metrik</b> untuk perbaikan berkelanjutan.</p></div>
+  </div>
+</div>
+
+<!-- ═══ SIKLUS PROGRAM (STEPPER) ═══ -->
+<div class="slide" data-title="Siklus Program (Interaktif)">
+  <div class="slide-header"><div class="h-ico">🔄</div><div><div class="h-num">Bagian 3 · Interaktif</div><h2>Langkah Menyusun Program Kesadaran</h2><p>Klik tiap langkah · Program yang baik adalah siklus, bukan acara sekali setahun</p></div></div>
+  <div class="slide-body"><div data-stepper="siklus" class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ BERBASIS PERAN ═══ -->
+<div class="slide" data-title="Materi Berbasis Peran">
+  <div class="slide-header"><div class="h-ico">👥</div><div><div class="h-num">Bagian 3 · Audiens</div><h2>Materi Berbasis Peran untuk Personel Bandara</h2><p>Setiap peran memiliki risiko dan perilaku kunci yang berbeda</p></div></div>
+  <div class="slide-body">
+    <table class="data-table anim" style="--d:0">
+      <thead><tr><th style="width:18%">Peran</th><th>Risiko utama</th><th>Perilaku kunci yang dilatih</th><th style="width:20%">Metode yang cocok</th></tr></thead>
+      <tbody>
+        <tr><td class="code" data-label="Peran">Pimpinan</td><td data-label="Risiko">Spear-phishing/BEC, keputusan saat krisis</td><td data-label="Perilaku">Verifikasi permintaan transfer/akses melalui jalur kedua; memimpin tabletop</td><td data-label="Metode">Briefing eksekutif 30′, tabletop tahunan</td></tr>
+        <tr><td class="code" data-label="Peran">Petugas check-in</td><td data-label="Risiko">Phishing, USB, berbagi akun</td><td data-label="Perilaku">Tidak berbagi kata sandi, kunci layar, tolak media lepasan, prosedur check-in manual</td><td data-label="Metode">Microlearning 5′, simulasi phishing</td></tr>
+        <tr><td class="code" data-label="Peran">Personel AVSEC</td><td data-label="Risiko">Tailgating, rekayasa sosial, gangguan CCTV/akses kontrol</td><td data-label="Perilaku">Tolak tailgating, laporkan anomali CCTV &amp; pintu, lindungi kartu akses</td><td data-label="Metode">Briefing pagi, latihan skenario</td></tr>
+        <tr><td class="code" data-label="Peran">Teknisi / admin TI</td><td data-label="Risiko">Hak akses tinggi, salah konfigurasi, akses vendor</td><td data-label="Perilaku">MFA, akun admin terpisah, patch, kelola log, prosedur perubahan</td><td data-label="Metode">Pelatihan teknis, lab, cyber exercise</td></tr>
+        <tr><td class="code" data-label="Peran">Vendor &amp; ground handling</td><td data-label="Risiko">Akses jarak jauh, perangkat tidak terkelola</td><td data-label="Perilaku">Patuhi aturan akses, laporkan insiden dalam tenggat kontrak</td><td data-label="Metode">Induksi wajib, klausul kontrak</td></tr>
+        <tr><td class="code" data-label="Peran">Penumpang</td><td data-label="Risiko">Wi-Fi palsu, QR code palsu, penipuan tiket</td><td data-label="Perilaku">Gunakan Wi-Fi resmi, periksa domain, waspada tautan promo</td><td data-label="Metode">Signage, pengumuman, media sosial</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ DRILL SOCIAL ENGINEERING ═══ -->
+<div class="slide" data-title="Simulasi: Kenali Rekayasa Sosial">
+  <div class="slide-header"><div class="h-ico">🎣</div><div><div class="h-num">Simulasi 1 · Interaktif</div><h2>Simulasi: Kenali dan Respons Rekayasa Sosial</h2><p>Contoh materi kesadaran yang bisa langsung dipakai di program Anda</p></div></div>
+  <div class="slide-body"><div data-drill="se" class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ METODE & KALENDER ═══ -->
+<div class="slide" data-title="Kalender Program 12 Bulan">
+  <div class="slide-header"><div class="h-ico">📅</div><div><div class="h-num">Bagian 4 · Pelaksanaan</div><h2>Contoh Kalender Program 12 Bulan</h2><p>Menggabungkan pelatihan tahunan wajib (16.3.6 d) dengan pesan pendek yang berulang</p></div></div>
+  <div class="slide-body">
+    <div class="cal anim" style="--d:0">
+      <div style="--c:#1565c0"><b>Jan</b>Kick-off pimpinan; survei awal; baseline phishing</div>
+      <div style="--c:#2e7d32"><b>Feb</b>Kata sandi &amp; MFA</div>
+      <div style="--c:#c62828"><b>Mar</b>Pelatihan tahunan wajib (5 materi KM 39)</div>
+      <div style="--c:#f57c00"><b>Apr</b>Simulasi phishing #1 + umpan balik</div>
+      <div style="--c:#2e7d32"><b>Mei</b>Media lepasan &amp; USB</div>
+      <div style="--c:#7b1fa2"><b>Jun</b>Tabletop ransomware check-in (BCP)</div>
+      <div style="--c:#2e7d32"><b>Jul</b>Tailgating &amp; kartu akses (AVSEC)</div>
+      <div style="--c:#f57c00"><b>Agu</b>Simulasi phishing #2</div>
+      <div style="--c:#2e7d32"><b>Sep</b>Peak season: penipuan tiket &amp; Wi-Fi palsu</div>
+      <div style="--c:#c62828"><b>Okt</b>Bulan Kesadaran Keamanan Siber (Oktober)</div>
+      <div style="--c:#1565c0"><b>Nov</b>Cyber exercise Ditjen/BSSN <span class="butir">16.6.4 d</span></div>
+      <div style="--c:#0b2545"><b>Des</b>Evaluasi, laporan, revisi pedoman <span class="butir">16.3.6 c</span></div>
+    </div>
+    <div class="four-col mt">
+      <div class="card center anim" style="--d:1"><div class="big-ico">⏱️</div><h4>Microlearning</h4><p>Modul 3–5 menit, mudah diselipkan di sela shift.</p></div>
+      <div class="card center anim" style="--d:2"><div class="big-ico">🎮</div><h4>Gamifikasi</h4><p>Kuis antarunit, papan skor pelapor phishing terbanyak.</p></div>
+      <div class="card center anim" style="--d:3"><div class="big-ico">🗣️</div><h4>Briefing pagi</h4><p>Satu pesan keamanan 2 menit di briefing shift.</p></div>
+      <div class="card center anim" style="--d:4"><div class="big-ico">🏆</div><h4>Apresiasi</h4><p>Hargai pelapor; jangan mempermalukan yang terjebak simulasi.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MENGUKUR ═══ -->
+<div class="slide" data-title="Mengukur Keberhasilan">
+  <div class="slide-header"><div class="h-ico">📈</div><div><div class="h-num">Bagian 5 · Evaluasi</div><h2>Mengukur Keberhasilan: Model Kirkpatrick &amp; Metrik</h2><p>Kehadiran 100% belum tentu berarti perilaku berubah</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <table class="data-table anim" style="--d:0">
+        <thead><tr><th style="width:26%">Level</th><th>Pertanyaan</th><th style="width:34%">Contoh alat ukur</th></tr></thead>
+        <tbody>
+          <tr><td class="code" data-label="Level">1 · Reaction</td><td data-label="Pertanyaan">Apakah peserta merasa materi relevan?</td><td data-label="Alat">Kuesioner kepuasan</td></tr>
+          <tr><td class="code" data-label="Level">2 · Learning</td><td data-label="Pertanyaan">Apakah pengetahuan meningkat?</td><td data-label="Alat">Pre-test &amp; post-test</td></tr>
+          <tr><td class="code" data-label="Level">3 · Behavior</td><td data-label="Pertanyaan">Apakah perilaku di tempat kerja berubah?</td><td data-label="Alat">Simulasi phishing, observasi tailgating</td></tr>
+          <tr><td class="code" data-label="Level">4 · Results</td><td data-label="Pertanyaan">Apakah insiden berkurang?</td><td data-label="Alat">Data insiden &amp; laporan SOC</td></tr>
+        </tbody>
+      </table>
+      <div>
+        <div class="four-col" style="grid-template-columns:1fr 1fr">
+          <div class="stat-card anim" style="--d:1;--c:#c62828"><div class="big">↓</div><div class="lbl"><b>Click rate</b> simulasi phishing</div></div>
+          <div class="stat-card anim" style="--d:2;--c:#2e7d32"><div class="big">↑</div><div class="lbl"><b>Report rate</b>: persentase yang melapor</div></div>
+          <div class="stat-card anim" style="--d:3;--c:#1565c0"><div class="big">↓</div><div class="lbl"><b>Waktu lapor</b> sejak email diterima</div></div>
+          <div class="stat-card anim" style="--d:4;--c:#f57c00"><div class="big">100%</div><div class="lbl"><b>Cakupan</b> pelatihan tahunan wajib per unit</div></div>
+        </div>
+        <div class="tip-box anim" style="--d:5"><div class="box-label">💡 Metrik terbaik</div><p><b>Report rate</b> sering lebih bermakna daripada click rate: organisasi yang banyak melapor mendeteksi serangan lebih cepat.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PERENCANA PROGRAM ═══ -->
+<div class="slide" data-title="Simulasi: Rancang Kampanye">
+  <div class="slide-header"><div class="h-ico">🧪</div><div><div class="h-num">Simulasi 2 · Interaktif</div><h2>Simulasi: Rancang Satu Kampanye Kesadaran</h2><p>Pilih komponen; kartu kampanye tersusun otomatis dan diberi catatan kesesuaian</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="card anim" style="--d:0">
+        <div class="pb">
+          <div><label>Audiens</label><select id="pAud"><option value="ci">Petugas check-in</option><option value="av">Personel AVSEC</option><option value="it">Teknisi / admin TI</option><option value="ex">Pimpinan</option><option value="pax">Penumpang</option></select></div>
+          <div><label>Topik</label><select id="pTop"><option value="ph">Phishing &amp; tautan berbahaya</option><option value="tg">Tailgating &amp; kartu akses</option><option value="usb">Media lepasan / USB</option><option value="pw">Kata sandi &amp; MFA</option><option value="wifi">Wi-Fi &amp; QR palsu</option><option value="ir">Cara melaporkan insiden</option></select></div>
+          <div><label>Metode</label><select id="pMet"><option value="micro">Microlearning 5 menit</option><option value="brief">Briefing pagi 2 menit</option><option value="sim">Simulasi (phishing/skenario)</option><option value="poster">Poster &amp; signage</option><option value="tt">Tabletop exercise</option></select></div>
+          <div><label>Frekuensi</label><select id="pFrq"><option value="m">Bulanan</option><option value="q" selected>Triwulanan</option><option value="y">Tahunan</option></select></div>
+          <div style="grid-column:1/-1"><label>Metrik keberhasilan</label><select id="pKpi"><option value="att">Persentase kehadiran</option><option value="test">Nilai post-test</option><option value="rep" selected>Report rate &amp; click rate</option><option value="obs">Hasil observasi lapangan</option><option value="inc">Jumlah insiden terkait</option></select></div>
+        </div>
+      </div>
+      <div class="pb-card anim" style="--d:1" id="pOut"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PRAKTIK ═══ -->
+<div class="slide" data-title="Praktik 170 Menit">
+  <div class="slide-header"><div class="h-ico">🛠️</div><div><div class="h-num">Latihan Praktik · 2 × 170 menit</div><h2>Praktik: Program Kesadaran Keamanan Siber Bandara</h2><p>Kelompok yang sama · Program dikaitkan dengan risiko prioritas hasil Mg 10–15</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <div class="task-card anim" style="--d:0">
+        <h4>📌 Langkah kerja</h4>
+        <ol>
+          <li><b>Analisis kebutuhan:</b> risiko berbasis manusia mana di register Anda? Peran siapa yang terlibat?</li>
+          <li>Tetapkan <b>tujuan perilaku</b> yang terukur (mis. report rate phishing ≥ 60% dalam 6 bulan).</li>
+          <li>Susun <b>matriks peran × materi</b>; pastikan 5 materi minimum KM 39 <span class="butir">16.3.6 b</span> tercakup.</li>
+          <li>Buat <b>kalender 12 bulan</b>, anggaran kasar, dan PIC.</li>
+          <li>Rancang <b>metrik evaluasi</b> level 1–4 Kirkpatrick.</li>
+          <li><b>Mg 17:</b> produksi <b>satu media kampanye</b> (poster, video ≤ 60 detik, atau email simulasi edukatif) dan uji coba pada kelompok lain.</li>
+        </ol>
+        <div class="task-meta"><span class="task-chip"><strong>Mg 16:</strong> langkah 1–5</span><span class="task-chip"><strong>Mg 17:</strong> media + uji coba + presentasi</span><span class="task-chip"><strong>Etika:</strong> simulasi hanya pada kelas, tanpa data pribadi nyata</span></div>
+      </div>
+      <div class="card top anim" style="--d:1;--c:var(--c-green)"><h3>✅ Rubrik singkat</h3>
+        <table class="data-table" style="box-shadow:none"><tbody>
+          <tr><td>Keterkaitan dengan risiko &amp; regulasi</td><td style="width:22%"><b>20%</b></td></tr>
+          <tr><td>Tujuan perilaku terukur</td><td><b>15%</b></td></tr>
+          <tr><td>Matriks peran × materi</td><td><b>20%</b></td></tr>
+          <tr><td>Kalender, sumber daya, metrik</td><td><b>20%</b></td></tr>
+          <tr><td>Kualitas media kampanye</td><td><b>25%</b></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RANGKUMAN ═══ -->
+<div class="slide" data-title="Rangkuman">
+  <div class="slide-header"><div class="h-ico">📚</div><div><div class="h-num">Penutup</div><h2>Rangkuman</h2><p>Poin kunci Pertemuan 16–17 dan penutup matakuliah</p></div></div>
+  <div class="slide-body">
+    <div class="key-points anim" style="--d:0">
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">KM 39/2024 <span class="butir">16.3.6</span>: pedoman pelatihan untuk <b>semua personel</b>, memuat <b>5 materi minimum</b>, ditinjau berkala, dan dilaksanakan <b>minimal setahun sekali</b>.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Bedakan <b>awareness</b> (semua orang), <b>training</b> (peran tertentu), dan <b>education</b> (profesional).</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Program yang efektif berbasis <b>peran dan risiko</b>, berulang sepanjang tahun, dan menghargai pelapor.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Ukur <b>perubahan perilaku</b> (report rate, click rate, observasi), bukan hanya kehadiran.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Benang merah matakuliah: <b>identifikasi aset → proteksi → deteksi → penanganan insiden → manajemen risiko → BCP → budaya keamanan</b>.</div></div>
+    </div>
+    <div class="info-box anim" style="--d:1"><div class="box-label">UAS (Minggu 18) · Proyek studi kasus</div><p>Gabungkan register risiko, rencana perlakuan, BCP mini, dan program kesadaran kelompok Anda menjadi satu laporan studi kasus untuk satu sistem elektronik penerbangan kritis.</p></div>
+  </div>
+</div>
+
+<!-- ═══ KUIS ═══ -->
+<div class="slide" data-title="Kuis Interaktif">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Evaluasi</div><h2>Kuis Interaktif — Pertemuan 16–17</h2><p>5 soal pilihan ganda · Sub-CPMK 1.6</p></div></div>
+  <div class="slide-body"><div data-quiz class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ REFERENSI ═══ -->
+<div class="slide" data-title="Referensi">
+  <div class="slide-header"><div class="h-ico">📖</div><div><div class="h-num">Pustaka</div><h2>Referensi</h2><p>Sumber materi Pertemuan 16–17</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <ul class="ref-list anim" style="--d:0">
+        <li><span>[1]</span> Kementerian Perhubungan. (2024). <em>KM 39 Tahun 2024</em>, Bab XVI butir 16.3.2 c, 16.3.6, 16.6.4. <em>(pustaka utama RPS)</em></li>
+        <li><span>[2]</span> NIST. (2024). <em>SP 800-50 Rev. 1: Building a Cybersecurity and Privacy Learning Program</em>. <a href="https://csrc.nist.gov/pubs/sp/800/50/r1/final" target="_blank" rel="noopener">csrc.nist.gov</a> <b class="new">BARU</b></li>
+        <li><span>[3]</span> NIST. (2024). <em>CSF 2.0</em>, kategori PR.AT. <a href="https://www.nist.gov/cyberframework" target="_blank" rel="noopener">nist.gov</a></li>
+        <li><span>[4]</span> Peraturan BSSN No. 4 Tahun 2021, Pasal 8 (edukasi kesadaran keamanan).</li>
+        <li><span>[5]</span> NIST. (2024). <em>NICE Workforce Framework for Cybersecurity</em> (SP 800-181r1 &amp; komponen terbaru). <a href="https://www.nist.gov/itl/applied-cybersecurity/nice/nice-framework-resource-center" target="_blank" rel="noopener">nist.gov/nice</a></li>
+      </ul>
+      <ul class="ref-list anim" style="--d:1">
+        <li><span>[6]</span> ICAO. (2021). <em>Year of Security Culture</em> &amp; <em>Security Culture</em> resources (ICAO Aviation Security).</li>
+        <li><span>[7]</span> BSSN. (2025). <em>Lanskap Keamanan Siber Indonesia 2024</em> (aktivitas phishing, web defacement).</li>
+        <li><span>[8]</span> Kirkpatrick, J. D., &amp; Kirkpatrick, W. K. (2016). <em>Kirkpatrick's Four Levels of Training Evaluation</em>. ATD Press.</li>
+        <li><span>[9]</span> Cisco Networking Academy. <em>Introduction to Cybersecurity</em> (modul rekayasa sosial). <em>(pustaka RPS)</em></li>
+        <li><span>[10]</span> CISA. <em>Cybersecurity Awareness Month</em> (Oktober). <a href="https://www.cisa.gov/cybersecurity-awareness-month" target="_blank" rel="noopener">cisa.gov</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+window.STEPPERS = {
+  siklus: [
+    { ico:'🔎', name:'Analisis kebutuhan', c:'#1565c0', html:'<div class="cols"><div><h5>Aktivitas</h5><ul><li>Kaji register risiko: risiko mana yang dipicu perilaku manusia?</li><li>Survei awal, data insiden, hasil audit</li><li>Petakan peran dan akses tiap kelompok personel</li></ul></div><div><h5>Keluaran</h5><p>Daftar kebutuhan per peran dan baseline (mis. click rate awal 28%).</p></div></div>' },
+    { ico:'🎯', name:'Tujuan & strategi', c:'#7b1fa2', html:'<div class="cols"><div><h5>Aktivitas</h5><ul><li>Tetapkan tujuan <b>perilaku</b> yang terukur</li><li>Dapatkan dukungan pimpinan dan anggaran</li><li>Tentukan PIC (unit/fungsi keamanan siber + SDM)</li></ul></div><div><h5>Keluaran</h5><p>Pedoman pelatihan sesuai KM 39 16.3.6 a.</p></div></div>' },
+    { ico:'🧩', name:'Rancang materi', c:'#f57c00', html:'<div class="cols"><div><h5>Aktivitas</h5><ul><li>Matriks peran × materi; cakup 5 materi minimum 16.3.6 b</li><li>Gunakan contoh nyata dari lingkungan bandara</li><li>Pilih metode yang sesuai pola kerja shift</li></ul></div><div><h5>Keluaran</h5><p>Modul, media kampanye, skenario simulasi.</p></div></div>' },
+    { ico:'🚀', name:'Laksanakan', c:'#c62828', html:'<div class="cols"><div><h5>Aktivitas</h5><ul><li>Pelatihan tahunan wajib (16.3.6 d)</li><li>Pesan pendek berulang sepanjang tahun</li><li>Simulasi phishing yang etis, dengan umpan balik langsung</li></ul></div><div><h5>Keluaran</h5><p>Catatan kehadiran, hasil simulasi, laporan pelapor.</p></div></div>' },
+    { ico:'📈', name:'Ukur & perbaiki', c:'#2e7d32', html:'<div class="cols"><div><h5>Aktivitas</h5><ul><li>Ukur Kirkpatrick level 1–4</li><li>Tinjau pedoman secara berkala (16.3.6 c)</li><li>Laporkan program SDM dalam laporan tahunan (16.6.4 e)</li></ul></div><div><h5>Keluaran</h5><p>Laporan evaluasi dan rencana tahun berikutnya.</p></div></div>' }
+  ]
+};
+
+window.DRILLS = {
+  se: { steps: [
+    { inject:'<b>Email masuk ke petugas DCS</b><div class="email"><div class="hd">Dari: IT Support Vendor &lt;support@muse-update-center.co&gt;<br>Subjek: [URGENT] Pembaruan keamanan wajib sebelum 10.00 WIB</div>Yth. Petugas,<br>Karena insiden keamanan di Eropa, semua terminal check-in wajib dipasang patch darurat. Klik <a>tautan ini</a> dan masukkan ID serta kata sandi DCS Anda untuk verifikasi. Akun yang tidak diverifikasi akan dinonaktifkan.</div>', q:'Tindakan yang paling tepat?',
+      opts:[ { t:'Klik tautan karena memang ada insiden di Eropa', ok:false, fb:'Penyerang sering memanfaatkan berita terkini. Domain pengirim asing dan permintaan kata sandi adalah tanda bahaya.' },
+             { t:'Jangan klik; laporkan ke unit/fungsi keamanan siber lewat tombol/kanal pelaporan resmi', ok:true, fb:'Tanda bahaya: domain mirip tetapi tidak resmi, desakan waktu, ancaman penonaktifan, dan permintaan kredensial. Melapor membantu tim melindungi petugas lain.' },
+             { t:'Balas email untuk menanyakan keasliannya', ok:false, fb:'Membalas memberi tahu penyerang bahwa alamat Anda aktif. Verifikasi lewat kanal resmi yang Anda ketahui sendiri.' },
+             { t:'Teruskan ke semua rekan agar waspada', ok:false, fb:'Meneruskan email berbahaya bisa membuat orang lain mengkliknya. Laporkan ke tim keamanan; mereka yang menyebarkan peringatan.' } ] },
+    { inject:'<b>Pintu akses area terbatas, pukul 04.40</b><br>Seseorang berseragam teknisi dengan kotak peralatan berjalan tepat di belakang Anda saat Anda men-tap kartu. Ia berkata, "Kartu saya ketinggalan di mobil, ada perbaikan darurat di ruang server."', q:'Respons yang paling tepat?',
+      opts:[ { t:'Menahan pintu karena ia berseragam dan terburu-buru', ok:false, fb:'Seragam dan kesan terburu-buru adalah taktik klasik tailgating.' },
+             { t:'Menolak dengan sopan, mengarahkan ke pos pengamanan untuk verifikasi, dan melaporkan kejadian', ok:true, fb:'Setiap orang harus menggunakan kartunya sendiri. Akses kontrol fisik adalah sistem kritis keamanan (KM 39 16.2.2 b.2; 16.3.5).' },
+             { t:'Meminjamkan kartu Anda sebentar', ok:false, fb:'Kartu akses bersifat pribadi; meminjamkannya melanggar aturan dan menghilangkan jejak audit.' },
+             { t:'Mengabaikan karena bukan tugas Anda', ok:false, fb:'Budaya keamanan berarti setiap personel ikut menjaga, bukan hanya petugas keamanan.' } ] },
+    { inject:'<b>Temuan di ruang briefing apron</b><br>Sebuah flashdisk berlabel <i>"Daftar Bonus Pegawai 2027 – RAHASIA"</i> tergeletak di meja.', q:'Apa yang sebaiknya dilakukan?',
+      opts:[ { t:'Mencolokkannya ke PC kantor untuk mencari pemiliknya', ok:false, fb:'Media "umpan" seperti ini dapat langsung menjalankan malware. Label menarik sengaja dibuat untuk memancing rasa ingin tahu.' },
+             { t:'Mencolokkannya ke laptop pribadi agar aman', ok:false, fb:'Laptop pribadi juga bisa terinfeksi dan nantinya terhubung ke jaringan kantor.' },
+             { t:'Tidak mencolokkannya; serahkan ke unit/fungsi keamanan siber dan laporkan lokasi temuannya', ok:true, fb:'Tepat. Tim keamanan dapat memeriksanya di lingkungan terisolasi.' },
+             { t:'Membuangnya ke tempat sampah', ok:false, fb:'Lebih baik daripada mencolokkannya, tetapi kehilangan kesempatan menyelidiki upaya serangan.' } ] },
+    { inject:'<b>Telepon ke meja layanan</b><br>"Halo, saya dari Kantor Pusat bagian TI. Akun Ibu terdeteksi bermasalah. Tolong sebutkan kode OTP yang baru saja masuk ke HP Ibu supaya saya bisa memperbaikinya."', q:'Respons yang tepat?',
+      opts:[ { t:'Menyebutkan OTP karena penelepon tahu nama Anda', ok:false, fb:'Informasi nama mudah didapat dari media sosial. OTP tidak boleh dibagikan kepada siapa pun.' },
+             { t:'Menolak, menutup telepon, lalu menghubungi TI melalui nomor resmi untuk konfirmasi dan melapor', ok:true, fb:'Ini vishing. Tim TI yang sah tidak pernah meminta OTP. Verifikasi melalui kanal resmi.' },
+             { t:'Meminta penelepon mengirim email dulu', ok:false, fb:'Penyerang dapat mengirim email palsu juga. Gunakan kontak resmi yang Anda ketahui sendiri.' },
+             { t:'Memberikan setengah digit OTP', ok:false, fb:'Sebagian kode pun dapat membantu penyerang. Jangan bagikan sama sekali.' } ] }
+  ], end: (s, m) => `Skor <b>${s} dari ${m}</b>. Pola respons yang sama untuk semua kasus: <b>berhenti → periksa lewat kanal resmi → laporkan</b>. Skenario seperti ini bisa Anda adaptasi untuk media kampanye kelompok.` }
+};
+
+window.QUIZ = [
+  { q:'Menurut KM 39/2024 butir 16.3.6 d, pelatihan keamanan siber bagi personel dilaksanakan…', o:['Sekali seumur masa kerja','Sekurang-kurangnya satu tahun sekali','Hanya saat terjadi insiden','Setiap lima tahun'], a:1, why:'Pelatihan dilaksanakan sekurang-kurangnya satu kali dalam satu tahun.' },
+  { q:'Manakah yang TIDAK termasuk materi minimum pedoman pelatihan menurut KM 39/2024 butir 16.3.6 b?', o:['Kesadaran terhadap kerentanan keamanan siber','Jenis dan pola-pola serangan siber','Kebijakan pembatasan akses kontrol','Tindakan penanggulangan dan pemulihan'], a:2, why:'Kebijakan pembatasan akses kontrol adalah kontrol teknikal (16.3.4 a), bukan materi minimum pelatihan.' },
+  { q:'Pelatihan teknis tentang konfigurasi MFA dan pengelolaan log bagi admin TI termasuk kategori…', o:['Awareness','Training','Education','Marketing'], a:1, why:'Training ditujukan pada peran tertentu untuk membangun keterampilan menjalankan prosedur.' },
+  { q:'Metrik yang paling baik menunjukkan perubahan perilaku (Kirkpatrick level 3) adalah…', o:['Jumlah peserta yang hadir','Nilai kepuasan peserta','Report rate pada simulasi phishing','Jumlah poster yang dicetak'], a:2, why:'Report rate mengukur tindakan nyata di tempat kerja, bukan sekadar kehadiran atau kepuasan.' },
+  { q:'Seseorang berseragam teknisi meminta ikut masuk area terbatas karena "kartunya tertinggal". Tindakan yang benar…', o:['Menahan pintu untuknya','Meminjamkan kartu','Menolak dengan sopan, mengarahkan ke pos verifikasi, dan melapor','Mengabaikan'], a:2, why:'Ini tailgating. Setiap orang harus diverifikasi dan menggunakan kartunya sendiri.' }
+];
+
+/* ═══ Perencana kampanye ═══ */
+(function () {
+  const g = id => document.getElementById(id), t = id => g(id).options[g(id).selectedIndex].text;
+  const FIT = { /* topik yang paling relevan per audiens */
+    ci:['ph','usb','pw','ir'], av:['tg','ir','ph'], it:['pw','ph','usb','ir'], ex:['ph','ir'], pax:['wifi','ph']
+  };
+  const MAP = { ph:'2 (jenis & pola serangan)', tg:'3 (pencegahan)', usb:'1 (kesadaran kerentanan)', pw:'3 (pencegahan)', wifi:'2 (jenis & pola serangan)', ir:'5 (penanggulangan & pemulihan)' };
+  const run = () => {
+    const a = g('pAud').value, tp = g('pTop').value, m = g('pMet').value, f = g('pFrq').value, k = g('pKpi').value, notes = [];
+    if (!FIT[a].includes(tp)) notes.push('⚠️ Topik ini kurang relevan untuk audiens terpilih; pilih yang sesuai risikonya.');
+    if (a === 'pax' && (m === 'tt' || m === 'sim')) notes.push('⚠️ Penumpang lebih cocok dijangkau dengan signage/pengumuman, bukan tabletop atau simulasi.');
+    if (a === 'ex' && m === 'poster') notes.push('⚠️ Pimpinan lebih efektif dilibatkan lewat briefing eksekutif atau tabletop.');
+    if (m === 'sim' && tp !== 'ph' && tp !== 'tg' && tp !== 'usb') notes.push('ℹ️ Simulasi paling cocok untuk phishing, tailgating, atau USB umpan.');
+    if (f === 'y' && m !== 'tt') notes.push('ℹ️ Pesan kesadaran perlu diulang; frekuensi tahunan cocok untuk pelatihan wajib atau tabletop, bukan pesan singkat.');
+    if (k === 'att') notes.push('⚠️ Kehadiran hanya level 1–2 Kirkpatrick; tambahkan metrik perilaku.');
+    const ok = notes.filter(n => n.startsWith('⚠️')).length === 0;
+    g('pOut').innerHTML = `<h4>📣 Kampanye: ${t('pTop')}</h4>` +
+      `Audiens: <b>${t('pAud')}</b><br>Metode: <b>${t('pMet')}</b> · Frekuensi: <b>${t('pFrq')}</b><br>Metrik: <b>${t('pKpi')}</b><br>` +
+      `Memenuhi materi minimum KM 39 16.3.6 b nomor <b>${MAP[tp]}</b>.<br><br>` +
+      (notes.length ? notes.join('<br>') : '') + (ok ? `<br><span style="color:#a6e3a1;font-weight:700">✔ Rancangan konsisten. Lengkapi dengan PIC, jadwal, dan anggaran.</span>` : '');
+  };
+  ['pAud','pTop','pMet','pFrq','pKpi'].forEach(id => g(id).addEventListener('change', run)); run();
+})();
+</script>
+<script src="assets/deck.js"></script>
+</body>
+</html>

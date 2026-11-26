@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pertemuan 3–4 – Manajemen Aset &amp; Identifikasi Sistem Elektronik Penerbangan Kritis | Cyber Security in Aviation</title>
+<link rel="stylesheet" href="assets/deck.css">
+<style>
+.inv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.inv div { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.07); padding: 8px 10px; font-size: 12px; color: #444; border-left: 4px solid var(--c, var(--sky)); }
+.inv b { display: block; font-size: 12.5px; color: var(--navy); }
+@media (max-width: 900px) { .inv { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<div id="slideshow">
+
+<!-- ═══ COVER ═══ -->
+<div class="slide cover active" data-title="Cover">
+  <div>
+    <div class="cover-badge anim" style="--d:0">Cyber Security in Aviation · Pertemuan 3–4 · Bobot 10%</div>
+    <div class="cover-title anim" style="--d:1">Manajemen Aset &amp; Identifikasi<br><span>Sistem Elektronik Penerbangan Kritis</span></div>
+    <div class="cover-subtitle anim" style="--d:2">KM 39/2024 Bab XVI butir 16.2 · Inventaris Aset · Klasifikasi · Pemilik–Pengelola–Pengguna · Dependensi</div>
+    <div class="cover-art anim" style="--d:3">
+      <svg viewBox="0 0 660 170" role="img" aria-label="Tiga kelompok sistem kritis: keselamatan, keamanan, dan fasilitas bandara">
+        <g font-weight="800" text-anchor="middle">
+          <g transform="translate(110 30)" class="float"><rect x="-90" width="180" height="96" rx="14" fill="rgba(21,101,192,.35)" stroke="#8ecae6" stroke-width="2"/><text y="34" font-size="26" fill="white">🛩️</text><text y="62" font-size="13" fill="white">KESELAMATAN</text><text y="80" font-size="11" fill="#cfe3f5">ATM · DCS · CNS · FMS</text></g>
+          <g transform="translate(330 30)" class="float" style="animation-delay:.6s"><rect x="-90" width="180" height="96" rx="14" fill="rgba(192,57,43,.35)" stroke="#f5a3a3" stroke-width="2"/><text y="34" font-size="26" fill="white">🛂</text><text y="62" font-size="13" fill="white">KEAMANAN</text><text y="80" font-size="11" fill="#f9d6d6">CCTV · Akses · Screening</text></g>
+          <g transform="translate(550 30)" class="float" style="animation-delay:1.2s"><rect x="-90" width="180" height="96" rx="14" fill="rgba(0,137,123,.35)" stroke="#a6e3a1" stroke-width="2"/><text y="34" font-size="26" fill="white">🧳</text><text y="62" font-size="13" fill="white">FASILITAS</text><text y="80" font-size="11" fill="#d4f2d0">Check-in · FIDS · BHS</text></g>
+        </g>
+        <text x="330" y="160" fill="#ffd166" font-size="13" font-weight="800" text-anchor="middle">KM 39/2024 · 16.2.2</text>
+      </svg>
+    </div>
+    <div class="cover-pills anim" style="--d:4">
+      <div class="cover-pill"><strong>Sub-CPMK</strong> 1.3</div>
+      <div class="cover-pill"><strong>Metode:</strong> Diskusi, Presentasi, Simulasi</div>
+      <div class="cover-pill"><strong>Acuan:</strong> KM 39/2024 · ISO/IEC 27002:2022 · NIST CSF ID.AM</div>
+    </div>
+    <div class="cover-inst anim" style="--d:5">Gunakan tombol ▶ atau tombol panah ← → untuk berpindah slide</div>
+  </div>
+</div>
+
+<!-- ═══ TUJUAN ═══ -->
+<div class="slide" data-title="Tujuan Pembelajaran">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Pembuka</div><h2>Tujuan Pembelajaran</h2><p>Pertemuan 3–4 dari RPS · Indikator: ketepatan &amp; kecekatan mengikuti standar serta kesesuaian presentasi</p></div></div>
+  <div class="slide-body">
+    <div class="cp-box anim" style="--d:0"><span class="cp-code">Sub-CPMK 1.3</span><p>Mampu menjelaskan regulasi dan standar terkait keamanan siber di sektor penerbangan (KM 39/2024 PKPN Bab XVI).</p></div>
+    <div class="four-col">
+      <div class="goal-card anim" style="--d:1;--c:var(--c-id)"><div class="g-ico">🗃️</div><h4>Menjelaskan</h4><p>Konsep manajemen aset dan siklus hidup aset informasi.</p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:2;--c:var(--c-gv)"><div class="g-ico">👤</div><h4>Membedakan</h4><p>Peran pemilik, pengelola, dan pengguna aset.</p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:3;--c:var(--c-rs)"><div class="g-ico">🚦</div><h4>Mengidentifikasi</h4><p>Sistem elektronik penerbangan kritis sesuai KM 39/2024 butir 16.2.</p><span class="bloom">C3 · Menerapkan</span></div>
+      <div class="goal-card anim" style="--d:4;--c:var(--c-de)"><div class="g-ico">🕸️</div><h4>Memetakan</h4><p>Dependensi sistem kritis dan menyusun inventaris aset.</p><span class="bloom">C3 · Menerapkan</span></div>
+    </div>
+    <div class="rps-strip anim" style="--d:5"><b>Bahan kajian RPS:</b><span class="tag">1. Konsep manajemen aset</span><span class="tag">2. Langkah identifikasi aset kritis dalam rangka pelindungan data &amp; sistem elektronik</span><span class="tag gold">2 × (TM 1×50′ + Praktik 1×170′)</span></div>
+  </div>
+</div>
+
+<!-- ═══ KONSEP ASET ═══ -->
+<div class="slide" data-title="Konsep Manajemen Aset">
+  <div class="slide-header"><div class="h-ico">🗃️</div><div><div class="h-num">Bagian 1 · Konsep</div><h2>Mengapa Manajemen Aset?</h2><p>"Anda tidak dapat melindungi apa yang tidak Anda ketahui keberadaannya"</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="card left anim" style="--d:0;--c:var(--navy)"><h3>📌 Definisi</h3><p><b>Aset</b> adalah segala sesuatu yang bernilai bagi organisasi. <b>Manajemen aset</b> adalah kegiatan mengidentifikasi, mencatat, mengklasifikasi, memberi pemilik, melindungi, dan menghapus aset secara aman sepanjang siklus hidupnya.</p></div>
+        <div class="card top anim mt" style="--d:1;--c:var(--c-id)"><h3>🧩 Jenis aset</h3><div class="tag-row"><span class="tag">Informasi &amp; data (manifest, PNR, rekaman CCTV)</span><span class="tag">Perangkat lunak (DCS, VMS, SCADA)</span><span class="tag">Perangkat keras (server, kios, kamera, sensor)</span><span class="tag">Jaringan &amp; komunikasi</span><span class="tag">Layanan (listrik, internet, cloud vendor)</span><span class="tag">Manusia &amp; kompetensinya</span><span class="tag">Aset tak berwujud (reputasi)</span></div></div>
+      </div>
+      <div>
+        <div class="card top anim" style="--d:2;--c:var(--c-de)"><h3>🔁 Siklus hidup aset</h3>
+          <div class="five-col" style="grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px">
+            <div class="card center" style="padding:8px"><div class="big-ico">🛒</div><p style="font-size:11.5px"><b>Pengadaan</b><br>syarat keamanan vendor</p></div>
+            <div class="card center" style="padding:8px"><div class="big-ico">📝</div><p style="font-size:11.5px"><b>Registrasi</b><br>masuk inventaris</p></div>
+            <div class="card center" style="padding:8px"><div class="big-ico">⚙️</div><p style="font-size:11.5px"><b>Operasi</b><br>patch &amp; konfigurasi</p></div>
+            <div class="card center" style="padding:8px"><div class="big-ico">🔄</div><p style="font-size:11.5px"><b>Perubahan</b><br>update inventaris</p></div>
+            <div class="card center" style="padding:8px"><div class="big-ico">🗑️</div><p style="font-size:11.5px"><b>Penghapusan</b><br>hapus data aman</p></div>
+          </div>
+          <p class="mt-s">KM 39/2024 mensyaratkan <b>prosedur penghapusan data</b> <span class="butir">16.3.4 c</span> dan <b>pengendalian konfigurasi</b> <span class="butir">16.3.3 e</span>.</p>
+        </div>
+        <div class="info-box anim" style="--d:3"><div class="box-label">Rujukan standar</div><p>ISO/IEC 27002:2022 kontrol 5.9 (inventaris aset), 5.10 (penggunaan yang dapat diterima), 5.12–5.13 (klasifikasi &amp; pelabelan), 7.14 (pembuangan perangkat aman); NIST CSF 2.0 <b>ID.AM</b>.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ INVENTARIS & PERAN ═══ -->
+<div class="slide" data-title="Inventaris & Peran Aset">
+  <div class="slide-header"><div class="h-ico">📋</div><div><div class="h-num">Bagian 1 · Inventaris</div><h2>Inventaris Aset dan Peran Pemilik–Pengelola–Pengguna</h2><p>Setiap aset harus jelas siapa pemiliknya</p></div></div>
+  <div class="slide-body">
+    <div class="section-label anim" style="--d:0">Atribut minimum inventaris</div>
+    <div class="inv anim" style="--d:1">
+      <div style="--c:#1565c0"><b>ID &amp; nama aset</b>AST-CI-001 · Server DCS T2</div>
+      <div style="--c:#1565c0"><b>Jenis</b>Perangkat keras / lunak / data</div>
+      <div style="--c:#1565c0"><b>Lokasi</b>Ruang server T2 / cloud vendor</div>
+      <div style="--c:#1565c0"><b>Versi / konfigurasi</b>OS, aplikasi, firmware</div>
+      <div style="--c:#7b1fa2"><b>Pemilik</b>Unit Pelayanan Terminal</div>
+      <div style="--c:#7b1fa2"><b>Pengelola</b>Unit TI / vendor</div>
+      <div style="--c:#7b1fa2"><b>Pengguna</b>Petugas check-in maskapai</div>
+      <div style="--c:#7b1fa2"><b>Vendor &amp; kontrak</b>SLA, kontak darurat</div>
+      <div style="--c:#c62828"><b>Klasifikasi</b>Rahasia / Terbatas / Publik</div>
+      <div style="--c:#c62828"><b>Nilai C-I-A</b>C4 · I4 · A5</div>
+      <div style="--c:#c62828"><b>Kekritisan KM 39</b>Kritis fasilitas (16.2.2 c.1)</div>
+      <div style="--c:#c62828"><b>Dependensi</b>Jaringan, listrik, internet, vendor</div>
+    </div>
+    <div class="three-col mt">
+      <div class="card top anim" style="--d:2;--c:#7b1fa2"><h3>👑 Pemilik aset</h3><p>Unit yang <b>menetapkan kebutuhan penggunaan dan perlindungan</b> aset serta menanggung risikonya. Biasanya pemilik proses bisnis.</p><div class="tag-row"><span class="tag purple">Unit layanan check-in</span></div></div>
+      <div class="card top anim" style="--d:3;--c:#1565c0"><h3>🛠️ Pengelola aset</h3><p>Pihak yang <b>mengoperasikan dan memelihara</b> aset sesuai ketetapan pemilik: konfigurasi, patch, backup.</p><div class="tag-row"><span class="tag">Tim teknis / unit TI / vendor</span></div></div>
+      <div class="card top anim" style="--d:4;--c:#2e7d32"><h3>🧑‍💼 Pengguna aset</h3><p>Pihak yang <b>memakai</b> aset untuk pekerjaan sesuai aturan penggunaan yang dapat diterima.</p><div class="tag-row"><span class="tag green">Petugas yang melayani penumpang</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ KM39 16.2 ═══ -->
+<div class="slide" data-title="KM 39/2024 Butir 16.2">
+  <div class="slide-header"><div class="h-ico">📜</div><div><div class="h-num">Bagian 2 · KM 39/2024</div><h2>Identifikasi Data dan Sistem Elektronik Penerbangan Kritis</h2><p>KM 39/2024 butir <span class="butir">16.2.1</span> <span class="butir">16.2.2</span> menetapkan tiga kelompok sistem kritis</p></div></div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="card top anim" style="--d:0;--c:var(--c-safety)"><h3>🛩️ a. Kritis terhadap keselamatan penerbangan</h3><ol><li>Sistem <i>Air Traffic Management</i></li><li>Sistem pengendalian keberangkatan (<i>departure control systems</i>)</li><li>Sistem komunikasi, navigasi &amp; keselamatan lain pada pesawat (CNS)</li><li><i>Aircraft command, control and dispatch systems</i></li><li><i>Flight management system aircraft on board</i></li></ol></div>
+      <div class="card top anim" style="--d:1;--c:var(--c-security)"><h3>🛂 b. Kritis terhadap keamanan penerbangan</h3><ol><li>Database <i>Regulated Agent</i> &amp; pengirim pabrikan (<i>known consignor</i>)</li><li>Pengendalian jalan masuk &amp; monitoring alarm</li><li>Pengamatan CCTV</li><li>Rekonsiliasi penumpang &amp; bagasi</li><li>Pemeriksaan dan/atau pendeteksi bahan peledak</li></ol></div>
+      <div class="card top anim" style="--d:2;--c:var(--c-facility)"><h3>🧳 c. Kritis terhadap fasilitas bandar udara</h3><ol><li>Reservasi tiket &amp; check-in penumpang</li><li>Informasi penerbangan (FIDS)</li><li>Monitoring &amp; penanganan bagasi</li><li>Imigrasi &amp; bea cukai (<i>border crossing and customs</i>)</li></ol></div>
+    </div>
+    <div class="two-col mt">
+      <div class="info-box anim" style="--d:3"><div class="box-label">Kriteria kritis</div><p>Sistem disebut kritis bila gangguan padanya berdampak <b>langsung</b> pada keselamatan penerbangan, keamanan penerbangan, atau fasilitas bandar udara. Daftar di atas memakai frasa "<b>antara lain</b>", sehingga penyelenggara dapat menambah sistem lain hasil identifikasinya.</p></div>
+      <div class="warn-box anim" style="--d:4"><div class="box-label">⚠️ Kewajiban lapor <span class="butir">16.6.4 a</span></div><p>Hasil identifikasi data dan sistem elektronik penerbangan kritis <b>wajib dilaporkan</b> kepada Direktur Jenderal dan instansi pemerintah di bidang keamanan siber (BSSN).</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SORTER 16.2.2 ═══ -->
+<div class="slide" data-title="Simulasi: Kelompokkan Sistem Kritis">
+  <div class="slide-header"><div class="h-ico">🧪</div><div><div class="h-num">Simulasi 1 · Interaktif</div><h2>Simulasi: Kelompokkan Sistem Sesuai KM 39/2024 16.2.2</h2><p>Klik kartu lalu klik kelompok · Satu kartu "pengecoh" bukan sistem kritis</p></div></div>
+  <div class="slide-body"><div data-sorter="kritis" class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ LANGKAH IDENTIFIKASI ═══ -->
+<div class="slide" data-title="Langkah Identifikasi (Interaktif)">
+  <div class="slide-header"><div class="h-ico">🪜</div><div><div class="h-num">Bagian 3 · Interaktif</div><h2>Langkah Identifikasi Aset Kritis</h2><p>Klik tiap langkah · Contoh berjalan: Bandara "Nusantara Internasional" (fiktif)</p></div></div>
+  <div class="slide-body"><div data-stepper="langkah" class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ DEPENDENSI ═══ -->
+<div class="slide" data-title="Peta Dependensi">
+  <div class="slide-header"><div class="h-ico">🕸️</div><div><div class="h-num">Bagian 3 · Dependensi</div><h2>Memetakan Dependensi: Sistem Check-in</h2><p>Sistem kritis bergantung pada banyak aset pendukung yang juga perlu dilindungi</p></div></div>
+  <div class="slide-body">
+    <div class="svg-wrap anim" style="--d:0">
+      <svg viewBox="0 0 1180 330" role="img" aria-label="Peta dependensi layanan check-in terhadap aplikasi, infrastruktur, vendor, dan personel">
+        <defs><marker id="a3" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#8a93a3"/></marker></defs>
+        <g font-family="Segoe UI, sans-serif" text-anchor="middle" font-size="12.5">
+          <rect x="470" y="10" width="240" height="56" rx="12" fill="#0b2545"/><text x="590" y="35" fill="#ffd166" font-weight="800" font-size="14">LAYANAN CHECK-IN</text><text x="590" y="54" fill="white">aset utama (proses)</text>
+          <g stroke="#8a93a3" stroke-width="2" marker-end="url(#a3)" fill="none">
+            <path d="M520 66 L200 120"/><path d="M560 66 L460 120"/><path d="M620 66 L720 120"/><path d="M660 66 L980 120"/>
+            <path d="M200 166 L130 220"/><path d="M200 166 L290 220"/><path d="M460 166 L460 220"/><path d="M720 166 L640 220"/><path d="M720 166 L800 220"/><path d="M980 166 L960 220"/><path d="M980 166 L1100 220"/>
+          </g>
+          <rect x="90" y="120" width="220" height="46" rx="10" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/><text x="200" y="148" font-weight="800" fill="#1565c0">Aplikasi DCS / CUPPS</text>
+          <rect x="360" y="120" width="200" height="46" rx="10" fill="#fff3e0" stroke="#f57c00" stroke-width="2"/><text x="460" y="148" font-weight="800" fill="#e65100">Data PNR &amp; manifest</text>
+          <rect x="610" y="120" width="220" height="46" rx="10" fill="#e0f2f1" stroke="#00897b" stroke-width="2"/><text x="720" y="148" font-weight="800" fill="#00695c">Infrastruktur terminal</text>
+          <rect x="880" y="120" width="200" height="46" rx="10" fill="#f3e5f5" stroke="#7b1fa2" stroke-width="2"/><text x="980" y="148" font-weight="800" fill="#6a1b9a">Pihak ketiga</text>
+          <g fill="#f6f9fc" stroke="#cfd8e6" stroke-width="1.5">
+            <rect x="60" y="220" width="140" height="70" rx="8"/><rect x="220" y="220" width="140" height="70" rx="8"/><rect x="390" y="220" width="140" height="70" rx="8"/>
+            <rect x="570" y="220" width="140" height="70" rx="8"/><rect x="730" y="220" width="140" height="70" rx="8"/><rect x="890" y="220" width="140" height="70" rx="8"/><rect x="1040" y="220" width="130" height="70" rx="8"/>
+          </g>
+          <g fill="#333"><text x="130" y="248">Kios &amp; printer</text><text x="130" y="266">boarding pass</text>
+          <text x="290" y="248">Server aplikasi</text><text x="290" y="266">&amp; basis data</text>
+          <text x="460" y="248">Backup &amp;</text><text x="460" y="266">replikasi data</text>
+          <text x="640" y="248">LAN &amp; firewall</text><text x="640" y="266">terminal</text>
+          <text x="800" y="248">Listrik &amp; UPS,</text><text x="800" y="266">ruang server</text>
+          <text x="960" y="248">Vendor sistem &amp;</text><text x="960" y="266">akses jarak jauh</text>
+          <text x="1105" y="248">Maskapai &amp;</text><text x="1105" y="266">petugas</text></g>
+        </g>
+      </svg>
+    </div>
+    <div class="tip-box anim" style="--d:1"><div class="box-label">💡 Pelajaran MUSE 2025</div><p>Aset "pihak ketiga" sering terlupakan dalam inventaris. Padahal satu vendor sistem check-in bersama yang dibobol dapat melumpuhkan banyak bandara sekaligus. Catat vendor, jalur akses jarak jauhnya, dan kontak daruratnya.</p></div>
+  </div>
+</div>
+
+<!-- ═══ KLASIFIKASI ═══ -->
+<div class="slide" data-title="Klasifikasi & Nilai CIA">
+  <div class="slide-header"><div class="h-ico">🏷️</div><div><div class="h-num">Bagian 3 · Klasifikasi</div><h2>Klasifikasi Informasi dan Penilaian C-I-A Aset</h2><p>Contoh skema; organisasi menetapkan skemanya sendiri dalam kebijakan</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <table class="data-table anim" style="--d:0">
+        <thead><tr><th style="width:24%">Klasifikasi</th><th>Contoh di bandara</th><th style="width:30%">Perlakuan</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Klasifikasi"><span class="lvl vh">Sangat rahasia</span></td><td data-label="Contoh">Rencana pengamanan &amp; titik lemah AVSEC</td><td data-label="Perlakuan">Akses sangat terbatas, enkripsi, tercatat</td></tr>
+          <tr><td data-label="Klasifikasi"><span class="lvl h">Rahasia</span></td><td data-label="Contoh">Data paspor, biometrik, rekaman CCTV area steril</td><td data-label="Perlakuan">Need-to-know, enkripsi, log akses</td></tr>
+          <tr><td data-label="Klasifikasi"><span class="lvl m">Terbatas / internal</span></td><td data-label="Contoh">SOP operasional, jadwal shift</td><td data-label="Perlakuan">Hanya pegawai &amp; mitra terkait</td></tr>
+          <tr><td data-label="Klasifikasi"><span class="lvl l">Publik</span></td><td data-label="Contoh">Jadwal penerbangan di FIDS, informasi layanan</td><td data-label="Perlakuan">Boleh dibuka; tetap jaga integritas</td></tr>
+        </tbody>
+      </table>
+      <div>
+        <table class="data-table anim" style="--d:1">
+          <thead><tr><th>Aset</th><th style="width:12%">C</th><th style="width:12%">I</th><th style="width:12%">A</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Aset">Data paspor penumpang</td><td data-label="C"><b>5</b></td><td data-label="I">4</td><td data-label="A">3</td></tr>
+            <tr><td data-label="Aset">FIDS</td><td data-label="C">1</td><td data-label="I"><b>5</b></td><td data-label="A"><b>5</b></td></tr>
+            <tr><td data-label="Aset">VMS CCTV area steril</td><td data-label="C">4</td><td data-label="I">4</td><td data-label="A"><b>5</b></td></tr>
+            <tr><td data-label="Aset">Database Regulated Agent</td><td data-label="C">4</td><td data-label="I"><b>5</b></td><td data-label="A">4</td></tr>
+          </tbody>
+        </table>
+        <div class="tip-box anim" style="--d:2"><div class="box-label">💡 Nilai tertinggi menentukan</div><p>Kekritisan aset biasanya mengikuti nilai C, I, atau A yang <b>tertinggi</b>. Nilai CIA ini dipakai lagi pada analisis dampak di Mg 10–13.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DRILL PERAN ═══ -->
+<div class="slide" data-title="Simulasi: Keputusan Identifikasi">
+  <div class="slide-header"><div class="h-ico">🗳️</div><div><div class="h-num">Simulasi 2 · Interaktif</div><h2>Simulasi: Keputusan Saat Menyusun Inventaris</h2><p>Situasi yang sering muncul ketika tim melakukan identifikasi aset di bandara</p></div></div>
+  <div class="slide-body"><div data-drill="peran" class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ PRAKTIK ═══ -->
+<div class="slide" data-title="Praktik & Presentasi">
+  <div class="slide-header"><div class="h-ico">🛠️</div><div><div class="h-num">Latihan · 2 × 170 menit</div><h2>Praktik: Inventaris &amp; Identifikasi Sistem Kritis Bandara</h2><p>Kerja kelompok · Mg 3 penyusunan, Mg 4 simulasi pelaporan &amp; presentasi</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <div class="task-card anim" style="--d:0">
+        <h4>📌 Langkah kerja</h4>
+        <ol>
+          <li>Pilih satu bandara (nyata atau fiktif) dan satu terminal sebagai lingkup.</li>
+          <li>Daftar <b>layanan/proses utama</b> dan tentukan sistem pendukungnya.</li>
+          <li>Kelompokkan sistem ke kategori <b>16.2.2 a/b/c</b>; beri alasan kekritisan.</li>
+          <li>Untuk <b>3 sistem kritis</b>, susun inventaris aset lengkap (atribut slide 4) termasuk pemilik, pengelola, pengguna, dan nilai C-I-A.</li>
+          <li>Buat <b>peta dependensi</b> untuk 1 sistem.</li>
+          <li><b>Mg 4:</b> simulasikan <b>laporan identifikasi</b> ke Ditjen Hubud &amp; BSSN (16.6.4 a) dan presentasikan.</li>
+        </ol>
+        <div class="task-meta"><span class="task-chip"><strong>Keluaran:</strong> spreadsheet inventaris + peta dependensi + draf laporan</span><span class="task-chip"><strong>Etika:</strong> jangan memuat data rahasia bandara nyata</span></div>
+      </div>
+      <div class="card top anim" style="--d:1;--c:var(--c-green)"><h3>✅ Rubrik</h3>
+        <table class="data-table" style="box-shadow:none"><tbody>
+          <tr><td>Ketepatan klasifikasi 16.2.2</td><td style="width:22%"><b>25%</b></td></tr>
+          <tr><td>Kelengkapan atribut inventaris</td><td><b>25%</b></td></tr>
+          <tr><td>Peran &amp; nilai CIA logis</td><td><b>20%</b></td></tr>
+          <tr><td>Peta dependensi</td><td><b>15%</b></td></tr>
+          <tr><td>Presentasi</td><td><b>15%</b></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RANGKUMAN ═══ -->
+<div class="slide" data-title="Rangkuman">
+  <div class="slide-header"><div class="h-ico">📚</div><div><div class="h-num">Penutup</div><h2>Rangkuman</h2><p>Poin kunci Pertemuan 3–4</p></div></div>
+  <div class="slide-body">
+    <div class="key-points anim" style="--d:0">
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Manajemen aset mencakup identifikasi, inventaris, klasifikasi, kepemilikan, perlindungan, dan penghapusan aman sepanjang siklus hidup aset.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text"><b>Pemilik</b> menetapkan kebutuhan &amp; menanggung risiko; <b>pengelola</b> mengoperasikan &amp; memelihara; <b>pengguna</b> memakai sesuai aturan.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">KM 39/2024 <span class="butir">16.2.2</span> mengelompokkan sistem kritis menjadi <b>keselamatan (5), keamanan (5), dan fasilitas bandara (4)</b>.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Peta <b>dependensi</b> memperlihatkan aset pendukung dan pihak ketiga yang juga harus dilindungi.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Hasil identifikasi <b>wajib dilaporkan</b> ke Ditjen Hubud dan BSSN <span class="butir">16.6.4 a</span>.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ KUIS ═══ -->
+<div class="slide" data-title="Kuis Interaktif">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Evaluasi</div><h2>Kuis Interaktif — Pertemuan 3–4</h2><p>5 soal pilihan ganda · Sub-CPMK 1.3</p></div></div>
+  <div class="slide-body"><div data-quiz class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ REFERENSI ═══ -->
+<div class="slide" data-title="Referensi">
+  <div class="slide-header"><div class="h-ico">📖</div><div><div class="h-num">Pustaka</div><h2>Referensi</h2><p>Sumber materi Pertemuan 3–4</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <ul class="ref-list anim" style="--d:0">
+        <li><span>[1]</span> Kementerian Perhubungan. (2024). <em>KM 39 Tahun 2024</em>, Bab XVI butir 16.2, 16.3.3–16.3.4, 16.6.4. <em>(pustaka utama RPS)</em></li>
+        <li><span>[2]</span> ISO/IEC 27002:2022. <em>Information security controls</em>, kontrol 5.9–5.13, 7.14.</li>
+        <li><span>[3]</span> NIST. (2024). <em>CSF 2.0</em>, kategori ID.AM. <a href="https://www.nist.gov/cyberframework" target="_blank" rel="noopener">nist.gov</a></li>
+        <li><span>[4]</span> NIST. (2023). <em>SP 800-82 Rev. 3: Guide to Operational Technology (OT) Security</em>. <a href="https://csrc.nist.gov/pubs/sp/800/82/r3/final" target="_blank" rel="noopener">csrc.nist.gov</a></li>
+      </ul>
+      <ul class="ref-list anim" style="--d:1">
+        <li><span>[5]</span> ICAO. <em>Doc 10213 — Global Cyber Risk Considerations</em>. <a href="https://www.icao.int/aviation-cybersecurity/guidance-material" target="_blank" rel="noopener">icao.int</a></li>
+        <li><span>[6]</span> Perpres No. 82/2022 tentang Pelindungan Infrastruktur Informasi Vital.</li>
+        <li><span>[7]</span> Laporan gangguan MUSE (Collins Aerospace), September 2025. <a href="https://www.securityweek.com/cyberattack-disrupts-check-in-systems-at-major-european-airports/" target="_blank" rel="noopener">securityweek.com</a> <b class="new">BARU</b></li>
+        <li><span>[8]</span> CISA. (2025). <em>Foundations for OT Cybersecurity: Asset Inventory Guidance</em>. <a href="https://www.cisa.gov/resources-tools/resources/foundations-ot-cybersecurity-asset-inventory-guidance-owners-and-operators" target="_blank" rel="noopener">cisa.gov</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+window.SORTERS = {
+  kritis: {
+    bins: [ { k:'A', label:'🛩️ a. Keselamatan penerbangan', c:'#1565c0' }, { k:'B', label:'🛂 b. Keamanan penerbangan', c:'#c0392b' }, { k:'C', label:'🧳 c. Fasilitas bandar udara', c:'#00897b' }, { k:'X', label:'📭 Tidak termasuk daftar 16.2.2', c:'#5a6475' } ],
+    items: [
+      { t:'Air Traffic Management', k:'A', why:'16.2.2 a.1' }, { t:'Departure control systems', k:'A', why:'16.2.2 a.2' },
+      { t:'Flight management system on board', k:'A', why:'16.2.2 a.5' }, { t:'Aircraft command, control &amp; dispatch', k:'A', why:'16.2.2 a.4' },
+      { t:'Database Regulated Agent &amp; known consignor', k:'B', why:'16.2.2 b.1' }, { t:'Pengendalian jalan masuk &amp; monitoring alarm', k:'B', why:'16.2.2 b.2' },
+      { t:'Pengamatan CCTV', k:'B', why:'16.2.2 b.3' }, { t:'Rekonsiliasi penumpang &amp; bagasi', k:'B', why:'16.2.2 b.4' }, { t:'Screening / pendeteksi bahan peledak', k:'B', why:'16.2.2 b.5' },
+      { t:'Reservasi tiket &amp; check-in penumpang', k:'C', why:'16.2.2 c.1 (kritis fasilitas, bukan keamanan)' }, { t:'Flight information display system (FIDS)', k:'C', why:'16.2.2 c.2' },
+      { t:'Monitoring &amp; penanganan bagasi', k:'C', why:'16.2.2 c.3 (beda dengan rekonsiliasi penumpang–bagasi di b.4)' }, { t:'Imigrasi &amp; bea cukai', k:'C', why:'16.2.2 c.4' },
+      { t:'Sistem informasi kepegawaian', k:'X', why:'Tidak disebut di 16.2.2; tetap perlu dilindungi, tetapi bukan sistem kritis menurut daftar ini.' }
+    ]
+  }
+};
+
+window.STEPPERS = {
+  langkah: [
+    { ico:'🎯', name:'Tetapkan lingkup', c:'#7b1fa2', html:'<div class="cols"><div><h5>Aktivitas</h5><ul><li>Tentukan bandara/terminal dan periode</li><li>Libatkan pemilik proses: operasi, AVSEC, pelayanan, TI</li></ul></div><div><h5>Contoh</h5><p>Lingkup: Terminal 1 &amp; 2, sisi darat dan sisi udara, Bandara Nusantara Internasional.</p></div></div>' },
+    { ico:'🛫', name:'Daftar layanan', c:'#1565c0', html:'<div class="cols"><div><h5>Aktivitas</h5><ul><li>Daftar layanan/proses utama: check-in, screening, boarding, bagasi, pergerakan pesawat</li></ul></div><div><h5>Contoh</h5><p>12 layanan utama teridentifikasi, 5 di antaranya mendukung keselamatan/keamanan penerbangan.</p></div></div>' },
+    { ico:'🖥️', name:'Petakan sistem', c:'#00897b', html:'<div class="cols"><div><h5>Aktivitas</h5><ul><li>Tentukan sistem elektronik pendukung tiap layanan</li><li>Catat aset pendukung &amp; dependensi (jaringan, listrik, vendor)</li></ul></div><div><h5>Contoh</h5><p>Layanan boarding → DCS, gate reader, FIDS, jaringan gate, vendor CUPPS.</p></div></div>' },
+    { ico:'⚖️', name:'Nilai dampak', c:'#f57c00', html:'<div class="cols"><div><h5>Aktivitas</h5><ul><li>Apa akibatnya bila C, I, atau A sistem terganggu?</li><li>Apakah langsung berdampak pada keselamatan, keamanan, atau fasilitas bandara?</li></ul></div><div><h5>Contoh</h5><p>Gangguan sistem akses kontrol → orang tak berwenang dapat masuk ke apron → kritis keamanan.</p></div></div>' },
+    { ico:'🚦', name:'Tetapkan kritis', c:'#c62828', html:'<div class="cols"><div><h5>Aktivitas</h5><ul><li>Kelompokkan ke 16.2.2 a/b/c</li><li>Tambahkan sistem lain yang kritis hasil analisis (daftar KM 39 bersifat "antara lain")</li></ul></div><div><h5>Contoh</h5><p>Sistem SCADA kelistrikan airfield lighting ditambahkan sebagai sistem kritis tambahan.</p></div></div>' },
+    { ico:'📨', name:'Dokumentasi &amp; lapor', c:'#0b2545', html:'<div class="cols"><div><h5>Aktivitas</h5><ul><li>Inventaris disahkan pemilik</li><li>Laporkan ke Ditjen Hubud &amp; BSSN (16.6.4 a)</li><li>Tinjau berkala dan saat ada perubahan sistem</li></ul></div><div><h5>Contoh</h5><p>Laporan identifikasi tahunan dikirim Januari; diperbarui saat migrasi DCS ke cloud.</p></div></div>' }
+  ]
+};
+
+window.DRILLS = {
+  peran: { steps: [
+    { inject:'Di Asset Register, <b>unit layanan check-in</b> menetapkan kebutuhan penggunaan dan perlindungan komputer check-in; <b>tim teknis</b> mengelola perangkat; <b>petugas</b> memakainya untuk melayani penumpang.', q:'Peran unit layanan check-in adalah…',
+      opts:[ { t:'Pemilik aset', ok:true, fb:'Pemilik menetapkan kebutuhan penggunaan dan perlindungan serta menanggung risikonya.' }, { t:'Pengelola aset', ok:false, fb:'Pengelola adalah tim teknis yang mengoperasikan dan memelihara.' }, { t:'Pengguna aset', ok:false, fb:'Pengguna adalah petugas yang memakai perangkat.' }, { t:'Pemasok aset', ok:false, fb:'Pemasok adalah vendor yang menyediakan perangkat.' } ] },
+    { inject:'Tim menemukan <b>5 kamera IP</b> di gudang kargo yang tidak tercatat di inventaris dan terhubung ke jaringan CCTV utama.', q:'Langkah yang tepat?',
+      opts:[ { t:'Biarkan karena hanya 5 kamera', ok:false, fb:'Aset tak tercatat (shadow IT) tidak dipatch dan tidak dipantau, sehingga menjadi pintu masuk penyerang.' }, { t:'Catat ke inventaris, tetapkan pemilik dan pengelola, periksa konfigurasinya', ok:true, fb:'Aset yang terhubung ke sistem kritis (CCTV, 16.2.2 b.3) harus masuk inventaris dan dikelola.' }, { t:'Langsung cabut semuanya tanpa koordinasi', ok:false, fb:'Bisa mengganggu pengawasan kargo. Koordinasikan dulu dengan pemilik prosesnya.' }, { t:'Laporkan ke media', ok:false, fb:'Tidak relevan dan melanggar kerahasiaan.' } ] },
+    { inject:'Server DCS dikelola penuh oleh <b>vendor</b> di cloud miliknya. Seorang anggota tim berpendapat server itu tidak perlu dicatat karena "bukan milik bandara".', q:'Bagaimana sebaiknya?',
+      opts:[ { t:'Setuju, tidak perlu dicatat', ok:false, fb:'Layanan check-in bandara bergantung padanya; dampak gangguannya ditanggung bandara (pelajaran MUSE 2025).' }, { t:'Catat sebagai aset/layanan pihak ketiga beserta kontrak, SLA, kontak darurat, dan jalur aksesnya', ok:true, fb:'Inventaris mencakup layanan pihak ketiga. Ini juga menjadi dasar manajemen risiko rantai pasok (KM 39 16.3.3 a; CSF GV.SC).' }, { t:'Minta vendor menyerahkan servernya', ok:false, fb:'Tidak realistis. Yang dibutuhkan adalah visibilitas dan kontrol kontraktual.' }, { t:'Ganti vendor segera', ok:false, fb:'Keputusan pengadaan bukan bagian dari identifikasi aset.' } ] },
+    { inject:'PC lama di ruang AVSEC yang dulu menyimpan rekaman CCTV akan <b>dihibahkan</b> ke sekolah.', q:'Apa yang wajib dilakukan sebelum diserahkan?',
+      opts:[ { t:'Hapus folder rekaman lewat Recycle Bin', ok:false, fb:'Data masih dapat dipulihkan dengan alat forensik sederhana.' }, { t:'Ikuti prosedur penghapusan data aman (wipe/penghancuran media) dan perbarui inventaris', ok:true, fb:'Sesuai KM 39 16.3.4 c (prosedur penghapusan data) dan siklus hidup aset.' }, { t:'Langsung serahkan karena sudah tidak dipakai', ok:false, fb:'Rekaman CCTV area steril bersifat rahasia.' }, { t:'Format cepat (quick format)', ok:false, fb:'Quick format tidak menghapus data secara permanen.' } ] }
+  ], end: (s, m) => `Skor <b>${s} dari ${m}</b>. Inventaris yang baik mencakup <b>semua</b> aset (termasuk milik pihak ketiga), memiliki pemilik yang jelas, dan mengikuti siklus hidup hingga penghapusan aman.` }
+};
+
+window.QUIZ = [
+  { q:'Menurut KM 39/2024 16.2.2, sistem rekonsiliasi penumpang dan bagasi termasuk sistem kritis terhadap…', o:['Keselamatan penerbangan','Keamanan penerbangan','Fasilitas bandar udara','Bukan sistem kritis'], a:1, why:'16.2.2 b.4: kritis terhadap keamanan penerbangan.' },
+  { q:'Berikut sistem elektronik penerbangan yang bersifat kritis, KECUALI…', o:['Sistem Air Traffic Management','Sistem pengamatan CCTV','Sistem informasi kepegawaian','Sistem reservasi tiket dan check-in'], a:2, why:'Sistem informasi kepegawaian tidak disebut dalam 16.2.2. Reservasi &amp; check-in termasuk kritis fasilitas (c.1).' },
+  { q:'Pihak yang mengoperasikan dan memelihara aset sesuai ketetapan pemilik disebut…', o:['Pemilik aset','Pengelola aset','Pengguna aset','Auditor'], a:1, why:'Pengelola (custodian) mengoperasikan dan memelihara aset.' },
+  { q:'Hasil identifikasi sistem elektronik penerbangan kritis wajib dilaporkan kepada…', o:['Maskapai saja','Direktur Jenderal dan instansi pemerintah di bidang keamanan siber','Vendor sistem','Tidak perlu dilaporkan'], a:1, why:'KM 39/2024 16.6.4 a.' },
+  { q:'FIDS menampilkan jadwal publik. Nilai C-I-A yang paling tinggi untuk FIDS adalah…', o:['Kerahasiaan','Integritas dan ketersediaan','Tidak ada','Hanya kerahasiaan'], a:1, why:'Informasinya publik, tetapi informasi yang salah atau layar mati mengganggu operasi.' }
+];
+</script>
+<script src="assets/deck.js"></script>
+</body>
+</html>

@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pertemuan 12–13 – Manajemen Risiko Siber (2): Analisis &amp; Evaluasi Risiko | Cyber Security in Aviation</title>
+<link rel="stylesheet" href="assets/deck.css">
+<style>
+.rs-table select { padding: 4px 6px; border: 2px solid #dde4ee; border-radius: 6px; font-family: inherit; font-size: 12.5px; }
+.rs-table td { vertical-align: middle; }
+.rm-info { background: #0f1b33; color: #d9e3f2; border-radius: var(--radius); padding: 14px 18px; font-size: 13.5px; line-height: 1.65; min-height: 150px; }
+.rm-info b { color: var(--amber-l); }
+.calc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.calc label { font-size: 11.5px; font-weight: 800; color: #5a6475; text-transform: uppercase; letter-spacing: .5px; }
+.calc input { width: 100%; padding: 7px 9px; border: 2px solid #dde4ee; border-radius: 8px; font-family: inherit; font-size: 13px; margin-top: 3px; }
+.calc-out { margin-top: 10px; background: #0f1b33; color: #d9e3f2; border-radius: 10px; padding: 12px 16px; font-size: 13.5px; line-height: 1.7; }
+.calc-out b { color: var(--amber-l); }
+</style>
+</head>
+<body>
+<div id="slideshow">
+
+<!-- ═══ COVER ═══ -->
+<div class="slide cover active" data-title="Cover">
+  <div>
+    <div class="cover-badge anim" style="--d:0">Cyber Security in Aviation · Pertemuan 12–13 · Bobot 15%</div>
+    <div class="cover-title anim" style="--d:1">Manajemen Risiko Siber (2)<br><span>Analisis &amp; Evaluasi Risiko</span></div>
+    <div class="cover-subtitle anim" style="--d:2">Kemungkinan × Dampak · Matriks 5×5 · Kualitatif &amp; Kuantitatif · Prioritas Risiko</div>
+    <div class="cover-art anim" style="--d:3">
+      <svg viewBox="0 0 660 196" role="img" aria-label="Matriks risiko 5 kali 5 dengan warna hijau hingga merah">
+        <g transform="translate(200 10)">
+          <g id="cv-grid"></g>
+          <text x="-14" y="90" fill="white" font-size="11" font-weight="700" transform="rotate(-90 -14 90)" text-anchor="middle">KEMUNGKINAN</text>
+          <text x="130" y="184" fill="white" font-size="11" font-weight="700" text-anchor="middle">DAMPAK</text>
+        </g>
+        <g transform="translate(470 40)" class="float"><circle cx="40" cy="40" r="36" fill="none" stroke="#ffd166" stroke-width="3"/><text x="40" y="50" font-size="30" text-anchor="middle" fill="#ffd166">⚖</text></g>
+        <g transform="translate(60 50)" class="float"><rect width="90" height="80" rx="10" fill="rgba(255,255,255,.1)" stroke="#8ecae6"/><text x="45" y="34" fill="white" font-size="12" font-weight="700" text-anchor="middle">R-01 = 16</text><text x="45" y="56" fill="#f5a3a3" font-size="12" font-weight="700" text-anchor="middle">PRIORITAS</text></g>
+      </svg>
+    </div>
+    <div class="cover-pills anim" style="--d:4">
+      <div class="cover-pill"><strong>Sub-CPMK</strong> 1.4</div>
+      <div class="cover-pill"><strong>Metode:</strong> Simulasi &amp; Latihan Praktik</div>
+      <div class="cover-pill"><strong>Acuan:</strong> ISO/IEC 27005:2022 · NIST SP 800-30r1 · FIRST CVSS</div>
+    </div>
+    <div class="cover-inst anim" style="--d:5">Gunakan tombol ▶ atau tombol panah ← → untuk berpindah slide</div>
+  </div>
+</div>
+
+<!-- ═══ TUJUAN ═══ -->
+<div class="slide" data-title="Tujuan Pembelajaran">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Pembuka</div><h2>Tujuan Pembelajaran</h2><p>Pertemuan 12–13 dari RPS · Indikator: ketepatan dan kecekatan mengikuti standar praktik</p></div></div>
+  <div class="slide-body">
+    <div class="cp-box anim" style="--d:0"><span class="cp-code">Sub-CPMK 1.4</span><p>Mampu mempraktikkan konsep manajemen risiko siber di sektor penerbangan.</p></div>
+    <div class="four-col">
+      <div class="goal-card anim" style="--d:1;--c:var(--c-id)"><div class="g-ico">🧮</div><h4>Membedakan</h4><p>Analisis risiko kualitatif, semi-kuantitatif, dan kuantitatif.</p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:2;--c:var(--c-de)"><div class="g-ico">🎲</div><h4>Menilai</h4><p>Kemungkinan dan dampak tiap risiko dengan kriteria yang disepakati.</p><span class="bloom">C3 · Menerapkan</span></div>
+      <div class="goal-card anim" style="--d:3;--c:var(--c-rs)"><div class="g-ico">🟥</div><h4>Memetakan</h4><p>Risiko ke matriks 5×5 dan menentukan tingkat risikonya.</p><span class="bloom">C3 · Menerapkan</span></div>
+      <div class="goal-card anim" style="--d:4;--c:var(--c-rc)"><div class="g-ico">⚖️</div><h4>Mengevaluasi</h4><p>Membandingkan tingkat risiko dengan kriteria penerimaan dan menyusun prioritas.</p><span class="bloom">C4 · Menganalisis</span></div>
+    </div>
+    <div class="rps-strip anim" style="--d:5">
+      <b>Bahan kajian RPS:</b><span class="tag">4. Analisis risiko</span><span class="tag">5. Evaluasi risiko</span><span class="tag gold">Tatap muka 1×50′ + Praktik 1×170′ per minggu</span>
+    </div>
+    <div class="info-box anim" style="--d:6"><div class="box-label">Bawa hasil Mg 10–11</div><p>Gunakan <b>register risiko tahap identifikasi</b> milik kelompok Anda. Hari ini kolom <b>kemungkinan, dampak, tingkat risiko, dan keputusan evaluasi</b> diisi.</p></div>
+  </div>
+</div>
+
+<!-- ═══ METODE ANALISIS ═══ -->
+<div class="slide" data-title="Metode Analisis Risiko">
+  <div class="slide-header"><div class="h-ico">🧮</div><div><div class="h-num">Bagian 1 · Analisis</div><h2>Tiga Pendekatan Analisis Risiko</h2><p>ISO/IEC 27005 klausul 7.3 · Pilih sesuai ketersediaan data dan kebutuhan pengambil keputusan</p></div></div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="card top anim" style="--d:0;--c:var(--c-id)"><h3>🗣️ Kualitatif</h3><p>Memakai skala deskriptif: Sangat Rendah … Sangat Tinggi.</p><ul class="mt-s"><li><b>+</b> cepat, mudah dipahami manajemen</li><li><b>+</b> tidak butuh data historis</li><li><b>−</b> subjektif, sulit dibandingkan antarunit</li></ul><div class="tag-row"><span class="tag">Workshop pemilik proses</span></div></div>
+      <div class="card top anim" style="--d:1;--c:var(--c-de)"><h3>🔢 Semi-kuantitatif</h3><p>Skala deskriptif diberi angka (1–5), lalu <b>Risiko = Kemungkinan × Dampak</b> (1–25).</p><ul class="mt-s"><li><b>+</b> dapat diurutkan dan dipetakan ke matriks</li><li><b>+</b> paling umum di instansi &amp; bandara</li><li><b>−</b> angka bersifat ordinal, bukan nilai uang</li></ul><div class="tag-row"><span class="tag gold">Dipakai di praktik ini</span></div></div>
+      <div class="card top anim" style="--d:2;--c:var(--c-rc)"><h3>💵 Kuantitatif</h3><p>Menyatakan risiko dalam nilai uang per tahun, mis. <b>ALE = SLE × ARO</b>.</p><ul class="mt-s"><li><b>+</b> mendukung analisis biaya–manfaat kontrol</li><li><b>−</b> butuh data frekuensi &amp; kerugian yang andal</li><li><b>−</b> sulit untuk dampak keselamatan jiwa</li></ul><div class="tag-row"><span class="tag green">Pelengkap untuk keputusan investasi</span></div></div>
+    </div>
+    <div class="card anim mt" style="--d:3">
+      <h3>💵 Kalkulator kuantitatif sederhana</h3>
+      <div class="calc">
+        <div><label>Nilai aset (AV), Rp juta</label><input type="number" id="cAV" value="20000" min="0"></div>
+        <div><label>Faktor paparan (EF), %</label><input type="number" id="cEF" value="25" min="0" max="100"></div>
+        <div><label>Kejadian per tahun (ARO)</label><input type="number" id="cARO" value="0.3" step="0.1" min="0"></div>
+      </div>
+      <div class="calc-out" id="cOut"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MENILAI KEMUNGKINAN & DAMPAK ═══ -->
+<div class="slide" data-title="Menilai Kemungkinan & Dampak">
+  <div class="slide-header"><div class="h-ico">🎲</div><div><div class="h-num">Bagian 1 · Analisis</div><h2>Apa yang Dipertimbangkan Saat Menilai?</h2><p>Nilai diberikan dengan mempertimbangkan kontrol yang <b>sudah</b> berjalan</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="card top anim" style="--d:0;--c:var(--c-de)">
+        <h3>🎲 Faktor kemungkinan</h3>
+        <ul>
+          <li><b>Kapabilitas &amp; motivasi</b> sumber ancaman (ransomware-as-a-service menurunkan batas keahlian)</li>
+          <li><b>Keterpaparan</b>: terhubung ke internet? diakses vendor dari luar?</li>
+          <li><b>Kerawanan diketahui</b>: ada CVE, eksploit publik, atau masuk <b>CISA KEV</b>?</li>
+          <li><b>Efektivitas kontrol</b> yang ada: MFA, segmentasi, patch, pemantauan</li>
+          <li><b>Riwayat</b>: insiden internal atau insiden serupa di bandara lain</li>
+        </ul>
+      </div>
+      <div class="card top anim" style="--d:1;--c:var(--c-gv)">
+        <h3>💥 Faktor dampak</h3>
+        <ul>
+          <li>Aspek C-I-A mana yang terganggu, dan pada aset utama apa</li>
+          <li><b>Keselamatan &amp; keamanan penerbangan</b> selalu dinilai lebih dulu</li>
+          <li><b>Durasi</b> gangguan dan ketersediaan prosedur manual/cadangan</li>
+          <li><b>Jumlah pihak terdampak</b>: penumpang, maskapai, ground handling</li>
+          <li><b>Konsekuensi hukum</b>: UU PDP, kewajiban lapor <span class="butir">KM39 16.6.4 f</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="two-col mt">
+      <div class="warn-box anim" style="--d:2"><div class="box-label">⚠️ Risiko inheren vs risiko sisa</div><p><b>Inheren</b> = sebelum ada kontrol. <b>Saat ini</b> = dengan kontrol yang ada. <b>Sisa (residual)</b> = setelah rencana perlakuan selesai. Tuliskan dengan jelas mana yang Anda nilai; jangan dicampur.</p></div>
+      <div class="tip-box anim" style="--d:3"><div class="box-label">💡 Cegah bias penilaian</div><p>Nilai secara berkelompok, minta setiap anggota menuliskan nilai dulu sebelum diskusi, dan <b>catat alasan</b> setiap angka. Alasan inilah yang diperiksa auditor.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MATRIKS 5x5 ═══ -->
+<div class="slide" data-title="Matriks Risiko 5×5 (Interaktif)">
+  <div class="slide-header"><div class="h-ico">🟥</div><div><div class="h-num">Bagian 2 · Interaktif</div><h2>Matriks Risiko 5×5</h2><p>Klik sel untuk melihat tingkat risiko dan tindakan · Label kecil = posisi risiko contoh R-01 … R-06</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="anim" style="--d:0"><div class="rm" id="rm"></div></div>
+      <div>
+        <div class="rm-info anim" style="--d:1" id="rmInfo">Klik salah satu sel matriks.</div>
+        <div class="four-col mt" style="grid-template-columns:repeat(4,1fr)">
+          <div class="stat-card anim" style="--d:2;--c:#8e0000"><div class="big">15–25</div><div class="lbl">Sangat Tinggi</div></div>
+          <div class="stat-card anim" style="--d:3;--c:#e53935"><div class="big">10–14</div><div class="lbl">Tinggi</div></div>
+          <div class="stat-card anim" style="--d:4;--c:#fb8c00"><div class="big">5–9</div><div class="lbl">Sedang</div></div>
+          <div class="stat-card anim" style="--d:5;--c:#43a047"><div class="big">1–4</div><div class="lbl">Rendah</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SKORING REGISTER ═══ -->
+<div class="slide" data-title="Simulasi: Menilai Register Risiko">
+  <div class="slide-header"><div class="h-ico">🧪</div><div><div class="h-num">Simulasi 1 · Interaktif</div><h2>Simulasi: Beri Nilai pada Register Risiko Check-in</h2><p>Ubah nilai kemungkinan (K) dan dampak (D); tabel menghitung tingkat dan keputusan evaluasi secara otomatis</p></div></div>
+  <div class="slide-body">
+    <table class="data-table rs-table anim" style="--d:0">
+      <thead><tr><th style="width:6%">ID</th><th>Risiko (ringkas)</th><th style="width:9%">K</th><th style="width:9%">D</th><th style="width:9%">Nilai</th><th style="width:14%">Tingkat</th><th style="width:22%">Keputusan evaluasi</th></tr></thead>
+      <tbody id="rsBody"></tbody>
+    </table>
+    <div class="so-bar"><button class="so-btn" id="rsSort">⇅ Urutkan menurut prioritas</button><button class="so-btn alt" id="rsKey">👁 Tampilkan nilai acuan dosen</button><span class="so-msg" id="rsMsg"></span></div>
+  </div>
+</div>
+
+<!-- ═══ CVSS ≠ RISIKO ═══ -->
+<div class="slide" data-title="Severity Kerentanan vs Risiko">
+  <div class="slide-header"><div class="h-ico">🧯</div><div><div class="h-num">Bagian 3 · Kerawanan Teknis</div><h2>Severity Kerentanan (CVSS) Bukan Tingkat Risiko</h2><p>Hasil pemindaian kerentanan adalah masukan analisis risiko, bukan hasil akhirnya</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <div>
+        <table class="data-table anim" style="--d:0">
+          <thead><tr><th style="width:20%">Severity</th><th style="width:14%">CVSS</th><th>Contoh temuan (Lanskap BSSN / modul W3)</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Severity"><span class="lvl crit">Critical</span></td><td data-label="CVSS">9.0–10.0</td><td data-label="Contoh">Eksekusi kode jarak jauh tanpa autentikasi; pengambilalihan sistem</td></tr>
+            <tr><td data-label="Severity"><span class="lvl h">High</span></td><td data-label="CVSS">7.0–8.9</td><td data-label="Contoh">SQL injection yang membuka basis data</td></tr>
+            <tr><td data-label="Severity"><span class="lvl m">Medium</span></td><td data-label="CVSS">4.0–6.9</td><td data-label="Contoh">Cross-site scripting (XSS)</td></tr>
+            <tr><td data-label="Severity"><span class="lvl l">Low</span></td><td data-label="CVSS">0.1–3.9</td><td data-label="Contoh">Versi server terbuka di header HTTP</td></tr>
+            <tr><td data-label="Severity"><span class="lvl info">Info</span></td><td data-label="CVSS">0.0</td><td data-label="Contoh">Catatan praktik pembaruan yang tidak teratur</td></tr>
+          </tbody>
+        </table>
+        <div class="src">Rentang kualitatif CVSS mengikuti spesifikasi FIRST (v3.1 dan v4.0 memakai rentang yang sama).</div>
+      </div>
+      <div>
+        <div class="card left anim" style="--d:1;--c:var(--c-rs)"><h3>🤔 Mengapa berbeda?</h3><p>CVSS mengukur <b>keparahan teknis</b> kerentanan secara umum. Risiko juga memperhitungkan <b>nilai aset</b>, <b>keterpaparan</b>, dan <b>kontrol</b> di lingkungan Anda.</p></div>
+        <div class="card left anim mt-s" style="--d:2;--c:var(--c-de)"><h4>Contoh</h4><p>CVE <b>Critical</b> pada PC lab pelatihan yang terisolasi → risiko <b>Sedang</b>.<br>CVE <b>Medium</b> pada portal vendor DCS yang terbuka ke internet dan masuk <b>CISA KEV</b> → risiko <b>Tinggi</b>.</p></div>
+        <div class="tip-box anim" style="--d:3"><div class="box-label">💡 Sinyal tambahan prioritas</div><p><b>CISA KEV</b> (sedang dieksploitasi) dan <b>EPSS</b> (peluang dieksploitasi 30 hari) membantu menilai <b>kemungkinan</b>.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ EVALUASI ═══ -->
+<div class="slide" data-title="Evaluasi Risiko">
+  <div class="slide-header"><div class="h-ico">⚖️</div><div><div class="h-num">Bagian 4 · Evaluasi</div><h2>Evaluasi Risiko: Dari Angka ke Keputusan</h2><p>ISO/IEC 27005 klausul 7.4 · Bandingkan hasil analisis dengan kriteria penerimaan, lalu prioritaskan</p></div></div>
+  <div class="slide-body">
+    <div data-stepper="evaluasi" class="anim" style="--d:0"></div>
+    <div class="two-col mt">
+      <div class="card left anim" style="--d:1;--c:var(--navy)"><h3>📤 Keluaran evaluasi</h3><ul><li>Daftar risiko <b>berurutan prioritas</b></li><li>Keputusan per risiko: <b>perlakukan</b> atau <b>terima &amp; pantau</b></li><li>Peta panas (heat map) untuk pimpinan</li><li>Bahan laporan tahunan <span class="butir">KM39 16.6.4 b</span></li></ul></div>
+      <div class="card left anim" style="--d:2;--c:var(--c-rs)"><h3>🚦 Faktor selain angka</h3><ul><li>Kewajiban hukum/regulasi (tidak boleh "diterima" begitu saja)</li><li>Risiko keselamatan penerbangan → selalu prioritas</li><li>Risiko yang saling berantai (satu vendor → banyak sistem)</li><li>Tren: risiko yang nilainya naik dibanding tahun lalu</li></ul></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DRILL ═══ -->
+<div class="slide" data-title="Simulasi: Diskusi Penilaian Skenario">
+  <div class="slide-header"><div class="h-ico">🗳️</div><div><div class="h-num">Simulasi 2 · Interaktif</div><h2>Simulasi: Nilai Skenario Risiko Penerbangan</h2><p>Pilih penilaian paling tepat beserta alasannya · Diskusikan dulu di kelompok sebelum memilih</p></div></div>
+  <div class="slide-body"><div data-drill="nilai" class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ KESALAHAN UMUM ═══ -->
+<div class="slide" data-title="Kesalahan Umum">
+  <div class="slide-header"><div class="h-ico">🚫</div><div><div class="h-num">Bagian 5 · Praktik Baik</div><h2>Kesalahan Umum Saat Menganalisis Risiko</h2><p>Hal-hal yang sering ditemukan auditor pada register risiko</p></div></div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="card top anim" style="--d:0;--c:#c0392b"><h4>1. Semua "Sangat Tinggi"</h4><p>Jika semua prioritas, tidak ada prioritas. Kalibrasi ulang kriteria bila &gt; 30% risiko di zona merah.</p></div>
+      <div class="card top anim" style="--d:1;--c:#e67e22"><h4>2. Mengabaikan kontrol</h4><p>Menilai seolah-olah tidak ada kontrol sehingga semua risiko tampak tinggi; atau sebaliknya menganggap kontrol pasti efektif tanpa bukti.</p></div>
+      <div class="card top anim" style="--d:2;--c:#f2a900"><h4>3. Alasan tidak dicatat</h4><p>Angka tanpa justifikasi tidak dapat diaudit ulang tahun depan.</p></div>
+      <div class="card top anim" style="--d:3;--c:#1565c0"><h4>4. Risiko terlalu umum</h4><p>"Serangan siber pada bandara" tidak dapat dinilai. Pecah menjadi skenario operasional.</p></div>
+      <div class="card top anim" style="--d:4;--c:#6a1b9a"><h4>5. Hanya melihat TI</h4><p>Lupa dampak operasional: antrean, delay, slot penerbangan, keselamatan apron.</p></div>
+      <div class="card top anim" style="--d:5;--c:#2e7d32"><h4>6. Sekali lalu dilupakan</h4><p>Risiko berubah. KM 39/2024 mensyaratkan penilaian dan pelaporan <b>minimal setahun sekali</b>, dan peninjauan setiap ada perubahan besar.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PRAKTIK ═══ -->
+<div class="slide" data-title="Praktik 170 Menit">
+  <div class="slide-header"><div class="h-ico">🛠️</div><div><div class="h-num">Latihan Praktik · 2 × 170 menit</div><h2>Praktik: Analisis &amp; Evaluasi Register Risiko</h2><p>Lanjutan register Mg 10–11 · Kerja kelompok yang sama</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <div class="task-card anim" style="--d:0">
+        <h4>📌 Langkah kerja</h4>
+        <ol>
+          <li>Untuk setiap risiko, nilai <b>K</b> dan <b>D</b> (1–5) dengan kriteria kelompok; tulis <b>alasan</b> singkat.</li>
+          <li>Hitung nilai risiko <b>K × D</b> dan tentukan tingkatnya.</li>
+          <li>Gambar <b>heat map 5×5</b> berisi ID risiko.</li>
+          <li>Pilih 1 risiko dan lakukan juga <b>analisis kuantitatif</b> (ALE) dengan asumsi yang dijelaskan.</li>
+          <li>Lakukan <b>evaluasi</b>: bandingkan dengan kriteria penerimaan; tetapkan keputusan dan urutan prioritas.</li>
+          <li>Tulis <b>ringkasan eksekutif</b> 1 halaman: 5 risiko teratas dan alasannya.</li>
+        </ol>
+        <div class="task-meta"><span class="task-chip"><strong>Mg 12:</strong> langkah 1–3</span><span class="task-chip"><strong>Mg 13:</strong> langkah 4–6 + presentasi</span><span class="task-chip"><strong>Format:</strong> register (spreadsheet) + 1 halaman ringkasan</span></div>
+      </div>
+      <div>
+        <div class="card top anim" style="--d:1;--c:var(--c-green)"><h3>✅ Rubrik singkat</h3>
+          <table class="data-table" style="box-shadow:none"><tbody>
+            <tr><td>Konsistensi nilai dengan kriteria</td><td style="width:22%"><b>30%</b></td></tr>
+            <tr><td>Kualitas alasan (justifikasi)</td><td><b>20%</b></td></tr>
+            <tr><td>Heat map &amp; prioritas</td><td><b>20%</b></td></tr>
+            <tr><td>Analisis kuantitatif</td><td><b>15%</b></td></tr>
+            <tr><td>Ringkasan eksekutif &amp; presentasi</td><td><b>15%</b></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RANGKUMAN ═══ -->
+<div class="slide" data-title="Rangkuman">
+  <div class="slide-header"><div class="h-ico">📚</div><div><div class="h-num">Penutup</div><h2>Rangkuman</h2><p>Poin kunci Pertemuan 12–13</p></div></div>
+  <div class="slide-body">
+    <div class="key-points anim" style="--d:0">
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Analisis risiko menentukan <b>kemungkinan dan dampak</b>; dapat kualitatif, semi-kuantitatif (K × D), atau kuantitatif (ALE = SLE × ARO).</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Penilaian selalu memperhitungkan <b>kontrol yang ada</b> dan disertai <b>alasan tertulis</b>.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Matriks 5×5 memetakan risiko ke tingkat <b>Rendah, Sedang, Tinggi, Sangat Tinggi</b>.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Severity CVSS adalah <b>masukan</b>, bukan tingkat risiko; konteks aset dan keterpaparan menentukan hasil akhir.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Evaluasi membandingkan tingkat risiko dengan <b>kriteria penerimaan</b> dan menghasilkan daftar prioritas untuk perlakuan pada Mg 14–15.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ KUIS ═══ -->
+<div class="slide" data-title="Kuis Interaktif">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Evaluasi</div><h2>Kuis Interaktif — Pertemuan 12–13</h2><p>5 soal pilihan ganda · Sub-CPMK 1.4</p></div></div>
+  <div class="slide-body"><div data-quiz class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ REFERENSI ═══ -->
+<div class="slide" data-title="Referensi">
+  <div class="slide-header"><div class="h-ico">📖</div><div><div class="h-num">Pustaka</div><h2>Referensi</h2><p>Sumber materi Pertemuan 12–13</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <ul class="ref-list anim" style="--d:0">
+        <li><span>[1]</span> ISO/IEC 27005:2022. <em>Guidance on managing information security risks</em>, klausul 7.3–7.4. <a href="https://www.iso.org/standard/80585.html" target="_blank" rel="noopener">iso.org</a> <em>(pustaka utama RPS)</em></li>
+        <li><span>[2]</span> NIST. (2012). <em>SP 800-30 Rev. 1: Guide for Conducting Risk Assessments</em>, Appendix G–I. <a href="https://csrc.nist.gov/pubs/sp/800/30/r1/final" target="_blank" rel="noopener">csrc.nist.gov</a></li>
+        <li><span>[3]</span> ISO 31000:2018 &amp; IEC 31010:2019. <em>Risk management — Risk assessment techniques</em>.</li>
+        <li><span>[4]</span> Kementerian Perhubungan. (2024). <em>KM 39 Tahun 2024</em>, Bab XVI butir 16.6.4. <em>(pustaka utama RPS)</em></li>
+      </ul>
+      <ul class="ref-list anim" style="--d:1">
+        <li><span>[5]</span> FIRST. <em>Common Vulnerability Scoring System v3.1 &amp; v4.0 Specification</em>. <a href="https://www.first.org/cvss/" target="_blank" rel="noopener">first.org/cvss</a></li>
+        <li><span>[6]</span> FIRST. <em>Exploit Prediction Scoring System (EPSS)</em>. <a href="https://www.first.org/epss/" target="_blank" rel="noopener">first.org/epss</a></li>
+        <li><span>[7]</span> CISA. <em>Known Exploited Vulnerabilities Catalog</em>. <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener">cisa.gov</a></li>
+        <li><span>[8]</span> BSSN. (2025). <em>Lanskap Keamanan Siber Indonesia 2024</em> (temuan kerentanan ITSA).</li>
+        <li><span>[9]</span> EASA. (2026). <em>SIB 2022-02R4: GNSS Outages and Alterations</em>. <a href="https://www.easa.europa.eu/en/domains/air-operations/global-navigation-satellite-system-outages-and-alterations" target="_blank" rel="noopener">easa.europa.eu</a> <b class="new">BARU</b></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const LV = s => s >= 15 ? ['Sangat Tinggi','vh','#8e0000','Tidak dapat diterima: perlakuan segera, lapor pimpinan.'] : s >= 10 ? ['Tinggi','h','#e53935','Perlakuan wajib dengan rencana dan tenggat.'] : s >= 5 ? ['Sedang','m','#fb8c00','Perlakuan bila sepadan; pantau berkala.'] : ['Rendah','l','#43a047','Dapat diterima pemilik risiko; tetap dipantau.'];
+const RISKS = [
+  { id:'R-01', t:'Ransomware via VPN vendor tanpa MFA → server DCS terenkripsi', k:4, d:4, why:'Pola serangan aktif (MUSE 2025); akses vendor dari internet; dampak operasional &gt; 4 jam.' },
+  { id:'R-02', t:'Malware dari USB pada PC konter check-in', k:3, d:3, why:'Port USB terbuka; antivirus mengurangi sebagian; dampak terbatas bila jaringan tersegmentasi.' },
+  { id:'R-03', t:'Orang dalam menjual data PNR &amp; paspor (akun bersama)', k:2, d:4, why:'Butuh niat orang dalam; dampak hukum UU PDP tinggi.' },
+  { id:'R-04', t:'Wi-Fi publik satu segmen dengan jaringan check-in', k:3, d:4, why:'Mudah dijangkau siapa pun di terminal; dampak sampai ke sistem check-in.' },
+  { id:'R-05', t:'Banjir merusak ruang server basement', k:2, d:5, why:'Jarang, tetapi tanpa kontrol apa pun dan dampaknya &gt; 24 jam.' },
+  { id:'R-06', t:'Phishing kredensial petugas check-in', k:4, d:3, why:'Phishing sangat sering; dampak sedang karena hak akses petugas terbatas.' }
+];
+
+/* ═══ Kalkulator ALE ═══ */
+(function () {
+  const g = id => document.getElementById(id);
+  const fmt = v => 'Rp' + Math.round(v).toLocaleString('id-ID') + ' juta';
+  const run = () => {
+    const av = +g('cAV').value || 0, ef = (+g('cEF').value || 0) / 100, aro = +g('cARO').value || 0;
+    const sle = av * ef, ale = sle * aro;
+    g('cOut').innerHTML = `SLE = AV × EF = <b>${fmt(sle)}</b> per kejadian &nbsp;·&nbsp; ALE = SLE × ARO = <b>${fmt(ale)}</b> per tahun.<br>Artinya, kontrol yang biaya tahunannya <b>di bawah ${fmt(ale)}</b> dan menurunkan risiko ini secara signifikan layak dipertimbangkan.`;
+  };
+  ['cAV','cEF','cARO'].forEach(id => g(id).addEventListener('input', run)); run();
+})();
+
+/* ═══ Matriks 5×5 ═══ */
+(function () {
+  const rm = document.getElementById('rm'); let html = '';
+  for (let k = 5; k >= 1; k--) {
+    html += `<div class="ax">${k}</div>`;
+    for (let d = 1; d <= 5; d++) {
+      const s = k * d, lv = LV(s), here = RISKS.filter(r => r.k === k && r.d === d).map(r => r.id.replace('R-0', 'R'));
+      html += `<button class="cell" data-k="${k}" data-d="${d}" style="background:${lv[2]}" aria-label="Kemungkinan ${k}, dampak ${d}">${s}${here.length ? `<span class="dotx">${here.join(',')}</span>` : ''}</button>`;
+    }
+  }
+  html += '<div></div>' + [1,2,3,4,5].map(d => `<div class="ax">${d}</div>`).join('');
+  rm.innerHTML = html;
+  rm.insertAdjacentHTML('afterend', '<div style="display:flex;justify-content:space-between;font-size:11px;color:#5a6475;font-weight:800;margin-top:4px"><span>↑ KEMUNGKINAN</span><span>DAMPAK →</span></div>');
+  rm.addEventListener('click', e => {
+    const c = e.target.closest('.cell'); if (!c) return;
+    rm.querySelectorAll('.cell').forEach(x => x.classList.remove('on')); c.classList.add('on');
+    const k = +c.dataset.k, d = +c.dataset.d, s = k * d, lv = LV(s), here = RISKS.filter(r => r.k === k && r.d === d);
+    document.getElementById('rmInfo').innerHTML = `Kemungkinan <b>${k}</b> × Dampak <b>${d}</b> = <b>${s}</b> → <span class="lvl ${lv[1]}">${lv[0]}</span><br>${lv[3]}` +
+      (here.length ? '<br><br>Risiko contoh di sel ini:<br>' + here.map(r => `• <b>${r.id}</b> ${r.t}`).join('<br>') : '');
+  });
+})();
+
+/* ═══ Skoring register ═══ */
+(function () {
+  const body = document.getElementById('rsBody');
+  let rows = RISKS.map(r => ({ ...r, uk: 3, ud: 3 })), showKey = false;
+  const opt = v => [1,2,3,4,5].map(n => `<option ${n === v ? 'selected' : ''}>${n}</option>`).join('');
+  const draw = () => {
+    body.innerHTML = rows.map((r, i) => {
+      const s = r.uk * r.ud, lv = LV(s);
+      return `<tr><td class="code" data-label="ID">${r.id}</td><td data-label="Risiko">${r.t}${showKey ? `<div style="font-size:11.5px;color:#0d7f9c;margin-top:3px">Acuan: K=${r.k}, D=${r.d} → ${r.k * r.d}. ${r.why}</div>` : ''}</td>` +
+        `<td data-label="K"><select data-i="${i}" data-f="uk">${opt(r.uk)}</select></td><td data-label="D"><select data-i="${i}" data-f="ud">${opt(r.ud)}</select></td>` +
+        `<td data-label="Nilai"><b>${s}</b></td><td data-label="Tingkat"><span class="lvl ${lv[1]}">${lv[0]}</span></td><td data-label="Keputusan" style="font-size:12px">${lv[3]}</td></tr>`;
+    }).join('');
+    const top = rows.filter(r => r.uk * r.ud >= 15).length, hi = rows.filter(r => r.uk * r.ud >= 10 && r.uk * r.ud < 15).length;
+    document.getElementById('rsMsg').innerHTML = `Sangat Tinggi: <b>${top}</b> · Tinggi: <b>${hi}</b> · Bandingkan nilai Anda dengan acuan, lalu diskusikan perbedaannya.`;
+  };
+  body.addEventListener('change', e => { const s = e.target.closest('select'); if (!s) return; rows[+s.dataset.i][s.dataset.f] = +s.value; draw(); });
+  document.getElementById('rsSort').addEventListener('click', () => { rows.sort((a, b) => b.uk * b.ud - a.uk * a.ud || b.ud - a.ud); draw(); });
+  document.getElementById('rsKey').addEventListener('click', e => { showKey = !showKey; e.target.textContent = showKey ? '🙈 Sembunyikan acuan' : '👁 Tampilkan nilai acuan dosen'; draw(); });
+  draw();
+})();
+
+/* ═══ Grid kecil di cover ═══ */
+(function () {
+  const g = document.getElementById('cv-grid'); let s = '';
+  for (let k = 5; k >= 1; k--) for (let d = 1; d <= 5; d++) s += `<rect x="${(d - 1) * 52}" y="${(5 - k) * 34}" width="48" height="30" rx="4" fill="${LV(k * d)[2]}" opacity=".9"/>`;
+  g.innerHTML = s;
+})();
+
+window.STEPPERS = {
+  evaluasi: [
+    { ico:'📋', name:'Kumpulkan', c:'#1565c0', title:'1. Kumpulkan hasil analisis', html:'<p>Pastikan setiap risiko di register memiliki nilai K, D, tingkat, dan alasan. Risiko tanpa nilai tidak dapat dievaluasi.</p>' },
+    { ico:'📏', name:'Bandingkan', c:'#f57c00', title:'2. Bandingkan dengan kriteria penerimaan', html:'<p>Contoh: nilai ≥ 10 <b>tidak dapat diterima</b> tanpa perlakuan; 5–9 diperlakukan bila sepadan; ≤ 4 dapat diterima. Kriteria berasal dari tahap konteks (Mg 10).</p>' },
+    { ico:'🔢', name:'Prioritaskan', c:'#c62828', title:'3. Susun prioritas', html:'<p>Urutkan dari nilai tertinggi. Bila nilainya sama, dahulukan yang <b>dampaknya</b> lebih tinggi, terutama dampak keselamatan/keamanan penerbangan.</p>' },
+    { ico:'🧭', name:'Putuskan', c:'#2e7d32', title:'4. Putuskan per risiko', html:'<p><b>Perlakukan</b> (lanjut ke Mg 14–15) atau <b>terima &amp; pantau</b>. Keputusan menerima risiko dibuat oleh <b>pemilik risiko</b>, bukan oleh analis.</p>' },
+    { ico:'📣', name:'Komunikasikan', c:'#0b2545', title:'5. Komunikasikan', html:'<p>Sajikan heat map dan 5 risiko teratas kepada pimpinan. Hasilnya juga menjadi bahan laporan tahunan ke Ditjen Hubud &amp; BSSN (KM 39 16.6.4 b).</p>' }
+  ]
+};
+
+window.DRILLS = {
+  nilai: { steps: [
+    { inject:'<b>Skenario A</b> · FIDS di terminal domestik menampilkan informasi gerbang dari server yang terhubung ke jaringan kantor. Jaringan kantor sering terkena phishing. Ada prosedur pengumuman manual via PA system.', q:'Penilaian yang paling tepat untuk risiko "FIDS menampilkan informasi gerbang palsu"?',
+      opts:[ { t:'K=1, D=5: mustahil terjadi tetapi fatal', ok:false, fb:'Phishing di jaringan kantor yang terhubung ke FIDS membuat kemungkinannya jelas lebih dari "sangat jarang".' },
+             { t:'K=3, D=3: mungkin terjadi; ada prosedur manual sehingga dampak sedang', ok:true, fb:'Keterpaparan lewat jaringan kantor menaikkan kemungkinan, sedangkan pengumuman manual membatasi dampak.' },
+             { t:'K=5, D=5: semua sistem bandara bernilai maksimal', ok:false, fb:'Menilai semuanya maksimal menghilangkan prioritas. Kontrol yang ada (pengumuman manual) harus diperhitungkan.' },
+             { t:'Tidak perlu dinilai karena FIDS hanya layar informasi', ok:false, fb:'FIDS termasuk sistem kritis fasilitas bandara (KM 39 16.2.2 c.2). Integritasnya penting.' } ] },
+    { inject:'<b>Skenario B</b> · Pemindai kerentanan menemukan CVE <b>Critical</b> (CVSS 9.8) pada PC di laboratorium simulasi pelatihan taruna. PC tidak terhubung ke jaringan operasional maupun internet.', q:'Tingkat risiko yang paling wajar?',
+      opts:[ { t:'Sangat Tinggi, karena CVSS 9.8', ok:false, fb:'CVSS mengukur keparahan teknis, bukan risiko di lingkungan Anda. Isolasi jaringan menurunkan kemungkinan secara drastis.' },
+             { t:'Rendah–Sedang, karena terisolasi dan asetnya tidak kritis; tetap dijadwalkan patch', ok:true, fb:'Konteks aset dan keterpaparan menentukan. Patch tetap dijadwalkan dalam pemeliharaan rutin.' },
+             { t:'Diabaikan saja karena laboratorium', ok:false, fb:'Tetap dicatat dan dipantau. Isolasi bisa berubah, misalnya ada yang memasang Wi-Fi dongle.' },
+             { t:'Sama dengan risiko server DCS', ok:false, fb:'Nilai aset dan dampaknya jauh berbeda dibanding DCS yang mendukung operasi penerbangan.' } ] },
+    { inject:'<b>Skenario C</b> · Laporan EASA dan ICAO menunjukkan peningkatan <b>GNSS jamming &amp; spoofing</b> di beberapa wilayah dunia. Bandara Anda memiliki prosedur pendekatan berbasis GNSS (RNP) dan ILS sebagai cadangan.', q:'Bagaimana unit bandara sebaiknya memperlakukan risiko ini dalam evaluasi?',
+      opts:[ { t:'Mencatatnya dan berkoordinasi dengan AirNav &amp; maskapai karena dampak keselamatan diprioritaskan, meski kemungkinan lokal dinilai rendah', ok:true, fb:'Risiko yang berdampak pada keselamatan penerbangan selalu diprioritaskan dan melibatkan pemangku kepentingan lain (EASA SIB 2022-02R4 menyarankan prosedur non-GNSS tetap tersedia).' },
+             { t:'Mengabaikannya karena bukan urusan bandara', ok:false, fb:'Bandara terdampak langsung pada operasi pendekatan dan pendaratan. Koordinasi dengan AirNav dan maskapai diperlukan.' },
+             { t:'Menilainya K=5 karena sedang ramai diberitakan', ok:false, fb:'Pemberitaan global bukan bukti kemungkinan lokal. Gunakan data wilayah dan laporan pilot.' },
+             { t:'Mematikan semua prosedur GNSS', ok:false, fb:'Itu keputusan perlakuan yang ekstrem dan bukan wewenang analis. Evaluasi menghasilkan prioritas, bukan langsung tindakan.' } ] },
+    { inject:'<b>Skenario D</b> · Dua risiko bernilai sama, <b>12</b>: (1) kebocoran data loyalti penumpang (K=4, D=3); (2) akses kontrol pintu apron gagal terbuka-tertutup (K=3, D=4).', q:'Mana yang diprioritaskan lebih dulu?',
+      opts:[ { t:'Risiko (1) karena kemungkinannya lebih tinggi', ok:false, fb:'Aturan umum untuk nilai yang sama adalah mendahulukan dampak yang lebih tinggi, terlebih jika menyangkut keamanan penerbangan.' },
+             { t:'Risiko (2) karena dampaknya lebih tinggi dan menyangkut keamanan penerbangan', ok:true, fb:'Akses kontrol apron termasuk sistem kritis keamanan (KM 39 16.2.2 b.2). Dampak yang lebih tinggi menjadi penentu.' },
+             { t:'Keduanya ditunda sampai tahun depan', ok:false, fb:'Nilai 12 berada di tingkat Tinggi, sehingga perlakuan wajib dengan rencana dan tenggat.' },
+             { t:'Diundi', ok:false, fb:'Prioritas harus dapat dipertanggungjawabkan dengan alasan yang jelas.' } ] }
+  ], end: (s, m) => `Anda menjawab <b>${s} dari ${m}</b> skenario dengan tepat. Pelajaran kuncinya: nilai risiko <b>berdasarkan konteks</b> (kontrol, keterpaparan, nilai aset), dan dahulukan <b>dampak keselamatan/keamanan penerbangan</b>.` }
+};
+
+window.QUIZ = [
+  { q:'Rumus analisis risiko semi-kuantitatif yang dipakai pada matriks 5×5 adalah…', o:['Nilai aset + ancaman','Kemungkinan × Dampak','CVSS × jumlah aset','Ancaman − kontrol'], a:1, why:'Skala 1–5 untuk kemungkinan dan dampak dikalikan, menghasilkan nilai 1–25.' },
+  { q:'Nilai aset Rp20 M, faktor paparan 25%, dan kejadian 0,3 kali per tahun. Berapa ALE-nya?', o:['Rp5 M','Rp1,5 M','Rp6 M','Rp0,75 M'], a:1, why:'SLE = 20 M × 25% = 5 M; ALE = 5 M × 0,3 = 1,5 M per tahun.' },
+  { q:'Kerentanan CVSS 9.8 ditemukan pada PC yang terisolasi penuh dan tidak menyimpan data penting. Pernyataan yang benar…', o:['Risikonya pasti Sangat Tinggi','CVSS sama dengan tingkat risiko','Tingkat risiko bisa lebih rendah karena konteks aset dan keterpaparan','Kerentanan itu tidak perlu dicatat'], a:2, why:'CVSS menilai keparahan teknis; risiko memperhitungkan nilai aset, keterpaparan, dan kontrol.' },
+  { q:'Tahap yang membandingkan tingkat risiko dengan kriteria penerimaan untuk menentukan prioritas disebut…', o:['Identifikasi risiko','Analisis risiko','Evaluasi risiko','Penerimaan risiko'], a:2, why:'ISO/IEC 27005 klausul 7.4: evaluasi risiko.' },
+  { q:'Siapa yang berwenang memutuskan untuk menerima suatu risiko?', o:['Analis risiko','Vendor sistem','Pemilik risiko','Semua petugas'], a:2, why:'Keputusan penerimaan risiko dibuat oleh pemilik risiko yang bertanggung jawab atas proses bisnisnya.' }
+];
+</script>
+<script src="assets/deck.js"></script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pertemuan 7–8 – Insiden Siber &amp; Langkah Penanganan Insiden | Cyber Security in Aviation</title>
+<link rel="stylesheet" href="assets/deck.css">
+<style>
+.cmp { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.cmp div { border-radius: 8px; padding: 8px 6px; text-align: center; font-size: 12px; font-weight: 700; color: white; line-height: 1.35; }
+.cmp .lbl { background: none; color: var(--navy); text-align: left; font-weight: 800; grid-column: 1 / -1; padding: 4px 0 0; font-size: 12.5px; }
+.team { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 900px) { .cmp { grid-template-columns: repeat(3, 1fr); } .team { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<div id="slideshow">
+
+<!-- ═══ COVER ═══ -->
+<div class="slide cover active" data-title="Cover">
+  <div>
+    <div class="cover-badge anim" style="--d:0">Cyber Security in Aviation · Pertemuan 7–8 · Bobot 10%</div>
+    <div class="cover-title anim" style="--d:1">Insiden Siber &amp;<br><span>Langkah Penanganan Insiden</span></div>
+    <div class="cover-subtitle anim" style="--d:2">Konsep Insiden · Siklus Penanganan KM 39/2024 16.5 · Tim &amp; Rencana · Pelaporan · Tabletop Exercise</div>
+    <div class="cover-art anim" style="--d:3">
+      <svg viewBox="0 0 660 170" role="img" aria-label="Siklus enam tahap penanganan insiden">
+        <g transform="translate(330 85)" font-size="11" font-weight="800" text-anchor="middle">
+          <circle r="70" fill="none" stroke="rgba(255,209,102,.4)" stroke-width="3" class="flow-line"/>
+          <g fill="white">
+            <g transform="translate(0 -70)"><circle r="18" fill="#1565c0"/><text y="4">a</text></g>
+            <g transform="translate(60.6 -35)"><circle r="18" fill="#f57c00"/><text y="4">b</text></g>
+            <g transform="translate(60.6 35)"><circle r="18" fill="#c62828"/><text y="4">c</text></g>
+            <g transform="translate(0 70)"><circle r="18" fill="#6a1b9a"/><text y="4">d</text></g>
+            <g transform="translate(-60.6 35)"><circle r="18" fill="#2e7d32"/><text y="4">e</text></g>
+            <g transform="translate(-60.6 -35)"><circle r="18" fill="#00838f"/><text y="4">f</text></g>
+          </g>
+          <text y="5" font-size="24" fill="#ffd166">🚨</text>
+        </g>
+        <g font-size="12" font-weight="700" fill="rgba(255,255,255,.85)">
+          <text x="400" y="22">a. Persiapan</text><text x="430" y="56">b. Deteksi &amp; analisis</text><text x="430" y="126">c. Cegah penyebaran</text>
+          <text x="345" y="166">d. Hapus penyebab</text><text x="150" y="126" text-anchor="end">e. Pemulihan</text><text x="160" y="56" text-anchor="end">f. Pasca-insiden</text>
+        </g>
+      </svg>
+    </div>
+    <div class="cover-pills anim" style="--d:4">
+      <div class="cover-pill"><strong>Sub-CPMK</strong> 1.3</div>
+      <div class="cover-pill"><strong>Metode:</strong> Diskusi, Presentasi, Simulasi</div>
+      <div class="cover-pill"><strong>Acuan:</strong> KM 39/2024 16.5 · NIST SP 800-61r3 (2025) · UU PDP</div>
+    </div>
+    <div class="cover-inst anim" style="--d:5">Gunakan tombol ▶ atau tombol panah ← → untuk berpindah slide</div>
+  </div>
+</div>
+
+<!-- ═══ TUJUAN ═══ -->
+<div class="slide" data-title="Tujuan Pembelajaran">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Pembuka</div><h2>Tujuan Pembelajaran</h2><p>Pertemuan 7–8 dari RPS · Indikator: ketepatan &amp; kecekatan mengikuti standar serta kesesuaian presentasi</p></div></div>
+  <div class="slide-body">
+    <div class="cp-box anim" style="--d:0"><span class="cp-code">Sub-CPMK 1.3</span><p>Mampu menjelaskan regulasi dan standar terkait keamanan siber di sektor penerbangan (KM 39/2024 PKPN Bab XVI).</p></div>
+    <div class="four-col">
+      <div class="goal-card anim" style="--d:1;--c:var(--c-id)"><div class="g-ico">🚨</div><h4>Membedakan</h4><p>Kejadian (event), insiden, dan tingkat keparahan insiden.</p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:2;--c:var(--c-rs)"><div class="g-ico">🔄</div><h4>Menguraikan</h4><p>Enam tahap penanganan insiden KM 39/2024 butir 16.5.</p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:3;--c:var(--c-gv)"><div class="g-ico">👥</div><h4>Menjelaskan</h4><p>Tim, rencana, pelaporan, dan komunikasi insiden.</p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:4;--c:var(--c-rc)"><div class="g-ico">🗺️</div><h4>Mempraktikkan</h4><p>Keputusan penanganan dalam tabletop exercise bandara.</p><span class="bloom">C3 · Menerapkan</span></div>
+    </div>
+    <div class="rps-strip anim" style="--d:5"><b>Bahan kajian RPS:</b><span class="tag">1. Konsep insiden</span><span class="tag">2. Langkah penanganan insiden dalam rangka pelindungan data &amp; sistem elektronik</span><span class="tag gold">2 × (TM 1×50′ + Praktik 1×170′)</span></div>
+  </div>
+</div>
+
+<!-- ═══ KONSEP INSIDEN ═══ -->
+<div class="slide" data-title="Konsep Insiden">
+  <div class="slide-header"><div class="h-ico">🚨</div><div><div class="h-num">Bagian 1 · Konsep</div><h2>Kejadian, Insiden, dan Tingkat Keparahan</h2><p>Tidak semua alert adalah insiden, tetapi setiap insiden berawal dari kejadian</p></div></div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="card top anim" style="--d:0;--c:#1565c0"><h3>📍 Kejadian (event)</h3><p>Setiap peristiwa yang dapat diamati pada sistem atau jaringan: login, koneksi, perubahan konfigurasi.</p></div>
+      <div class="card top anim" style="--d:1;--c:#f57c00"><h3>⚠️ Kejadian merugikan</h3><p>Kejadian yang berpotensi berdampak negatif: login gagal massal, malware terdeteksi, kamera offline.</p></div>
+      <div class="card top anim" style="--d:2;--c:#c62828"><h3>🚨 Insiden siber</h3><p>Kejadian yang <b>benar-benar atau berpotensi membahayakan</b> kerahasiaan, integritas, atau ketersediaan sistem/informasi, atau melanggar kebijakan keamanan.</p></div>
+    </div>
+    <div class="two-col mt">
+      <table class="data-table anim" style="--d:3">
+        <thead><tr><th style="width:26%">Kategori</th><th>Contoh di bandara</th></tr></thead>
+        <tbody>
+          <tr><td class="code" data-label="Kategori">Malware / ransomware</td><td data-label="Contoh">DCS terenkripsi, kios check-in menampilkan catatan tebusan</td></tr>
+          <tr><td class="code" data-label="Kategori">Akses tidak sah</td><td data-label="Contoh">Akun admin VMS diambil alih</td></tr>
+          <tr><td class="code" data-label="Kategori">Kebocoran data</td><td data-label="Contoh">Data PNR dan paspor dijual di forum</td></tr>
+          <tr><td class="code" data-label="Kategori">Gangguan layanan</td><td data-label="Contoh">DDoS pada situs dan aplikasi informasi penerbangan</td></tr>
+          <tr><td class="code" data-label="Kategori">Manipulasi data</td><td data-label="Contoh">Informasi gerbang di FIDS diubah</td></tr>
+        </tbody>
+      </table>
+      <div>
+        <div class="card left anim" style="--d:4;--c:var(--c-rs)"><h3>🌡️ Menentukan keparahan</h3><ul><li>Dampak pada <b>keselamatan &amp; keamanan penerbangan</b></li><li>Jumlah sistem/penumpang terdampak dan durasi</li><li>Jenis data yang terlibat (data pribadi spesifik?)</li><li>Apakah serangan masih berlangsung?</li></ul></div>
+        <div class="info-box anim" style="--d:5"><div class="box-label">NIST SP 800-61 Rev. 3 (April 2025)</div><p>Revisi terbaru panduan respons insiden NIST disusun sebagai <b>CSF 2.0 Community Profile</b>: Govern, Identify, Protect sebagai persiapan; Detect, Respond, Recover sebagai siklus respons; pelajaran masuk ke kategori <b>Improvement</b>.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SIKLUS 16.5 (STEPPER) ═══ -->
+<div class="slide" data-title="Siklus Penanganan KM 39 (Interaktif)">
+  <div class="slide-header"><div class="h-ico">🔄</div><div><div class="h-num">Bagian 2 · Interaktif</div><h2>Enam Tahap Penanganan Insiden Siber KM 39/2024 Butir 16.5.1</h2><p>Klik tiap tahap · Isi diringkas dari butir 16.5.2–16.5.13</p></div></div>
+  <div class="slide-body"><div data-stepper="siklus" class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ PERBANDINGAN MODEL ═══ -->
+<div class="slide" data-title="KM 39 vs NIST">
+  <div class="slide-header"><div class="h-ico">⚖️</div><div><div class="h-num">Bagian 2 · Pemetaan</div><h2>Tahap KM 39/2024 dan Model NIST</h2><p>Istilah berbeda, logika sama</p></div></div>
+  <div class="slide-body">
+    <div class="cmp anim" style="--d:0">
+      <div class="lbl">KM 39/2024 butir 16.5.1</div>
+      <div style="background:#1565c0">a. Persiapan</div><div style="background:#f57c00">b. Deteksi &amp; analisis</div><div style="background:#c62828">c. Pencegahan penyebarluasan</div><div style="background:#6a1b9a">d. Penghapusan penyebab</div><div style="background:#2e7d32">e. Pemulihan</div><div style="background:#00838f">f. Aktivitas pasca-insiden</div>
+      <div class="lbl">NIST SP 800-61 Rev. 2 (2012)</div>
+      <div style="background:#1565c0">Preparation</div><div style="background:#f57c00">Detection &amp; Analysis</div><div style="background:#8e0000;grid-column:span 3">Containment, Eradication &amp; Recovery</div><div style="background:#00838f">Post-Incident Activity</div>
+      <div class="lbl">NIST SP 800-61 Rev. 3 (2025) · fungsi CSF 2.0</div>
+      <div style="background:#5a6475">GV · ID · PR (persiapan)</div><div style="background:#f57c00">DETECT</div><div style="background:#c62828;grid-column:span 2">RESPOND</div><div style="background:#2e7d32">RECOVER</div><div style="background:#1565c0">ID.IM (improvement)</div>
+    </div>
+    <div class="two-col mt">
+      <div class="tip-box anim" style="--d:1"><div class="box-label">💡 Mengapa containment sebelum eradication?</div><p>Hentikan penyebaran dulu agar kerusakan tidak meluas, sambil mengumpulkan bukti. Menghapus malware sebelum memahami cakupannya bisa menyisakan pintu belakang (kasus MUSE 2025: penyerang masih di sistem saat pemulihan awal).</p></div>
+      <div class="info-box anim" style="--d:2"><div class="box-label">Dari Mg 6 ke Mg 7</div><p>Deteksi SOC (16.4.2 d: peringatan insiden) menjadi pemicu tahap <b>b. deteksi &amp; analisis insiden</b>. Kelancaran serah terima ini harus ditulis di prosedur.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TIM & RENCANA ═══ -->
+<div class="slide" data-title="Tim & Rencana Penanganan">
+  <div class="slide-header"><div class="h-ico">👥</div><div><div class="h-num">Bagian 3 · Persiapan</div><h2>Tim dan Rencana Penanganan Insiden</h2><p>KM 39/2024 butir 16.5.3 – 16.5.5</p></div></div>
+  <div class="slide-body">
+    <div class="section-label anim" style="--d:0">Tim penanganan insiden <span class="butir">16.5.4</span></div>
+    <div class="team">
+      <div class="card top center anim" style="--d:1;--c:#1565c0"><div class="big-ico">💻</div><h4>Teknologi</h4><p>Analisis teknis, containment, pemulihan sistem.</p></div>
+      <div class="card top center anim" style="--d:2;--c:#7b1fa2"><div class="big-ico">🧑‍💼</div><h4>Manajemen</h4><p>Keputusan bisnis, sumber daya, koordinasi operasi.</p></div>
+      <div class="card top center anim" style="--d:3;--c:#c62828"><div class="big-ico">⚖️</div><h4>Hukum</h4><p>Kewajiban lapor, UU PDP, bukti, kontrak vendor.</p></div>
+      <div class="card top center anim" style="--d:4;--c:#f57c00"><div class="big-ico">📣</div><h4>Komunikasi publik</h4><p>Pesan ke penumpang, maskapai, media.</p></div>
+    </div>
+    <p class="src anim" style="--d:5">Bila tim tidak dapat dibentuk, penyelenggara dapat menunjuk <b>koordinator penanganan insiden</b> <span class="butir">16.5.5</span>.</p>
+    <div class="card left anim mt" style="--d:6;--c:var(--navy)"><h3>📘 Isi rencana penanganan insiden <span class="butir">16.5.3</span></h3>
+      <div class="three-col"><ul><li><b>a.</b> Karakteristik &amp; akibat insiden sehingga tindakan yang sesuai diketahui</li><li><b>b.</b> Rencana penanganan langsung untuk menjamin <b>kelanjutan operasi penerbangan</b></li></ul><ul><li><b>c.</b> Rencana kesinambungan operasi, termasuk pemulihan pada waktu tertentu &amp; rencana alternatif</li><li><b>d.</b> Memastikan kerentanan yang dipakai tidak dapat digunakan kembali</li></ul><ul><li><b>e.</b> Pemulihan yang mengembalikan operasi secara penuh</li><li><b>f.</b> Penyampaian informasi ke unit/institusi terkait, termasuk Dirjen &amp; instansi keamanan siber</li></ul></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PELAPORAN & KOMUNIKASI ═══ -->
+<div class="slide" data-title="Pelaporan & Komunikasi">
+  <div class="slide-header"><div class="h-ico">📨</div><div><div class="h-num">Bagian 3 · Pelaporan</div><h2>Pelaporan dan Komunikasi Insiden</h2><p>Siapa diberi tahu, kapan, dan dengan pesan apa</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="card top anim" style="--d:0;--c:var(--navy)"><h3>📨 Kewajiban pelaporan</h3><ul><li><span class="butir">16.6.4 f</span> Lapor ke <b>Dirjen Perhubungan Udara</b> dan <b>BSSN</b> bila terjadi serangan/insiden siber.</li><li><span class="butir">16.5.13 d</span> Berbagi hasil analisis insiden kepada Dirjen dan instansi keamanan siber.</li><li><span class="butir">16.5.16</span> Formulir laporan serangan, sistem peringatan (alert system), dan sistem pelaporan ke Dirjen yang dicantumkan dalam Program Keamanan.</li><li><b>UU PDP</b>: bila data pribadi terdampak, pemberitahuan tertulis kepada subjek data dan lembaga paling lambat <b>3 × 24 jam</b>.</li></ul></div>
+        <div class="card top anim mt-s" style="--d:1;--c:var(--c-gv)"><h3>🔁 Umpan balik regulator <span class="butir">16.5.14–15</span></h3><p>Dirjen mengevaluasi hasil analisis, membuat rujukan silang ke analisis keselamatan, dan menyampaikan hasilnya kembali agar tata kelola keamanan siber penyelenggara disesuaikan.</p></div>
+      </div>
+      <div>
+        <div class="card top anim" style="--d:2;--c:var(--c-de)"><h3>📣 Komunikasi publik</h3><p>Fokus utama bila insiden berdampak luas pada pengguna:</p><ul><li><b>Transparansi</b>: apa yang terjadi, yang diketahui dan belum diketahui</li><li><b>Langkah yang diambil</b> dan perkiraan pemulihan</li><li><b>Saran untuk pengguna</b>: datang lebih awal, cek status penerbangan, waspada phishing yang mendompleng insiden</li></ul></div>
+        <div class="warn-box anim" style="--d:3"><div class="box-label">⚠️ Prinsip anonimitas <span class="butir">16.5.17</span></div><p>Sistem pelaporan dan penyebarluasan informasi dikelola dengan prinsip anonimitas, mempertimbangkan reputasi penyelenggara dan penyedia sistem serta kepercayaan publik pada industri penerbangan. Hindari menyalahkan pihak lain atau menyembunyikan insiden.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TABLETOP DRILL ═══ -->
+<div class="slide" data-title="Tabletop: Ransomware Check-in">
+  <div class="slide-header"><div class="h-ico">🗺️</div><div><div class="h-num">Simulasi · Tabletop Exercise</div><h2>Tabletop: Ransomware pada Sistem Check-in Bersama</h2><p>Skenario fiktif terinspirasi kasus MUSE 2025 · Diskusikan di kelompok sebelum memilih</p></div></div>
+  <div class="slide-body"><div data-drill="tabletop" class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ BUKTI ═══ -->
+<div class="slide" data-title="Bukti & Laporan Insiden">
+  <div class="slide-header"><div class="h-ico">🧾</div><div><div class="h-num">Bagian 4 · Dokumentasi</div><h2>Bukti, Dokumentasi, dan Laporan Insiden</h2><p>Butir 16.5.6 c dan 16.5.8 b menuntut dokumentasi rinci dan pengumpulan bukti</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="card top anim" style="--d:0;--c:#6a1b9a"><h3>🔐 Penanganan bukti</h3><ul><li>Catat <b>siapa, kapan, apa</b> yang dilakukan (log tindakan)</li><li>Simpan log, image disk/memori, email, tangkapan layar sebelum sistem dibersihkan</li><li>Jaga <b>chain of custody</b> agar bukti sah secara hukum</li><li>Sinkronkan waktu (NTP) agar linimasa akurat</li><li>Libatkan penyedia sistem untuk analisis penyebab <span class="butir">16.5.13 c</span></li></ul></div>
+      <div class="card top anim" style="--d:1;--c:#1565c0"><h3>🧾 Kerangka laporan insiden</h3><ol><li>Ringkasan eksekutif</li><li>Linimasa (deteksi → pemulihan)</li><li>Sistem, data, dan pihak terdampak</li><li>Analisis penyebab &amp; vektor serangan</li><li>Tindakan yang dilakukan per tahap</li><li><b>Rekomendasi</b>: langkah spesifik dan praktis untuk memperbaiki kerentanan dan memperkuat pertahanan</li><li>Lampiran: IoC, bukti, komunikasi</li></ol></div>
+    </div>
+    <div class="tip-box anim" style="--d:2"><div class="box-label">💡 Rekomendasi yang dapat ditindaklanjuti</div><p>Bukan "tingkatkan keamanan", melainkan: "Wajibkan MFA untuk semua akses vendor ke DCS paling lambat 31 Maret; PIC Unit TI; verifikasi oleh fungsi keamanan siber."</p></div>
+  </div>
+</div>
+
+<!-- ═══ PRAKTIK ═══ -->
+<div class="slide" data-title="Praktik: Rancang Tabletop">
+  <div class="slide-header"><div class="h-ico">🛠️</div><div><div class="h-num">Latihan · 2 × 170 menit</div><h2>Praktik: Rancang dan Jalankan Tabletop Exercise</h2><p>Mg 7 merancang; Mg 8 menjalankan untuk kelompok lain</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <div class="task-card anim" style="--d:0">
+        <h4>📌 Langkah kerja</h4>
+        <ol>
+          <li>Pilih satu sistem kritis (16.2.2) dan satu jenis insiden.</li>
+          <li>Tulis <b>skenario</b> + 5–6 <b>inject</b> berurutan (satu per tahap 16.5.1 a–f).</li>
+          <li>Tentukan <b>peran peserta</b>: teknologi, manajemen, hukum, komunikasi publik, koordinator.</li>
+          <li>Siapkan <b>kunci keputusan</b> yang diharapkan beserta butir KM 39 rujukannya.</li>
+          <li><b>Mg 8:</b> fasilitasi tabletop 30 menit untuk kelompok lain; catat keputusan dan kesenjangan.</li>
+          <li>Susun <b>laporan insiden</b> fiktif dan <b>lessons learned</b>.</li>
+        </ol>
+        <div class="task-meta"><span class="task-chip"><strong>Keluaran:</strong> naskah tabletop + laporan insiden + notulen</span></div>
+      </div>
+      <div class="card top anim" style="--d:1;--c:var(--c-green)"><h3>✅ Rubrik</h3>
+        <table class="data-table" style="box-shadow:none"><tbody>
+          <tr><td>Skenario realistis &amp; relevan</td><td style="width:22%"><b>20%</b></td></tr>
+          <tr><td>Inject mencakup 6 tahap 16.5.1</td><td><b>25%</b></td></tr>
+          <tr><td>Kunci keputusan tepat</td><td><b>20%</b></td></tr>
+          <tr><td>Fasilitasi &amp; kerja tim</td><td><b>15%</b></td></tr>
+          <tr><td>Laporan &amp; lessons learned</td><td><b>20%</b></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RANGKUMAN ═══ -->
+<div class="slide" data-title="Rangkuman">
+  <div class="slide-header"><div class="h-ico">📚</div><div><div class="h-num">Penutup</div><h2>Rangkuman</h2><p>Poin kunci Pertemuan 7–8 (persiapan UTS Minggu 9)</p></div></div>
+  <div class="slide-body">
+    <div class="key-points anim" style="--d:0">
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Insiden siber membahayakan C-I-A sistem atau informasi; keparahannya ditentukan terutama oleh dampak pada keselamatan &amp; keamanan penerbangan.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">KM 39/2024 <span class="butir">16.5.1</span>: persiapan → deteksi &amp; analisis → pencegahan penyebarluasan → penghapusan penyebab → pemulihan → aktivitas pasca-insiden.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Tim penanganan insiden mencakup penanggung jawab <b>teknologi, manajemen, hukum, dan komunikasi publik</b> <span class="butir">16.5.4</span>.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Insiden wajib dilaporkan ke <b>Dirjen Hubud dan BSSN</b>; data pribadi terdampak → pemberitahuan 3 × 24 jam (UU PDP).</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Pasca-insiden: analisis menyeluruh, data insiden untuk perbaikan, rekomendasi yang spesifik dan dapat ditindaklanjuti.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ KUIS ═══ -->
+<div class="slide" data-title="Kuis Interaktif">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Evaluasi</div><h2>Kuis Interaktif — Pertemuan 7–8</h2><p>5 soal pilihan ganda · Sub-CPMK 1.3</p></div></div>
+  <div class="slide-body"><div data-quiz class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ REFERENSI ═══ -->
+<div class="slide" data-title="Referensi">
+  <div class="slide-header"><div class="h-ico">📖</div><div><div class="h-num">Pustaka</div><h2>Referensi</h2><p>Sumber materi Pertemuan 7–8</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <ul class="ref-list anim" style="--d:0">
+        <li><span>[1]</span> Kementerian Perhubungan. (2024). <em>KM 39 Tahun 2024</em>, Bab XVI butir 16.5 &amp; 16.6.4. <em>(pustaka utama RPS)</em></li>
+        <li><span>[2]</span> NIST. (2025). <em>SP 800-61 Rev. 3: Incident Response Recommendations and Considerations for Cybersecurity Risk Management — A CSF 2.0 Community Profile</em>. <a href="https://csrc.nist.gov/pubs/sp/800/61/r3/final" target="_blank" rel="noopener">csrc.nist.gov</a> <b class="new">BARU</b></li>
+        <li><span>[3]</span> NIST. (2012). <em>SP 800-61 Rev. 2: Computer Security Incident Handling Guide</em> (digantikan Rev. 3).</li>
+        <li><span>[4]</span> Peraturan BSSN No. 10 Tahun 2020 tentang Tim Tanggap Insiden Siber.</li>
+        <li><span>[5]</span> Undang-Undang No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (pemberitahuan kegagalan pelindungan).</li>
+      </ul>
+      <ul class="ref-list anim" style="--d:1">
+        <li><span>[6]</span> ISO/IEC 27035-1:2023. <em>Information security incident management — Part 1: Principles and process</em>.</li>
+        <li><span>[7]</span> CISA. <em>Tabletop Exercise Packages (CTEP)</em>, termasuk skenario transportasi. <a href="https://www.cisa.gov/resources-tools/services/cisa-tabletop-exercise-packages" target="_blank" rel="noopener">cisa.gov</a></li>
+        <li><span>[8]</span> Laporan gangguan MUSE (Collins Aerospace), September 2025: SecurityWeek, Computer Weekly. <a href="https://www.computerweekly.com/news/366631592/Cyber-attack-that-downed-airport-systems-confirmed-as-ransomware" target="_blank" rel="noopener">computerweekly.com</a> <b class="new">BARU</b></li>
+        <li><span>[9]</span> Port of Seattle. (2024). <em>Port cyberattack archive</em> (keputusan tidak membayar tebusan). <a href="https://www.portseattle.org/news/port-cyberattack-archive" target="_blank" rel="noopener">portseattle.org</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+window.STEPPERS = {
+  siklus: [
+    { ico:'🧰', name:'Persiapan', n:'a · 16.5.2', c:'#1565c0', title:'a. Persiapan penanganan insiden', html:'<div class="cols"><div><h5>Butir 16.5.2</h5><ul><li>Merancang rencana penanganan insiden (isi 16.5.3)</li><li>Membentuk tim &amp; memberi tanggung jawab (16.5.4)</li><li>Melengkapi sumber daya</li><li>Melakukan pencegahan insiden</li></ul></div><div><h5>Contoh bandara</h5><p>Playbook ransomware DCS, daftar kontak vendor 24/7, laptop cadangan untuk check-in manual, latihan tabletop tahunan.</p></div></div>' },
+    { ico:'🔎', name:'Deteksi &amp; analisis', n:'b · 16.5.6', c:'#f57c00', title:'b. Deteksi dan analisis insiden', html:'<div class="cols"><div><h5>Butir 16.5.6</h5><ul><li>Mengategorikan insiden &amp; mengumpulkan tanda-tandanya</li><li>Menganalisis tingkat dampak, penyebab, dan tindakan pemulihan</li><li>Mendokumentasikan secara rinci untuk analisis lanjut &amp; rekomendasi</li><li>Memprioritaskan tindakan penanggulangan</li></ul></div><div><h5>Contoh bandara</h5><p>SOC memastikan 40 kios dan 2 server DCS terenkripsi; kategori ransomware; severity tinggi karena operasi terganggu.</p></div></div>' },
+    { ico:'🧱', name:'Cegah penyebaran', n:'c · 16.5.7–8', c:'#c62828', title:'c. Pencegahan penyebarluasan insiden (containment)', html:'<div class="cols"><div><h5>Butir 16.5.8</h5><ul><li>Karantina kode berbahaya, mematikan sistem, menutup lalu lintas jaringan, atau cara lain</li><li>Penanganan &amp; pengumpulan bukti</li><li>Identifikasi host penyerang</li><li>Jika sumber tak dapat diisolasi, sistem terdampak tetap ditutup &amp; diisolasi sampai penyebab ditentukan</li></ul></div><div><h5>Contoh bandara</h5><p>Putus koneksi VPN vendor, isolasi VLAN check-in, blokir IP C2, ambil image server sebelum dimatikan.</p></div></div>' },
+    { ico:'🧹', name:'Hapus penyebab', n:'d · 16.5.9', c:'#6a1b9a', title:'d. Penghapusan penyebab insiden (eradication)', html:'<div class="cols"><div><h5>Butir 16.5.9</h5><p>Tindakan menghapus atau menghilangkan sumber penyebab insiden. Sejalan dengan 16.5.3 d: pastikan kerentanan yang dipakai <b>tidak dapat digunakan kembali</b>.</p></div><div><h5>Contoh bandara</h5><p>Hapus malware &amp; akun penyerang, reset seluruh kredensial, tutup celah VPN tanpa MFA, patch kerentanan yang dieksploitasi.</p></div></div>' },
+    { ico:'♻️', name:'Pemulihan', n:'e · 16.5.10–11', c:'#2e7d32', title:'e. Pemulihan insiden', html:'<div class="cols"><div><h5>Butir 16.5.11</h5><ul><li>Prosedur pencadangan diterapkan untuk sistem terdampak</li><li>Pemulihan sistem segera dilaksanakan</li><li>Prosedur memastikan &amp; menetapkan sistem telah beroperasi normal</li></ul></div><div><h5>Contoh bandara</h5><p>Restore DCS dari backup bersih yang diverifikasi, uji di 2 konter, lalu bertahap kembali dari check-in manual ke sistem.</p></div></div>' },
+    { ico:'📚', name:'Pasca-insiden', n:'f · 16.5.12–13', c:'#00838f', title:'f. Aktivitas setelah penanganan insiden', html:'<div class="cols"><div><h5>Butir 16.5.13</h5><ul><li>Analisis menyeluruh agar kejadian serupa tidak terulang</li><li>Data insiden dipakai untuk meningkatkan mekanisme perlindungan</li><li>Analisis bersama penyedia sistem/peralatan</li><li>Berbagi hasil analisis ke Dirjen &amp; instansi keamanan siber</li></ul></div><div><h5>Catatan</h5><p>Teks KM merujuk "butir 16.5.13" pada dirinya sendiri; maksudnya rincian dari 16.5.12.</p></div></div>' }
+  ]
+};
+
+window.DRILLS = {
+  tabletop: { steps: [
+    { label:'Inject 1 · 04:55 · tahap b', inject:'Petugas melapor: <b>kios check-in Terminal 2 menampilkan catatan tebusan</b>. Dalam 10 menit, 15 konter tidak bisa login ke DCS. Vendor belum bisa dihubungi. Penerbangan pertama berangkat pukul 06.00.', q:'Langkah pertama tim?',
+      opts:[ { t:'Mengaktifkan tim penanganan insiden dan rencana insiden; SOC mengategorikan &amp; mengumpulkan tanda insiden', ok:true, fb:'Tahap b (16.5.6 a): kategorikan dan kumpulkan tanda-tanda, sambil mengaktifkan tim sesuai rencana (16.5.2).' }, { t:'Menunggu vendor bisa dihubungi', ok:false, fb:'Menunggu memperparah dampak. Tim internal harus bergerak sesuai rencana.' }, { t:'Mengumumkan ke media bahwa bandara diretas', ok:false, fb:'Komunikasi publik dilakukan terkoordinasi setelah fakta awal jelas.' }, { t:'Membayar tebusan agar cepat', ok:false, fb:'Tidak menjamin pemulihan dan bukan keputusan awal.' } ] },
+    { label:'Inject 2 · 05:10 · tahap c', inject:'Analisis awal: ransomware menyebar lewat <b>koneksi VPN vendor</b> ke jaringan check-in. Jaringan check-in masih terhubung ke jaringan BHS.', q:'Tindakan pencegahan penyebarluasan yang tepat?',
+      opts:[ { t:'Memutus VPN vendor, mengisolasi segmen check-in dari BHS &amp; jaringan lain, dan menyimpan bukti', ok:true, fb:'Sesuai 16.5.8 a–b: menutup lalu lintas jaringan dan mengumpulkan bukti.' }, { t:'Memformat semua PC agar cepat bersih', ok:false, fb:'Menghapus bukti dan belum tentu menghentikan penyebaran dari sumbernya.' }, { t:'Mematikan seluruh listrik bandara', ok:false, fb:'Berlebihan; mengganggu keselamatan operasi.' }, { t:'Membiarkan agar bisa diamati', ok:false, fb:'Penyebaran ke BHS akan memperluas dampak.' } ] },
+    { label:'Inject 3 · 05:20 · keberlanjutan operasi', inject:'Penumpang mulai mengantre. Maskapai menanyakan apakah penerbangan 06.00 tetap jalan.', q:'Keputusan operasional?',
+      opts:[ { t:'Mengaktifkan prosedur check-in &amp; boarding manual sesuai rencana kesinambungan operasi', ok:true, fb:'16.5.3 b–c: rencana penanganan langsung &amp; kesinambungan operasi agar penerbangan tetap berjalan.' }, { t:'Membatalkan semua penerbangan hari ini', ok:false, fb:'Pembatalan total adalah pilihan terakhir bila prosedur alternatif tersedia.' }, { t:'Memakai laptop pribadi petugas yang terhubung Wi-Fi publik', ok:false, fb:'Menambah risiko baru. Gunakan perangkat cadangan yang disiapkan.' }, { t:'Menunda keputusan sampai sistem pulih', ok:false, fb:'Waktu pemulihan belum diketahui; operasi harus berlanjut.' } ] },
+    { label:'Inject 4 · 07:00 · pelaporan', inject:'Ditemukan indikasi <b>data PNR</b> sempat disalin keluar sebelum enkripsi.', q:'Kewajiban pelaporan yang tepat?',
+      opts:[ { t:'Lapor ke Dirjen Hubud &amp; BSSN, dan siapkan pemberitahuan kegagalan pelindungan data pribadi (≤ 3 × 24 jam) bersama tim hukum', ok:true, fb:'KM 39 16.6.4 f, 16.5.3 f, dan UU PDP. Penanggung jawab hukum terlibat (16.5.4 c).' }, { t:'Tidak perlu lapor bila belum pasti', ok:false, fb:'Indikasi kuat sudah cukup untuk memulai pelaporan awal; informasi dapat diperbarui.' }, { t:'Hanya memberi tahu vendor', ok:false, fb:'Kewajiban pelaporan ditujukan ke regulator dan subjek data.' }, { t:'Mengunggah sampel data ke media sosial sebagai bukti', ok:false, fb:'Melanggar kerahasiaan dan UU PDP.' } ] },
+    { label:'Inject 5 · Hari ke-2 · tahap d &amp; e', inject:'Vendor menyiapkan server DCS baru. Tim forensik belum memastikan akun penyerang sudah dihapus.', q:'Sebelum memulihkan sistem, apa yang wajib dipastikan?',
+      opts:[ { t:'Penyebab sudah dihapus dan celah ditutup (akun, kredensial, VPN tanpa MFA), backup bersih diverifikasi, baru restore bertahap', ok:true, fb:'16.5.9 dan 16.5.3 d: kerentanan tidak boleh dapat dipakai kembali. Pelajaran MUSE: penyerang masih di dalam saat pemulihan awal.' }, { t:'Langsung online agar antrean hilang', ok:false, fb:'Pemulihan tanpa eradikasi berisiko infeksi ulang.' }, { t:'Restore backup terbaru tanpa diperiksa', ok:false, fb:'Backup terbaru bisa sudah terinfeksi.' }, { t:'Menunggu 6 bulan', ok:false, fb:'Pemulihan harus segera setelah aman (16.5.11 b).' } ] },
+    { label:'Inject 6 · Minggu berikutnya · tahap f', inject:'Operasi sudah normal. Pimpinan meminta laporan akhir.', q:'Fokus bagian "Rekomendasi" laporan?',
+      opts:[ { t:'Langkah spesifik dan praktis untuk memperbaiki kerentanan dan memperkuat pertahanan, dengan PIC dan tenggat', ok:true, fb:'Rekomendasi harus dapat ditindaklanjuti dan masuk ke rencana perbaikan (16.5.13 a–b).' }, { t:'Penjelasan rinci motivasi penyerang', ok:false, fb:'Konteks berguna, tetapi bukan fokus rekomendasi.' }, { t:'Daftar lengkap semua hash file', ok:false, fb:'IoC masuk lampiran, bukan rekomendasi.' }, { t:'Sejarah semua insiden sebelumnya', ok:false, fb:'Tidak menjawab "apa yang harus diperbaiki".' } ] }
+  ], end: (s, m) => `Skor tim <b>${s} dari ${m}</b>. Anda telah melewati keenam tahap KM 39/2024 16.5.1. Pada Mg 8, rancang tabletop serupa untuk sistem kritis kelompok Anda.` }
+};
+
+window.QUIZ = [
+  { q:'Urutan tahap penanganan insiden menurut KM 39/2024 butir 16.5.1 adalah…', o:['Deteksi → persiapan → pemulihan → pencegahan','Persiapan → deteksi &amp; analisis → pencegahan penyebarluasan → penghapusan penyebab → pemulihan → pasca-insiden','Identifikasi → proteksi → deteksi → respons','Pemulihan → analisis → persiapan'], a:1, why:'16.5.1 a–f.' },
+  { q:'Server terinfeksi malware sedang mengirim data pegawai ke server C2 yang IP-nya sudah diketahui. Tindakan paling efektif untuk segera menghentikan eksfiltrasi…', o:['Menunggu tim forensik selesai','Email massal reset kata sandi','Mematikan semua server kementerian','Memblokir IP C2 di firewall perimeter dan mengisolasi server dari jaringan eksternal'], a:3, why:'Containment yang terarah menghentikan kebocoran tanpa melumpuhkan semua layanan.' },
+  { q:'Tim penanganan insiden menurut 16.5.4 terdiri dari penanggung jawab…', o:['Teknologi, manajemen, hukum, komunikasi publik','Keuangan, pemasaran, produksi','Hanya teknologi','Vendor dan maskapai'], a:0, why:'16.5.4 a–d.' },
+  { q:'Apa tujuan utama pembekuan akun yang terkompromi?', o:['Memberi akses ke tim forensik','Mencegah penyerang menggunakan akun tersebut lebih lanjut','Menguji kekuatan kata sandi','Menghapus akun secara permanen'], a:1, why:'Pembekuan adalah langkah containment untuk menghentikan penyalahgunaan akun.' },
+  { q:'Fokus utama komunikasi kepada publik saat insiden berdampak luas pada data pengguna adalah…', o:['Menyembunyikan detail','Menyalahkan pihak ketiga','Transparansi, langkah yang diambil, dan saran untuk pengguna','Email promosi'], a:2, why:'Komunikasi yang jujur dan membantu menjaga kepercayaan publik (16.5.17).' }
+];
+</script>
+<script src="assets/deck.js"></script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pertemuan 5 – Kerawanan, Sumber Ancaman &amp; Langkah Proteksi | Cyber Security in Aviation</title>
+<link rel="stylesheet" href="assets/deck.css">
+</head>
+<body>
+<div id="slideshow">
+
+<!-- ═══ COVER ═══ -->
+<div class="slide cover active" data-title="Cover">
+  <div>
+    <div class="cover-badge anim" style="--d:0">Cyber Security in Aviation · Pertemuan 5 · Bobot 5%</div>
+    <div class="cover-title anim" style="--d:1">Kerawanan, Sumber Ancaman<br><span>&amp; Langkah Proteksi</span></div>
+    <div class="cover-subtitle anim" style="--d:2">Penilaian Kerentanan · CVE &amp; KEV · KM 39/2024 16.3: Administratif · Mutu · Teknikal · Fisik</div>
+    <div class="cover-art anim" style="--d:3">
+      <svg viewBox="0 0 660 170" role="img" aria-label="Empat kelompok kontrol proteksi melindungi sistem elektronik penerbangan">
+        <g transform="translate(330 85)">
+          <circle r="34" fill="#0b2545" stroke="#ffd166" stroke-width="3"/><text y="10" font-size="28" text-anchor="middle" fill="white">✈</text>
+          <g font-size="12" font-weight="800" text-anchor="middle" fill="white">
+            <g transform="translate(-200 -40)"><rect x="-80" y="-18" width="160" height="40" rx="10" fill="#7b1fa2"/><text y="7">📜 Administratif</text></g>
+            <g transform="translate(200 -40)"><rect x="-80" y="-18" width="160" height="40" rx="10" fill="#1565c0"/><text y="7">✅ Mutu</text></g>
+            <g transform="translate(-200 40)"><rect x="-80" y="-18" width="160" height="40" rx="10" fill="#00897b"/><text y="7">💻 Teknikal</text></g>
+            <g transform="translate(200 40)"><rect x="-80" y="-18" width="160" height="40" rx="10" fill="#c62828"/><text y="7">🚪 Fisik</text></g>
+          </g>
+          <g stroke="#ffd166" stroke-width="2.5" class="flow-line"><line x1="-120" y1="-34" x2="-36" y2="-10"/><line x1="120" y1="-34" x2="36" y2="-10"/><line x1="-120" y1="34" x2="-36" y2="10"/><line x1="120" y1="34" x2="36" y2="10"/></g>
+        </g>
+      </svg>
+    </div>
+    <div class="cover-pills anim" style="--d:4">
+      <div class="cover-pill"><strong>Sub-CPMK</strong> 1.3</div>
+      <div class="cover-pill"><strong>Metode:</strong> Diskusi, Presentasi, Simulasi</div>
+      <div class="cover-pill"><strong>Acuan:</strong> KM 39/2024 16.3 · BSSN Lanskap 2024 · NIST CSF PROTECT</div>
+    </div>
+    <div class="cover-inst anim" style="--d:5">Gunakan tombol ▶ atau tombol panah ← → untuk berpindah slide</div>
+  </div>
+</div>
+
+<!-- ═══ TUJUAN ═══ -->
+<div class="slide" data-title="Tujuan Pembelajaran">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Pembuka</div><h2>Tujuan Pembelajaran</h2><p>Pertemuan 5 dari RPS · Indikator: ketepatan &amp; kecekatan mengikuti standar serta kesesuaian presentasi</p></div></div>
+  <div class="slide-body">
+    <div class="cp-box anim" style="--d:0"><span class="cp-code">Sub-CPMK 1.3</span><p>Mampu menjelaskan regulasi dan standar terkait keamanan siber di sektor penerbangan (KM 39/2024 PKPN Bab XVI).</p></div>
+    <div class="four-col">
+      <div class="goal-card anim" style="--d:1;--c:var(--c-rs)"><div class="g-ico">🕳️</div><h4>Menjelaskan</h4><p>Konsep kerawanan, sumber ancaman, dan penilaian kerentanan.</p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:2;--c:var(--c-de)"><div class="g-ico">🔢</div><h4>Membaca</h4><p>Informasi CVE, KEV, dan tingkat severity temuan.</p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:3;--c:var(--c-pr)"><div class="g-ico">🛡️</div><h4>Menguraikan</h4><p>Empat kelompok langkah proteksi KM 39/2024 butir 16.3.</p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:4;--c:var(--c-rc)"><div class="g-ico">🧩</div><h4>Memilih</h4><p>Kontrol proteksi yang sesuai untuk sistem kritis bandara.</p><span class="bloom">C3 · Menerapkan</span></div>
+    </div>
+    <div class="rps-strip anim" style="--d:5"><b>Bahan kajian RPS:</b><span class="tag">1. Konsep kerawanan dan sumber ancaman</span><span class="tag">2. Langkah proteksi dalam rangka pelindungan data &amp; sistem elektronik</span><span class="tag gold">TM 1×50′ + Praktik 1×170′</span></div>
+  </div>
+</div>
+
+<!-- ═══ KERAWANAN & PENILAIAN ═══ -->
+<div class="slide" data-title="Kerawanan & Penilaian Kerentanan">
+  <div class="slide-header"><div class="h-ico">🕳️</div><div><div class="h-num">Bagian 1 · Kerawanan</div><h2>Kerawanan dan Penilaian Kerentanan</h2><p>Proses sistematis menemukan titik lemah sebelum ditemukan penyerang</p></div></div>
+  <div class="slide-body">
+    <div class="card left anim" style="--d:0;--c:var(--navy)"><h3>📌 Penilaian kerentanan (vulnerability assessment)</h3><p>Proses sistematis untuk <b>mengidentifikasi, mengukur, dan menganalisis</b> kelemahan pada sistem informasi, jaringan, infrastruktur fisik, termasuk personel; lalu memberi <b>rekomendasi</b> untuk mengurangi atau menghilangkan risikonya. KM 39/2024 mewajibkan <b>pemindaian kerentanan</b> sebagai bagian deteksi <span class="butir">16.4.3 d</span>.</p></div>
+    <div class="four-col mt">
+      <div class="card top anim" style="--d:1;--c:#1565c0"><h4>1. Identifikasi aset</h4><p>Data sensitif, perangkat keras, perangkat lunak, jaringan (hasil Mg 3–4).</p></div>
+      <div class="card top anim" style="--d:2;--c:#f57c00"><h4>2. Identifikasi kerentanan</h4><p>Pemindai kerentanan, tinjauan konfigurasi, wawancara: bug, salah konfigurasi, protokol lemah, kelemahan personel.</p></div>
+      <div class="card top anim" style="--d:3;--c:#c62828"><h4>3. Analisis &amp; prioritas</h4><p>Dampak bila dieksploitasi dan kemungkinannya; urutkan menurut tingkat risiko.</p></div>
+      <div class="card top anim" style="--d:4;--c:#2e7d32"><h4>4. Laporan &amp; tindak lanjut</h4><p>Dokumentasikan, perbaiki, dan pantau efektivitas perbaikan secara berkelanjutan.</p></div>
+    </div>
+    <div class="two-col mt">
+      <div class="info-box anim" style="--d:5"><div class="box-label">CVE &amp; KEV</div><p><b>CVE</b> (Common Vulnerabilities and Exposures): penomoran standar kerentanan publik, dikelola program CVE (MITRE). <b>KEV</b> (Known Exploited Vulnerabilities) milik CISA: daftar CVE yang <b>terbukti sedang dieksploitasi</b>, sehingga perlu diprioritaskan.</p></div>
+      <div class="tip-box anim" style="--d:6"><div class="box-label">💡 Severity temuan</div><p><b>Critical</b> (mis. eksekusi kode tanpa validasi) → <b>High</b> (SQL injection) → <b>Medium</b> (XSS) → <b>Low</b> (versi server terbuka di header) → <b>Info</b>. Severity bukan risiko; konteks aset tetap menentukan (Mg 12).</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ LANSKAP BSSN ═══ -->
+<div class="slide" data-title="Kerawanan yang Sering Ditemukan">
+  <div class="slide-header"><div class="h-ico">📊</div><div><div class="h-num">Bagian 1 · Data Nasional</div><h2>Kerawanan yang Paling Sering Ditemukan di Indonesia</h2><p>Top 5 temuan kerentanan aplikasi pada Lanskap Keamanan Siber Indonesia 2024 (BSSN)</p></div></div>
+  <div class="slide-body">
+    <div class="five-col">
+      <div class="card top anim" style="--d:0;--c:#c62828"><div class="pill-num" style="--c:#c62828">1</div><h4 class="mt-s">Information disclosure</h4><p>Aplikasi membocorkan informasi yang seharusnya tidak terlihat (pesan error, file konfigurasi, data pengguna).</p></div>
+      <div class="card top anim" style="--d:1;--c:#e65100"><div class="pill-num" style="--c:#e65100">2</div><h4 class="mt-s">IDOR</h4><p>Mengubah ID di URL (<code>?user_id=1001</code>) membuka data pengguna lain tanpa pemeriksaan otorisasi.</p></div>
+      <div class="card top anim" style="--d:2;--c:#f57c00"><div class="pill-num" style="--c:#f57c00">3</div><h4 class="mt-s">Cross-site scripting</h4><p>Skrip berbahaya disisipkan dan dijalankan di peramban pengguna lain (stored / reflected).</p></div>
+      <div class="card top anim" style="--d:3;--c:#1565c0"><div class="pill-num" style="--c:#1565c0">4</div><h4 class="mt-s">Weak password policy</h4><p>Tidak ada kebijakan kata sandi yang kuat (panjang, kompleksitas, penguncian, MFA).</p></div>
+      <div class="card top anim" style="--d:4;--c:#6a1b9a"><div class="pill-num" style="--c:#6a1b9a">5</div><h4 class="mt-s">Broken access control</h4><p>Pemeriksaan hak akses gagal: validasi hanya di sisi klien, parameter dapat diubah, sesi tidak dilindungi.</p></div>
+    </div>
+    <div class="two-col mt">
+      <div class="card left anim" style="--d:5;--c:var(--c-rs)"><h3>📷 Studi kasus: botnet kamera IP (Persirai, 2017)</h3><p>Botnet IoT Persirai menargetkan lebih dari 1.000 model kamera IP melalui port terbuka; lebih dari 120.000 kamera dibajak untuk serangan DDoS tanpa diketahui pemiliknya. Bandara memiliki ribuan kamera CCTV: <b>kata sandi bawaan, firmware usang, dan port terbuka</b> adalah kerawanan nyata.</p></div>
+      <div class="card left anim" style="--d:6;--c:var(--c-de)"><h3>🌐 Web defacement judi online</h3><p>BSSN mencatat <b>5.780</b> kasus web defacement pada 2024, <b>4.071</b> di antaranya menyisipkan konten judi online, umumnya lewat CMS/plugin yang tidak diperbarui. Situs informasi bandara pun bisa menjadi korban.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SUMBER ANCAMAN ═══ -->
+<div class="slide" data-title="Sumber Ancaman Penerbangan">
+  <div class="slide-header"><div class="h-ico">☠️</div><div><div class="h-num">Bagian 1 · Sumber Ancaman</div><h2>Sumber Ancaman terhadap Sistem Elektronik Penerbangan</h2><p>Siapa, mengapa, dan lewat jalur apa</p></div></div>
+  <div class="slide-body">
+    <table class="data-table anim" style="--d:0">
+      <thead><tr><th style="width:18%">Sumber</th><th style="width:22%">Motivasi</th><th>Jalur khas di bandara</th><th style="width:22%">Sistem yang sering menjadi sasaran</th></tr></thead>
+      <tbody>
+        <tr><td class="code" data-label="Sumber">Kelompok ransomware</td><td data-label="Motivasi">Uang (tebusan, jual data)</td><td data-label="Jalur">Phishing, VPN/RDP tanpa MFA, vendor terkompromi</td><td data-label="Sasaran">Check-in, FIDS, BHS, sistem kantor</td></tr>
+        <tr><td class="code" data-label="Sumber">Hacktivis</td><td data-label="Motivasi">Pesan politik, mempermalukan</td><td data-label="Jalur">DDoS situs, deface, bocoran data</td><td data-label="Sasaran">Situs publik, aplikasi informasi</td></tr>
+        <tr><td class="code" data-label="Sumber">Aktor negara</td><td data-label="Motivasi">Spionase, sabotase</td><td data-label="Jalur">Rantai pasok, intrusi senyap jangka panjang</td><td data-label="Sasaran">ATM, data penumpang, sistem keamanan</td></tr>
+        <tr><td class="code" data-label="Sumber">Orang dalam</td><td data-label="Motivasi">Dendam, uang, kelalaian</td><td data-label="Jalur">Hak akses sah, USB, akun bersama</td><td data-label="Sasaran">Data penumpang, akses kontrol</td></tr>
+        <tr><td class="code" data-label="Sumber">Gangguan RF</td><td data-label="Motivasi">Konflik militer / tidak disengaja</td><td data-label="Jalur">GNSS jamming &amp; spoofing</td><td data-label="Sasaran">Navigasi pesawat, pendekatan RNP</td></tr>
+        <tr><td class="code" data-label="Sumber">Non-adversarial</td><td data-label="Motivasi">—</td><td data-label="Jalur">Pembaruan perangkat lunak cacat, banjir, listrik padam</td><td data-label="Sasaran">Semua sistem tanpa cadangan</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ 16.3 PROTEKSI (STEPPER) ═══ -->
+<div class="slide" data-title="Langkah Proteksi KM 39 (Interaktif)">
+  <div class="slide-header"><div class="h-ico">🛡️</div><div><div class="h-num">Bagian 2 · Interaktif</div><h2>Langkah Proteksi KM 39/2024 Butir 16.3</h2><p>Klik tiap kelompok pengendalian · Isi diringkas per butir</p></div></div>
+  <div class="slide-body"><div data-stepper="proteksi" class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ SORTER KONTROL ═══ -->
+<div class="slide" data-title="Simulasi: Kelompokkan Kontrol">
+  <div class="slide-header"><div class="h-ico">🧪</div><div><div class="h-num">Simulasi 1 · Interaktif</div><h2>Simulasi: Termasuk Pengendalian Apa?</h2><p>Klik kartu lalu klik kelompok pengendalian KM 39/2024 16.3.1</p></div></div>
+  <div class="slide-body"><div data-sorter="kontrol" class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ PEMETAAN CSF ═══ -->
+<div class="slide" data-title="Proteksi ↔ CSF PROTECT">
+  <div class="slide-header"><div class="h-ico">🔗</div><div><div class="h-num">Bagian 2 · Pemetaan</div><h2>Langkah Proteksi KM 39 dan Fungsi PROTECT CSF 2.0</h2><p>Lima aspek KM 39 16.1.1 dicapai melalui kontrol yang tepat</p></div></div>
+  <div class="slide-body">
+    <table class="data-table anim" style="--d:0">
+      <thead><tr><th style="width:18%">Aspek</th><th>Contoh kontrol di bandara</th><th style="width:22%">Butir KM 39</th><th style="width:14%">CSF 2.0</th></tr></thead>
+      <tbody>
+        <tr><td class="code" data-label="Aspek">Kerahasiaan</td><td data-label="Kontrol">Enkripsi data paspor &amp; biometrik, need-to-know, klasifikasi</td><td data-label="KM 39">16.3.4 a, b</td><td data-label="CSF">PR.DS, PR.AA</td></tr>
+        <tr><td class="code" data-label="Aspek">Keutuhan</td><td data-label="Kontrol">Pengendalian konfigurasi FIDS, tanda tangan/hash, log perubahan</td><td data-label="KM 39">16.3.3 e, 16.3.4 i</td><td data-label="CSF">PR.DS, PR.PS</td></tr>
+        <tr><td class="code" data-label="Aspek">Keautentikan</td><td data-label="Kontrol">MFA untuk DCS &amp; VMS, akun individual, kebijakan kata sandi</td><td data-label="KM 39">16.3.4 h, 16.3.5 b</td><td data-label="CSF">PR.AA</td></tr>
+        <tr><td class="code" data-label="Aspek">Keteraksesan</td><td data-label="Kontrol">Hak akses berbasis peran, manajemen akses langsung &amp; jaringan</td><td data-label="KM 39">16.3.2 b, 16.3.4 a</td><td data-label="CSF">PR.AA</td></tr>
+        <tr><td class="code" data-label="Aspek">Ketersediaan</td><td data-label="Kontrol">Backup terpisah, redundansi, patch, segmentasi, anti-malware</td><td data-label="KM 39">16.3.3 d, 16.3.4 d, j, 16.3.5 d</td><td data-label="CSF">PR.IR, PR.PS</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ CHECKLIST CCTV ═══ -->
+<div class="slide" data-title="Simulasi: Checklist Proteksi CCTV">
+  <div class="slide-header"><div class="h-ico">✅</div><div><div class="h-num">Simulasi 2 · Interaktif</div><h2>Simulasi: Checklist Proteksi Sistem CCTV Bandara</h2><p>Sistem kritis keamanan (16.2.2 b.3) · Centang kontrol yang sudah ada pada studi kasus kelompok</p></div></div>
+  <div class="slide-body"><div data-check="cctv" class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ PRAKTIK ═══ -->
+<div class="slide" data-title="Praktik & Presentasi">
+  <div class="slide-header"><div class="h-ico">🛠️</div><div><div class="h-num">Latihan · 170 menit</div><h2>Praktik: Matriks Proteksi Sistem Kritis</h2><p>Kerja kelompok · Lanjutkan inventaris dari Mg 3–4</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <div class="task-card anim" style="--d:0">
+        <h4>📌 Tugas</h4>
+        <p>Untuk <b>3 sistem kritis</b> dari inventaris kelompok, susun tabel berikut:</p>
+        <table class="data-table mt-s" style="box-shadow:none"><thead><tr><th>Nama sistem</th><th>Fungsi</th><th>Kerawanan &amp; ancaman</th><th>Proteksi (4 kelompok 16.3)</th></tr></thead><tbody><tr><td>…</td><td>…</td><td>…</td><td>…</td></tr></tbody></table>
+        <ol class="mt-s">
+          <li>Setiap sistem minimal <b>3 kerawanan</b> dan <b>2 sumber ancaman</b>.</li>
+          <li>Proteksi mencakup <b>keempat</b> kelompok: administratif, mutu, teknikal, fisik.</li>
+          <li>Tandai kontrol yang memetakan ke <b>PR.AA</b> dan <b>PR.DS</b>.</li>
+          <li>Presentasi 5 menit, kelompok lain memberi satu pertanyaan.</li>
+        </ol>
+      </div>
+      <div class="card top anim" style="--d:1;--c:var(--c-green)"><h3>✅ Rubrik</h3>
+        <table class="data-table" style="box-shadow:none"><tbody>
+          <tr><td>Ketepatan kerawanan &amp; ancaman</td><td style="width:22%"><b>30%</b></td></tr>
+          <tr><td>Kelengkapan 4 kelompok kontrol</td><td><b>30%</b></td></tr>
+          <tr><td>Kesesuaian dengan butir KM 39</td><td><b>25%</b></td></tr>
+          <tr><td>Presentasi</td><td><b>15%</b></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RANGKUMAN ═══ -->
+<div class="slide" data-title="Rangkuman">
+  <div class="slide-header"><div class="h-ico">📚</div><div><div class="h-num">Penutup</div><h2>Rangkuman</h2><p>Poin kunci Pertemuan 5</p></div></div>
+  <div class="slide-body">
+    <div class="key-points anim" style="--d:0">
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Penilaian kerentanan: identifikasi aset → identifikasi kerentanan → analisis &amp; prioritas → laporan &amp; tindak lanjut.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Kerawanan yang paling sering ditemukan di Indonesia: information disclosure, IDOR, XSS, kebijakan kata sandi lemah, broken access control.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">KM 39/2024 <span class="butir">16.3.1</span>: proteksi terdiri dari pengendalian <b>administratif, mutu, logical/teknikal, dan fisik</b>, ditambah pelatihan staf <span class="butir">16.3.6</span>.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Kontrol teknikal mencakup 11 butir, dari pembatasan akses kontrol hingga pengelolaan mobile device <span class="butir">16.3.4</span>.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Lima aspek perlindungan tercapai lewat kategori <b>PROTECT</b> CSF 2.0, terutama PR.AA dan PR.DS.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ KUIS ═══ -->
+<div class="slide" data-title="Kuis Interaktif">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Evaluasi</div><h2>Kuis Interaktif — Pertemuan 5</h2><p>5 soal pilihan ganda · Sub-CPMK 1.3</p></div></div>
+  <div class="slide-body"><div data-quiz class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ REFERENSI ═══ -->
+<div class="slide" data-title="Referensi">
+  <div class="slide-header"><div class="h-ico">📖</div><div><div class="h-num">Pustaka</div><h2>Referensi</h2><p>Sumber materi Pertemuan 5</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <ul class="ref-list anim" style="--d:0">
+        <li><span>[1]</span> Kementerian Perhubungan. (2024). <em>KM 39 Tahun 2024</em>, Bab XVI butir 16.3. <em>(pustaka utama RPS)</em></li>
+        <li><span>[2]</span> BSSN. (2025). <em>Lanskap Keamanan Siber Indonesia 2024</em> (temuan kerentanan ITSA, web defacement).</li>
+        <li><span>[3]</span> Peraturan BSSN No. 4 Tahun 2021 tentang Pedoman Manajemen Keamanan Informasi SPBE dan Standar Teknis &amp; Prosedur Keamanan SPBE.</li>
+        <li><span>[4]</span> NIST. (2024). <em>CSF 2.0</em>, fungsi PROTECT. <a href="https://www.nist.gov/cyberframework" target="_blank" rel="noopener">nist.gov</a></li>
+      </ul>
+      <ul class="ref-list anim" style="--d:1">
+        <li><span>[5]</span> CVE Program. <a href="https://www.cve.org" target="_blank" rel="noopener">cve.org</a>; NIST NVD. <a href="https://nvd.nist.gov" target="_blank" rel="noopener">nvd.nist.gov</a></li>
+        <li><span>[6]</span> CISA. <em>Known Exploited Vulnerabilities Catalog</em>. <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener">cisa.gov</a></li>
+        <li><span>[7]</span> OWASP. (2025). <em>OWASP Top 10:2025</em>. <a href="https://owasp.org/Top10/" target="_blank" rel="noopener">owasp.org/Top10</a> <b class="new">BARU</b></li>
+        <li><span>[8]</span> Cisco Networking Academy. <em>Introduction to Cybersecurity</em> (studi kasus botnet Persirai). <em>(pustaka RPS)</em></li>
+        <li><span>[9]</span> MITRE. <em>ATT&amp;CK for Enterprise &amp; ICS</em>. <a href="https://attack.mitre.org" target="_blank" rel="noopener">attack.mitre.org</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+window.STEPPERS = {
+  proteksi: [
+    { ico:'📜', name:'Administratif', n:'16.3.2', c:'#7b1fa2', title:'Pengendalian administratif', html:'<div class="cols"><div><h5>Butir</h5><ul><li>a. Standar, kebijakan &amp; prosedur keamanan siber</li><li>b. Manajemen akses langsung &amp; tidak langsung (jaringan) ke aset</li><li>c. Pemeriksaan latar belakang, kriteria seleksi &amp; pelatihan staf, terutama pemegang hak admin</li><li>d. Aturan pemanfaatan perangkat keras, perangkat lunak, aplikasi &amp; data</li><li>e. Pemisahan tugas dan tanggung jawab serta rotasi pekerjaan</li></ul></div><div><h5>Contoh bandara</h5><p>Kebijakan penggunaan PC konter; persetujuan akses VMS CCTV oleh Kepala AVSEC; admin DCS tidak sekaligus menyetujui perubahan sendiri.</p></div></div>' },
+    { ico:'✅', name:'Mutu', n:'16.3.3', c:'#1565c0', title:'Pengendalian mutu (pengawasan)', html:'<div class="cols"><div><h5>Butir</h5><ul><li>a. Keamanan rantai pasok perangkat keras &amp; lunak</li><li>b. Rencana penanganan insiden siber</li><li>c. Evaluasi &amp; penilaian langkah keamanan siber</li><li>d. Penyediaan layanan kritis</li><li>e. Pengelolaan &amp; pengendalian konfigurasi sistem</li></ul></div><div><h5>Contoh bandara</h5><p>Persyaratan keamanan di kontrak vendor BHS; audit konfigurasi firewall triwulanan; baseline konfigurasi kios.</p></div></div>' },
+    { ico:'💻', name:'Logical / teknikal', n:'16.3.4', c:'#00897b', title:'Pengendalian logical atau teknikal', html:'<div class="cols"><div><h5>Butir</h5><ul><li>a. Kebijakan pembatasan akses kontrol</li><li>b. Perlindungan data</li><li>c. Prosedur penghapusan data</li><li>d. Pendeteksi serangan &amp; malware</li><li>e. Pendeteksi anomali</li><li>f. Perlindungan perangkat pengguna (end-point)</li></ul></div><div><h5>&nbsp;</h5><ul><li>g. Keamanan jaringan: kontrol, perangkat keamanan, pemisahan jaringan</li><li>h. Prosedur keamanan kata sandi</li><li>i. Prosedur pengelolaan log</li><li>j. Patch management</li><li>k. Pengelolaan penggunaan mobile device</li></ul></div></div>' },
+    { ico:'🚪', name:'Fisik', n:'16.3.5', c:'#c62828', title:'Pengendalian fisik', html:'<div class="cols"><div><h5>Butir</h5><ul><li>a. Pengamanan data centre, fasilitas komunikasi &amp; ruang perangkat, termasuk pembatasan akses masuk</li><li>b. Akses kontrol kombinasi autentikasi: biometrik, RFID, PIN</li><li>c. Pembatasan jumlah orang yang memiliki akses masuk &amp; kewenangan administratif</li><li>d. Langkah kontinjensi: sistem cadangan (backup system) terpisah</li></ul></div><div><h5>Contoh bandara</h5><p>Ruang server terminal dengan kartu + PIN; daftar akses ditinjau bulanan; server cadangan di gedung terpisah.</p></div></div>' },
+    { ico:'🎓', name:'Pelatihan staf', n:'16.3.6', c:'#f57c00', title:'Ketentuan pelatihan staf', html:'<div class="cols"><div><h5>Butir</h5><ul><li>Pedoman pelatihan untuk semua personel pengguna, penanganan, instalasi &amp; perawatan</li><li>Minimal memuat 5 materi (kerentanan, jenis serangan, pencegahan, aktivitas serangan, penanggulangan &amp; pemulihan)</li><li>Ditinjau berkala; minimal 1× setahun</li></ul></div><div><h5>Catatan</h5><p>Dibahas mendalam pada Mg 16–17 (program kesadaran).</p></div></div>' }
+  ]
+};
+
+window.SORTERS = {
+  kontrol: {
+    bins: [ { k:'A', label:'📜 Administratif', c:'#7b1fa2' }, { k:'M', label:'✅ Mutu', c:'#1565c0' }, { k:'T', label:'💻 Teknikal', c:'#00897b' }, { k:'F', label:'🚪 Fisik', c:'#c62828' } ],
+    items: [
+      { t:'Kebijakan penggunaan PC konter check-in', k:'A', why:'16.3.2 d: aturan pemanfaatan perangkat.' },
+      { t:'Pemeriksaan latar belakang admin sistem', k:'A', why:'16.3.2 c.' },
+      { t:'Rotasi tugas operator VMS', k:'A', why:'16.3.2 e: pemisahan tugas &amp; rotasi.' },
+      { t:'Persyaratan keamanan dalam kontrak vendor BHS', k:'M', why:'16.3.3 a: keamanan rantai pasok.' },
+      { t:'Baseline &amp; kontrol perubahan konfigurasi FIDS', k:'M', why:'16.3.3 e: pengelolaan konfigurasi.' },
+      { t:'Evaluasi tahunan efektivitas kontrol keamanan', k:'M', why:'16.3.3 c.' },
+      { t:'Segmentasi jaringan CCTV dari jaringan kantor', k:'T', why:'16.3.4 g: pemisahan jaringan.' },
+      { t:'Patch bulanan server DCS', k:'T', why:'16.3.4 j: patch management.' },
+      { t:'Penyimpanan &amp; review log akses', k:'T', why:'16.3.4 i: pengelolaan log.' },
+      { t:'Pintu ruang server dengan kartu + PIN', k:'F', why:'16.3.5 b: kombinasi autentikasi.' },
+      { t:'Server cadangan di gedung terpisah', k:'F', why:'16.3.5 d: sistem cadangan terpisah.' },
+      { t:'Membatasi jumlah pemegang akses ruang server', k:'F', why:'16.3.5 c.' }
+    ]
+  }
+};
+
+window.CHECKS = {
+  cctv: { items: [
+    { t:'Kata sandi bawaan seluruh kamera &amp; NVR sudah diganti', sub:'16.3.4 h', c:'#00897b' },
+    { t:'Firmware kamera &amp; VMS diperbarui terjadwal', sub:'16.3.4 j', c:'#00897b' },
+    { t:'Jaringan CCTV terpisah dari jaringan kantor &amp; internet', sub:'16.3.4 g', c:'#00897b' },
+    { t:'Akses VMS berbasis peran dengan akun individual', sub:'16.3.2 b · 16.3.4 a', c:'#00897b' },
+    { t:'Log akses &amp; ekspor rekaman disimpan dan ditinjau', sub:'16.3.4 i', c:'#00897b' },
+    { t:'Alarm bila kamera offline / tertutup', sub:'16.3.4 e (anomali)', c:'#00897b' },
+    { t:'Ruang server/NVR terkunci, akses dibatasi', sub:'16.3.5 a, c', c:'#c62828' },
+    { t:'Rekaman cadangan di lokasi terpisah', sub:'16.3.5 d', c:'#c62828' },
+    { t:'Vendor CCTV wajib MFA &amp; akses terjadwal', sub:'16.3.3 a', c:'#1565c0' },
+    { t:'Prosedur penghapusan rekaman sesuai retensi', sub:'16.3.4 c', c:'#1565c0' },
+    { t:'Operator CCTV dilatih mengenali gangguan siber', sub:'16.3.6', c:'#7b1fa2' },
+    { t:'Inventaris kamera lengkap &amp; mutakhir', sub:'16.2 · ID.AM', c:'#7b1fa2' }
+  ], levels: [[0,'Rawan: mulai dari kata sandi & segmentasi'],[34,'Dasar: lengkapi log & cadangan'],[67,'Baik: perkuat vendor & pelatihan'],[92,'Sangat baik: pertahankan dengan audit rutin']] }
+};
+
+window.QUIZ = [
+  { q:'Menurut KM 39/2024 butir 16.3.1, langkah proteksi mencakup pengendalian…', o:['Identifikasi, deteksi, respons, pemulihan','Administratif, mutu, logical/teknikal, dan fisik','Preventif saja','Hukum, ekonomi, sosial, politik'], a:1, why:'16.3.1: a. administratif; b. mutu; c. logical atau teknikal; d. fisik.' },
+  { q:'"Pemisahan tugas dan tanggung jawab serta rotasi pekerjaan" termasuk pengendalian…', o:['Administratif','Mutu','Teknikal','Fisik'], a:0, why:'16.3.2 e (pengendalian administratif).' },
+  { q:'Mengubah <code>?user_id=1001</code> menjadi <code>1002</code> lalu dapat melihat data pengguna lain adalah contoh kerentanan…', o:['XSS','IDOR','DDoS','Phishing'], a:1, why:'Insecure Direct Object Reference: tidak ada pemeriksaan otorisasi atas objek yang diminta.' },
+  { q:'Katalog CISA yang memuat kerentanan yang terbukti sedang dieksploitasi disebut…', o:['CVSS','KEV','CWE','SIEM'], a:1, why:'Known Exploited Vulnerabilities (KEV).' },
+  { q:'Sistem akses kontrol yang memakai kombinasi biometrik, RFID, dan PIN termasuk pengendalian…', o:['Administratif','Mutu','Teknikal','Fisik'], a:3, why:'16.3.5 b (pengendalian fisik).' }
+];
+</script>
+<script src="assets/deck.js"></script>
+</body>
+</html>

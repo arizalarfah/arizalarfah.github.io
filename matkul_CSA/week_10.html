@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pertemuan 10–11 – Manajemen Risiko Siber (1): Konsep, Identifikasi &amp; Kriteria | Cyber Security in Aviation</title>
+<link rel="stylesheet" href="assets/deck.css">
+<style>
+.rb-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+.rb-form label { font-size: 11.5px; font-weight: 800; color: #5a6475; text-transform: uppercase; letter-spacing: .6px; display: block; }
+.rb-form select, .rb-form input { width: 100%; margin-top: 3px; padding: 7px 9px; border: 2px solid #dde4ee; border-radius: 8px; font-family: inherit; font-size: 12.8px; background: white; }
+.rb-out { background: #0f1b33; color: #d9e3f2; border-radius: var(--radius); padding: 14px 18px; font-size: 14px; line-height: 1.7; margin-top: 12px; min-height: 84px; }
+.rb-out b { color: var(--amber-l); } .rb-out i { color: #a6e3a1; font-style: normal; } .rb-out u { color: #f5a3a3; text-decoration: none; }
+.mini-reg { max-height: 190px; overflow-y: auto; margin-top: 10px; }
+.cmp-arrow { display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--amber); }
+</style>
+</head>
+<body>
+<div id="slideshow">
+
+<!-- ═══ S1 – COVER ═══ -->
+<div class="slide cover active" data-title="Cover">
+  <div>
+    <div class="cover-badge anim" style="--d:0">Cyber Security in Aviation · Pertemuan 10–11 · Bobot 15%</div>
+    <div class="cover-title anim" style="--d:1">Manajemen Risiko Siber (1)<br><span>Konsep, Identifikasi &amp; Kriteria</span></div>
+    <div class="cover-subtitle anim" style="--d:2">Aset · Ancaman · Kerawanan · Dampak · Kemungkinan · Kriteria Risiko</div>
+    <div class="cover-art anim" style="--d:3">
+      <svg viewBox="0 0 660 180" role="img" aria-label="Ilustrasi ancaman mengeksploitasi kerawanan pada aset bandara sehingga menimbulkan dampak">
+        <rect x="0" y="150" width="660" height="30" fill="rgba(255,255,255,.06)"/>
+        <g stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-dasharray="18 14"><line x1="0" y1="165" x2="660" y2="165"/></g>
+        <g transform="translate(250 40)">
+          <rect x="0" y="40" width="160" height="70" rx="6" fill="#1d4e89" stroke="#8ecae6" stroke-width="2"/>
+          <rect x="62" y="0" width="36" height="44" fill="#13315c" stroke="#8ecae6" stroke-width="2"/>
+          <rect x="54" y="-6" width="52" height="12" rx="3" fill="#8ecae6"/>
+          <g fill="#ffd166"><rect x="14" y="56" width="22" height="14" rx="2"/><rect x="46" y="56" width="22" height="14" rx="2"/><rect x="92" y="56" width="22" height="14" rx="2"/><rect x="124" y="56" width="22" height="14" rx="2"/></g>
+          <text x="80" y="100" fill="white" font-size="12" font-weight="700" text-anchor="middle">ASET</text>
+        </g>
+        <g transform="translate(40 60)" class="float">
+          <circle cx="40" cy="30" r="30" fill="#c0392b"/><text x="40" y="37" fill="white" font-size="22" text-anchor="middle">☠</text>
+          <text x="40" y="82" fill="white" font-size="12" font-weight="700" text-anchor="middle">ANCAMAN</text>
+        </g>
+        <path d="M110 90 C170 70 200 80 248 95" stroke="#f5a3a3" stroke-width="3" fill="none" class="flow-line"/>
+        <g transform="translate(232 118)"><circle r="12" fill="#f2a900"/><text y="5" font-size="14" text-anchor="middle" fill="#0b2545" font-weight="900">!</text></g>
+        <text x="232" y="146" fill="#ffd166" font-size="11" font-weight="700" text-anchor="middle">KERAWANAN</text>
+        <path d="M412 95 C460 80 500 80 540 92" stroke="#ffd166" stroke-width="3" fill="none" class="flow-line"/>
+        <g transform="translate(545 62)">
+          <rect width="96" height="60" rx="10" fill="rgba(255,255,255,.1)" stroke="#ffd166"/>
+          <text x="48" y="26" fill="white" font-size="12" font-weight="700" text-anchor="middle">DAMPAK ×</text>
+          <text x="48" y="44" fill="white" font-size="12" font-weight="700" text-anchor="middle">KEMUNGKINAN</text>
+          <text x="48" y="86" fill="#ffd166" font-size="13" font-weight="800" text-anchor="middle">= RISIKO</text>
+        </g>
+      </svg>
+    </div>
+    <div class="cover-pills anim" style="--d:4">
+      <div class="cover-pill"><strong>Sub-CPMK</strong> 1.4</div>
+      <div class="cover-pill"><strong>Metode:</strong> Simulasi &amp; Latihan Praktik</div>
+      <div class="cover-pill"><strong>Acuan:</strong> ISO/IEC 27005:2022 · ISO 31000:2018 · KM 39/2024</div>
+    </div>
+    <div class="cover-inst anim" style="--d:5">Gunakan tombol ▶ atau tombol panah ← → untuk berpindah slide</div>
+  </div>
+</div>
+
+<!-- ═══ S2 – TUJUAN ═══ -->
+<div class="slide" data-title="Tujuan Pembelajaran">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Pembuka</div><h2>Tujuan Pembelajaran</h2><p>Pertemuan 10–11 dari RPS · Indikator: ketepatan dan kecekatan mengikuti standar praktik</p></div></div>
+  <div class="slide-body">
+    <div class="cp-box anim" style="--d:0"><span class="cp-code">Sub-CPMK 1.4</span><p>Mampu mempraktikkan konsep manajemen risiko siber di sektor penerbangan.</p></div>
+    <div class="four-col">
+      <div class="goal-card anim" style="--d:1;--c:var(--c-id)"><div class="g-ico">🧩</div><h4>Menjelaskan</h4><p>Konsep risiko dan komponennya: aset, ancaman, kerawanan, dampak, kemungkinan.</p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:2;--c:var(--c-gv)"><div class="g-ico">🔁</div><h4>Menguraikan</h4><p>Proses manajemen risiko ISO/IEC 27005:2022 yang selaras dengan ISO 31000.</p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:3;--c:var(--c-de)"><div class="g-ico">📏</div><h4>Menetapkan</h4><p>Kriteria dampak, kriteria kemungkinan, dan kriteria penerimaan risiko untuk bandara.</p><span class="bloom">C3 · Menerapkan</span></div>
+      <div class="goal-card anim" style="--d:4;--c:var(--c-rs)"><div class="g-ico">📝</div><h4>Mengidentifikasi</h4><p>Risiko pada satu sistem elektronik kritis dan menuliskannya sebagai pernyataan risiko.</p><span class="bloom">C3 · Menerapkan</span></div>
+    </div>
+    <div class="rps-strip anim" style="--d:5">
+      <b>Bahan kajian RPS:</b>
+      <span class="tag">1. Konsep manajemen risiko</span>
+      <span class="tag">2. Identifikasi aset, kerawanan, dampak, likelihood</span>
+      <span class="tag">3. Identifikasi kriteria</span>
+      <span class="tag gold">Tatap muka 1×50′ + Praktik 1×170′ per minggu</span>
+    </div>
+    <div class="info-box anim" style="--d:6"><div class="box-label">Peta 3 bagian manajemen risiko</div><p><b>Mg 10–11</b> konteks, kriteria &amp; identifikasi → <b>Mg 12–13</b> analisis &amp; evaluasi → <b>Mg 14–15</b> mitigasi &amp; rencana keberlangsungan bisnis (BCP). Register risiko yang Anda mulai hari ini dipakai terus sampai Mg 15.</p></div>
+  </div>
+</div>
+
+<!-- ═══ S3 – MENGAPA ═══ -->
+<div class="slide" data-title="Mengapa Manajemen Risiko?">
+  <div class="slide-header"><div class="h-ico">❓</div><div><div class="h-num">Pendahuluan</div><h2>Mengapa Bandara Perlu Manajemen Risiko Siber?</h2><p>Sumber daya pengamanan terbatas, jadi harus diarahkan ke risiko yang paling penting</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <div>
+        <div class="card left anim" style="--d:0;--c:var(--c-rs)">
+          <h3>✈️ Kasus: MUSE, September 2025</h3>
+          <p>Pada 19 September 2025, sistem check-in dan boarding bersama <b>MUSE</b> milik Collins Aerospace terkena <b>ransomware</b>. Bandara Heathrow, Brussels, Berlin, dan Dublin kembali ke check-in manual. Brussels meminta maskapai membatalkan 140 dari 276 penerbangan keberangkatan pada 22 September. ENISA mengonfirmasi penyebabnya ransomware.</p>
+          <div class="tag-row"><span class="tag red">Aset: sistem check-in (KM 39 16.2.2 c.1)</span><span class="tag gold">Sumber: pihak ketiga / rantai pasok</span></div>
+        </div>
+        <div class="card left anim mt" style="--d:1;--c:var(--c-de)">
+          <h3>🧠 Pelajaran manajemen risiko</h3>
+          <ul>
+            <li>Risiko tidak berhenti di batas organisasi; <b>vendor</b> adalah bagian dari permukaan serangan.</li>
+            <li>Dampaknya <b>operasional</b> (antrean, pembatalan), bukan hanya kebocoran data.</li>
+            <li>Bandara yang sudah punya <b>prosedur manual</b> pulih lebih cepat. Itu hasil perlakuan risiko yang direncanakan.</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="card top anim" style="--d:2;--c:var(--navy)">
+          <h3>⚖️ Kewajiban regulasi</h3>
+          <p><span class="butir">KM 39 16.6.4 b</span> Penyelenggara sistem elektronik penerbangan <b>wajib melaporkan hasil penilaian risiko</b> data dan sistem elektronik penerbangan kepada Direktur Jenderal dan instansi keamanan siber (BSSN) <b>sekurang-kurangnya satu kali dalam setahun</b>.</p>
+          <p class="mt-s"><span class="butir">Perpres 82/2022</span> Sektor transportasi termasuk sektor IIV; penyelenggara IIV wajib mengelola risiko keamanan siber.</p>
+          <p class="mt-s"><span class="butir">NIST CSF 2.0</span> Fungsi <b>GOVERN</b> (GV.RM) dan <b>IDENTIFY</b> (ID.RA) menempatkan manajemen risiko sebagai dasar semua fungsi lain.</p>
+        </div>
+        <div class="quote-box anim mt" style="--d:3"><p>"Risiko adalah efek ketidakpastian terhadap sasaran."</p><div class="q-src">ISO 31000:2018, definisi 3.1</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ S4 – KONSEP RISIKO ═══ -->
+<div class="slide" data-title="Konsep Risiko">
+  <div class="slide-header"><div class="h-ico">🧩</div><div><div class="h-num">Bagian 1 · Konsep</div><h2>Anatomi Risiko Keamanan Siber</h2><p>Risiko muncul ketika sumber ancaman dapat mengeksploitasi kerawanan pada aset yang bernilai</p></div></div>
+  <div class="slide-body">
+    <div class="svg-wrap anim" style="--d:0">
+      <svg viewBox="0 0 1180 215" role="img" aria-label="Rantai risiko: sumber ancaman, peristiwa ancaman, kerawanan, aset, dampak, dan kemungkinan">
+        <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5a6475"/></marker></defs>
+        <g font-family="Segoe UI, sans-serif" text-anchor="middle">
+          <rect x="10" y="40" width="170" height="90" rx="12" fill="#ffebee" stroke="#c0392b" stroke-width="2"/>
+          <text x="95" y="72" font-size="15" font-weight="800" fill="#c0392b">Sumber Ancaman</text>
+          <text x="95" y="94" font-size="12" fill="#444">peretas, orang dalam,</text><text x="95" y="110" font-size="12" fill="#444">vendor, bencana</text>
+          <rect x="215" y="40" width="170" height="90" rx="12" fill="#fff3e0" stroke="#e67e22" stroke-width="2"/>
+          <text x="300" y="72" font-size="15" font-weight="800" fill="#e67e22">Peristiwa Ancaman</text>
+          <text x="300" y="94" font-size="12" fill="#444">ransomware, phishing,</text><text x="300" y="110" font-size="12" fill="#444">spoofing, sabotase</text>
+          <rect x="420" y="40" width="170" height="90" rx="12" fill="#fffde7" stroke="#f2a900" stroke-width="2"/>
+          <text x="505" y="72" font-size="15" font-weight="800" fill="#b26a00">Kerawanan</text>
+          <text x="505" y="94" font-size="12" fill="#444">patch tertinggal, akun</text><text x="505" y="110" font-size="12" fill="#444">bersama, tanpa MFA</text>
+          <rect x="625" y="40" width="170" height="90" rx="12" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+          <text x="710" y="72" font-size="15" font-weight="800" fill="#1565c0">Aset</text>
+          <text x="710" y="94" font-size="12" fill="#444">DCS, CCTV, FIDS,</text><text x="710" y="110" font-size="12" fill="#444">data penumpang</text>
+          <rect x="830" y="40" width="170" height="90" rx="12" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="2"/>
+          <text x="915" y="72" font-size="15" font-weight="800" fill="#6a1b9a">Dampak</text>
+          <text x="915" y="94" font-size="12" fill="#444">delay, pembatalan,</text><text x="915" y="110" font-size="12" fill="#444">denda, reputasi</text>
+          <g stroke="#5a6475" stroke-width="2.5" marker-end="url(#ar)"><line x1="182" y1="85" x2="211" y2="85"/><line x1="387" y1="85" x2="416" y2="85"/><line x1="592" y1="85" x2="621" y2="85"/><line x1="797" y1="85" x2="826" y2="85"/></g>
+          <rect x="1030" y="30" width="140" height="110" rx="14" fill="#0b2545"/>
+          <text x="1100" y="66" font-size="14" font-weight="800" fill="#ffd166">RISIKO</text>
+          <text x="1100" y="90" font-size="12" fill="white">Kemungkinan</text><text x="1100" y="106" font-size="12" fill="white">×</text><text x="1100" y="122" font-size="12" fill="white">Dampak</text>
+          <line x1="1002" y1="85" x2="1026" y2="85" stroke="#5a6475" stroke-width="2.5" marker-end="url(#ar)"/>
+          <path d="M300 140 C 300 172, 1100 172, 1100 144" fill="none" stroke="#e67e22" stroke-width="2" stroke-dasharray="6 6" class="flow-line"/>
+          <text x="700" y="205" font-size="12.5" font-weight="700" fill="#e67e22">Kemungkinan = seberapa mungkin peristiwa terjadi DAN berhasil, mengingat kontrol yang sudah ada</text>
+        </g>
+      </svg>
+    </div>
+    <div class="five-col mt">
+      <div class="card top anim" style="--d:1;--c:#1565c0"><h4>Aset</h4><p>Segala sesuatu yang bernilai bagi organisasi: proses, informasi, dan sumber daya pendukungnya.</p></div>
+      <div class="card top anim" style="--d:2;--c:#c0392b"><h4>Ancaman</h4><p>Penyebab potensial insiden yang dapat merugikan sistem atau organisasi.</p></div>
+      <div class="card top anim" style="--d:3;--c:#b26a00"><h4>Kerawanan</h4><p>Kelemahan aset atau kontrol yang dapat dieksploitasi oleh ancaman.</p></div>
+      <div class="card top anim" style="--d:4;--c:#6a1b9a"><h4>Dampak</h4><p>Konsekuensi terhadap sasaran: keselamatan, operasi, keuangan, hukum, reputasi.</p></div>
+      <div class="card top anim" style="--d:5;--c:#e67e22"><h4>Kemungkinan</h4><p>Peluang suatu peristiwa terjadi (likelihood), dinyatakan kualitatif atau kuantitatif.</p></div>
+    </div>
+    <div class="tip-box anim" style="--d:6"><div class="box-label">💡 Ancaman tanpa kerawanan = tidak ada risiko?</div><p>Hampir tidak ada sistem tanpa kerawanan. Yang dikelola adalah <b>seberapa besar risiko tersisa</b> setelah kontrol berjalan. Itulah sebabnya register risiko selalu mencatat <b>kontrol yang sudah ada</b>.</p></div>
+  </div>
+</div>
+
+<!-- ═══ S5 – PROSES ISO 27005 ═══ -->
+<div class="slide" data-title="Proses Manajemen Risiko (Interaktif)">
+  <div class="slide-header"><div class="h-ico">🔁</div><div><div class="h-num">Bagian 2 · Interaktif</div><h2>Proses Manajemen Risiko ISO/IEC 27005:2022</h2><p>Klik tiap tahap · Proses ini selaras dengan ISO 31000:2018 dan berulang (iteratif)</p></div></div>
+  <div class="slide-body">
+    <div data-stepper="proses" class="anim" style="--d:0"></div>
+    <div class="info-box anim" style="--d:1"><div class="box-label">Dua aktivitas yang berjalan sepanjang proses</div><p><b>Komunikasi &amp; konsultasi</b> dengan pemangku kepentingan (operator bandara, maskapai, AirNav, vendor, otoritas) serta <b>pemantauan &amp; tinjauan</b> karena ancaman, sistem, dan regulasi terus berubah.</p></div>
+  </div>
+</div>
+
+<!-- ═══ S6 – KONTEKS ═══ -->
+<div class="slide" data-title="Menetapkan Konteks">
+  <div class="slide-header"><div class="h-ico">🗺️</div><div><div class="h-num">Bagian 3 · Konteks</div><h2>Langkah Awal: Menetapkan Konteks dan Ruang Lingkup</h2><p>Tanpa ruang lingkup yang jelas, identifikasi risiko akan melebar ke mana-mana</p></div></div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="card top anim" style="--d:0;--c:var(--c-gv)"><h3>🏢 Konteks internal</h3><ul><li>Misi: pelayanan penumpang &amp; keselamatan operasi</li><li>Struktur: unit operasi, unit TI, unit AVSEC, unit/fungsi keamanan siber <span class="butir">16.6.1</span></li><li>Kebijakan, SOP, sumber daya, kapabilitas SDM</li></ul></div>
+      <div class="card top anim" style="--d:1;--c:var(--c-id)"><h3>🌐 Konteks eksternal</h3><ul><li>Regulasi: KM 39/2024, UU PDP 27/2022, PP 71/2019, Perpres 82/2022</li><li>Pemangku kepentingan: maskapai, AirNav, imigrasi, bea cukai, BSSN</li><li>Lanskap ancaman: ransomware, GNSS spoofing, hacktivis</li></ul></div>
+      <div class="card top anim" style="--d:2;--c:var(--c-de)"><h3>🎯 Ruang lingkup</h3><ul><li>Sistem apa? (mis. <b>DCS &amp; check-in</b> Terminal 2)</li><li>Batas: termasuk kios, jaringan, server, vendor, petugas?</li><li>Periode penilaian &amp; pemilik risiko</li></ul></div>
+    </div>
+    <div class="two-col mt">
+      <div class="card left anim" style="--d:3;--c:var(--navy)">
+        <h3>📌 Contoh pernyataan lingkup</h3>
+        <p><i>"Penilaian risiko mencakup sistem reservasi &amp; check-in penumpang (common-use) di Terminal 2, termasuk 40 konter, 12 kios mandiri, jaringan check-in, server aplikasi milik vendor, dan 120 petugas check-in. Periode Januari–Desember 2027. Pemilik risiko: Kepala Divisi Pelayanan Terminal."</i></p>
+      </div>
+      <div class="card left anim" style="--d:4;--c:var(--c-rs)">
+        <h3>👤 Pemilik risiko (risk owner)</h3>
+        <p>Orang atau unit yang <b>berwenang dan bertanggung jawab</b> mengelola suatu risiko. Biasanya pemilik proses bisnis, <b>bukan</b> otomatis unit TI. Pada kasus check-in, pemilik risikonya unit pelayanan terminal; unit TI dan vendor adalah pelaksana kontrol.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ S7 – KRITERIA DAMPAK ═══ -->
+<div class="slide" data-title="Kriteria Dampak">
+  <div class="slide-header"><div class="h-ico">📏</div><div><div class="h-num">Bagian 3 · Kriteria</div><h2>Kriteria Dampak untuk Sistem Elektronik Penerbangan</h2><p>Contoh skala 1–5 · Organisasi menetapkan sendiri dan mengesahkannya sebelum penilaian</p></div></div>
+  <div class="slide-body">
+    <table class="data-table anim" style="--d:0">
+      <thead><tr><th style="width:12%">Level</th><th>✈️ Keselamatan &amp; Keamanan</th><th>🛫 Operasional</th><th>💰 Finansial</th><th>📰 Reputasi &amp; Hukum</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Level"><span class="lvl vh">5 · Sangat Tinggi</span></td><td data-label="Keselamatan">Mengancam keselamatan jiwa / pesawat; pelanggaran keamanan penerbangan serius</td><td data-label="Operasional">Bandara berhenti beroperasi &gt; 24 jam</td><td data-label="Finansial">&gt; Rp50 M</td><td data-label="Reputasi">Pemberitaan internasional; sanksi pencabutan izin</td></tr>
+        <tr><td data-label="Level"><span class="lvl h">4 · Tinggi</span></td><td data-label="Keselamatan">Kontrol AVSEC terganggu (mis. CCTV/akses kontrol mati)</td><td data-label="Operasional">Penundaan massal / pembatalan penerbangan 4–24 jam</td><td data-label="Finansial">Rp10–50 M</td><td data-label="Reputasi">Pemberitaan nasional; kebocoran data pribadi besar (UU PDP)</td></tr>
+        <tr><td data-label="Level"><span class="lvl m">3 · Sedang</span></td><td data-label="Keselamatan">Kontrol cadangan masih berfungsi</td><td data-label="Operasional">Layanan terganggu 1–4 jam, prosedur manual aktif</td><td data-label="Finansial">Rp1–10 M</td><td data-label="Reputasi">Keluhan publik luas; teguran regulator</td></tr>
+        <tr><td data-label="Level"><span class="lvl l">2 · Rendah</span></td><td data-label="Keselamatan">Tidak berdampak pada keselamatan</td><td data-label="Operasional">Gangguan &lt; 1 jam pada sebagian konter</td><td data-label="Finansial">Rp100 jt–1 M</td><td data-label="Reputasi">Keluhan terbatas</td></tr>
+        <tr><td data-label="Level"><span class="lvl vl">1 · Sangat Rendah</span></td><td data-label="Keselamatan">Tidak ada</td><td data-label="Operasional">Tidak dirasakan pengguna</td><td data-label="Finansial">&lt; Rp100 jt</td><td data-label="Reputasi">Tidak ada</td></tr>
+      </tbody>
+    </table>
+    <div class="tip-box anim" style="--d:1"><div class="box-label">💡 Aturan "dampak tertinggi"</div><p>Jika satu skenario menyentuh beberapa area, gunakan <b>level tertinggi</b>. Contoh: kerugian Rp2 M (level 3), tetapi CCTV area steril mati 6 jam (level 4) → dampak = <b>4</b>. Angka rupiah di atas hanya ilustrasi; sesuaikan dengan ukuran organisasi.</p></div>
+  </div>
+</div>
+
+<!-- ═══ S8 – KRITERIA KEMUNGKINAN & PENERIMAAN ═══ -->
+<div class="slide" data-title="Kriteria Kemungkinan & Penerimaan">
+  <div class="slide-header"><div class="h-ico">🎲</div><div><div class="h-num">Bagian 3 · Kriteria</div><h2>Kriteria Kemungkinan dan Kriteria Penerimaan Risiko</h2><p>Dua kriteria lain yang wajib disepakati sebelum menilai risiko</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="section-label anim" style="--d:0">Kriteria kemungkinan (likelihood)</div>
+        <table class="data-table anim" style="--d:1">
+          <thead><tr><th style="width:30%">Level</th><th>Frekuensi / indikator</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Level"><b>5 · Hampir pasti</b></td><td data-label="Indikator">Terjadi lebih dari 1× per bulan, atau sedang aktif dieksploitasi (ada di CISA KEV)</td></tr>
+            <tr><td data-label="Level"><b>4 · Sangat mungkin</b></td><td data-label="Indikator">Beberapa kali per tahun; pernah terjadi di bandara lain</td></tr>
+            <tr><td data-label="Level"><b>3 · Mungkin</b></td><td data-label="Indikator">Sekali dalam 1–3 tahun; eksploit publik tersedia</td></tr>
+            <tr><td data-label="Level"><b>2 · Jarang</b></td><td data-label="Indikator">Sekali dalam 3–10 tahun; butuh keahlian tinggi</td></tr>
+            <tr><td data-label="Level"><b>1 · Sangat jarang</b></td><td data-label="Indikator">Lebih jarang dari 10 tahun sekali; hanya teoretis</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="section-label anim" style="--d:2">Kriteria penerimaan risiko</div>
+        <div class="card left anim" style="--d:3;--c:var(--c-red)"><h4>Tingkat risiko ≥ 15 · Sangat Tinggi</h4><p>Tidak dapat diterima. Perlakuan wajib segera dan dilaporkan ke pimpinan.</p></div>
+        <div class="card left anim mt-s" style="--d:4;--c:#fb8c00"><h4>10–14 · Tinggi</h4><p>Perlakuan wajib dengan rencana dan tenggat waktu jelas.</p></div>
+        <div class="card left anim mt-s" style="--d:5;--c:#f1c40f"><h4>5–9 · Sedang</h4><p>Perlakuan bila biaya sepadan; dipantau berkala.</p></div>
+        <div class="card left anim mt-s" style="--d:6;--c:var(--c-green)"><h4>1–4 · Rendah</h4><p>Dapat diterima oleh pemilik risiko; tetap dicatat dan dipantau.</p></div>
+        <div class="src anim" style="--d:7">Batas tingkat di atas adalah contoh untuk matriks 5×5 (kemungkinan × dampak). Organisasi menetapkan selera risikonya (risk appetite) sendiri.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ S9 – IDENTIFIKASI ASET ═══ -->
+<div class="slide" data-title="Identifikasi Aset">
+  <div class="slide-header"><div class="h-ico">🗃️</div><div><div class="h-num">Bagian 4 · Identifikasi</div><h2>Identifikasi Aset: Aset Utama dan Aset Pendukung</h2><p>ISO/IEC 27005 membedakan aset bisnis (yang dilindungi) dari aset yang mendukungnya</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-r">
+      <div>
+        <div class="card top anim" style="--d:0;--c:var(--c-rs)"><h3>⭐ Aset utama (primary)</h3><ul><li><b>Proses bisnis:</b> check-in &amp; boarding, screening, penanganan bagasi, pemanduan lalu lintas udara</li><li><b>Informasi:</b> data penumpang (PNR, paspor), manifest, data rekonsiliasi bagasi, rekaman CCTV</li></ul></div>
+        <div class="card top anim mt" style="--d:1;--c:var(--c-id)"><h3>🧱 Aset pendukung (supporting)</h3><ul><li>Perangkat keras: server, kios, printer boarding pass, kamera</li><li>Perangkat lunak: DCS, VMS CCTV, sistem operasi</li><li>Jaringan: LAN terminal, Wi-Fi operasional, VPN vendor</li><li>Personel: petugas check-in, admin TI, teknisi vendor</li><li>Lokasi: ruang server, ruang kendali AVSEC</li><li>Organisasi: vendor, kontrak layanan</li></ul></div>
+      </div>
+      <div>
+        <div class="card anim" style="--d:2">
+          <h3>🔗 Kaitkan dengan KM 39/2024 <span class="butir">16.2.2</span></h3>
+          <p>Hasil identifikasi Pertemuan 3–4 menjadi titik awal daftar aset utama:</p>
+          <div class="three-col mt-s">
+            <div><div class="tag" style="display:block;background:#e3f2fd">a. Kritis keselamatan</div><p style="font-size:12px;margin-top:6px">ATM, DCS, CNS pesawat, command &amp; dispatch, FMS</p></div>
+            <div><div class="tag red" style="display:block">b. Kritis keamanan</div><p style="font-size:12px;margin-top:6px">Database RA &amp; known consignor, akses kontrol &amp; alarm, CCTV, rekonsiliasi penumpang–bagasi, screening/EDS</p></div>
+            <div><div class="tag teal" style="display:block">c. Kritis fasilitas</div><p style="font-size:12px;margin-top:6px">Reservasi &amp; check-in, FIDS, bagasi, imigrasi &amp; bea cukai</p></div>
+          </div>
+        </div>
+        <div class="tip-box anim" style="--d:3"><div class="box-label">💡 Nilai aset = dampak bila CIA-nya terganggu</div><p>Tanyakan untuk setiap aset: apa yang terjadi bila <b>bocor</b> (kerahasiaan), <b>diubah</b> (integritas), atau <b>tidak tersedia</b> (ketersediaan)? FIDS bernilai tinggi pada <b>integritas &amp; ketersediaan</b> (informasi gerbang salah → penumpang tertinggal), tetapi rendah pada kerahasiaan.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ S10 – ANCAMAN & KERAWANAN ═══ -->
+<div class="slide" data-title="Sumber Ancaman & Kerawanan">
+  <div class="slide-header"><div class="h-ico">☠️</div><div><div class="h-num">Bagian 4 · Identifikasi</div><h2>Identifikasi Sumber Ancaman dan Kerawanan</h2><p>Taksonomi sumber ancaman NIST SP 800-30 Rev. 1 dengan contoh dari lingkungan bandara</p></div></div>
+  <div class="slide-body">
+    <div class="four-col">
+      <div class="card top anim" style="--d:0;--c:#c0392b"><div class="big-ico">🦹</div><h4>Adversarial (sengaja)</h4><p>Kelompok ransomware, hacktivis, aktor negara, orang dalam yang berniat jahat.</p><p class="ref">Contoh: Rhysida terhadap Bandara SEA-TAC, Agustus 2024</p></div>
+      <div class="card top anim" style="--d:1;--c:#e67e22"><div class="big-ico">🙋</div><h4>Accidental (tidak sengaja)</h4><p>Salah konfigurasi, salah kirim data, klik tautan phishing, mencolok USB tak dikenal.</p><p class="ref">Contoh: petugas memasang USB pribadi di PC check-in</p></div>
+      <div class="card top anim" style="--d:2;--c:#1565c0"><div class="big-ico">⚙️</div><h4>Structural (struktural)</h4><p>Kegagalan perangkat keras, perangkat lunak, atau pembaruan yang bermasalah.</p><p class="ref">Contoh: pembaruan CrowdStrike 19 Juli 2024 (bukan serangan) melumpuhkan sistem maskapai</p></div>
+      <div class="card top anim" style="--d:3;--c:#2e7d32"><div class="big-ico">🌩️</div><h4>Environmental (lingkungan)</h4><p>Banjir, petir, gempa, kebakaran, putusnya pasokan listrik atau jaringan.</p><p class="ref">Contoh: banjir di ruang server basement</p></div>
+    </div>
+    <div class="two-col mt">
+      <div class="card left anim" style="--d:4;--c:#b26a00">
+        <h3>🕳️ Kategori kerawanan</h3>
+        <ul><li><b>Teknis:</b> patch tertinggal, port terbuka, kata sandi bawaan, tanpa enkripsi</li><li><b>Proses:</b> tidak ada prosedur penghapusan akun pegawai yang keluar, backup tidak diuji</li><li><b>Manusia:</b> rendahnya kesadaran keamanan, akun dipakai bersama</li><li><b>Fisik:</b> ruang server tidak terkunci, kabel jaringan di area publik</li><li><b>Pihak ketiga:</b> akses jarak jauh vendor tanpa MFA</li></ul>
+      </div>
+      <div class="card left anim" style="--d:5;--c:var(--c-id)">
+        <h3>🔎 Dari mana informasi kerawanan diperoleh?</h3>
+        <ul><li>Hasil <b>pemindaian kerentanan</b> <span class="butir">KM39 16.4.3 d</span></li><li>Basis data publik: CVE/NVD, <b>CISA KEV</b> (yang sedang dieksploitasi)</li><li>Laporan audit, temuan pentest, catatan insiden sebelumnya</li><li>Advisori vendor &amp; peringatan BSSN / CSIRT sektor transportasi</li><li>Wawancara pemilik proses &amp; observasi lapangan</li></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ S11 – EVENT VS ASSET ═══ -->
+<div class="slide" data-title="Pendekatan Identifikasi Risiko">
+  <div class="slide-header"><div class="h-ico">🧭</div><div><div class="h-num">Bagian 4 · Identifikasi</div><h2>Dua Pendekatan Identifikasi Risiko (ISO/IEC 27005:2022)</h2><p>Edisi 2022 memperkenalkan pendekatan berbasis peristiwa di samping pendekatan berbasis aset</p></div></div>
+  <div class="slide-body">
+    <div style="display:grid;grid-template-columns:1fr 50px 1fr;gap:8px;align-items:stretch">
+      <div class="card top anim" style="--d:0;--c:var(--c-gv)">
+        <h3>📣 Berbasis peristiwa (event-based)</h3>
+        <p>Mulai dari <b>skenario strategis</b> tingkat tinggi: sumber risiko, tujuannya, dan dampaknya pada pemangku kepentingan. Tidak perlu daftar aset lengkap.</p>
+        <p class="mt-s"><b>Cocok untuk:</b> tahap awal, rapat manajemen, menilai ekosistem (vendor, mitra).</p>
+        <div class="info-box"><p><i>"Kelompok ransomware menyerang penyedia sistem check-in bersama sehingga seluruh maskapai di terminal kembali ke proses manual selama 2 hari."</i></p></div>
+      </div>
+      <div class="cmp-arrow anim" style="--d:1">⇄</div>
+      <div class="card top anim" style="--d:2;--c:var(--c-id)">
+        <h3>🗃️ Berbasis aset (asset-based)</h3>
+        <p>Mulai dari <b>daftar aset</b>, lalu untuk tiap aset cari ancaman dan kerawanannya. Menghasilkan <b>skenario operasional</b> yang rinci.</p>
+        <p class="mt-s"><b>Cocok untuk:</b> sistem yang sudah jelas batasnya, penyusunan kontrol teknis.</p>
+        <div class="info-box"><p><i>"Server DCS (aset) yang menjalankan Windows Server tanpa patch (kerawanan) dapat dienkripsi ransomware yang masuk melalui VPN vendor tanpa MFA (ancaman)."</i></p></div>
+      </div>
+    </div>
+    <div class="tip-box anim" style="--d:3"><div class="box-label">💡 Gunakan keduanya</div><p>Mulai dari <b>skenario strategis</b> (event-based) untuk memilih area penting, lalu turunkan menjadi <b>skenario operasional</b> (asset-based) untuk sistem kritis yang terpilih. Praktik hari ini memakai alur tersebut.</p></div>
+  </div>
+</div>
+
+<!-- ═══ S12 – SORTER ═══ -->
+<div class="slide" data-title="Simulasi: Kelompokkan Elemen Risiko">
+  <div class="slide-header"><div class="h-ico">🧪</div><div><div class="h-num">Simulasi 1 · Interaktif</div><h2>Simulasi: Aset, Ancaman, Kerawanan, atau Dampak?</h2><p>Kasus: sistem CCTV dan akses kontrol area steril Terminal 1 · Klik kartu lalu klik kategori</p></div></div>
+  <div class="slide-body">
+    <div data-sorter="elemen" class="anim" style="--d:0"></div>
+  </div>
+</div>
+
+<!-- ═══ S13 – PERNYATAAN RISIKO ═══ -->
+<div class="slide" data-title="Simulasi: Menyusun Pernyataan Risiko">
+  <div class="slide-header"><div class="h-ico">✍️</div><div><div class="h-num">Simulasi 2 · Interaktif</div><h2>Menyusun Pernyataan Risiko (Risk Statement)</h2><p>Format: <b>Karena</b> kerawanan, <b>sumber ancaman</b> dapat <b>melakukan peristiwa</b> pada <b>aset</b>, sehingga <b>dampak</b></p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="card anim" style="--d:0">
+        <div class="rb-form" id="rbForm">
+          <div><label>Aset</label><select id="rbAsset">
+            <option>sistem check-in &amp; DCS</option><option>sistem CCTV area steril</option><option>sistem akses kontrol &amp; alarm</option><option>FIDS (layar informasi penerbangan)</option><option>sistem penanganan bagasi (BHS)</option><option>database Regulated Agent</option><option>data pribadi penumpang</option></select></div>
+          <div><label>Sumber ancaman</label><select id="rbSrc">
+            <option>kelompok ransomware</option><option>orang dalam yang tidak puas</option><option>hacktivis</option><option>petugas yang lalai</option><option>vendor yang terkompromi</option><option>bencana banjir</option></select></div>
+          <div><label>Peristiwa ancaman</label><select id="rbEvt">
+            <option>mengenkripsi server dan data</option><option>mencuri dan membocorkan data</option><option>mengubah tampilan / data tanpa izin</option><option>melumpuhkan layanan (DoS)</option><option>menonaktifkan perangkat</option><option>merusak perangkat fisik</option></select></div>
+          <div><label>Kerawanan</label><select id="rbVuln">
+            <option>akses VPN vendor tanpa MFA</option><option>sistem operasi tidak di-patch</option><option>akun admin dipakai bersama</option><option>jaringan tidak tersegmentasi</option><option>backup tidak pernah diuji</option><option>ruang server di basement tanpa proteksi banjir</option><option>petugas belum pernah ikut pelatihan kesadaran</option></select></div>
+          <div style="grid-column:1/-1"><label>Dampak</label><select id="rbImp">
+            <option>check-in kembali manual dan penerbangan tertunda berjam-jam</option><option>area steril tidak terpantau sehingga kontrol AVSEC melemah</option><option>penumpang menuju gerbang yang salah</option><option>kebocoran data pribadi dan sanksi UU PDP</option><option>bagasi tidak termuat atau tertukar</option></select></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px"><button class="so-btn" id="rbAdd">➕ Tambah ke register</button><button class="so-btn alt" id="rbCsv">⬇ Unduh CSV</button><button class="so-btn alt" id="rbClr">🗑 Kosongkan</button></div>
+      </div>
+      <div>
+        <div class="rb-out anim" style="--d:1" id="rbOut"></div>
+        <div class="mini-reg anim" style="--d:2"><table class="data-table"><thead><tr><th style="width:9%">ID</th><th>Pernyataan risiko</th></tr></thead><tbody id="rbList"></tbody></table></div>
+        <div class="src">Register tersimpan di peramban (localStorage) dan dapat diunduh sebagai CSV untuk praktik.</div>
+      </div>
+    </div>
+    <div class="warn-box anim" style="--d:3"><div class="box-label">⚠️ Hindari pernyataan risiko yang kabur</div><p>"Risiko serangan siber" atau "risiko hacker" tidak dapat dinilai dan tidak menunjukkan kontrol yang dibutuhkan. Pernyataan yang baik menyebut aset, sumber, peristiwa, kerawanan, dan dampak secara spesifik.</p></div>
+  </div>
+</div>
+
+<!-- ═══ S14 – CONTOH REGISTER ═══ -->
+<div class="slide" data-title="Contoh Register Risiko Awal">
+  <div class="slide-header"><div class="h-ico">📋</div><div><div class="h-num">Studi Kasus</div><h2>Contoh Register Risiko Awal: Sistem Check-in Terminal</h2><p>Hasil identifikasi (Mg 10–11). Kolom analisis &amp; evaluasi diisi pada Mg 12–13</p></div></div>
+  <div class="slide-body">
+    <table class="data-table anim" style="--d:0">
+      <thead><tr><th style="width:6%">ID</th><th style="width:15%">Aset</th><th style="width:16%">Ancaman</th><th style="width:20%">Kerawanan</th><th style="width:22%">Dampak</th><th>Kontrol yang ada</th></tr></thead>
+      <tbody>
+        <tr><td class="code" data-label="ID">R-01</td><td data-label="Aset">Server DCS (vendor)</td><td data-label="Ancaman">Ransomware melalui akses vendor</td><td data-label="Kerawanan">VPN vendor tanpa MFA, tanpa pembatasan waktu akses</td><td data-label="Dampak">Check-in manual, delay &gt; 4 jam (operasional 4)</td><td data-label="Kontrol">Antivirus, backup harian</td></tr>
+        <tr><td class="code" data-label="ID">R-02</td><td data-label="Aset">PC konter check-in</td><td data-label="Ancaman">Malware dari USB</td><td data-label="Kerawanan">Port USB terbuka, tidak ada kebijakan media</td><td data-label="Dampak">Malware menyebar ke jaringan terminal (operasional 3)</td><td data-label="Kontrol">Antivirus</td></tr>
+        <tr><td class="code" data-label="ID">R-03</td><td data-label="Aset">Data PNR &amp; paspor</td><td data-label="Ancaman">Orang dalam menjual data</td><td data-label="Kerawanan">Akun dipakai bersama, log akses tidak ditinjau</td><td data-label="Dampak">Kebocoran data pribadi, sanksi UU PDP (hukum 4)</td><td data-label="Kontrol">Perjanjian kerahasiaan</td></tr>
+        <tr><td class="code" data-label="ID">R-04</td><td data-label="Aset">Jaringan terminal</td><td data-label="Ancaman">Penyerang memakai Wi-Fi publik</td><td data-label="Kerawanan">Wi-Fi publik dan jaringan check-in satu segmen</td><td data-label="Dampak">Akses ke sistem check-in (operasional 4)</td><td data-label="Kontrol">Firewall perimeter</td></tr>
+        <tr><td class="code" data-label="ID">R-05</td><td data-label="Aset">Ruang server terminal</td><td data-label="Ancaman">Banjir</td><td data-label="Kerawanan">Berada di basement, tanpa sensor air</td><td data-label="Dampak">Server rusak, layanan mati &gt; 24 jam (operasional 5)</td><td data-label="Kontrol">Tidak ada</td></tr>
+        <tr><td class="code" data-label="ID">R-06</td><td data-label="Aset">Petugas check-in</td><td data-label="Ancaman">Phishing kredensial</td><td data-label="Kerawanan">Belum ikut pelatihan kesadaran <span class="butir">16.3.6</span></td><td data-label="Dampak">Akun diambil alih, data diubah (operasional 3)</td><td data-label="Kontrol">Filter email</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box anim" style="--d:1"><div class="box-label">Lanjut di Mg 12–13</div><p>Setiap baris akan diberi nilai <b>kemungkinan</b> dan <b>dampak</b> berdasarkan kriteria yang sudah disepakati, lalu diurutkan menurut tingkat risiko.</p></div>
+  </div>
+</div>
+
+<!-- ═══ S15 – PRAKTIK ═══ -->
+<div class="slide" data-title="Praktik 170 Menit">
+  <div class="slide-header"><div class="h-ico">🛠️</div><div><div class="h-num">Latihan Praktik · 2 × 170 menit</div><h2>Praktik: Register Risiko Tahap Identifikasi</h2><p>Kerja kelompok 4–5 taruna · Hasil dinilai: ketepatan dan kecekatan mengikuti standar praktik</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <div class="task-card anim" style="--d:0">
+        <h4>📌 Langkah kerja</h4>
+        <ol>
+          <li><b>Pilih satu sistem</b> dari daftar KM 39 <span class="butir">16.2.2</span> (setiap kelompok berbeda).</li>
+          <li>Tulis <b>pernyataan lingkup</b>: batas sistem, lokasi, periode, pemilik risiko.</li>
+          <li>Sepakati <b>kriteria dampak, kemungkinan, dan penerimaan</b> (boleh memodifikasi contoh di slide).</li>
+          <li>Buat <b>inventaris aset</b>: ≥ 3 aset utama dan ≥ 6 aset pendukung, beri nilai C-I-A (1–5).</li>
+          <li>Susun <b>satu skenario strategis</b> (event-based).</li>
+          <li>Turunkan menjadi <b>≥ 8 skenario operasional</b> berupa pernyataan risiko lengkap, termasuk ≥ 1 risiko pihak ketiga dan ≥ 1 risiko non-adversarial.</li>
+          <li>Catat <b>kontrol yang sudah ada</b> untuk tiap risiko.</li>
+        </ol>
+        <div class="task-meta"><span class="task-chip"><strong>Mg 10:</strong> langkah 1–4</span><span class="task-chip"><strong>Mg 11:</strong> langkah 5–7 + presentasi 5 menit</span><span class="task-chip"><strong>Format:</strong> spreadsheet register risiko</span></div>
+      </div>
+      <div>
+        <div class="card top anim" style="--d:1;--c:var(--c-green)"><h3>✅ Rubrik singkat</h3>
+          <table class="data-table" style="box-shadow:none"><tbody>
+            <tr><td>Lingkup &amp; konteks jelas</td><td style="width:22%"><b>15%</b></td></tr>
+            <tr><td>Kriteria lengkap &amp; konsisten</td><td><b>20%</b></td></tr>
+            <tr><td>Inventaris aset &amp; nilai CIA</td><td><b>20%</b></td></tr>
+            <tr><td>Kualitas pernyataan risiko</td><td><b>30%</b></td></tr>
+            <tr><td>Presentasi &amp; kerja sama</td><td><b>15%</b></td></tr>
+          </tbody></table>
+        </div>
+        <div class="tip-box anim" style="--d:2"><div class="box-label">🗂️ Simpan baik-baik</div><p>Register ini menjadi bahan Mg 12–13 (analisis &amp; evaluasi) dan Mg 14–15 (mitigasi &amp; BCP), lalu proyek UAS studi kasus.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ S16 – RANGKUMAN ═══ -->
+<div class="slide" data-title="Rangkuman">
+  <div class="slide-header"><div class="h-ico">📚</div><div><div class="h-num">Penutup</div><h2>Rangkuman</h2><p>Poin kunci Pertemuan 10–11</p></div></div>
+  <div class="slide-body">
+    <div class="key-points anim" style="--d:0">
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Risiko = efek ketidakpastian terhadap sasaran; dinilai dari <b>kemungkinan × dampak</b> suatu ancaman yang mengeksploitasi kerawanan pada aset.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Proses ISO/IEC 27005:2022: <b>konteks → identifikasi → analisis → evaluasi → perlakuan → penerimaan</b>, ditambah komunikasi dan pemantauan berkelanjutan.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text"><b>Kriteria dampak, kemungkinan, dan penerimaan</b> harus disepakati sebelum penilaian agar hasilnya konsisten dan dapat dibandingkan.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Aset terdiri dari <b>aset utama</b> (proses &amp; informasi) dan <b>aset pendukung</b> (perangkat, perangkat lunak, jaringan, personel, lokasi, organisasi).</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Gunakan pendekatan <b>berbasis peristiwa</b> untuk gambaran besar dan <b>berbasis aset</b> untuk rincian; tuliskan setiap risiko sebagai <b>pernyataan risiko</b> lengkap.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">KM 39/2024 <span class="butir">16.6.4 b</span> mewajibkan laporan hasil penilaian risiko minimal sekali setahun kepada Ditjen Perhubungan Udara dan BSSN.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ S17 – KUIS ═══ -->
+<div class="slide" data-title="Kuis Interaktif">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Evaluasi</div><h2>Kuis Interaktif — Pertemuan 10–11</h2><p>5 soal pilihan ganda · Sub-CPMK 1.4</p></div></div>
+  <div class="slide-body"><div data-quiz class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ S18 – REFERENSI ═══ -->
+<div class="slide" data-title="Referensi">
+  <div class="slide-header"><div class="h-ico">📖</div><div><div class="h-num">Pustaka</div><h2>Referensi</h2><p>Sumber materi Pertemuan 10–11</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="section-label anim" style="--d:0">Standar &amp; Regulasi</div>
+        <ul class="ref-list anim" style="--d:1">
+          <li><span>[1]</span> Kementerian Perhubungan. (2024). <em>KM 39 Tahun 2024 tentang Program Keamanan Penerbangan Nasional</em>, Bab XVI Keamanan Siber, butir 16.2 &amp; 16.6. <em>(pustaka utama RPS)</em></li>
+          <li><span>[2]</span> ISO/IEC 27005:2022. <em>Information security, cybersecurity and privacy protection — Guidance on managing information security risks</em> (4th ed.). <a href="https://www.iso.org/standard/80585.html" target="_blank" rel="noopener">iso.org</a> <em>(pustaka utama RPS)</em></li>
+          <li><span>[3]</span> ISO 31000:2018. <em>Risk management — Guidelines</em>. ISO.</li>
+          <li><span>[4]</span> NIST. (2012). <em>SP 800-30 Rev. 1: Guide for Conducting Risk Assessments</em>. <a href="https://csrc.nist.gov/pubs/sp/800/30/r1/final" target="_blank" rel="noopener">csrc.nist.gov</a></li>
+          <li><span>[5]</span> NIST. (2024). <em>The NIST Cybersecurity Framework (CSF) 2.0</em>, kategori GV.RM &amp; ID.RA. <a href="https://www.nist.gov/cyberframework" target="_blank" rel="noopener">nist.gov/cyberframework</a></li>
+          <li><span>[6]</span> Peraturan Presiden No. 82 Tahun 2022 tentang Pelindungan Infrastruktur Informasi Vital.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="section-label anim" style="--d:2">Panduan Sektor &amp; Studi Kasus</div>
+        <ul class="ref-list anim" style="--d:3">
+          <li><span>[7]</span> ICAO. (2023). <em>Doc 10213 — Global Cyber Risk Considerations</em> (unedited). <a href="https://www.icao.int/aviation-cybersecurity/guidance-material" target="_blank" rel="noopener">icao.int</a> <b class="new">BARU</b></li>
+          <li><span>[8]</span> ENISA / Acronis TRU / SecurityWeek. (2025). Laporan gangguan MUSE (Collins Aerospace), 19–22 September 2025. <a href="https://www.securityweek.com/cyberattack-disrupts-check-in-systems-at-major-european-airports/" target="_blank" rel="noopener">securityweek.com</a> <b class="new">BARU</b></li>
+          <li><span>[9]</span> Port of Seattle. (2024). <em>Port cyberattack archive</em> (Rhysida, Agustus 2024). <a href="https://www.portseattle.org/news/port-cyberattack-archive" target="_blank" rel="noopener">portseattle.org</a></li>
+          <li><span>[10]</span> CISA. <em>Known Exploited Vulnerabilities Catalog</em>. <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener">cisa.gov/kev</a></li>
+          <li><span>[11]</span> Undang-Undang No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /slideshow -->
+
+<script>
+window.STEPPERS = {
+  proses: [
+    { ico:'🗺️', name:'Konteks', n:'KLAUSUL 6', c:'#7b1fa2', title:'Menetapkan konteks', html:'<div class="cols"><div><h5>Aktivitas</h5><ul><li>Pahami organisasi, pemangku kepentingan, dan persyaratannya</li><li>Tetapkan ruang lingkup dan batas</li><li>Tetapkan <b>kriteria risiko</b>: dampak, kemungkinan, penerimaan</li></ul></div><div><h5>Contoh bandara</h5><p>Lingkup: sistem check-in Terminal 2. Kriteria dampak memasukkan aspek keselamatan &amp; keamanan penerbangan, bukan hanya finansial.</p></div><div><h5>Pertemuan</h5><p><b>Mg 10</b> (hari ini)</p></div></div>' },
+    { ico:'🔍', name:'Identifikasi', n:'KLAUSUL 7.2', c:'#1565c0', title:'Identifikasi risiko', html:'<div class="cols"><div><h5>Aktivitas</h5><ul><li>Identifikasi aset, sumber risiko, peristiwa, kerawanan, kontrol yang ada</li><li>Susun skenario risiko dan pemilik risiko</li></ul></div><div><h5>Contoh bandara</h5><p>"Ransomware masuk melalui VPN vendor tanpa MFA dan mengenkripsi server DCS."</p></div><div><h5>Pertemuan</h5><p><b>Mg 10–11</b></p></div></div>' },
+    { ico:'📊', name:'Analisis', n:'KLAUSUL 7.3', c:'#f57c00', title:'Analisis risiko', html:'<div class="cols"><div><h5>Aktivitas</h5><ul><li>Nilai konsekuensi (dampak) dan kemungkinan</li><li>Tentukan tingkat risiko (mis. matriks 5×5)</li></ul></div><div><h5>Contoh bandara</h5><p>R-01: kemungkinan 4 × dampak 4 = <b>16 (Sangat Tinggi)</b>.</p></div><div><h5>Pertemuan</h5><p><b>Mg 12–13</b></p></div></div>' },
+    { ico:'⚖️', name:'Evaluasi', n:'KLAUSUL 7.4', c:'#c62828', title:'Evaluasi risiko', html:'<div class="cols"><div><h5>Aktivitas</h5><ul><li>Bandingkan tingkat risiko dengan kriteria penerimaan</li><li>Prioritaskan risiko untuk diperlakukan</li></ul></div><div><h5>Contoh bandara</h5><p>R-01 dan R-05 di atas batas penerimaan, jadi menjadi prioritas perlakuan.</p></div><div><h5>Pertemuan</h5><p><b>Mg 12–13</b></p></div></div>' },
+    { ico:'🛡️', name:'Perlakuan', n:'KLAUSUL 8', c:'#2e7d32', title:'Perlakuan risiko (risk treatment)', html:'<div class="cols"><div><h5>Aktivitas</h5><ul><li>Pilih opsi: modifikasi (kurangi), hindari, bagi (transfer), atau pertahankan (terima)</li><li>Tentukan kontrol dan susun rencana perlakuan</li></ul></div><div><h5>Contoh bandara</h5><p>R-01: wajibkan MFA &amp; jump server untuk vendor, siapkan prosedur check-in manual (BCP).</p></div><div><h5>Pertemuan</h5><p><b>Mg 14–15</b></p></div></div>' },
+    { ico:'✍️', name:'Penerimaan', n:'KLAUSUL 8', c:'#0b2545', title:'Penerimaan risiko', html:'<div class="cols"><div><h5>Aktivitas</h5><ul><li>Pemilik risiko menyetujui rencana perlakuan dan <b>risiko sisa</b> (residual risk)</li><li>Keputusan didokumentasikan</li></ul></div><div><h5>Contoh bandara</h5><p>Kepala Divisi Pelayanan Terminal menandatangani penerimaan risiko sisa R-01 = 6 (Sedang).</p></div><div><h5>Pertemuan</h5><p><b>Mg 14–15</b></p></div></div>' }
+  ]
+};
+
+window.SORTERS = {
+  elemen: {
+    bins: [ { k:'A', label:'🗃️ Aset', c:'#1565c0' }, { k:'T', label:'☠️ Ancaman', c:'#c0392b' }, { k:'V', label:'🕳️ Kerawanan', c:'#b26a00' }, { k:'I', label:'💥 Dampak', c:'#6a1b9a' } ],
+    items: [
+      { t:'Video Management System (VMS) CCTV', k:'A', why:'Perangkat lunak yang mengelola rekaman, termasuk aset pendukung.' },
+      { t:'Rekaman CCTV area steril', k:'A', why:'Informasi yang dilindungi, termasuk aset utama.' },
+      { t:'Pembaca kartu akses di pintu apron', k:'A', why:'Perangkat keras sistem akses kontrol.' },
+      { t:'Hacktivis yang ingin mempermalukan bandara', k:'T', why:'Sumber ancaman adversarial.' },
+      { t:'Ransomware yang mengenkripsi server VMS', k:'T', why:'Peristiwa ancaman.' },
+      { t:'Kloning kartu akses pegawai', k:'T', why:'Peristiwa ancaman terhadap sistem akses kontrol.' },
+      { t:'Kamera IP memakai kata sandi bawaan pabrik', k:'V', why:'Kelemahan konfigurasi yang dapat dieksploitasi.' },
+      { t:'Firmware kamera tidak pernah diperbarui', k:'V', why:'Kelemahan teknis (patch tertinggal).' },
+      { t:'Kartu akses pegawai yang sudah keluar tidak dinonaktifkan', k:'V', why:'Kelemahan proses.' },
+      { t:'Area steril tidak terpantau selama 6 jam', k:'I', why:'Konsekuensi terhadap keamanan penerbangan.' },
+      { t:'Orang tak berwenang masuk ke apron', k:'I', why:'Konsekuensi akibat akses kontrol gagal.' },
+      { t:'Temuan audit regulator dan teguran', k:'I', why:'Konsekuensi hukum/kepatuhan.' }
+    ]
+  }
+};
+
+window.QUIZ = [
+  { q:'Menurut ISO 31000:2018, risiko didefinisikan sebagai…', o:['Kemungkinan serangan siber terjadi','Efek ketidakpastian terhadap sasaran','Kelemahan sistem yang dapat dieksploitasi','Kerugian finansial akibat insiden'], a:1, why:'ISO 31000 mendefinisikan risiko sebagai "effect of uncertainty on objectives". Pilihan C adalah definisi kerawanan.' },
+  { q:'"Kamera IP di area steril masih memakai kata sandi bawaan pabrik." Dalam analisis risiko, pernyataan ini adalah…', o:['Aset','Ancaman','Kerawanan','Dampak'], a:2, why:'Kata sandi bawaan adalah kelemahan konfigurasi yang dapat dieksploitasi oleh ancaman.' },
+  { q:'Kriteria apa yang HARUS ditetapkan pada tahap menetapkan konteks, sebelum risiko dianalisis?', o:['Daftar vendor yang terlibat','Kriteria dampak, kemungkinan, dan penerimaan risiko','Anggaran pembelian firewall','Jadwal pentest tahunan'], a:1, why:'Kriteria risiko disepakati di awal agar penilaian konsisten dan dapat dibandingkan antarrisiko.' },
+  { q:'Pendekatan identifikasi risiko yang dimulai dari skenario strategis tingkat tinggi tanpa memerlukan daftar aset lengkap disebut…', o:['Asset-based','Event-based','Control-based','Compliance-based'], a:1, why:'ISO/IEC 27005:2022 memperkenalkan pendekatan event-based di samping asset-based.' },
+  { q:'Menurut KM 39/2024 butir 16.6.4 b, hasil penilaian risiko data dan sistem elektronik penerbangan wajib dilaporkan…', o:['Hanya saat terjadi insiden','Setiap lima tahun sekali','Sekurang-kurangnya satu kali dalam satu tahun','Tidak perlu dilaporkan'], a:2, why:'Laporan disampaikan kepada Direktur Jenderal dan instansi pemerintah di bidang keamanan siber minimal sekali setahun.' }
+];
+
+/* ═══ Penyusun pernyataan risiko + register mini ═══ */
+(function () {
+  const ids = ['rbAsset','rbSrc','rbEvt','rbVuln','rbImp'], el = id => document.getElementById(id);
+  const KEY = 'csa-week10-register';
+  let reg = [];
+  try { reg = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { reg = []; }
+  const val = id => el(id).options[el(id).selectedIndex].text;
+  const stmt = () => `Karena <b>${val('rbVuln')}</b>, <u>${val('rbSrc')}</u> dapat <u>${val('rbEvt')}</u> pada <i>${val('rbAsset')}</i>, sehingga <b>${val('rbImp')}</b>.`;
+  const plain = () => stmt().replace(/<[^>]+>/g, '');
+  const draw = () => {
+    el('rbOut').innerHTML = stmt();
+    el('rbList').innerHTML = reg.length ? reg.map((r, i) => `<tr><td class="code">R-${String(i + 1).padStart(2, '0')}</td><td>${r}</td></tr>`).join('') : '<tr><td colspan="2" style="color:#888">Belum ada risiko. Pilih elemen lalu klik "Tambah ke register".</td></tr>';
+  };
+  ids.forEach(id => el(id).addEventListener('change', draw));
+  el('rbAdd').addEventListener('click', () => { reg.push(plain()); try { localStorage.setItem(KEY, JSON.stringify(reg)); } catch (e) {} draw(); });
+  el('rbClr').addEventListener('click', () => { reg = []; try { localStorage.removeItem(KEY); } catch (e) {} draw(); });
+  el('rbCsv').addEventListener('click', () => {
+    const rows = [['ID','Pernyataan risiko']].concat(reg.map((r, i) => ['R-' + String(i + 1).padStart(2, '0'), r]));
+    const csv = '﻿' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'register_risiko_identifikasi.csv'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  draw();
+})();
+</script>
+<script src="assets/deck.js"></script>
+</body>
+</html>

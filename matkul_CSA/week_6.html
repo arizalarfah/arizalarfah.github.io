@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pertemuan 6 – Security Operations Center (SOC) &amp; Langkah Deteksi | Cyber Security in Aviation</title>
+<link rel="stylesheet" href="assets/deck.css">
+<style>
+.logbox { background: #0a1326; color: #a6e3a1; font-family: Consolas, monospace; font-size: 12px; line-height: 1.65; border-radius: var(--radius); padding: 12px 16px; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: var(--shadow); }
+.logbox .w { color: #f9e2af; } .logbox .r { color: #f38ba8; } .logbox .c { color: #7f849c; }
+.flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; align-items: stretch; }
+.flow div { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px; text-align: center; border-top: 4px solid var(--c); position: relative; }
+.flow div h5 { font-size: 12.5px; font-weight: 800; color: var(--c); margin-bottom: 3px; }
+.flow div p { font-size: 11.5px; color: #555; line-height: 1.4; }
+.flow div:not(:last-child)::after { content: '➜'; position: absolute; right: -13px; top: 40%; color: #8a93a3; font-size: 16px; z-index: 2; }
+@media (max-width: 900px) { .flow { grid-template-columns: 1fr 1fr; } .flow div::after { display: none; } }
+</style>
+</head>
+<body>
+<div id="slideshow">
+
+<!-- ═══ COVER ═══ -->
+<div class="slide cover active" data-title="Cover">
+  <div>
+    <div class="cover-badge anim" style="--d:0">Cyber Security in Aviation · Pertemuan 6 · Bobot 5%</div>
+    <div class="cover-title anim" style="--d:1">Security Operations Center<br><span>&amp; Langkah Deteksi</span></div>
+    <div class="cover-subtitle anim" style="--d:2">Konsep SOC · SIEM &amp; Log · Deteksi Kejadian &amp; Anomali · Pemantauan Kontinu · KM 39/2024 16.4</div>
+    <div class="cover-art anim" style="--d:3">
+      <svg viewBox="0 0 660 170" role="img" aria-label="Radar pemantauan SOC mendeteksi titik anomali">
+        <g transform="translate(330 88)">
+          <circle r="76" fill="rgba(142,202,230,.08)" stroke="#8ecae6" stroke-width="2"/><circle r="50" fill="none" stroke="rgba(142,202,230,.5)"/><circle r="24" fill="none" stroke="rgba(142,202,230,.5)"/>
+          <line x1="-76" y1="0" x2="76" y2="0" stroke="rgba(142,202,230,.3)"/><line x1="0" y1="-76" x2="0" y2="76" stroke="rgba(142,202,230,.3)"/>
+          <g style="transform-origin:0 0;animation:spin 4s linear infinite"><path d="M0 0 L76 0 A76 76 0 0 0 54 -54 Z" fill="rgba(166,227,161,.35)"/></g>
+          <circle cx="34" cy="-30" r="5" fill="#f38ba8" class="blink"/><circle cx="-40" cy="22" r="4" fill="#a6e3a1"/><circle cx="18" cy="44" r="4" fill="#a6e3a1"/>
+        </g>
+        <g font-family="Consolas, monospace" font-size="11" fill="#a6e3a1"><text x="30" y="40">05:10 auth_fail ×37</text><text x="30" y="60" fill="#f9e2af">05:11 geo=XX new</text><text x="30" y="80" fill="#f38ba8">05:12 ALERT HIGH</text></g>
+        <g font-family="Consolas, monospace" font-size="11" fill="#a6e3a1"><text x="470" y="40">SIEM ▸ correlate</text><text x="470" y="60">EDR  ▸ isolate</text><text x="470" y="80">SOC  ▸ triage L1</text></g>
+      </svg>
+      <style>@keyframes spin { to { transform: rotate(-360deg); } } @media (prefers-reduced-motion: reduce) { [style*="spin"] { animation: none !important; } }</style>
+    </div>
+    <div class="cover-pills anim" style="--d:4">
+      <div class="cover-pill"><strong>Sub-CPMK</strong> 1.3</div>
+      <div class="cover-pill"><strong>Metode:</strong> Diskusi, Presentasi, Simulasi</div>
+      <div class="cover-pill"><strong>Acuan:</strong> KM 39/2024 16.4 · NIST CSF DETECT · Peraturan BSSN 10/2020</div>
+    </div>
+    <div class="cover-inst anim" style="--d:5">Gunakan tombol ▶ atau tombol panah ← → untuk berpindah slide</div>
+  </div>
+</div>
+
+<!-- ═══ TUJUAN ═══ -->
+<div class="slide" data-title="Tujuan Pembelajaran">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Pembuka</div><h2>Tujuan Pembelajaran</h2><p>Pertemuan 6 dari RPS · Indikator: ketepatan &amp; kecekatan mengikuti standar serta kesesuaian presentasi</p></div></div>
+  <div class="slide-body">
+    <div class="cp-box anim" style="--d:0"><span class="cp-code">Sub-CPMK 1.3</span><p>Mampu menjelaskan regulasi dan standar terkait keamanan siber di sektor penerbangan (KM 39/2024 PKPN Bab XVI).</p></div>
+    <div class="four-col">
+      <div class="goal-card anim" style="--d:1;--c:var(--c-id)"><div class="g-ico">🏢</div><h4>Menjelaskan</h4><p>Konsep SOC: fungsi, peran, model, dan teknologinya.</p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:2;--c:var(--c-de)"><div class="g-ico">📡</div><h4>Menguraikan</h4><p>Langkah deteksi KM 39/2024 butir 16.4.</p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:3;--c:var(--c-rs)"><div class="g-ico">🔎</div><h4>Menganalisis</h4><p>Catatan log untuk mengenali brute force, pengambilalihan akun, dan eksfiltrasi.</p><span class="bloom">C4 · Menganalisis</span></div>
+      <div class="goal-card anim" style="--d:4;--c:var(--c-rc)"><div class="g-ico">📝</div><h4>Menyusun</h4><p>Use case deteksi untuk sistem kritis bandara.</p><span class="bloom">C3 · Menerapkan</span></div>
+    </div>
+    <div class="rps-strip anim" style="--d:5"><b>Bahan kajian RPS:</b><span class="tag">1. Konsep SOC</span><span class="tag">2. Langkah deteksi dalam rangka pelindungan data &amp; sistem</span><span class="tag gold">TM 1×50′ + Praktik 1×170′</span></div>
+  </div>
+</div>
+
+<!-- ═══ KONSEP SOC ═══ -->
+<div class="slide" data-title="Konsep SOC">
+  <div class="slide-header"><div class="h-ico">🏢</div><div><div class="h-num">Bagian 1 · SOC</div><h2>Apa itu Security Operations Center?</h2><p>Unit yang memantau, mendeteksi, menganalisis, dan merespons kejadian keamanan secara terus-menerus</p></div></div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="card top anim" style="--d:0;--c:#1565c0"><h3>👥 People</h3><ul><li><b>Analis L1</b>: memantau &amp; triase alert</li><li><b>Analis L2</b>: investigasi &amp; respons</li><li><b>L3 / threat hunter</b>: perburuan ancaman, forensik</li><li><b>SOC manager</b>: koordinasi, pelaporan</li></ul></div>
+      <div class="card top anim" style="--d:1;--c:#f57c00"><h3>📋 Process</h3><ul><li>Playbook triase &amp; eskalasi</li><li>Klasifikasi tingkat keparahan</li><li>Komunikasi hasil deteksi <span class="butir">16.4.4 c</span></li><li>Serah terima ke tim penanganan insiden</li></ul></div>
+      <div class="card top anim" style="--d:2;--c:#2e7d32"><h3>🧰 Technology</h3><ul><li><b>SIEM</b>: mengumpulkan &amp; mengorelasikan log dari banyak sumber</li><li><b>EDR</b>: deteksi &amp; isolasi di endpoint</li><li><b>IDS/IPS, NDR</b>: deteksi di jaringan</li><li><b>SOAR</b>: otomatisasi respons</li><li>Threat intelligence feed</li></ul></div>
+    </div>
+    <div class="two-col mt">
+      <div class="card left anim" style="--d:3;--c:var(--c-gv)"><h3>🏗️ Model SOC</h3><p><b>Internal</b> (dimiliki sendiri), <b>terkelola / MSSP</b> (dialihdayakan), atau <b>hibrida</b>. Bandara besar biasanya hibrida: pemantauan 24/7 oleh MSSP, analisis &amp; keputusan oleh tim internal yang memahami operasi.</p></div>
+      <div class="card left anim" style="--d:4;--c:var(--c-rs)"><h3>🇮🇩 Ekosistem nasional</h3><p><b>Peraturan BSSN 10/2020</b> mengatur Tim Tanggap Insiden Siber (CSIRT) di instansi dan sektor. SOC organisasi berkoordinasi dengan CSIRT sektor dan BSSN; KM 39/2024 <span class="butir">16.6.3 c–d</span> menugaskan unit/fungsi keamanan siber sebagai <b>point of contact</b> dan berbagi informasi.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ALUR DETEKSI ═══ -->
+<div class="slide" data-title="Alur Kerja Deteksi">
+  <div class="slide-header"><div class="h-ico">🔁</div><div><div class="h-num">Bagian 1 · Alur</div><h2>Dari Log Mentah Menjadi Peringatan Insiden</h2><p>Alur kerja deteksi di SOC</p></div></div>
+  <div class="slide-body">
+    <div class="flow anim" style="--d:0">
+      <div style="--c:#1565c0"><h5>1. Kumpulkan</h5><p>Log firewall, AD, DCS, VMS CCTV, akses kontrol, EDR, DNS</p></div>
+      <div style="--c:#00897b"><h5>2. Normalisasi</h5><p>Format &amp; waktu diseragamkan (NTP penting!)</p></div>
+      <div style="--c:#f57c00"><h5>3. Korelasi</h5><p>Aturan &amp; analitik: banyak kejadian kecil → satu pola</p></div>
+      <div style="--c:#c62828"><h5>4. Triase</h5><p>Analis menilai: true positive atau false positive? dampaknya?</p></div>
+      <div style="--c:#0b2545"><h5>5. Peringatan</h5><p>Eskalasi ke tim penanganan insiden <span class="butir">16.4.2 d</span></p></div>
+    </div>
+    <div class="two-col mt">
+      <div class="card top anim" style="--d:1;--c:var(--c-de)"><h3>🔍 Indikator</h3><ul><li><b>IoC</b> (Indicator of Compromise): jejak setelah kompromi, mis. hash malware, IP server C2, domain berbahaya.</li><li><b>IoA</b> (Indicator of Attack): perilaku yang menunjukkan serangan sedang berlangsung, mis. login gagal massal, enkripsi file masif.</li></ul></div>
+      <div class="card top anim" style="--d:2;--c:var(--c-rc)"><h3>📏 Metrik SOC</h3><ul><li><b>MTTD</b> (mean time to detect): rata-rata waktu sampai terdeteksi</li><li><b>MTTR</b> (mean time to respond): rata-rata waktu sampai ditangani</li><li>Rasio false positive (cegah <i>alert fatigue</i>)</li><li>Cakupan sumber log terhadap aset kritis</li></ul></div>
+    </div>
+    <div class="info-box anim" style="--d:3"><div class="box-label">Tujuan analisis log</div><p>Mencari <b>anomali, tren, dan pola</b> yang menunjukkan aktivitas mencurigakan, sehingga insiden dapat ditemukan dan ditangani lebih awal.</p></div>
+  </div>
+</div>
+
+<!-- ═══ KM39 16.4 ═══ -->
+<div class="slide" data-title="Langkah Deteksi KM 39 (Interaktif)">
+  <div class="slide-header"><div class="h-ico">📡</div><div><div class="h-num">Bagian 2 · Interaktif</div><h2>Langkah Deteksi KM 39/2024 Butir 16.4</h2><p>Klik tiap komponen deteksi · Butir 16.4.1 a–c dirinci pada 16.4.2–16.4.4</p></div></div>
+  <div class="slide-body"><div data-stepper="deteksi" class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ USE CASE ═══ -->
+<div class="slide" data-title="Use Case Deteksi Bandara">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Bagian 3 · Use Case</div><h2>Contoh Use Case Deteksi untuk Sistem Kritis Bandara</h2><p>Use case = skenario ancaman + sumber log + logika deteksi + tindakan</p></div></div>
+  <div class="slide-body">
+    <table class="data-table anim" style="--d:0">
+      <thead><tr><th style="width:17%">Sistem</th><th style="width:22%">Skenario</th><th style="width:17%">Sumber log</th><th>Logika deteksi</th><th style="width:16%">Severity awal</th></tr></thead>
+      <tbody>
+        <tr><td class="code" data-label="Sistem">DCS / check-in</td><td data-label="Skenario">Brute force akun petugas</td><td data-label="Log">Log autentikasi aplikasi</td><td data-label="Logika">≥ 20 login gagal dari satu IP dalam 5 menit</td><td data-label="Severity"><span class="lvl h">High</span></td></tr>
+        <tr><td class="code" data-label="Sistem">Akun admin</td><td data-label="Skenario">Pengambilalihan akun</td><td data-label="Log">VPN, AD</td><td data-label="Logika">Login dari negara baru / "impossible travel" / jam di luar shift</td><td data-label="Severity"><span class="lvl h">High</span></td></tr>
+        <tr><td class="code" data-label="Sistem">Server kantor</td><td data-label="Skenario">Eksfiltrasi ke server C2</td><td data-label="Log">Firewall, proxy, DNS</td><td data-label="Logika">Koneksi ke IP/domain di daftar threat intel; unggahan keluar besar tak biasa</td><td data-label="Severity"><span class="lvl crit">Critical</span></td></tr>
+        <tr><td class="code" data-label="Sistem">VMS CCTV</td><td data-label="Skenario">Kamera dimatikan</td><td data-label="Log">VMS, switch</td><td data-label="Logika">Banyak kamera area steril offline bersamaan</td><td data-label="Severity"><span class="lvl h">High</span></td></tr>
+        <tr><td class="code" data-label="Sistem">FIDS</td><td data-label="Skenario">Konten diubah</td><td data-label="Log">Log aplikasi, file integrity</td><td data-label="Logika">Perubahan data gerbang di luar AODB / di luar akun operator sah</td><td data-label="Severity"><span class="lvl m">Medium</span></td></tr>
+        <tr><td class="code" data-label="Sistem">Endpoint konter</td><td data-label="Skenario">Ransomware</td><td data-label="Log">EDR</td><td data-label="Logika">Penggantian ekstensi file massal; penghapusan shadow copy</td><td data-label="Severity"><span class="lvl crit">Critical</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ DRILL TRIASE ═══ -->
+<div class="slide" data-title="Simulasi: Triase SOC">
+  <div class="slide-header"><div class="h-ico">🧪</div><div><div class="h-num">Simulasi · Interaktif</div><h2>Simulasi: Anda Analis SOC L1 Bandara</h2><p>Baca potongan log, lalu tentukan interpretasi dan tindakan yang paling tepat</p></div></div>
+  <div class="slide-body"><div data-drill="triase" class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ PRAKTIK ═══ -->
+<div class="slide" data-title="Praktik: Analisis Log">
+  <div class="slide-header"><div class="h-ico">🛠️</div><div><div class="h-num">Latihan · 170 menit</div><h2>Praktik: Analisis Log dan Use Case Deteksi</h2><p>Kerja kelompok · Gunakan potongan log berikut (data fiktif)</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+<div class="logbox anim" style="--d:0"><span class="c"># auth.log – aplikasi DCS T2 (WIB)</span>
+04:58:01 user=ci_ani  src=10.20.5.14   result=OK
+05:02:11 user=admin   src=203.0.113.77 result=FAIL
+05:02:12 user=admin   src=203.0.113.77 result=FAIL
+<span class="w">... (36 baris FAIL serupa) ...</span>
+05:04:40 user=admin   src=203.0.113.77 result=OK
+05:05:02 user=admin   action=export_pnr rows=48211
+<span class="c"># firewall.log</span>
+<span class="r">05:06:15 10.20.1.5 -&gt; 198.51.100.23:443 bytes_out=1.9GB</span>
+05:20:30 10.20.5.14 -&gt; 10.20.1.5:443 bytes_out=12KB
+<span class="c"># vms.log</span>
+<span class="w">05:31:00 cam-AP-07..AP-12 status=OFFLINE</span>
+05:31:05 change_ticket=CHG-1123 "pemeliharaan switch apron"</div>
+      <div class="task-card anim" style="--d:1">
+        <h4>📌 Tugas</h4>
+        <ol>
+          <li>Susun <b>linimasa</b> kejadian dari log.</li>
+          <li>Tandai mana yang <b>true positive</b>, mana yang kemungkinan <b>false positive</b>, beserta alasannya.</li>
+          <li>Tentukan <b>severity</b> dan <b>eskalasi</b> yang diperlukan (siapa dihubungi).</li>
+          <li>Tulis <b>3 use case deteksi</b> (skenario, sumber log, logika, tindakan) untuk sistem kritis kelompok Anda.</li>
+          <li>Petakan ke butir KM 39 <b>16.4.2–16.4.3</b> dan CSF <b>DE.CM/DE.AE</b>.</li>
+        </ol>
+        <div class="task-meta"><span class="task-chip"><strong>Keluaran:</strong> laporan triase 1 halaman + tabel use case</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RANGKUMAN ═══ -->
+<div class="slide" data-title="Rangkuman">
+  <div class="slide-header"><div class="h-ico">📚</div><div><div class="h-num">Penutup</div><h2>Rangkuman</h2><p>Poin kunci Pertemuan 6</p></div></div>
+  <div class="slide-body">
+    <div class="key-points anim" style="--d:0">
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">SOC memadukan <b>people, process, technology</b> untuk pemantauan dan deteksi berkelanjutan; SIEM mengumpulkan dan mengorelasikan log dari berbagai sumber.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">KM 39/2024 <span class="butir">16.4.1</span>: deteksi kejadian &amp; anomali, pemantauan keamanan secara kontinu, dan pengelolaan prosedur deteksi.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Pola log penting: <b>kegagalan autentikasi berulang dari IP yang sama</b> (brute force), login dari lokasi baru (pengambilalihan akun), transfer keluar besar ke IP mencurigakan (eksfiltrasi).</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Triase membedakan <b>true</b> dan <b>false positive</b>; konteks seperti tiket perubahan dan jadwal pemeliharaan sangat menentukan.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Pemantauan juga mencakup <b>pihak ketiga</b>, akses personel, dan <b>pemindaian kerentanan</b> <span class="butir">16.4.3</span>.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ KUIS ═══ -->
+<div class="slide" data-title="Kuis Interaktif">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Evaluasi</div><h2>Kuis Interaktif — Pertemuan 6</h2><p>5 soal pilihan ganda · Sub-CPMK 1.3</p></div></div>
+  <div class="slide-body"><div data-quiz class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ REFERENSI ═══ -->
+<div class="slide" data-title="Referensi">
+  <div class="slide-header"><div class="h-ico">📖</div><div><div class="h-num">Pustaka</div><h2>Referensi</h2><p>Sumber materi Pertemuan 6</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <ul class="ref-list anim" style="--d:0">
+        <li><span>[1]</span> Kementerian Perhubungan. (2024). <em>KM 39 Tahun 2024</em>, Bab XVI butir 16.4 &amp; 16.6.3. <em>(pustaka utama RPS)</em></li>
+        <li><span>[2]</span> NIST. (2024). <em>CSF 2.0</em>, fungsi DETECT (DE.CM, DE.AE). <a href="https://www.nist.gov/cyberframework" target="_blank" rel="noopener">nist.gov</a></li>
+        <li><span>[3]</span> Peraturan BSSN No. 10 Tahun 2020 tentang Tim Tanggap Insiden Siber.</li>
+        <li><span>[4]</span> NIST. (2006). <em>SP 800-92: Guide to Computer Security Log Management</em> (dan draf revisi 1). <a href="https://csrc.nist.gov/pubs/sp/800/92/final" target="_blank" rel="noopener">csrc.nist.gov</a></li>
+      </ul>
+      <ul class="ref-list anim" style="--d:1">
+        <li><span>[5]</span> MITRE. (2022). <em>11 Strategies of a World-Class Cybersecurity Operations Center</em>. <a href="https://www.mitre.org/news-insights/publication/11-strategies-world-class-cybersecurity-operations-center" target="_blank" rel="noopener">mitre.org</a></li>
+        <li><span>[6]</span> MITRE. <em>ATT&amp;CK</em> (teknik T1110 Brute Force, T1078 Valid Accounts, T1041 Exfiltration over C2). <a href="https://attack.mitre.org" target="_blank" rel="noopener">attack.mitre.org</a></li>
+        <li><span>[7]</span> CISA &amp; mitra. (2024). <em>Best Practices for Event Logging and Threat Detection</em>. <a href="https://www.cisa.gov" target="_blank" rel="noopener">cisa.gov</a></li>
+        <li><span>[8]</span> Cisco Networking Academy. <em>Cybersecurity Essentials</em> / <em>CyberOps Associate</em>. <em>(pustaka RPS)</em></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+window.STEPPERS = {
+  deteksi: [
+    { ico:'⚠️', name:'Deteksi kejadian &amp; anomali', n:'16.4.1 a · 16.4.2', c:'#f57c00', title:'a. Deteksi kejadian dan anomali', html:'<div class="cols"><div><h5>Makna</h5><p>Mendeteksi semua kejadian dan aktivitas anomali yang berpotensi mengancam keamanan sistem elektronik penerbangan.</p></div><div><h5>Rincian 16.4.2</h5><ul><li>a. Pengelolaan operasional infrastruktur jaringan &amp; aliran data pengguna</li><li>b. Pengelolaan aktivitas/kejadian dari berbagai sumber &amp; sensor: <b>pengumpulan, korelasi, analisis</b> untuk mempelajari target dan metode serangan</li><li>c. Penentuan dampak kejadian</li><li>d. Penyediaan peringatan insiden</li></ul></div></div>' },
+    { ico:'👁️', name:'Pemantauan kontinu', n:'16.4.1 b · 16.4.3', c:'#1565c0', title:'b. Pemantauan keamanan secara kontinu', html:'<div class="cols"><div><h5>Makna</h5><p>Memantau seluruh aset sistem elektronik penerbangan untuk menemukan anomali dan <b>memverifikasi efektivitas langkah proteksi</b>.</p></div><div><h5>Rincian 16.4.3</h5><ul><li>a. Infrastruktur jaringan, lingkungan fisik, dan personel</li><li>b. Pihak ketiga penyedia infrastruktur jaringan</li><li>c. Akses personel &amp; aset perangkat keras/lunak dalam jaringan</li><li>d. <b>Pemindaian kerentanan</b></li></ul></div></div>' },
+    { ico:'📘', name:'Pengelolaan prosedur', n:'16.4.1 c · 16.4.4', c:'#2e7d32', title:'c. Pengelolaan prosedur deteksi', html:'<div class="cols"><div><h5>Makna</h5><p>Prosedur deteksi dikelola dan <b>diuji</b> untuk menjamin kesadaran terhadap aktivitas/kejadian anomali.</p></div><div><h5>Rincian 16.4.4</h5><ul><li>a. Peran &amp; tanggung jawab fungsi deteksi (akuntabilitas)</li><li>b. Deteksi sesuai standar/prosedur</li><li>c. Komunikasi informasi hasil deteksi</li><li>d. Pengembangan proses &amp; teknologi deteksi</li></ul></div></div>' }
+  ]
+};
+
+window.DRILLS = {
+  triase: { steps: [
+    { inject:'Alert SIEM pada sistem DCS:<span class="mono">05:02:11–05:04:39  user=admin  src=203.0.113.77  result=FAIL  (×37)\n05:04:40  user=admin  src=203.0.113.77  result=OK</span>', q:'Interpretasi yang paling tepat?',
+      opts:[ { t:'Normal; admin lupa kata sandi', ok:false, fb:'Admin internal tidak login dari IP publik asing dengan 37 percobaan dalam 2,5 menit.' }, { t:'Brute force yang <b>berhasil</b>: kegagalan autentikasi berulang dari IP yang sama lalu sukses', ok:true, fb:'Pola klasik brute force; keberhasilan login menaikkan severity karena akun kemungkinan sudah dikuasai.' }, { t:'Serangan DDoS', ok:false, fb:'DDoS membanjiri layanan; di sini ada upaya login berulang.' }, { t:'Pembaruan perangkat lunak', ok:false, fb:'Pembaruan tidak menghasilkan login gagal berulang.' } ] },
+    { inject:'Tidak lama kemudian:<span class="mono">05:05:02  user=admin  action=export_pnr  rows=48211\n05:06:15  10.20.1.5 -&gt; 198.51.100.23:443  bytes_out=1.9GB</span>IP 198.51.100.23 ada di daftar threat intel sebagai server C2.', q:'Tindakan awal yang paling efektif menghentikan kebocoran yang sedang berlangsung?',
+      opts:[ { t:'Menunggu tim forensik menganalisis semua log dulu', ok:false, fb:'Menunda berarti data terus mengalir keluar.' }, { t:'Memblokir IP C2 di firewall perimeter, mengisolasi server dari jaringan eksternal, menonaktifkan akun admin, dan eskalasi ke tim insiden', ok:true, fb:'Containment segera (KM 39 16.5.8 a) sambil menjaga bukti. Ini serah terima dari deteksi ke penanganan insiden (Mg 7–8).' }, { t:'Mematikan semua server bandara', ok:false, fb:'Berlebihan dan mengganggu operasi; isolasi yang terarah lebih tepat.' }, { t:'Email massal reset kata sandi ke semua pegawai', ok:false, fb:'Tidak menghentikan eksfiltrasi yang sedang berlangsung.' } ] },
+    { inject:'Alert lain:<span class="mono">05:31:00  cam-AP-07..AP-12  status=OFFLINE\n05:31:05  change_ticket=CHG-1123 "pemeliharaan switch apron 05:30–06:00"</span>', q:'Bagaimana triase alert ini?',
+      opts:[ { t:'Kemungkinan <b>false positive</b>: cocok dengan tiket perubahan yang disetujui; verifikasi ke teknisi dan pastikan kamera kembali online setelah 06:00', ok:true, fb:'Konteks (tiket perubahan) penting. Tetap verifikasi, karena penyerang bisa memanfaatkan jendela pemeliharaan.' }, { t:'Pasti serangan, eskalasi Critical ke pimpinan', ok:false, fb:'Ada konteks pemeliharaan yang sah; eskalasi tanpa verifikasi menyebabkan alert fatigue.' }, { t:'Abaikan tanpa verifikasi', ok:false, fb:'Kamera area apron adalah sistem kritis keamanan; tetap verifikasi dan pantau.' }, { t:'Hapus log VMS', ok:false, fb:'Log adalah bukti; tidak boleh dihapus.' } ] },
+    { inject:'Pengguna <b>ci_budi</b> biasanya login dari Jakarta pukul 05.00–13.00. Hari ini:<span class="mono">03:12  user=ci_budi  geo=Jakarta    result=OK\n03:19  user=ci_budi  geo=Frankfurt  result=OK</span>', q:'Catatan ini paling menandakan…',
+      opts:[ { t:'Penggunaan aplikasi yang wajar', ok:false, fb:'Dua lokasi berjauhan dalam 7 menit dan di luar jam shift tidak wajar.' }, { t:'Kemungkinan pengambilalihan akun ("impossible travel" + di luar jam kerja)', ok:true, fb:'Aktivitas akun tidak biasa seperti login dari lokasi baru adalah tanda akun telah diambil alih.' }, { t:'Penurunan ukuran log', ok:false, fb:'Tidak relevan.' }, { t:'Penambahan pengguna baru', ok:false, fb:'Tidak ada pengguna baru dalam log ini.' } ] }
+  ], end: (s, m) => `Skor <b>${s} dari ${m}</b>. Analis SOC yang baik membaca <b>pola</b> (bukan satu baris), memakai <b>konteks</b> (tiket perubahan, jam shift, threat intel), dan segera <b>mengeskalasi</b> insiden nyata ke tim penanganan insiden.` }
+};
+
+window.QUIZ = [
+  { q:'Sistem keamanan yang mengumpulkan dan mengorelasikan log dari berbagai sumber disebut…', o:['Burpsuite','Metasploit','Nmap','SIEM'], a:3, why:'Security Information and Event Management (SIEM).' },
+  { q:'Bagaimana serangan brute force terdeteksi dalam log autentikasi?', o:['Pembaruan perangkat lunak berkala','Transfer data keluar yang lambat','Kegagalan autentikasi berulang dari alamat IP yang sama','Penggunaan CPU konsisten'], a:2, why:'Banyak login gagal dari satu sumber dalam waktu singkat adalah ciri brute force.' },
+  { q:'Menurut KM 39/2024 16.4.1, langkah deteksi meliputi…', o:['Identifikasi, proteksi, respons','Deteksi kejadian &amp; anomali, pemantauan keamanan kontinu, pengelolaan prosedur deteksi','Backup, restore, audit','Pelatihan, sertifikasi, rotasi'], a:1, why:'16.4.1 a–c.' },
+  { q:'Pemindaian kerentanan pada sistem elektronik penerbangan termasuk bagian dari…', o:['Pemantauan keamanan secara kontinu (16.4.3 d)','Pengendalian fisik','Penghapusan data','Komunikasi publik'], a:0, why:'16.4.3 d menyebut pemindaian kerentanan.' },
+  { q:'Alert kamera offline bertepatan dengan tiket pemeliharaan yang disetujui. Langkah analis L1…', o:['Langsung eskalasi Critical','Mengabaikan tanpa verifikasi','Memverifikasi dengan teknisi dan memantau hingga kamera online kembali','Menghapus alert dan lognya'], a:2, why:'Gunakan konteks, tetapi tetap verifikasi karena kamera area apron adalah sistem kritis.' }
+];
+</script>
+<script src="assets/deck.js"></script>
+</body>
+</html>

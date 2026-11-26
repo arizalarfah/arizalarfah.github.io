@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pertemuan 2 – Regulasi &amp; Standar Keamanan Siber Penerbangan: NIST CSF 2.0 | Cyber Security in Aviation</title>
+<link rel="stylesheet" href="assets/deck.css">
+<style>
+.layer { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 16px; border-left: 6px solid var(--c); display: grid; grid-template-columns: 170px 1fr; gap: 14px; align-items: start; margin-bottom: 10px; }
+.layer h4 { font-size: 14px; font-weight: 800; color: var(--c); }
+.layer .lv { font-size: 10.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #8a93a3; }
+.layer ul { padding-left: 18px; } .layer li { font-size: 12.8px; color: #3d4656; line-height: 1.55; }
+.gap-row { display: grid; grid-template-columns: 110px 1fr 1fr 60px; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 12.5px; }
+.gap-row b { color: var(--c); }
+.gap-row input { width: 100%; accent-color: var(--c); }
+.gap-row .g { font-weight: 800; text-align: center; border-radius: 6px; padding: 2px 0; color: white; }
+.gap-head { display: grid; grid-template-columns: 110px 1fr 1fr 60px; gap: 10px; font-size: 11px; font-weight: 800; color: #8a93a3; text-transform: uppercase; letter-spacing: .6px; margin-bottom: 6px; }
+@media (max-width: 768px) { .layer { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div id="slideshow">
+
+<!-- ═══ COVER ═══ -->
+<div class="slide cover active" data-title="Cover">
+  <div>
+    <div class="cover-badge anim" style="--d:0">Cyber Security in Aviation · Pertemuan 2 · Bobot 5%</div>
+    <div class="cover-title anim" style="--d:1">Regulasi &amp; Standar Keamanan Siber<br><span>Penerbangan · NIST CSF 2.0</span></div>
+    <div class="cover-subtitle anim" style="--d:2">ICAO · EASA Part-IS · Regulasi Nasional · CSF Core · Profiles · Tiers</div>
+    <div class="cover-art anim" style="--d:3">
+      <svg viewBox="0 0 660 190" role="img" aria-label="Roda enam fungsi NIST CSF 2.0 dengan Govern di tengah">
+        <g transform="translate(330 95)">
+          <g font-size="10" font-weight="800" text-anchor="middle" fill="white">
+            <path d="M0 0 L0 -86 A86 86 0 0 1 81.8 -26.6 Z" fill="#1565c0"/><text x="36" y="-46">IDENTIFY</text>
+            <path d="M0 0 L81.8 -26.6 A86 86 0 0 1 50.5 69.6 Z" fill="#6a1b9a"/><text x="60" y="24">PROTECT</text>
+            <path d="M0 0 L50.5 69.6 A86 86 0 0 1 -50.5 69.6 Z" fill="#f57c00"/><text x="0" y="70">DETECT</text>
+            <path d="M0 0 L-50.5 69.6 A86 86 0 0 1 -81.8 -26.6 Z" fill="#c62828"/><text x="-60" y="24">RESPOND</text>
+            <path d="M0 0 L-81.8 -26.6 A86 86 0 0 1 0 -86 Z" fill="#2e7d32"/><text x="-36" y="-46">RECOVER</text>
+            <circle r="38" fill="#7b1fa2" stroke="#0b2545" stroke-width="4"/><text y="5" font-size="13">GOVERN</text>
+          </g>
+        </g>
+        <g transform="translate(40 50)" class="float"><rect width="130" height="70" rx="10" fill="rgba(255,255,255,.1)" stroke="#8ecae6"/><text x="65" y="30" fill="white" font-size="13" font-weight="700" text-anchor="middle">ICAO Annex 17</text><text x="65" y="50" fill="#ffd166" font-size="12" font-weight="700" text-anchor="middle">Std 4.9.1</text></g>
+        <g transform="translate(490 50)" class="float"><rect width="130" height="70" rx="10" fill="rgba(255,255,255,.1)" stroke="#8ecae6"/><text x="65" y="30" fill="white" font-size="13" font-weight="700" text-anchor="middle">KM 39/2024</text><text x="65" y="50" fill="#ffd166" font-size="12" font-weight="700" text-anchor="middle">Bab XVI</text></g>
+      </svg>
+    </div>
+    <div class="cover-pills anim" style="--d:4">
+      <div class="cover-pill"><strong>Sub-CPMK</strong> 1.2</div>
+      <div class="cover-pill"><strong>Metode:</strong> Ceramah, Diskusi, Presentasi</div>
+      <div class="cover-pill"><strong>Acuan:</strong> NIST CSF 2.0 (2024) · ICAO · KM 39/2024</div>
+    </div>
+    <div class="cover-inst anim" style="--d:5">Gunakan tombol ▶ atau tombol panah ← → untuk berpindah slide</div>
+  </div>
+</div>
+
+<!-- ═══ TUJUAN ═══ -->
+<div class="slide" data-title="Tujuan Pembelajaran">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Pembuka</div><h2>Tujuan Pembelajaran</h2><p>Pertemuan 2 dari RPS · Indikator: kebenaran pemaknaan</p></div></div>
+  <div class="slide-body">
+    <div class="cp-box anim" style="--d:0"><span class="cp-code">Sub-CPMK 1.2</span><p>Mampu menjelaskan regulasi dan standar terkait keamanan siber di sektor penerbangan.</p></div>
+    <div class="four-col">
+      <div class="goal-card anim" style="--d:1;--c:var(--c-id)"><div class="g-ico">🌍</div><h4>Memetakan</h4><p>Regulasi internasional (ICAO, EASA) dan nasional terkait keamanan siber penerbangan.</p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:2;--c:var(--c-gv)"><div class="g-ico">🧭</div><h4>Menjelaskan</h4><p>Enam fungsi NIST CSF 2.0 dan kategorinya.</p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:3;--c:var(--c-de)"><div class="g-ico">📊</div><h4>Menjelaskan</h4><p>Organizational Profile, analisis kesenjangan, dan Tiers.</p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:4;--c:var(--c-rc)"><div class="g-ico">🔗</div><h4>Menghubungkan</h4><p>Langkah KM 39/2024 Bab XVI dengan fungsi CSF 2.0.</p><span class="bloom">C3 · Menerapkan</span></div>
+    </div>
+    <div class="rps-strip anim" style="--d:5"><b>Bahan kajian RPS:</b><span class="tag">Standar keamanan siber di penerbangan</span><span class="tag">NIST CSF</span><span class="tag gold">TM 1×50′ + Praktik 1×170′</span></div>
+  </div>
+</div>
+
+<!-- ═══ LANSKAP REGULASI ═══ -->
+<div class="slide" data-title="Lanskap Regulasi">
+  <div class="slide-header"><div class="h-ico">🗺️</div><div><div class="h-num">Bagian 1 · Regulasi</div><h2>Lanskap Regulasi &amp; Standar Keamanan Siber Penerbangan</h2><p>Dari standar global ICAO sampai ketentuan teknis di bandara</p></div></div>
+  <div class="slide-body">
+    <div class="layer anim" style="--d:0;--c:#1565c0"><div><div class="lv">Global</div><h4>ICAO</h4></div><ul><li><b>Annex 17 Standard 4.9.1</b> (dan Recommended Practice 4.9.2): negara memastikan operator dan entitas mengidentifikasi sistem TI dan komunikasi yang kritis serta melindunginya dari gangguan siber.</li><li><b>Aviation Cybersecurity Strategy</b> (2019, 7 pilar) dan <b>Cybersecurity Action Plan</b> edisi ke-2 (Januari 2022): 32 aksi prioritas, 51 tugas.</li><li><b>Doc 10213</b> <i>Global Cyber Risk Considerations</i>; panduan rinci di Doc 8973 (restricted).</li></ul></div>
+    <div class="layer anim" style="--d:1;--c:#6a1b9a"><div><div class="lv">Regional / negara lain</div><h4>EASA, FAA, industri</h4></div><ul><li><b>EASA Part-IS</b>: Reg. (EU) 2022/1645 (organisasi, berlaku 16 Okt 2025) dan Reg. (EU) 2023/203 (otoritas &amp; organisasi, berlaku 22 Feb 2026), manajemen risiko keamanan informasi untuk keselamatan penerbangan.</li><li><b>RTCA DO-326A / EUROCAE ED-202A</b>: proses airworthiness security untuk sistem pesawat.</li><li><b>NIST CSF 2.0</b> (AS, Februari 2024): kerangka umum yang dipakai lintas sektor.</li></ul></div>
+    <div class="layer anim" style="--d:2;--c:#c62828"><div><div class="lv">Nasional</div><h4>Indonesia</h4></div><ul><li><b>UU ITE</b> (UU 11/2008, perubahan terakhir UU 1/2024) &amp; <b>PP 71/2019</b> PSTE: penyelenggara sistem elektronik wajib andal dan aman.</li><li><b>Perpres 82/2022</b> Pelindungan Infrastruktur Informasi Vital; <b>Perpres 47/2023</b> Strategi Keamanan Siber Nasional &amp; Manajemen Krisis Siber.</li><li><b>UU 27/2022</b> Pelindungan Data Pribadi.</li></ul></div>
+    <div class="layer anim" style="--d:3;--c:#f57c00"><div><div class="lv">Sektor penerbangan</div><h4>Kemenhub</h4></div><ul><li><b>KM 39/2024 PKPN Bab XVI Keamanan Siber</b>: identifikasi, proteksi, deteksi, penanganan insiden, dan tanggung jawab penyelenggara sistem elektronik penerbangan (dibahas rinci Mg 3–8).</li></ul></div>
+  </div>
+</div>
+
+<!-- ═══ PP 71 & UU ITE ═══ -->
+<div class="slide" data-title="Kewajiban PSE (UU ITE & PP 71/2019)">
+  <div class="slide-header"><div class="h-ico">⚖️</div><div><div class="h-num">Bagian 1 · Regulasi Nasional</div><h2>Kewajiban Penyelenggara Sistem Elektronik</h2><p>Dasar hukum umum yang juga berlaku untuk sistem elektronik bandara</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="card top anim" style="--d:0;--c:var(--navy)"><h3>UU ITE Pasal 15–16 &amp; PP 71/2019 Pasal 3–4</h3><p>Penyelenggara sistem elektronik harus menyelenggarakan sistem secara <b>andal dan aman</b> serta bertanggung jawab atas beroperasinya sistem. Persyaratan minimum antara lain:</p><ul><li>dapat menampilkan kembali informasi secara utuh sesuai masa retensi;</li><li>melindungi <b>ketersediaan, keutuhan, keotentikan, kerahasiaan, dan keteraksesan</b> informasi;</li><li>beroperasi sesuai prosedur; prosedur diumumkan dan dapat dipahami;</li><li>memiliki mekanisme berkelanjutan untuk menjaga kebaruan prosedur.</li></ul></div>
+      <div>
+        <div class="card top anim" style="--d:1;--c:var(--c-id)"><h3>PP 71/2019: pengamanan penyelenggaraan SE</h3><div class="tag-row"><span class="tag">Rekam jejak audit</span><span class="tag">Pengamanan komponen (people, process, technology)</span><span class="tag">Manajemen insiden siber</span><span class="tag">Kerahasiaan, keutuhan, otentikasi, keteraksesan, ketersediaan</span><span class="tag">Edukasi kesadaran</span><span class="tag">Pengembangan kompetensi personel</span></div></div>
+        <div class="card top anim mt" style="--d:2;--c:var(--c-rs)"><h3>Perpres 82/2022: IIV</h3><p><b>Infrastruktur Informasi Vital</b>: sistem elektronik (TI dan/atau teknologi operasional) yang menunjang sektor strategis, yang bila terganggu berdampak serius pada kepentingan umum, pelayanan publik, pertahanan dan keamanan, atau perekonomian nasional. <b>Transportasi</b> termasuk sektor IIV.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CSF 2.0 INTRO ═══ -->
+<div class="slide" data-title="NIST CSF 2.0">
+  <div class="slide-header"><div class="h-ico">🧭</div><div><div class="h-num">Bagian 2 · NIST CSF 2.0</div><h2>NIST Cybersecurity Framework 2.0</h2><p>Dirilis 26 Februari 2024 sebagai pembaruan CSF 1.1 (2018)</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="card left anim" style="--d:0;--c:var(--c-gv)"><h3>Apa itu CSF 2.0?</h3><p>Panduan untuk mengelola risiko keamanan siber berupa <b>taksonomi hasil</b> (outcomes) tingkat tinggi yang dapat digunakan organisasi apa pun, terlepas dari ukuran, sektor, atau tingkat kematangannya, untuk <b>memahami, menilai, memprioritaskan, dan mengomunikasikan</b> upaya keamanan sibernya.</p><div class="tip-box"><div class="box-label">Yang baru di 2.0</div><p>Fungsi <b>GOVERN</b> ditambahkan untuk menekankan tata kelola; cakupan diperluas untuk semua organisasi (bukan hanya infrastruktur kritis); penekanan pada <b>manajemen risiko rantai pasok</b>.</p></div></div>
+      <div>
+        <div class="three-col" style="grid-template-columns:1fr">
+          <div class="card top anim" style="--d:1;--c:#1565c0"><h4>① CSF Core</h4><p>Hierarki <b>Function → Category → Subcategory</b>: 6 fungsi, 22 kategori, 106 subkategori.</p></div>
+          <div class="card top anim" style="--d:2;--c:#f57c00"><h4>② Organizational Profiles</h4><p>Gambaran posisi keamanan siber <b>saat ini</b> (current) dan <b>target</b> organisasi berdasarkan hasil CSF Core.</p></div>
+          <div class="card top anim" style="--d:3;--c:#2e7d32"><h4>③ Tiers</h4><p>Tingkat ketelitian tata kelola dan manajemen risiko: Partial, Risk Informed, Repeatable, Adaptive.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 6 FUNGSI (STEPPER) ═══ -->
+<div class="slide" data-title="Enam Fungsi CSF (Interaktif)">
+  <div class="slide-header"><div class="h-ico">🎡</div><div><div class="h-num">Bagian 2 · Interaktif</div><h2>Enam Fungsi CSF 2.0 dan Kategorinya</h2><p>Klik tiap fungsi · Contoh diambil dari lingkungan bandara</p></div></div>
+  <div class="slide-body"><div data-stepper="fungsi" class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ SORTER ═══ -->
+<div class="slide" data-title="Simulasi: Petakan ke Fungsi CSF">
+  <div class="slide-header"><div class="h-ico">🧪</div><div><div class="h-num">Simulasi · Interaktif</div><h2>Simulasi: Kegiatan Bandara Ini Masuk Fungsi CSF Apa?</h2><p>Klik kartu lalu klik fungsi · Tekan Periksa untuk melihat alasan</p></div></div>
+  <div class="slide-body"><div data-sorter="csf" class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ KM39 ↔ CSF ═══ -->
+<div class="slide" data-title="KM 39/2024 ↔ CSF 2.0">
+  <div class="slide-header"><div class="h-ico">🔗</div><div><div class="h-num">Bagian 3 · Pemetaan</div><h2>Pemetaan KM 39/2024 Bab XVI ke NIST CSF 2.0</h2><p>Empat langkah KM 39 sejalan dengan fungsi CSF; GOVERN tercermin pada butir tanggung jawab</p></div></div>
+  <div class="slide-body">
+    <table class="data-table anim" style="--d:0">
+      <thead><tr><th style="width:24%">KM 39/2024 Bab XVI</th><th style="width:20%">Fungsi CSF 2.0</th><th>Contoh kategori yang beririsan</th></tr></thead>
+      <tbody>
+        <tr><td class="code" data-label="KM 39">16.6 Tanggung jawab (unit/fungsi keamanan siber, pelaporan)</td><td data-label="CSF"><span class="lvl" style="background:#7b1fa2">GOVERN</span></td><td data-label="Kategori">GV.RR peran &amp; tanggung jawab · GV.PO kebijakan · GV.OV pengawasan · GV.SC rantai pasok</td></tr>
+        <tr><td class="code" data-label="KM 39">16.2 Identifikasi sistem kritis</td><td data-label="CSF"><span class="lvl" style="background:#1565c0">IDENTIFY</span></td><td data-label="Kategori">ID.AM manajemen aset · ID.RA penilaian risiko</td></tr>
+        <tr><td class="code" data-label="KM 39">16.3 Proteksi (administratif, mutu, teknikal, fisik, pelatihan)</td><td data-label="CSF"><span class="lvl" style="background:#6a1b9a">PROTECT</span></td><td data-label="Kategori">PR.AA akses · PR.AT pelatihan · PR.DS keamanan data · PR.PS platform · PR.IR ketahanan infrastruktur</td></tr>
+        <tr><td class="code" data-label="KM 39">16.4 Deteksi</td><td data-label="CSF"><span class="lvl" style="background:#f57c00">DETECT</span></td><td data-label="Kategori">DE.CM pemantauan kontinu · DE.AE analisis kejadian merugikan</td></tr>
+        <tr><td class="code" data-label="KM 39">16.5 Penanganan insiden (persiapan s.d. pasca-insiden)</td><td data-label="CSF"><span class="lvl" style="background:#c62828">RESPOND</span> <span class="lvl" style="background:#2e7d32">RECOVER</span></td><td data-label="Kategori">RS.MA · RS.AN · RS.CO · RS.MI · RC.RP · RC.CO · ID.IM (pembelajaran)</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box anim" style="--d:1"><div class="box-label">Lima aspek ↔ PROTECT</div><p>KM 39 16.1.1 menuntut perlindungan kerahasiaan, keutuhan, keautentikan, keteraksesan, dan ketersediaan. Di CSF 2.0 tujuan ini terutama dicapai melalui fungsi <b>PROTECT</b>, khususnya <b>PR.AA</b> (identitas, autentikasi, akses) dan <b>PR.DS</b> (keamanan data).</p></div>
+  </div>
+</div>
+
+<!-- ═══ PROFILES & GAP ═══ -->
+<div class="slide" data-title="Profiles & Analisis Gap (Interaktif)">
+  <div class="slide-header"><div class="h-ico">📊</div><div><div class="h-num">Bagian 4 · Interaktif</div><h2>Organizational Profile: Current vs Target</h2><p>Geser nilai kematangan (0–4) per fungsi untuk bandara contoh; kesenjangan terbesar menjadi prioritas rencana aksi</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <div class="card anim" style="--d:0">
+        <div class="gap-head"><span>Fungsi</span><span>Current</span><span>Target</span><span>Gap</span></div>
+        <div id="gapRows"></div>
+      </div>
+      <div>
+        <div class="card left anim" style="--d:1;--c:var(--c-de)"><h3>5 langkah membuat &amp; memakai profil</h3><ol><li><b>Tentukan ruang lingkup</b> profil (mis. Terminal 2).</li><li><b>Kumpulkan informasi</b>: kebijakan, profil risiko, BIA, persyaratan regulasi.</li><li><b>Susun profil</b> current dan target.</li><li><b>Analisis kesenjangan</b> dan buat rencana aksi berprioritas.</li><li><b>Laksanakan</b> rencana aksi dan perbarui profil.</li></ol></div>
+        <div class="tip-box anim" style="--d:2" id="gapMsg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TIERS ═══ -->
+<div class="slide" data-title="CSF Tiers">
+  <div class="slide-header"><div class="h-ico">🪜</div><div><div class="h-num">Bagian 4 · Tiers</div><h2>CSF Tiers: Ketelitian Tata Kelola &amp; Manajemen Risiko</h2><p>Tier bukan "level kematangan" wajib; organisasi memilih target sesuai risikonya</p></div></div>
+  <div class="slide-body">
+    <div class="four-col">
+      <div class="card top anim" style="--d:0;--c:#c62828"><h4>Tier 1 · Partial</h4><p>Strategi risiko <b>ad hoc</b>; kesadaran terbatas; informasi tidak dibagikan; tidak sadar risiko pemasok.</p></div>
+      <div class="card top anim" style="--d:1;--c:#f57c00"><h4>Tier 2 · Risk Informed</h4><p>Praktik disetujui manajemen tetapi <b>belum menjadi kebijakan</b> organisasi; informasi dibagikan informal; sadar risiko pemasok tetapi belum konsisten.</p></div>
+      <div class="card top anim" style="--d:2;--c:#1565c0"><h4>Tier 3 · Repeatable</h4><p>Praktik <b>ditetapkan sebagai kebijakan</b>, diterapkan, dan ditinjau rutin; pimpinan membahas risiko siber secara teratur.</p></div>
+      <div class="card top anim" style="--d:3;--c:#2e7d32"><h4>Tier 4 · Adaptive</h4><p>Beradaptasi dari pelajaran dan indikator prediktif; risiko siber dikelola setara risiko finansial; informasi real-time dengan mitra.</p></div>
+    </div>
+    <div class="tip-box anim" style="--d:4"><div class="box-label">💡 Diskusi</div><p>Pada Tier berapa unit tempat Anda magang/praktik kerja? Bukti apa yang menunjukkannya (kebijakan tertulis? rapat risiko rutin? klausul keamanan di kontrak vendor?)</p></div>
+  </div>
+</div>
+
+<!-- ═══ TUGAS ═══ -->
+<div class="slide" data-title="Praktik & Tugas">
+  <div class="slide-header"><div class="h-ico">🛠️</div><div><div class="h-num">Latihan · 170 menit</div><h2>Praktik: Pemetaan KM 39/2024 ↔ CSF 2.0</h2><p>Kerja kelompok · Gunakan templat Organizational Profile CSF 2.0 dari NIST</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <div class="task-card anim" style="--d:0">
+        <h4>📌 Tugas</h4>
+        <ol>
+          <li>Berikan contoh solusi untuk menjaga <b>kerahasiaan, keutuhan, keautentikan, keteraksesan, dan ketersediaan</b> pada satu sistem bandara.</li>
+          <li>Buat pemetaan butir KM 39/2024 Bab XVI ke kategori CSF 2.0 menggunakan <b>templat Organizational Profile</b>.</li>
+          <li>Berikan contoh solusi untuk langkah <b>identifikasi dan proteksi</b> KM 39 Bab XVI.</li>
+          <li>Berikan contoh solusi untuk fungsi <b>Govern, Identify, dan Protect</b> CSF 2.0.</li>
+        </ol>
+        <div class="task-meta"><span class="task-chip"><strong>Templat:</strong> CSF 2.0 Organizational Profile Template (nist.gov/cyberframework)</span><span class="task-chip"><strong>Keluaran:</strong> spreadsheet + 5 slide</span></div>
+      </div>
+      <div class="card top anim" style="--d:1;--c:var(--c-de)"><h3>🗣️ Pertanyaan diskusi</h3><ul><li>Sebutkan dan jelaskan regulasi penyelenggaraan sistem elektronik di Indonesia yang berkaitan dengan keamanan siber.</li><li>Jelaskan isi KM 39 tentang keamanan siber, tahapan, dan contoh implementasinya.</li><li>Sebutkan dan jelaskan keamanan siber menurut CSF 2.0.</li></ul></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RANGKUMAN ═══ -->
+<div class="slide" data-title="Rangkuman">
+  <div class="slide-header"><div class="h-ico">📚</div><div><div class="h-num">Penutup</div><h2>Rangkuman</h2><p>Poin kunci Pertemuan 2</p></div></div>
+  <div class="slide-body">
+    <div class="key-points anim" style="--d:0">
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">ICAO Annex 17 <b>Standard 4.9.1</b> menjadi dasar global; ICAO menyediakan Strategy, Action Plan, dan Doc 10213 sebagai panduan.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Di Indonesia: UU ITE, PP 71/2019, Perpres 82/2022, Perpres 47/2023, UU PDP, dan khusus penerbangan <b>KM 39/2024 Bab XVI</b>.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">NIST CSF 2.0 (Feb 2024) memiliki <b>6 fungsi</b>: Govern, Identify, Protect, Detect, Respond, Recover, dengan 22 kategori.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">CSF terdiri dari <b>Core, Organizational Profiles, dan Tiers</b>; analisis gap current–target menghasilkan rencana aksi.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Langkah KM 39 (identifikasi, proteksi, deteksi, penanganan insiden) dapat dipetakan ke fungsi CSF.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ KUIS ═══ -->
+<div class="slide" data-title="Kuis Interaktif">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Evaluasi</div><h2>Kuis Interaktif — Pertemuan 2</h2><p>5 soal pilihan ganda · Sub-CPMK 1.2</p></div></div>
+  <div class="slide-body"><div data-quiz class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ REFERENSI ═══ -->
+<div class="slide" data-title="Referensi">
+  <div class="slide-header"><div class="h-ico">📖</div><div><div class="h-num">Pustaka</div><h2>Referensi</h2><p>Sumber materi Pertemuan 2</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <ul class="ref-list anim" style="--d:0">
+        <li><span>[1]</span> NIST. (2024). <em>The NIST Cybersecurity Framework (CSF) 2.0</em> (NIST CSWP 29). <a href="https://www.nist.gov/cyberframework" target="_blank" rel="noopener">nist.gov/cyberframework</a> <em>(pustaka utama RPS)</em></li>
+        <li><span>[2]</span> Kementerian Perhubungan. (2024). <em>KM 39 Tahun 2024</em>, Bab XVI. <em>(pustaka utama RPS)</em></li>
+        <li><span>[3]</span> ICAO. <em>Annex 17 — Security</em>, Standard 4.9.1 &amp; RP 4.9.2; <em>Aviation Cybersecurity Strategy</em> (2019); <em>Cybersecurity Action Plan</em>, 2nd ed. (2022). <a href="https://www.icao.int/aviation-cybersecurity" target="_blank" rel="noopener">icao.int/aviation-cybersecurity</a></li>
+        <li><span>[4]</span> ICAO. <em>Doc 10213 — Global Cyber Risk Considerations</em>. <a href="https://www.icao.int/aviation-cybersecurity/guidance-material" target="_blank" rel="noopener">icao.int</a> <b class="new">BARU</b></li>
+        <li><span>[5]</span> EASA. <em>Part-IS</em>: Reg. (EU) 2022/1645 &amp; 2023/203; FAQ penerapan. <a href="https://www.easa.europa.eu/en/faq/139292" target="_blank" rel="noopener">easa.europa.eu</a> <b class="new">BARU</b></li>
+      </ul>
+      <ul class="ref-list anim" style="--d:1">
+        <li><span>[6]</span> UU No. 11/2008 jo. UU No. 1/2024 tentang Informasi dan Transaksi Elektronik.</li>
+        <li><span>[7]</span> PP No. 71/2019 tentang Penyelenggaraan Sistem dan Transaksi Elektronik.</li>
+        <li><span>[8]</span> Perpres No. 82/2022 tentang Pelindungan Infrastruktur Informasi Vital.</li>
+        <li><span>[9]</span> Perpres No. 47/2023 tentang Strategi Keamanan Siber Nasional dan Manajemen Krisis Siber. <a href="https://peraturan.bpk.go.id/Details/255542/perpres-no-47-tahun-2023" target="_blank" rel="noopener">peraturan.bpk.go.id</a></li>
+        <li><span>[10]</span> RTCA DO-326A / EUROCAE ED-202A. <em>Airworthiness Security Process Specification</em>.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const F = [
+  { k:'GV', name:'GOVERN', c:'#7b1fa2', ico:'🏛️', d:'Menetapkan, mengomunikasikan, dan memantau strategi, ekspektasi, dan kebijakan manajemen risiko keamanan siber organisasi.', cats:['GV.OC Organizational Context','GV.RM Risk Management Strategy','GV.RR Roles, Responsibilities &amp; Authorities','GV.PO Policy','GV.OV Oversight','GV.SC Cybersecurity Supply Chain Risk Management'], ex:'Direksi bandara menetapkan kebijakan keamanan siber, membentuk unit/fungsi keamanan siber (KM 39 16.6.1), dan memasukkan klausul keamanan ke kontrak vendor check-in.' },
+  { k:'ID', name:'IDENTIFY', c:'#1565c0', ico:'🔍', d:'Memahami risiko keamanan siber organisasi saat ini: aset, pemasok, dan risikonya.', cats:['ID.AM Asset Management','ID.RA Risk Assessment','ID.IM Improvement'], ex:'Inventaris 14 sistem kritis KM 39 16.2.2, penilaian risiko tahunan, dan pelajaran dari tabletop dijadikan perbaikan.' },
+  { k:'PR', name:'PROTECT', c:'#3949ab', ico:'🛡️', d:'Menerapkan pengamanan untuk mengelola risiko keamanan siber.', cats:['PR.AA Identity Mgmt, Authentication &amp; Access Control','PR.AT Awareness &amp; Training','PR.DS Data Security','PR.PS Platform Security','PR.IR Technology Infrastructure Resilience'], ex:'MFA untuk DCS, enkripsi data paspor, hardening server FIDS, segmentasi jaringan, pelatihan tahunan personel.' },
+  { k:'DE', name:'DETECT', c:'#f57c00', ico:'📡', d:'Menemukan dan menganalisis kemungkinan serangan dan kompromi.', cats:['DE.CM Continuous Monitoring','DE.AE Adverse Event Analysis'], ex:'SOC memantau log DCS dan VMS CCTV, mengorelasikan login gagal berulang dari satu IP (Mg 6).' },
+  { k:'RS', name:'RESPOND', c:'#c62828', ico:'🚨', d:'Mengambil tindakan atas insiden keamanan siber yang terdeteksi.', cats:['RS.MA Incident Management','RS.AN Incident Analysis','RS.CO Incident Response Reporting &amp; Communication','RS.MI Incident Mitigation'], ex:'Memblokir IP server C2, mengisolasi server terinfeksi, melapor ke Ditjen Hubud dan BSSN (Mg 7–8).' },
+  { k:'RC', name:'RECOVER', c:'#2e7d32', ico:'♻️', d:'Memulihkan aset dan operasi yang terdampak insiden.', cats:['RC.RP Incident Recovery Plan Execution','RC.CO Incident Recovery Communication'], ex:'Restore DCS dari backup bersih, kembali dari check-in manual, mengumumkan pemulihan ke maskapai dan penumpang.' }
+];
+window.STEPPERS = {
+  fungsi: F.map(f => ({ ico:f.ico, name:f.name, n:f.k, c:f.c, title:f.name + ' (' + f.k + ')', html:`<div class="cols"><div><h5>Tujuan</h5><p>${f.d}</p></div><div><h5>Kategori</h5><ul>${f.cats.map(c => '<li>' + c + '</li>').join('')}</ul></div><div><h5>Contoh bandara</h5><p>${f.ex}</p></div></div>` }))
+};
+
+window.SORTERS = {
+  csf: {
+    bins: F.map(f => ({ k:f.k, label:f.ico + ' ' + f.name, c:f.c })),
+    items: [
+      { t:'Menunjuk penanggung jawab keamanan siber di tingkat direksi', k:'GV', why:'Peran &amp; tanggung jawab (GV.RR).' },
+      { t:'Menilai keamanan vendor sebelum kontrak sistem BHS', k:'GV', why:'Manajemen risiko rantai pasok (GV.SC).' },
+      { t:'Membuat daftar seluruh kamera CCTV dan servernya', k:'ID', why:'Manajemen aset (ID.AM).' },
+      { t:'Penilaian risiko tahunan sistem check-in', k:'ID', why:'Penilaian risiko (ID.RA).' },
+      { t:'Mewajibkan MFA untuk login DCS', k:'PR', why:'Identitas, autentikasi, akses (PR.AA).' },
+      { t:'Pelatihan kesadaran tahunan untuk petugas', k:'PR', why:'Awareness &amp; training (PR.AT).' },
+      { t:'SIEM memberi alert login gagal berulang', k:'DE', why:'Analisis kejadian merugikan (DE.AE).' },
+      { t:'Memantau lalu lintas jaringan apron 24/7', k:'DE', why:'Pemantauan kontinu (DE.CM).' },
+      { t:'Mengisolasi server yang terinfeksi ransomware', k:'RS', why:'Mitigasi insiden (RS.MI).' },
+      { t:'Melapor insiden ke Ditjen Hubud &amp; BSSN', k:'RS', why:'Pelaporan &amp; komunikasi respons (RS.CO).' },
+      { t:'Restore DCS dari backup bersih', k:'RC', why:'Eksekusi rencana pemulihan (RC.RP).' },
+      { t:'Mengumumkan ke maskapai bahwa sistem pulih', k:'RC', why:'Komunikasi pemulihan (RC.CO).' }
+    ]
+  }
+};
+
+/* ═══ Gap profil ═══ */
+(function () {
+  const cur = { GV:1, ID:2, PR:2, DE:1, RS:1, RC:2 }, tgt = { GV:3, ID:3, PR:3, DE:3, RS:3, RC:3 };
+  const box = document.getElementById('gapRows');
+  box.innerHTML = F.map(f => `<div class="gap-row" style="--c:${f.c}"><b>${f.name}</b><input type="range" min="0" max="4" value="${cur[f.k]}" data-k="${f.k}" data-t="c" aria-label="Current ${f.name}"><input type="range" min="0" max="4" value="${tgt[f.k]}" data-k="${f.k}" data-t="t" aria-label="Target ${f.name}"><span class="g" id="g-${f.k}"></span></div>`).join('');
+  const upd = () => {
+    let worst = null;
+    F.forEach(f => {
+      const g = Math.max(0, tgt[f.k] - cur[f.k]), el = document.getElementById('g-' + f.k);
+      el.textContent = (cur[f.k]) + '→' + tgt[f.k]; el.style.background = g >= 2 ? '#c62828' : g === 1 ? '#f57c00' : '#2e7d32';
+      if (!worst || g > worst.g) worst = { g, f };
+    });
+    document.getElementById('gapMsg').innerHTML = `<div class="box-label">Prioritas rencana aksi</div><p>Kesenjangan terbesar: <b>${worst.f.name}</b> (${worst.g} tingkat). Contoh aksi: ${worst.f.ex}</p>`;
+  };
+  box.addEventListener('input', e => { const i = e.target; if (!i.dataset.k) return; (i.dataset.t === 'c' ? cur : tgt)[i.dataset.k] = +i.value; upd(); });
+  upd();
+})();
+
+window.QUIZ = [
+  { q:'Fungsi yang ditambahkan pada NIST CSF 2.0 dibanding versi 1.1 adalah…', o:['Identify','Govern','Detect','Recover'], a:1, why:'CSF 2.0 (Februari 2024) menambahkan fungsi GOVERN untuk menekankan tata kelola.' },
+  { q:'Tiga komponen utama CSF 2.0 adalah…', o:['Core, Organizational Profiles, Tiers','Plan, Do, Check','Aset, Ancaman, Kerawanan','People, Process, Technology'], a:0, why:'CSF 2.0 terdiri atas CSF Core, Organizational Profiles, dan Tiers.' },
+  { q:'Mewajibkan MFA untuk login sistem DCS termasuk kategori…', o:['ID.AM','PR.AA','DE.CM','RC.RP'], a:1, why:'PR.AA: Identity Management, Authentication, and Access Control.' },
+  { q:'Standar ICAO yang mewajibkan negara memastikan perlindungan sistem TI &amp; komunikasi kritis dari gangguan siber adalah…', o:['Annex 6 Std 2.1','Annex 17 Std 4.9.1','Annex 14 Std 9.1','Doc 4444'], a:1, why:'Annex 17 (Security) Standard 4.9.1, didukung Recommended Practice 4.9.2.' },
+  { q:'Tier CSF di mana praktik manajemen risiko sudah disetujui resmi sebagai kebijakan dan ditinjau rutin adalah…', o:['Tier 1 Partial','Tier 2 Risk Informed','Tier 3 Repeatable','Tier 4 Adaptive'], a:2, why:'Pada Tier 3, praktik manajemen risiko ditetapkan sebagai kebijakan dan diperbarui secara teratur.' }
+];
+</script>
+<script src="assets/deck.js"></script>
+</body>
+</html>

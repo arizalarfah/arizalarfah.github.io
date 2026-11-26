@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pertemuan 1 – Pengenalan Keamanan Siber &amp; Defense in Depth | Cyber Security in Aviation</title>
+<link rel="stylesheet" href="assets/deck.css">
+<style>
+.tl-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; position: relative; }
+.tl-row::before { content: ''; position: absolute; top: 18px; left: 4%; right: 4%; height: 4px; background: linear-gradient(90deg, #1565c0, #c62828); border-radius: 2px; }
+.tl-item { position: relative; z-index: 1; text-align: center; }
+.tl-item .dot { width: 36px; height: 36px; border-radius: 50%; margin: 0 auto 6px; background: var(--c); color: white; display: flex; align-items: center; justify-content: center; font-size: 16px; border: 3px solid white; box-shadow: var(--shadow); }
+.tl-item h5 { font-size: 12px; font-weight: 800; color: var(--navy); }
+.tl-item .y { font-size: 11px; font-weight: 800; color: var(--c); }
+.tl-item p { font-size: 11.5px; color: #555; line-height: 1.45; margin-top: 2px; }
+.did { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.did div { border-radius: 14px; color: white; font-weight: 800; font-size: 13px; text-align: center; padding: 12px 0 10px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+@media (max-width: 900px) { .tl-row { grid-template-columns: repeat(3, 1fr); row-gap: 14px; } .tl-row::before { display: none; } }
+</style>
+</head>
+<body>
+<div id="slideshow">
+
+<!-- ═══ COVER ═══ -->
+<div class="slide cover active" data-title="Cover">
+  <div>
+    <div class="cover-badge anim" style="--d:0">Cyber Security in Aviation · Pertemuan 1 · Bobot 5%</div>
+    <div class="cover-title anim" style="--d:1">Pengenalan Keamanan Siber<br><span>&amp; Defense in Depth</span></div>
+    <div class="cover-subtitle anim" style="--d:2">Keamanan Siber · CIA Triad · Data Pribadi · Ancaman Siber · Strategi Keamanan Berlapis</div>
+    <div class="cover-art anim" style="--d:3">
+      <svg viewBox="0 0 660 180" role="img" aria-label="Pesawat dilindungi lapisan-lapisan pertahanan konsentris">
+        <g transform="translate(330 90)">
+          <circle r="84" fill="none" stroke="rgba(142,202,230,.25)" stroke-width="10"/>
+          <circle r="64" fill="none" stroke="rgba(142,202,230,.4)" stroke-width="10"/>
+          <circle r="44" fill="none" stroke="rgba(255,209,102,.55)" stroke-width="10"/>
+          <circle r="26" fill="#0b2545" stroke="#ffd166" stroke-width="3"/>
+          <text y="9" font-size="26" text-anchor="middle" fill="white">✈</text>
+        </g>
+        <g font-size="11" font-weight="700" fill="rgba(255,255,255,.8)"><text x="430" y="24">Kebijakan &amp; manusia</text><text x="430" y="54">Jaringan</text><text x="430" y="84">Host &amp; aplikasi</text><text x="430" y="114" fill="#ffd166">Data</text></g>
+        <g transform="translate(60 60)" class="float"><circle cx="30" cy="30" r="26" fill="#c0392b"/><text x="30" y="38" fill="white" font-size="20" text-anchor="middle">☠</text></g>
+        <path d="M120 90 L230 90" stroke="#f5a3a3" stroke-width="3" class="flow-line"/>
+        <text x="238" y="96" fill="#f5a3a3" font-size="20">✕</text>
+      </svg>
+    </div>
+    <div class="cover-pills anim" style="--d:4">
+      <div class="cover-pill"><strong>Sub-CPMK</strong> 1.1</div>
+      <div class="cover-pill"><strong>Metode:</strong> Ceramah, Diskusi, Presentasi</div>
+      <div class="cover-pill"><strong>Acuan:</strong> Cisco NetAcad · UU PDP 27/2022 · NIST CSF 2.0</div>
+    </div>
+    <div class="cover-inst anim" style="--d:5">Gunakan tombol ▶ atau tombol panah ← → untuk berpindah slide</div>
+  </div>
+</div>
+
+<!-- ═══ TUJUAN ═══ -->
+<div class="slide" data-title="Tujuan Pembelajaran">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Pembuka</div><h2>Tujuan Pembelajaran</h2><p>Pertemuan 1 dari RPS · Indikator: kebenaran pemaknaan</p></div></div>
+  <div class="slide-body">
+    <div class="cp-box anim" style="--d:0"><span class="cp-code">Sub-CPMK 1.1</span><p>Mampu menjelaskan mengenai konsep keamanan siber dan konsep defense in depth.</p></div>
+    <div class="four-col">
+      <div class="goal-card anim" style="--d:1;--c:var(--c-id)"><div class="g-ico">🌐</div><h4>Menjelaskan</h4><p>Pengertian siber, keamanan siber, dan prinsip CIA.</p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:2;--c:var(--c-gv)"><div class="g-ico">🪪</div><h4>Mengklasifikasikan</h4><p>Data pribadi umum dan spesifik menurut UU PDP.</p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:3;--c:var(--c-rs)"><div class="g-ico">☠️</div><h4>Mengenali</h4><p>Jenis penyerang dan ancaman siber, termasuk yang khas penerbangan.</p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:4;--c:var(--c-rc)"><div class="g-ico">🧅</div><h4>Menjelaskan</h4><p>Strategi keamanan berlapis (defense in depth) pada sistem bandara.</p><span class="bloom">C2 · Memahami</span></div>
+    </div>
+    <div class="rps-strip anim" style="--d:5"><b>Bahan kajian RPS:</b><span class="tag">Pengenalan keamanan siber</span><span class="tag">Data pribadi</span><span class="tag">Ancaman siber</span><span class="tag">Strategi keamanan siber berlapis</span><span class="tag gold">TM 1×50′ + Praktik 1×170′</span></div>
+    <div class="info-box anim" style="--d:6"><div class="box-label">Kontrak perkuliahan</div><p>Lihat beranda matakuliah untuk peta pertemuan, bobot penilaian, dan pustaka. Materi ini dirancang untuk taruna <b>Operasi Bandar Udara</b>: fokus pada pemahaman dan keputusan operasional, bukan teknik peretasan.</p></div>
+  </div>
+</div>
+
+<!-- ═══ DEFINISI ═══ -->
+<div class="slide" data-title="Apa itu Keamanan Siber?">
+  <div class="slide-header"><div class="h-ico">🌐</div><div><div class="h-num">Bagian 1 · Konsep</div><h2>Siber dan Keamanan Siber</h2><p>Beberapa definisi dari lembaga rujukan, dengan inti yang sama</p></div></div>
+  <div class="slide-body">
+    <div class="card left anim" style="--d:0;--c:var(--navy)"><h3>🌌 Ruang siber (cyberspace)</h3><p>NIST mendefinisikan ruang siber sebagai domain global di dalam lingkungan informasi, yang dibentuk oleh jaringan infrastruktur teknologi informasi yang saling bergantung, termasuk internet, jaringan telekomunikasi, sistem komputer, serta prosesor dan pengendali tertanam.</p></div>
+    <div class="three-col mt">
+      <div class="card top anim" style="--d:1;--c:#1565c0"><h4>Cisco NetAcad</h4><p>Upaya <b>berkelanjutan</b> untuk melindungi individu, organisasi, dan pemerintah dari serangan digital dengan melindungi sistem dan data yang terhubung jaringan dari penggunaan atau kerusakan yang tidak sah.</p></div>
+      <div class="card top anim" style="--d:2;--c:#c62828"><h4>NIST</h4><p>Pencegahan kerusakan, perlindungan, dan pemulihan sistem dan layanan komunikasi elektronik beserta informasinya, untuk menjamin <b>ketersediaan, integritas, autentikasi, kerahasiaan, dan nirsangkal</b>.</p></div>
+      <div class="card top anim" style="--d:3;--c:#2e7d32"><h4>CISA</h4><p>Seni melindungi jaringan, perangkat, dan data dari akses tidak sah atau penggunaan kriminal, serta praktik menjamin kerahasiaan, integritas, dan ketersediaan informasi.</p></div>
+    </div>
+    <div class="three-col mt">
+      <div class="card center anim" style="--d:4"><div class="big-ico">🧑</div><h4>Personal</h4><p>Melindungi identitas, data, dan perangkat Anda.</p></div>
+      <div class="card center anim" style="--d:5"><div class="big-ico">🏢</div><h4>Organisasi</h4><p>Setiap pegawai ikut melindungi reputasi, data, dan pelanggan, misalnya penumpang.</p></div>
+      <div class="card center anim" style="--d:6"><div class="big-ico">🏛️</div><h4>Negara</h4><p>Melindungi keamanan nasional, ekonomi, dan keselamatan warga, termasuk <b>infrastruktur informasi vital</b> seperti transportasi udara.</p></div>
+    </div>
+    <div class="src anim" style="--d:7">Definisi disarikan (bukan kutipan langsung) dari Cisco NetAcad <em>Introduction to Cybersecurity</em>, NIST CSRC Glossary, dan CISA.</div>
+  </div>
+</div>
+
+<!-- ═══ CIA & 5 ASPEK ═══ -->
+<div class="slide" data-title="CIA Triad & 5 Aspek KM 39">
+  <div class="slide-header"><div class="h-ico">🔺</div><div><div class="h-num">Bagian 1 · Prinsip</div><h2>Prinsip Perlindungan Informasi: CIA dan Lima Aspek KM 39/2024</h2><p>KM 39/2024 <span class="butir">16.1.1</span> menyebut lima aspek yang wajib dijaga</p></div></div>
+  <div class="slide-body">
+    <div class="five-col">
+      <div class="card top anim" style="--d:0;--c:#1565c0"><div class="big-ico">🔒</div><h4>Kerahasiaan</h4><p>Hanya pihak berwenang yang dapat mengakses.</p><div class="tag-row"><span class="tag">Data paspor penumpang terenkripsi</span></div></div>
+      <div class="card top anim" style="--d:1;--c:#2e7d32"><div class="big-ico">🧬</div><h4>Keutuhan</h4><p>Informasi tidak diubah tanpa izin, akurat dan lengkap.</p><div class="tag-row"><span class="tag green">Data gerbang di FIDS tidak dapat dipalsukan</span></div></div>
+      <div class="card top anim" style="--d:2;--c:#7b1fa2"><div class="big-ico">🪪</div><h4>Keautentikan</h4><p>Identitas pengguna dan asal informasi dapat dipastikan.</p><div class="tag-row"><span class="tag purple">Login DCS dengan MFA; pesan berasal dari sumber sah</span></div></div>
+      <div class="card top anim" style="--d:3;--c:#f57c00"><div class="big-ico">🚪</div><h4>Keteraksesan</h4><p>Informasi dapat diakses oleh yang berhak sesuai kewenangannya.</p><div class="tag-row"><span class="tag gold">Operator CCTV hanya melihat kamera di area tugasnya</span></div></div>
+      <div class="card top anim" style="--d:4;--c:#c62828"><div class="big-ico">⏱️</div><h4>Ketersediaan</h4><p>Sistem dan data siap digunakan saat dibutuhkan.</p><div class="tag-row"><span class="tag red">Sistem check-in tetap jalan saat jam sibuk</span></div></div>
+    </div>
+    <div class="two-col mt">
+      <div class="info-box anim" style="--d:5"><div class="box-label">CIA Triad</div><p>Tiga prinsip dasar: <b>Confidentiality, Integrity, Availability</b>. Lima aspek KM 39/2024 sejalan dengan UU ITE dan PP 71/2019 (ketersediaan, keutuhan, keotentikan, kerahasiaan, keteraksesan).</p></div>
+      <div class="tip-box anim" style="--d:6"><div class="box-label">💡 Di penerbangan, ketersediaan &amp; integritas sering paling kritis</div><p>Data jadwal penerbangan bersifat publik (kerahasiaan rendah), tetapi jika diubah atau hilang, operasi dan keselamatan dapat terganggu.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ McCUMBER ═══ -->
+<div class="slide" data-title="McCumber Cube (Interaktif)">
+  <div class="slide-header"><div class="h-ico">🧊</div><div><div class="h-num">Bagian 1 · Interaktif</div><h2>McCumber Cube: Tiga Dimensi Keamanan Informasi</h2><p>Klik tiap dimensi · Model dari Cisco NetAcad untuk berpikir menyeluruh</p></div></div>
+  <div class="slide-body">
+    <div data-stepper="cube" class="anim" style="--d:0"></div>
+    <div class="tip-box anim" style="--d:1"><div class="box-label">💡 Cara pakai</div><p>Untuk satu aset (mis. data rekonsiliasi penumpang–bagasi), periksa setiap kombinasi: kerahasiaan saat <i>disimpan</i>, integritas saat <i>dikirim</i>, ketersediaan saat <i>diproses</i>; lalu tentukan kontrol <i>teknologi</i>, <i>kebijakan</i>, dan <i>pelatihan</i> yang sesuai.</p></div>
+  </div>
+</div>
+
+<!-- ═══ DATA PRIBADI ═══ -->
+<div class="slide" data-title="Data Pribadi">
+  <div class="slide-header"><div class="h-ico">🪪</div><div><div class="h-num">Bagian 2 · Data Pribadi</div><h2>Data Pribadi Menurut UU No. 27 Tahun 2022 (UU PDP)</h2><p>Bandara dan maskapai mengolah data pribadi jutaan penumpang setiap tahun</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="card top anim" style="--d:0;--c:#1565c0"><h3>📇 Data pribadi bersifat umum</h3><p>Nama lengkap, jenis kelamin, kewarganegaraan, agama, status perkawinan, dan/atau data pribadi yang <b>dikombinasikan</b> untuk mengidentifikasi seseorang.</p></div>
+        <div class="card top anim mt-s" style="--d:1;--c:#c62828"><h3>🧬 Data pribadi bersifat spesifik</h3><p>Data dan informasi kesehatan, <b>biometrik</b>, genetika, catatan kejahatan, data anak, data keuangan pribadi, dan data lain sesuai ketentuan. Dampak kebocorannya lebih besar.</p></div>
+      </div>
+      <div>
+        <div class="card left anim" style="--d:2;--c:var(--c-de)"><h3>✈️ Di bandara</h3><ul><li>Data pemesanan (PNR), nomor paspor, data API</li><li>Pengenalan wajah untuk boarding mandiri → <b>biometrik</b></li><li>Rekaman CCTV yang menampilkan wajah</li><li>Data bagasi yang dikaitkan dengan nama penumpang</li></ul></div>
+        <div class="card left anim mt-s" style="--d:3;--c:var(--c-gv)"><h3>🧭 Identitas offline &amp; online</h3><p><b>Offline:</b> persona nyata sehari-hari. <b>Online:</b> nama pengguna, akun, jejak digital. Foto "hari pertama kerja di apron" yang diunggah bisa memperlihatkan kartu akses atau area terbatas.</p></div>
+        <div class="warn-box anim" style="--d:4"><div class="box-label">⚠️ Kewajiban pengendali data</div><p>UU PDP mewajibkan pengendali data melindungi data pribadi dan memberi tahu subjek data serta lembaga terkait bila terjadi kegagalan pelindungan, paling lambat <b>3 × 24 jam</b>.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SORTER DATA ═══ -->
+<div class="slide" data-title="Simulasi: Klasifikasi Data">
+  <div class="slide-header"><div class="h-ico">🧪</div><div><div class="h-num">Simulasi · Interaktif</div><h2>Simulasi: Data Pribadi Umum, Spesifik, atau Bukan Data Pribadi?</h2><p>Klik kartu lalu klik kategori · Tekan Periksa untuk melihat alasan</p></div></div>
+  <div class="slide-body"><div data-sorter="data" class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ PENYERANG ═══ -->
+<div class="slide" data-title="Penyerang Siber">
+  <div class="slide-header"><div class="h-ico">🦹</div><div><div class="h-num">Bagian 3 · Ancaman</div><h2>Siapa Penyerang Siber?</h2><p>Motivasi menentukan target dan cara menyerang</p></div></div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="card top anim" style="--d:0;--c:#2e7d32"><h3>🤍 Topi putih</h3><p>Masuk ke sistem <b>dengan izin</b> untuk menemukan kelemahan dan melaporkannya ke pemilik (pentester, peneliti).</p></div>
+      <div class="card top anim" style="--d:1;--c:#5a6475"><h3>🩶 Topi abu-abu</h3><p>Mencari kerentanan tanpa izin; kadang melapor, kadang mempublikasikannya demi agenda sendiri.</p></div>
+      <div class="card top anim" style="--d:2;--c:#0b2545"><h3>🖤 Topi hitam</h3><p>Mengeksploitasi kerentanan untuk keuntungan pribadi, finansial, atau politik secara ilegal.</p></div>
+    </div>
+    <div class="four-col mt">
+      <div class="card center anim" style="--d:3"><div class="big-ico">🧒</div><h4>Script kiddies</h4><p>Amatir memakai alat siap pakai; tetap bisa merusak.</p></div>
+      <div class="card center anim" style="--d:4"><div class="big-ico">💰</div><h4>Kelompok kriminal</h4><p>Ransomware-as-a-service, pencurian data untuk dijual.</p></div>
+      <div class="card center anim" style="--d:5"><div class="big-ico">📢</div><h4>Hacktivis</h4><p>DDoS dan deface situs untuk pesan politik.</p></div>
+      <div class="card center anim" style="--d:6"><div class="big-ico">🏛️</div><h4>Aktor negara</h4><p>Spionase dan sabotase infrastruktur (contoh: Stuxnet).</p></div>
+    </div>
+    <div class="two-col mt">
+      <div class="card left anim" style="--d:7;--c:var(--c-rs)"><h4>Ancaman internal</h4><p>Pegawai, kontraktor, atau mitra yang lalai atau sengaja: salah kirim data, mencolok USB terinfeksi, klik tautan phishing. Berbahaya karena <b>sudah punya akses langsung</b> ke infrastruktur.</p></div>
+      <div class="card left anim" style="--d:8;--c:var(--c-id)"><h4>Ancaman eksternal</h4><p>Pihak luar yang mengeksploitasi kerentanan jaringan, mendapatkan akses tak sah, atau memakai rekayasa sosial.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ANCAMAN ═══ -->
+<div class="slide" data-title="Jenis Ancaman Siber">
+  <div class="slide-header"><div class="h-ico">☠️</div><div><div class="h-num">Bagian 3 · Ancaman</div><h2>Jenis Ancaman Siber: Umum dan Khas Penerbangan</h2><p>Ancaman TI umum juga menyerang bandara; beberapa ancaman lain khas dunia penerbangan</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <table class="data-table anim" style="--d:0">
+        <thead><tr><th style="width:30%">Ancaman umum</th><th>Ciri singkat</th></tr></thead>
+        <tbody>
+          <tr><td class="code" data-label="Ancaman">Virus</td><td data-label="Ciri">Menempel pada file lain dan butuh tindakan pengguna untuk menyebar</td></tr>
+          <tr><td class="code" data-label="Ancaman">Worm</td><td data-label="Ciri">Menggandakan diri secara mandiri melalui jaringan</td></tr>
+          <tr><td class="code" data-label="Ancaman">Trojan</td><td data-label="Ciri">Menyamar sebagai program sah</td></tr>
+          <tr><td class="code" data-label="Ancaman">Ransomware</td><td data-label="Ciri">Mengenkripsi data, meminta tebusan, sering juga mencuri data</td></tr>
+          <tr><td class="code" data-label="Ancaman">Phishing</td><td data-label="Ciri">Pesan palsu untuk mencuri kredensial atau memasang malware</td></tr>
+          <tr><td class="code" data-label="Ancaman">DoS / DDoS</td><td data-label="Ciri">Membanjiri layanan sehingga tidak tersedia</td></tr>
+          <tr><td class="code" data-label="Ancaman">Man-in-the-middle</td><td data-label="Ciri">Menyadap atau mengubah komunikasi di tengah jalan</td></tr>
+        </tbody>
+      </table>
+      <table class="data-table anim" style="--d:1">
+        <thead><tr><th style="width:30%">Khas penerbangan</th><th>Ciri singkat</th></tr></thead>
+        <tbody>
+          <tr><td class="code" data-label="Ancaman">GNSS jamming / spoofing</td><td data-label="Ciri">Mengganggu atau memalsukan sinyal navigasi satelit; meningkat di sekitar zona konflik (EASA SIB 2022-02R4)</td></tr>
+          <tr><td class="code" data-label="Ancaman">ADS-B palsu</td><td data-label="Ciri">ADS-B tidak terautentikasi sehingga posisi pesawat palsu dapat disiarkan</td></tr>
+          <tr><td class="code" data-label="Ancaman">ACARS / data link</td><td data-label="Ciri">Pesan data link umumnya tidak terenkripsi sehingga rawan disadap atau dipalsukan</td></tr>
+          <tr><td class="code" data-label="Ancaman">Serangan rantai pasok</td><td data-label="Ciri">Vendor sistem bersama (check-in, BHS) dibobol sehingga banyak bandara terdampak</td></tr>
+          <tr><td class="code" data-label="Ancaman">Ransomware sistem darat</td><td data-label="Ciri">DCS, FIDS, BHS lumpuh sehingga operasi kembali manual</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ INSIDEN ═══ -->
+<div class="slide" data-title="Insiden Nyata">
+  <div class="slide-header"><div class="h-ico">📰</div><div><div class="h-num">Bagian 3 · Studi Kasus</div><h2>Insiden Siber yang Menyentuh Indonesia dan Penerbangan</h2><p>Keamanan siber bukan teori: dampaknya terasa di antrean bandara</p></div></div>
+  <div class="slide-body">
+    <div class="tl-row anim" style="--d:0">
+      <div class="tl-item" style="--c:#1565c0"><div class="dot">🗂️</div><div class="y">2021</div><h5>SITA PSS</h5><p>Data penumpang program frequent flyer beberapa maskapai bocor; Air India melaporkan ±4,5 juta data.</p></div>
+      <div class="tl-item" style="--c:#6a1b9a"><div class="dot">🏦</div><div class="y">Mei 2023</div><h5>Bank Syariah Indonesia</h5><p>Ransomware LockBit melumpuhkan layanan, termasuk mobile banking, beberapa hari.</p></div>
+      <div class="tl-item" style="--c:#c62828"><div class="dot">🛂</div><div class="y">Juni 2024</div><h5>PDNS 2 Surabaya</h5><p>Ransomware Brain Cipher (varian LockBit 3.0) membuat layanan imigrasi di Soekarno-Hatta terganggu; antrean mengular.</p></div>
+      <div class="tl-item" style="--c:#f57c00"><div class="dot">🛫</div><div class="y">Agustus 2024</div><h5>Bandara SEA-TAC</h5><p>Rhysida menyerang Port of Seattle: FIDS, Wi-Fi, kios check-in, bagasi terganggu; ±90.000 orang datanya terdampak.</p></div>
+      <div class="tl-item" style="--c:#00897b"><div class="dot">⚙️</div><div class="y">19 Juli 2024</div><h5>CrowdStrike</h5><p>Pembaruan perangkat lunak yang cacat (bukan serangan) melumpuhkan sistem maskapai dan bandara di banyak negara.</p></div>
+      <div class="tl-item" style="--c:#8e0000"><div class="dot">🦠</div><div class="y">Sept 2025</div><h5>MUSE / Collins</h5><p>Ransomware pada sistem check-in bersama; Heathrow, Brussels, Berlin, Dublin kembali ke check-in manual.</p></div>
+    </div>
+    <div class="three-col mt">
+      <div class="stat-card anim" style="--d:1;--c:#1565c0"><div class="big" data-count="1367">0</div><div class="lbl">notifikasi indikasi insiden siber dikirim Pusat Kontak Siber BSSN ke berbagai sektor pada 2024 (2023: 1.762)</div><div class="who">BSSN · Lanskap 2024</div></div>
+      <div class="stat-card anim" style="--d:2;--c:#c62828"><div class="big" data-count="514508">0</div><div class="lbl">anomali trafik terkait ransomware pada 2024 (2023: 1.011.209)</div><div class="who">BSSN · Lanskap 2024</div></div>
+      <div class="stat-card anim" style="--d:3;--c:#f57c00"><div class="big" data-count="5780">0</div><div class="lbl">kasus web defacement 2024 (2023: 189), didominasi penyisipan konten judi online</div><div class="who">BSSN · Lanskap 2024</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DEFENSE IN DEPTH ═══ -->
+<div class="slide" data-title="Defense in Depth">
+  <div class="slide-header"><div class="h-ico">🧅</div><div><div class="h-num">Bagian 4 · Strategi</div><h2>Defense in Depth: Strategi Keamanan Berlapis</h2><p>Tidak ada satu perangkat keamanan yang mampu memenuhi semua kebutuhan</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="did anim" style="--d:0">
+        <div style="width:100%;background:#5a6475">👥 Kebijakan, prosedur &amp; kesadaran</div>
+        <div style="width:90%;background:#7b1fa2">🚧 Keamanan fisik</div>
+        <div style="width:80%;background:#1565c0">🧱 Perimeter (firewall, VPN)</div>
+        <div style="width:70%;background:#00897b">🔀 Jaringan internal (segmentasi, IDS/IPS)</div>
+        <div style="width:60%;background:#f57c00">💻 Host / endpoint (patch, EDR)</div>
+        <div style="width:50%;background:#c62828">🧩 Aplikasi (akses kontrol, MFA)</div>
+        <div style="width:40%;background:#0b2545;color:#ffd166">🔐 Data (enkripsi, backup)</div>
+      </div>
+      <div>
+        <div class="card left anim" style="--d:1;--c:var(--navy)"><h3>🎯 Dua tujuan utama</h3><ul><li><b>Menyulitkan penyerang</b>: setiap lapisan menambah waktu dan upaya.</li><li><b>Memudahkan deteksi</b>: semakin lama penyerang bergerak, semakin besar peluang terdeteksi.</li></ul></div>
+        <div class="card left anim mt-s" style="--d:2;--c:var(--c-de)"><h3>✈️ Analogi AVSEC</h3><p>Keamanan penerbangan juga berlapis: profiling, pemeriksaan tiket, screening penumpang, screening bagasi, akses kontrol area terbatas, rekonsiliasi penumpang–bagasi. Satu lapisan gagal, lapisan lain masih menahan.</p></div>
+        <div class="tip-box anim" style="--d:3"><div class="box-label">💡 Jaringan kecil vs besar</div><p>Kantor kecil: antivirus + firewall. Organisasi besar seperti bandara: firewall khusus, ACL, IDS/IPS, VPN, segmentasi, SOC. Studi keamanan jaringan dimulai dari memahami infrastruktur yang dilindungi.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DID INTERAKTIF ═══ -->
+<div class="slide" data-title="Simulasi: Lapisan Pertahanan">
+  <div class="slide-header"><div class="h-ico">🧪</div><div><div class="h-num">Simulasi · Interaktif</div><h2>Simulasi: Lapisan Mana yang Menghentikan Serangan?</h2><p>Kasus: ransomware mencoba mencapai sistem check-in bandara</p></div></div>
+  <div class="slide-body"><div data-drill="did" class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ PRAKTIK ═══ -->
+<div class="slide" data-title="Praktik & Diskusi">
+  <div class="slide-header"><div class="h-ico">🛠️</div><div><div class="h-num">Latihan · 170 menit</div><h2>Praktik: Analisis Insiden Siber Penerbangan</h2><p>Kerja kelompok 4–5 taruna · Presentasi 7 menit per kelompok</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <div class="task-card anim" style="--d:0">
+        <h4>📌 Tugas kelompok</h4>
+        <p>Pilih satu insiden siber yang berdampak pada penerbangan atau bandara (boleh dari slide atau sumber berita tepercaya lain). Analisis:</p>
+        <ol>
+          <li><b>Apa yang diambil atau terganggu?</b> Data apa, layanan apa, aspek CIA/5 aspek mana yang terdampak?</li>
+          <li><b>Siapa penyerangnya</b> dan apa motivasinya?</li>
+          <li><b>Eksploit / cara masuk</b> apa yang digunakan (sejauh diketahui publik)?</li>
+          <li><b>Lapisan pertahanan</b> mana yang gagal dan mana yang menahan?</li>
+          <li><b>Rekomendasi</b> agar tidak terulang, dipetakan ke lapisan defense in depth.</li>
+        </ol>
+        <div class="task-meta"><span class="task-chip"><strong>Keluaran:</strong> 5–7 slide + 1 halaman ringkasan</span><span class="task-chip"><strong>Sumber:</strong> minimal 2 sumber tepercaya, cantumkan tautan</span></div>
+      </div>
+      <div class="card top anim" style="--d:1;--c:var(--c-green)"><h3>✅ Rubrik (kebenaran pemaknaan)</h3>
+        <table class="data-table" style="box-shadow:none"><tbody>
+          <tr><td>Ketepatan konsep (CIA, jenis ancaman, penyerang)</td><td style="width:22%"><b>35%</b></td></tr>
+          <tr><td>Analisis lapisan pertahanan</td><td><b>25%</b></td></tr>
+          <tr><td>Kualitas rekomendasi</td><td><b>20%</b></td></tr>
+          <tr><td>Sumber &amp; presentasi</td><td><b>20%</b></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RANGKUMAN ═══ -->
+<div class="slide" data-title="Rangkuman">
+  <div class="slide-header"><div class="h-ico">📚</div><div><div class="h-num">Penutup</div><h2>Rangkuman</h2><p>Poin kunci Pertemuan 1</p></div></div>
+  <div class="slide-body">
+    <div class="key-points anim" style="--d:0">
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Keamanan siber adalah upaya <b>berkelanjutan</b> melindungi sistem, jaringan, dan data dari serangan digital.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">KM 39/2024 mewajibkan perlindungan <b>kerahasiaan, keutuhan, keautentikan, keteraksesan, dan ketersediaan</b> data dan sistem elektronik penerbangan yang kritis.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">UU PDP membedakan data pribadi <b>umum</b> dan <b>spesifik</b>; data biometrik boarding termasuk spesifik.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Penyerang berkisar dari amatir hingga aktor negara; ancaman <b>internal</b> berbahaya karena sudah memiliki akses.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text"><b>Defense in depth</b> menumpuk beberapa lapisan kontrol untuk menyulitkan penyerang dan memudahkan deteksi.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ KUIS ═══ -->
+<div class="slide" data-title="Kuis Interaktif">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Evaluasi</div><h2>Kuis Interaktif — Pertemuan 1</h2><p>5 soal pilihan ganda · Sub-CPMK 1.1</p></div></div>
+  <div class="slide-body"><div data-quiz class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ REFERENSI ═══ -->
+<div class="slide" data-title="Referensi">
+  <div class="slide-header"><div class="h-ico">📖</div><div><div class="h-num">Pustaka</div><h2>Referensi</h2><p>Sumber materi Pertemuan 1</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <ul class="ref-list anim" style="--d:0">
+        <li><span>[1]</span> Cisco Networking Academy. <em>Introduction to Cybersecurity</em>, Modul 1 (disarikan). <em>(pustaka utama RPS)</em></li>
+        <li><span>[2]</span> Kementerian Perhubungan. (2024). <em>KM 39 Tahun 2024</em>, Bab XVI butir 16.1. <em>(pustaka utama RPS)</em></li>
+        <li><span>[3]</span> Undang-Undang No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.</li>
+        <li><span>[4]</span> NIST. <em>CSRC Glossary</em>: "cybersecurity", "cyberspace". <a href="https://csrc.nist.gov/glossary" target="_blank" rel="noopener">csrc.nist.gov/glossary</a></li>
+        <li><span>[5]</span> BSSN. (2025). <em>Lanskap Keamanan Siber Indonesia 2024</em>.</li>
+        <li><span>[6]</span> NSA/CISA. <em>Defense in Depth</em> guidance; NIST CSF 2.0 (2024).</li>
+      </ul>
+      <ul class="ref-list anim" style="--d:1">
+        <li><span>[7]</span> Port of Seattle. (2024). <em>Port cyberattack archive</em>. <a href="https://www.portseattle.org/news/port-cyberattack-archive" target="_blank" rel="noopener">portseattle.org</a></li>
+        <li><span>[8]</span> Laporan gangguan MUSE (Collins Aerospace), September 2025. <a href="https://www.securityweek.com/cyberattack-disrupts-check-in-systems-at-major-european-airports/" target="_blank" rel="noopener">securityweek.com</a> <b class="new">BARU</b></li>
+        <li><span>[9]</span> Pemberitaan gangguan PDNS 2 (Brain Cipher), Juni 2024: CNN Indonesia, detikInet, The Jakarta Post. <a href="https://inet.detik.com/security/d-7407568/kronologi-serangan-ransomware-bikin-pusat-data-kolaps-berhari-hari" target="_blank" rel="noopener">detik.com</a></li>
+        <li><span>[10]</span> EASA. (2026). <em>SIB 2022-02R4: GNSS Outages and Alterations</em>. <a href="https://www.easa.europa.eu/en/domains/air-operations/global-navigation-satellite-system-outages-and-alterations" target="_blank" rel="noopener">easa.europa.eu</a> <b class="new">BARU</b></li>
+        <li><span>[11]</span> Air India. (2021). Pernyataan insiden SITA PSS (Mei 2021).</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+window.STEPPERS = {
+  cube: [
+    { ico:'🔺', name:'Prinsip', n:'DIMENSI 1', c:'#1565c0', title:'Prinsip dasar perlindungan', html:'<div class="cols"><div><h5>Kerahasiaan</h5><p>Mencegah pengungkapan ke pihak tak berwenang. Metode: enkripsi, pemeriksaan identitas, autentikasi dua faktor.</p></div><div><h5>Integritas</h5><p>Melindungi dari perubahan yang disengaja atau tidak. Metode: fungsi hash, checksum, tanda tangan digital.</p></div><div><h5>Ketersediaan</h5><p>Pengguna berwenang dapat mengakses kapan pun diperlukan. Metode: pemeliharaan, pembaruan, pencadangan, redundansi.</p></div></div>' },
+    { ico:'🔄', name:'Keadaan data', n:'DIMENSI 2', c:'#f57c00', title:'Keadaan (state) informasi', html:'<div class="cols"><div><h5>Diproses (in use)</h5><p>Data sedang dipakai, mis. saat DCS mencetak boarding pass.</p></div><div><h5>Disimpan (at rest)</h5><p>Data di basis data, hard disk, flashdisk, rekaman CCTV.</p></div><div><h5>Dikirim (in transit)</h5><p>Data bergerak antarsistem, mis. dari kios check-in ke server vendor.</p></div></div>' },
+    { ico:'🛡️', name:'Langkah pengamanan', n:'DIMENSI 3', c:'#2e7d32', title:'Langkah-langkah keamanan', html:'<div class="cols"><div><h5>Kesadaran, pelatihan &amp; pendidikan</h5><p>Personel tahu ancaman dan tindakan yang benar (dibahas Mg 16–17).</p></div><div><h5>Teknologi</h5><p>Perangkat keras dan lunak pelindung: firewall, IDS, enkripsi.</p></div><div><h5>Kebijakan &amp; prosedur</h5><p>Kontrol administratif: rencana respons insiden, SOP akses, pedoman praktik terbaik.</p></div></div>' }
+  ]
+};
+
+window.SORTERS = {
+  data: {
+    bins: [ { k:'U', label:'📇 Data pribadi umum', c:'#1565c0' }, { k:'S', label:'🧬 Data pribadi spesifik', c:'#c62828' }, { k:'N', label:'📭 Bukan data pribadi', c:'#5a6475' } ],
+    items: [
+      { t:'Nama lengkap penumpang', k:'U', why:'Disebut eksplisit sebagai data pribadi umum.' },
+      { t:'Kewarganegaraan penumpang', k:'U', why:'Disebut eksplisit sebagai data pribadi umum.' },
+      { t:'Jenis kelamin di manifest', k:'U', why:'Data pribadi umum.' },
+      { t:'Templat wajah untuk boarding mandiri', k:'S', why:'Data biometrik termasuk data pribadi spesifik.' },
+      { t:'Surat keterangan sakit penumpang', k:'S', why:'Data kesehatan termasuk data pribadi spesifik.' },
+      { t:'Data penumpang anak tanpa pendamping', k:'S', why:'Data anak termasuk data pribadi spesifik.' },
+      { t:'Nomor kartu kredit pembayaran tiket', k:'S', why:'Data keuangan pribadi termasuk data pribadi spesifik.' },
+      { t:'Jadwal keberangkatan di FIDS', k:'N', why:'Informasi operasional publik, tidak mengidentifikasi orang.' },
+      { t:'Jumlah pergerakan pesawat per hari', k:'N', why:'Data statistik agregat.' },
+      { t:'Kode IATA bandara (CGK)', k:'N', why:'Informasi umum, bukan data orang.' }
+    ]
+  }
+};
+
+window.DRILLS = {
+  did: { steps: [
+    { label:'Lapisan 1 · Manusia', inject:'Pukul 07.15, petugas check-in menerima email "<b>Faktur vendor kios — segera bayar</b>" dengan lampiran <code>invoice.zip</code>.', q:'Kontrol apa yang paling diharapkan bekerja di lapisan ini?',
+      opts:[ { t:'Petugas mengenali phishing dan melapor (hasil pelatihan kesadaran)', ok:true, fb:'Lapisan manusia adalah pertahanan pertama. Petugas yang terlatih tidak membuka lampiran dan melaporkannya.' }, { t:'Backup harian', ok:false, fb:'Backup bekerja di lapisan data untuk pemulihan, bukan pencegahan di titik email.' }, { t:'CCTV terminal', ok:false, fb:'CCTV tidak berkaitan dengan email phishing.' }, { t:'Tidak ada yang bisa dilakukan', ok:false, fb:'Kesadaran personel dan filter email adalah kontrol penting di tahap ini.' } ] },
+    { label:'Lapisan 2 · Endpoint', inject:'Seorang petugas lain tetap membuka lampiran. File mencoba menjalankan skrip PowerShell untuk mengunduh ransomware.', q:'Lapisan berikutnya yang dapat menahan?',
+      opts:[ { t:'Firewall perimeter saja', ok:false, fb:'Firewall dapat membantu memblokir unduhan, tetapi skrip sudah berjalan di endpoint. Kontrol endpoint lebih tepat.' }, { t:'Antivirus/EDR dan pembatasan eksekusi skrip pada PC konter', ok:true, fb:'Endpoint protection dan application allow-listing dapat menghentikan eksekusi.' }, { t:'Mengganti monitor', ok:false, fb:'Tidak relevan.' }, { t:'Rapat koordinasi', ok:false, fb:'Rapat tidak menghentikan proses yang sedang berjalan.' } ] },
+    { label:'Lapisan 3 · Jaringan', inject:'Malware lolos dan mencoba menyebar dari PC konter ke server DCS dan sistem BHS melalui jaringan.', q:'Kontrol jaringan yang paling membatasi penyebaran?',
+      opts:[ { t:'Segmentasi jaringan dan firewall internal antarzona', ok:true, fb:'Segmentasi membatasi pergerakan lateral sehingga satu PC terinfeksi tidak menjatuhkan semua sistem (KM 39 16.3.4 g).' }, { t:'Menambah bandwidth internet', ok:false, fb:'Bandwidth tidak membatasi penyebaran.' }, { t:'Mematikan Wi-Fi penumpang', ok:false, fb:'Tidak berkaitan dengan jalur penyebaran internal ini.' }, { t:'Mengganti kata sandi Wi-Fi', ok:false, fb:'Penyebaran terjadi lewat jaringan kabel internal.' } ] },
+    { label:'Lapisan 4 · Data', inject:'Satu server pendukung sempat terenkripsi sebelum diisolasi.', q:'Lapisan terakhir yang memungkinkan pemulihan?',
+      opts:[ { t:'Membayar tebusan', ok:false, fb:'Tidak menjamin pemulihan dan mendanai kejahatan.' }, { t:'Backup offline yang teruji dan prosedur pemulihan', ok:true, fb:'Backup terpisah memungkinkan pemulihan tanpa tebusan (KM 39 16.3.5 d, 16.5.11).' }, { t:'Menghapus semua log', ok:false, fb:'Log dibutuhkan untuk investigasi.' }, { t:'Mengganti logo aplikasi', ok:false, fb:'Tidak relevan.' } ] }
+  ], end: (s, m) => `Skor <b>${s} dari ${m}</b>. Setiap lapisan menahan sebagian serangan. Inilah inti <b>defense in depth</b>: kegagalan satu lapisan tidak langsung menjadi bencana.` }
+};
+
+window.QUIZ = [
+  { q:'Pernyataan yang paling tepat menggambarkan keamanan siber (Cisco NetAcad)…', o:['Upaya berkelanjutan melindungi individu, organisasi, dan pemerintah dari serangan digital','Kegiatan memasang antivirus sekali setahun','Upaya menghindari penggunaan internet','Tugas khusus unit TI saja'], a:0, why:'Keamanan siber adalah upaya berkelanjutan melindungi individu, organisasi, dan pemerintah dari serangan digital.' },
+  { q:'Lima aspek yang wajib dijaga menurut KM 39/2024 butir 16.1.1 adalah…', o:['Kerahasiaan, keutuhan, keautentikan, keteraksesan, ketersediaan','Kecepatan, kemudahan, kenyamanan, keindahan, ketersediaan','Identifikasi, proteksi, deteksi, respons, pemulihan','Aset, ancaman, kerawanan, dampak, kemungkinan'], a:0, why:'Butir 16.1.1 menyebut kerahasiaan, keutuhan, keautentikan, keteraksesan, dan ketersediaan.' },
+  { q:'Templat wajah penumpang untuk boarding mandiri termasuk…', o:['Data pribadi umum','Data pribadi spesifik (biometrik)','Bukan data pribadi','Data publik'], a:1, why:'UU PDP menggolongkan data biometrik sebagai data pribadi spesifik.' },
+  { q:'Apa perbedaan virus dan worm?', o:['Virus hanya untuk iklan','Virus menempel pada file lain, worm menggandakan diri secara mandiri','Worm tidak bisa menyebar lewat jaringan','Keduanya sama'], a:1, why:'Worm menyebar sendiri lewat jaringan tanpa perlu menempel pada file lain.' },
+  { q:'Dua tujuan utama defense in depth adalah…', o:['Menghilangkan biaya keamanan dan mempercepat jaringan','Menyulitkan penyerang masuk dan memudahkan identifikasi penyerang','Mengganti semua perangkat keras','Menghapus data lama'], a:1, why:'Setiap lapisan menambah hambatan dan peluang deteksi.' }
+];
+</script>
+<script src="assets/deck.js"></script>
+</body>
+</html>

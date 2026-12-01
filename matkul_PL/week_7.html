@@ -641,8 +641,9 @@ session_start();
 <span class="kw">if</span> (<span class="vr">$_SERVER</span>[<span class="st">'REQUEST_METHOD'</span>] !== <span class="st">'POST'</span>) {
     http_response_code(<span class="st">405</span>); <span class="kw">exit</span>(<span class="st">'Metode tidak diizinkan'</span>);
 }
-<span class="cm">// 1. CSRF: token di form harus sama dengan token di sesi</span>
-<span class="kw">if</span> (!hash_equals(<span class="vr">$_SESSION</span>[<span class="st">'csrf'</span>] ?? <span class="st">''</span>, <span class="vr">$_POST</span>[<span class="st">'csrf'</span>] ?? <span class="st">''</span>)) {
+<span class="cm">// 1. CSRF: token di form harus sama dengan token di sesi (sesi tanpa token = tolak)</span>
+<span class="vr">$t</span> = <span class="vr">$_POST</span>[<span class="st">'csrf'</span>] ?? <span class="st">''</span>;
+<span class="kw">if</span> (!is_string(<span class="vr">$t</span>) || <span class="kw">empty</span>(<span class="vr">$_SESSION</span>[<span class="st">'csrf'</span>]) || !hash_equals(<span class="vr">$_SESSION</span>[<span class="st">'csrf'</span>], <span class="vr">$t</span>)) {
     http_response_code(<span class="st">403</span>); <span class="kw">exit</span>(<span class="st">'Token tidak valid'</span>);
 }
 <span class="cm">// 2. Validasi server (allow-list), jangan percaya validasi HTML5</span>
@@ -728,7 +729,7 @@ header(<span class="st">'Location: daftar.php?ok=1'</span>, <span class="kw">tru
           <li><code>EMULATE_PREPARES=false</code>: prepared statement asli di sisi MariaDB.</li>
         </ul></div>
         <div class="card anim" style="--d:3;margin-top:12px"><h3>🔐 Kredensial</h3><p>Ambil dari variabel lingkungan atau file <code>.env</code> di luar <code>public/</code> yang masuk <code>.gitignore</code>. Gunakan user <code>app_laporsiber</code> (hak SELECT/INSERT/UPDATE/DELETE saja), bukan root.</p></div>
-        <div class="info-box anim" style="--d:4"><p><strong>Mengapa PDO, bukan <code>mysqli</code>?</strong> Keduanya mendukung prepared statement. PDO dipilih karena satu API untuk banyak DBMS (MariaDB, PostgreSQL, SQLite di Mg 13) dan menjadi dasar Eloquent di Laravel (Mg 9).</p></div>
+        <div class="info-box anim" style="--d:4"><p><strong>Mengapa PDO, bukan <code>mysqli</code>?</strong> Keduanya mendukung prepared statement. PDO dipilih karena satu API untuk banyak DBMS (MariaDB, PostgreSQL, SQLite) dan menjadi dasar Eloquent di Laravel (Mg 9).</p></div>
       </div>
     </div>
   </div>
@@ -1000,7 +1001,7 @@ $ curl -i -X POST http://proyek.test/api/laporan.php \
         <details class="ts"><summary>🖨️ Encode saat output: htmlspecialchars()</summary><div class="ts-b">Setiap data dinamis di HTML → <code>e($x)</code>. Di JSON → <code>json_encode</code>. Encoding mengikuti konteks (HTML, atribut, URL, JS). Mencegah XSS (A05:2025).</div></details>
         <details class="ts"><summary>💉 Prepared statement untuk setiap query berparameter</summary><div class="ts-b">Tidak ada <code>"... WHERE id = $id"</code>. Nama kolom/arah sort dari input → gunakan allow-list, karena tidak bisa di-bind.</div></details>
         <details class="ts"><summary>🔒 password_hash / password_verify</summary><div class="ts-b">Kolom <code>VARCHAR(255)</code>, tidak ada md5/sha1, tidak ada password plaintext. Pesan login generik: "username atau password salah".</div></details>
-        <details class="ts"><summary>🎫 Token CSRF pada setiap form POST</summary><div class="ts-b"><code>random_bytes(32)</code> di sesi, dibandingkan dengan <code>hash_equals</code>. Cookie sesi <code>SameSite=Lax</code>, <code>HttpOnly</code>, <code>Secure</code>.</div></details>
+        <details class="ts"><summary>🎫 Token CSRF pada setiap form POST</summary><div class="ts-b"><code>random_bytes(32)</code> di sesi, dibandingkan dengan <code>hash_equals</code>; tolak jika token sesi kosong (sesi baru tanpa token) agar <code>hash_equals('', '')</code> tidak lolos. Cookie sesi <code>SameSite=Lax</code>, <code>HttpOnly</code>, <code>Secure</code>.</div></details>
       </div>
       <div class="anim" style="--d:1">
         <details class="ts"><summary>🙈 Error generik ke pengguna, detail ke log</summary><div class="ts-b"><code>display_errors=Off</code> di produksi (Mg 5), <code>log_errors=On</code>, <code>try/catch</code> dengan <code>error_log</code>. Sistem harus gagal secara tertutup (fail-safe), A10:2025.</div></details>
@@ -1465,7 +1466,7 @@ function updateNav() {
 }
 document.addEventListener('keydown', e => {
   /* jangan pindah slide saat mengetik di formulir */
-  if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+  if (e.target.closest && e.target.closest('input:not([type=checkbox]), textarea, select, [contenteditable]')) return;
   if (e.target.closest && e.target.closest('button, summary, label')) { if (e.key === ' ' || e.key === 'Enter') return; }
   if (e.key === 'ArrowRight' || e.key === 'PageDown') changeSlide(1);
   if (e.key === 'ArrowLeft' || e.key === 'PageUp') changeSlide(-1);

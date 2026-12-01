@@ -582,7 +582,7 @@ details.fix .fix-body { padding: 0 16px 12px; font-size: 13px; color: #2e7d32; l
       <div class="svg-wrap">
         <svg viewBox="0 0 1000 190" role="img" aria-label="Anatomi elemen a: tag pembuka berisi nama tag dan atribut href dengan nilai, isi elemen, dan tag penutup">
           <g font-family="Consolas,monospace" font-size="30" font-weight="700">
-            <text x="40" y="100"><tspan fill="#1565c0">&lt;a</tspan> <tspan fill="#e67e22">href</tspan><tspan fill="#333">=</tspan><tspan fill="#27ae60">"https://pssn.ac.id"</tspan> <tspan fill="#e67e22">target</tspan><tspan fill="#333">=</tspan><tspan fill="#27ae60">"_blank"</tspan><tspan fill="#1565c0">&gt;</tspan><tspan fill="#333">PSSN</tspan><tspan fill="#1565c0">&lt;/a&gt;</tspan></text>
+            <text x="40" y="100"><tspan fill="#1565c0">&lt;a</tspan> <tspan fill="#e67e22">href</tspan><tspan fill="#333">=</tspan><tspan fill="#27ae60">"https://contoh.ac.id"</tspan> <tspan fill="#e67e22">target</tspan><tspan fill="#333">=</tspan><tspan fill="#27ae60">"_blank"</tspan><tspan fill="#1565c0">&gt;</tspan><tspan fill="#333">PSSN</tspan><tspan fill="#1565c0">&lt;/a&gt;</tspan></text>
           </g>
           <g stroke-width="3" fill="none">
             <path d="M40 115 v12 h738 v-12" stroke="#1565c0" class="draw"/>
@@ -1263,11 +1263,11 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', 
 const GL = [
   ['Akses & navigasi', [
     ['Web Browser', 'Aplikasi perambah untuk meminta, menerima, dan menampilkan halaman web (Edge, Chrome, Firefox, Safari). Browser mengurai HTML, menerapkan CSS, dan menjalankan JavaScript.', 'Edge 1xx, Firefox 1xx', 'Selalu perbarui browser; banyak eksploit menyasar engine browser usang.'],
-    ['WWW', 'World Wide Web: sistem dokumen hiperteks yang saling tertaut dan diakses lewat internet memakai HTTP. Diusulkan Tim Berners-Lee di CERN tahun 1989. Web ≠ internet; web adalah salah satu layanan di atas internet.', 'www.pssn.ac.id'],
-    ['URL', 'Uniform Resource Locator: alamat lengkap sebuah sumber daya, terdiri atas skema, host, port, path, query, dan fragment.', 'https://pssn.ac.id:443/berita?id=7#atas', 'Parameter query sering menjadi titik masuk serangan (SQLi, XSS); jangan menaruh data sensitif di URL.'],
-    ['Web Address', 'Sebutan sehari-hari untuk URL atau nama domain yang diketik di address bar browser.', 'pssn.ac.id'],
+    ['WWW', 'World Wide Web: sistem dokumen hiperteks yang saling tertaut dan diakses lewat internet memakai HTTP. Diusulkan Tim Berners-Lee di CERN tahun 1989. Web ≠ internet; web adalah salah satu layanan di atas internet.', 'www.contoh.ac.id'],
+    ['URL', 'Uniform Resource Locator: alamat lengkap sebuah sumber daya, terdiri atas skema, host, port, path, query, dan fragment.', 'https://contoh.ac.id:443/berita?id=7#atas', 'Parameter query sering menjadi titik masuk serangan (SQLi, XSS); jangan menaruh data sensitif di URL.'],
+    ['Web Address', 'Sebutan sehari-hari untuk URL atau nama domain yang diketik di address bar browser.', 'contoh.ac.id'],
     ['Webpage', 'Satu dokumen (biasanya HTML) yang ditampilkan browser. Sebuah website terdiri atas banyak webpage.', '/matkul_PL/week_6.html'],
-    ['Homepage', 'Halaman utama/beranda sebuah website, biasanya index.html atau index.php di root.', 'https://pssn.ac.id/'],
+    ['Homepage', 'Halaman utama/beranda sebuah website, biasanya index.html atau index.php di root.', 'https://contoh.ac.id/'],
     ['Landing Page', 'Halaman tujuan khusus kampanye (pendaftaran, promosi) yang fokus pada satu ajakan tindakan.', 'pmb.contoh.ac.id/daftar', 'Landing page palsu adalah alat utama phishing; periksa domainnya.'],
     ['Hyperlink', 'Tautan yang menghubungkan satu dokumen ke dokumen lain; dibuat dengan elemen <a href>.', '<a href="kontak.html">Kontak</a>', 'Teks tautan bisa menipu; arahkan kursor untuk melihat URL sebenarnya.'],
     ['Browsing', 'Aktivitas menjelajahi web dengan berpindah dari satu halaman ke halaman lain melalui tautan atau pencarian.', '—'],
@@ -1579,7 +1579,7 @@ function updateNav() {
 }
 document.addEventListener('keydown', e => {
   /* jangan pindah slide saat mengetik di formulir */
-  if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+  if (e.target.closest && e.target.closest('input:not([type=checkbox]), textarea, select, [contenteditable]')) return;
   if (e.target.closest && e.target.closest('button, summary, label')) { if (e.key === ' ' || e.key === 'Enter') return; }
   if (e.key === 'ArrowRight' || e.key === 'PageDown') changeSlide(1);
   if (e.key === 'ArrowLeft' || e.key === 'PageUp') changeSlide(-1);

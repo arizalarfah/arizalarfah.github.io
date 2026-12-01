@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Praktikum HTML &amp; CSS | RKS213 Pemrograman Lanjutan PSSN</title>
+<meta name="description" content="Praktikum interaktif HTML dan CSS untuk RKS213 Pemrograman Lanjutan: 15 lab dengan editor langsung dan pemeriksa otomatis.">
+<style>
+:root {
+  --navy: #0d2b6b; --navy-d: #081a45; --gold: #e8a020; --gold-l: #ffd166; --bg: #f0f4f8; --ink: #1a1a2e;
+  --html: #e44d26; --html-l: #fde0d9; --css: #264de4; --css-l: #dde4fd; --ok: #27ae60; --bad: #c0392b;
+  --shadow: 0 4px 20px rgba(0,0,0,.10); --r: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+code, pre, textarea { font-family: Consolas, 'Courier New', monospace; }
+code { background: #eef1f8; padding: 1px 5px; border-radius: 4px; font-size: .9em; }
+a { color: #1565c0; }
+@media (prefers-reduced-motion: no-preference) { .rise { animation: rise .6s cubic-bezier(.2,.7,.3,1) both; } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes paint { 0%, 30% { opacity: 0; } 45%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes bones { 0%, 30% { opacity: 1; } 45%, 85% { opacity: .0; } 100% { opacity: 1; } }
+
+/* ═══ HERO ═══ */
+.hero { background: radial-gradient(ellipse at 15% 80%, rgba(232,160,32,.18), transparent 55%), linear-gradient(135deg, #081a45 0%, #0d2b6b 45%, #3b0d74 100%); color: white; padding: 34px 24px 40px; position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 48px 48px; }
+.hero-in { position: relative; max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 1.15fr 1fr; gap: 30px; align-items: center; }
+.crumb { font-size: 12.5px; color: rgba(255,255,255,.6); margin-bottom: 14px; }
+.crumb a { color: var(--gold-l); text-decoration: none; }
+.badge-top { display: inline-block; border: 1px solid var(--gold); color: var(--gold); background: rgba(232,160,32,.15); border-radius: 20px; padding: 4px 14px; font-size: 12.5px; font-weight: 700; letter-spacing: .5px; }
+.hero h1 { font-size: 38px; line-height: 1.15; font-weight: 900; margin: 12px 0 10px; }
+.hero h1 .h { color: #ff8a65; } .hero h1 .c { color: #82b1ff; }
+.hero p.lead { color: rgba(255,255,255,.8); font-size: 15.5px; max-width: 600px; }
+.hero-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.hero-pills span { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); border-radius: 8px; padding: 6px 12px; font-size: 12.5px; }
+.hero-pills b { color: var(--gold); }
+.cta { display: inline-flex; gap: 8px; align-items: center; margin-top: 20px; background: var(--gold); color: var(--navy-d); font-weight: 800; padding: 10px 20px; border-radius: 10px; text-decoration: none; }
+.cta:hover { background: var(--gold-l); }
+.hero-art svg { width: 100%; height: auto; display: block; }
+.hero-art .bones { animation: bones 7s ease-in-out infinite; } .hero-art .paint { animation: paint 7s ease-in-out infinite; }
+.hero-art .fl { animation: floaty 4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .hero-art .bones, .hero-art .paint, .hero-art .fl { animation: none; } .hero-art .bones { opacity: 0; } }
+
+/* ═══ LAYOUT ═══ */
+.wrap { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 250px 1fr; gap: 26px; padding: 26px 20px 60px; }
+main { min-width: 0; }
+.toc { position: sticky; top: 14px; align-self: start; max-height: calc(100vh - 28px); overflow-y: auto; background: white; border-radius: var(--r); box-shadow: var(--shadow); padding: 16px 14px; }
+.toc h4 { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #888; margin: 10px 0 4px; }
+.toc a { display: flex; gap: 8px; align-items: center; font-size: 12.8px; color: #333; text-decoration: none; padding: 4px 6px; border-radius: 6px; line-height: 1.35; }
+.toc a:hover { background: #f3f6fb; } .toc a.on { background: #fff8e1; color: var(--navy); font-weight: 700; }
+.toc .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #cfd8e6; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; color: white; }
+.toc .dot.done { background: var(--ok); border-color: var(--ok); }
+.prog { display: flex; gap: 12px; align-items: center; padding-bottom: 10px; border-bottom: 1px solid #edf0f6; }
+.prog svg { width: 58px; height: 58px; flex-shrink: 0; }
+.prog b { font-size: 13px; color: var(--navy); display: block; } .prog span { font-size: 11.5px; color: #777; }
+.toc .reset { margin-top: 10px; width: 100%; border: 1px dashed #cfd8e6; background: none; border-radius: 8px; padding: 5px; font-size: 11.5px; color: #888; cursor: pointer; font-family: inherit; }
+.toc .reset:hover { color: var(--bad); border-color: var(--bad); }
+
+/* ═══ SECTION & UMUM ═══ */
+section.sec { margin-bottom: 34px; scroll-margin-top: 14px; }
+.sec-h { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+.sec-ico { width: 50px; height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: white; flex-shrink: 0; box-shadow: var(--shadow); }
+.sec-h .k { font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold); }
+.sec-h h2 { font-size: 23px; line-height: 1.25; color: var(--navy); font-weight: 900; }
+.card { background: white; border-radius: var(--r); box-shadow: var(--shadow); padding: 18px 20px; }
+.card h3 { font-size: 15.5px; color: var(--navy); margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
+.card p, .card li { font-size: 14px; color: #3b3f4a; } .card ul, .card ol { padding-left: 20px; } .card li { margin-bottom: 3px; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.g2 > *, .g3 > * { min-width: 0; }
+.tip, .warn, .info { border-radius: 10px; padding: 11px 15px; font-size: 13.5px; margin-top: 12px; }
+.tip { background: #fff8e1; border-left: 4px solid var(--gold); } .warn { background: #ffebee; border-left: 4px solid var(--bad); } .info { background: #e3f2fd; border-left: 4px solid var(--navy); }
+.tip b.l, .warn b.l, .info b.l { display: block; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 2px; }
+.tip b.l { color: #e67e22; } .warn b.l { color: var(--bad); } .info b.l { color: var(--navy); }
+pre.code { background: #1e1e2e; color: #cdd6f4; border-radius: 10px; padding: 12px 14px; font-size: 12.8px; line-height: 1.6; overflow-x: auto; white-space: pre; }
+pre.code .t { color: #89b4fa; } pre.code .a { color: #fab387; } pre.code .v { color: #a6e3a1; } pre.code .c { color: #7f849c; font-style: italic; } pre.code .p { color: #f9e2af; }
+
+/* ═══ PENGANTAR ═══ */
+.lang { border-radius: var(--r); padding: 18px 20px; color: white; position: relative; overflow: hidden; box-shadow: var(--shadow); }
+.lang.h { background: linear-gradient(135deg, #e44d26, #b23a1c); } .lang.c { background: linear-gradient(135deg, #264de4, #1a3ab0); }
+.lang .big { position: absolute; right: 14px; top: 6px; font-size: 64px; font-weight: 900; opacity: .15; }
+.lang h3 { font-size: 20px; font-weight: 900; } .lang .s { font-size: 12px; font-weight: 700; opacity: .85; letter-spacing: 1px; text-transform: uppercase; }
+.lang p, .lang li { font-size: 13.8px; line-height: 1.6; opacity: .96; } .lang ul { padding-left: 18px; margin-top: 6px; }
+.lang code { background: rgba(255,255,255,.18); color: white; }
+.tog-demo { display: grid; grid-template-columns: 240px 1fr; gap: 16px; align-items: stretch; }
+.tog-ctl { display: flex; flex-direction: column; gap: 8px; }
+.tbtn { text-align: left; border: 2px solid #dfe5f0; background: white; border-radius: 10px; padding: 9px 12px; font-family: inherit; cursor: pointer; font-size: 13px; }
+.tbtn b { display: block; color: var(--navy); font-size: 13.5px; } .tbtn.on { border-color: var(--gold); background: #fff8e1; }
+.stage { background: white; border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; border: 1px solid #dfe5f0; }
+.stage .bar { background: #eceff1; padding: 6px 10px; display: flex; gap: 6px; align-items: center; font-size: 11.5px; color: #666; }
+.stage .bar i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.stage .view { padding: 14px; min-height: 270px; transition: background .4s; }
+/* demo tanpa CSS meniru gaya bawaan browser */
+#demo.raw { font-family: 'Times New Roman', serif; color: black; font-size: 16px; }
+#demo.raw h1 { font-size: 2em; margin: .5em 0; } #demo.raw ul { padding-left: 40px; margin: 1em 0; } #demo.raw p { margin: 1em 0; }
+#demo.raw a { color: #0000ee; text-decoration: underline; } #demo.raw .btn { border: 2px outset #ddd; background: #eee; padding: 1px 6px; color: black; font: 13px Arial; }
+#demo.raw nav ul, #demo.raw .cards { display: block; } #demo.raw .cards div { display: block; }
+#demo.styled { font-family: 'Segoe UI', sans-serif; background: linear-gradient(160deg, #f0f4ff, #fff); border-radius: 10px; }
+#demo.styled nav ul { display: flex; gap: 14px; list-style: none; padding: 8px 12px; background: var(--navy); border-radius: 8px; margin: 0 0 12px; }
+#demo.styled nav a { color: white; text-decoration: none; font-weight: 700; font-size: 13px; }
+#demo.styled h1 { font-size: 26px; color: var(--navy); margin: 4px 0; font-weight: 900; } #demo.styled p { color: #555; margin: 4px 0 10px; font-size: 14px; }
+#demo.styled .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+#demo.styled .cards div { background: white; border-radius: 10px; padding: 10px; box-shadow: 0 3px 10px rgba(0,0,0,.08); border-top: 4px solid var(--gold); font-size: 13px; }
+#demo.styled .btn { display: inline-block; background: var(--gold); color: var(--navy-d); font-weight: 800; border: none; border-radius: 8px; padding: 8px 16px; font-size: 13px; }
+#demo.outline * { outline: 1px dashed rgba(228,77,38,.7); outline-offset: 1px; }
+.tag-legend { font-size: 12px; color: #666; margin-top: 6px; }
+
+/* ═══ LAB ═══ */
+.lab { background: white; border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; margin-bottom: 22px; scroll-margin-top: 14px; }
+.lab-h { display: flex; gap: 14px; align-items: center; padding: 16px 20px; color: white; }
+.lab.h .lab-h { background: linear-gradient(120deg, #b23a1c, #e44d26); } .lab.c .lab-h { background: linear-gradient(120deg, #1a3ab0, #264de4); }
+.lab-h .no { width: 48px; height: 48px; border-radius: 12px; background: rgba(255,255,255,.16); display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 900; flex-shrink: 0; border: 1px solid rgba(255,255,255,.3); }
+.lab-h h3 { font-size: 18px; font-weight: 900; line-height: 1.25; } .lab-h .w3 { font-size: 11.5px; opacity: .9; margin-top: 2px; }
+.lab-h .w3 a { color: #fff3c4; } .lab-h .st { margin-left: auto; font-size: 11.5px; font-weight: 800; background: rgba(255,255,255,.18); border-radius: 20px; padding: 4px 12px; white-space: nowrap; }
+.lab-h .st.done { background: var(--ok); }
+.lab-b { padding: 16px 20px 20px; }
+.goal { font-size: 13.5px; color: #555; margin-bottom: 10px; } .goal b { color: var(--navy); }
+.concept { display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; margin-bottom: 14px; }
+.concept > * { min-width: 0; }
+.concept .txt p, .concept .txt li { font-size: 14px; color: #3b3f4a; } .concept .txt ul { padding-left: 20px; } .concept .txt li { margin-bottom: 4px; }
+.rule { background: #fff3e0; border-radius: 8px; padding: 8px 12px; font-size: 13px; margin-top: 8px; border-left: 4px solid #e67e22; color: #5d4037; }
+.widget { margin: 4px 0 16px; }
+.task { background: #f7f9fc; border: 1px solid #e3e9f3; border-radius: 12px; padding: 14px 16px; }
+.task h4 { font-size: 14px; color: var(--navy); margin-bottom: 4px; } .task ol { padding-left: 20px; font-size: 13.5px; color: #333; } .task li { margin-bottom: 2px; }
+.ed { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.ed > * { min-width: 0; }
+.ed-tabs { display: flex; gap: 4px; align-items: flex-end; }
+.ed-tab { border: none; background: #2a2b3d; color: #a6adc8; padding: 6px 14px; border-radius: 8px 8px 0 0; font-weight: 800; font-size: 12px; cursor: pointer; font-family: inherit; }
+.ed-tab.on { background: #1e1e2e; color: var(--gold-l); }
+.ed-tab.h.on { box-shadow: inset 0 3px 0 var(--html); } .ed-tab.c.on { box-shadow: inset 0 3px 0 #82b1ff; }
+.ed textarea { width: 100%; height: 300px; background: #1e1e2e; color: #cdd6f4; border: none; border-radius: 0 8px 8px 8px; padding: 10px 12px; font-size: 12.8px; line-height: 1.55; resize: vertical; tab-size: 2; white-space: pre; overflow: auto; }
+.ed textarea:focus { outline: 2px solid var(--gold); }
+.pv { border: 1px solid #cfd8e6; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; height: 100%; min-height: 330px; }
+.pv .bar { background: #eceff1; padding: 5px 10px; font-size: 11.5px; color: #666; display: flex; gap: 6px; align-items: center; }
+.pv iframe { border: none; width: 100%; flex: 1; background: white; min-height: 300px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.b { border: none; border-radius: 8px; padding: 8px 14px; font-weight: 800; font-size: 13px; cursor: pointer; font-family: inherit; color: white; background: var(--navy); }
+.b:hover { filter: brightness(1.12); } .b.go { background: var(--ok); } .b.ghost { background: white; color: #555; border: 1.5px solid #cfd8e6; } .b.gold { background: var(--gold); color: var(--navy-d); }
+.res { margin-top: 10px; border-radius: 10px; overflow: hidden; display: none; }
+.res.show { display: block; }
+.res .hd { padding: 8px 14px; font-weight: 800; font-size: 13.5px; color: white; }
+.res.pass .hd { background: var(--ok); } .res.fail .hd { background: #e67e22; }
+.res ul { list-style: none; padding: 8px 14px 10px; background: #fafbfd; border: 1px solid #e3e9f3; border-top: none; border-radius: 0 0 10px 10px; }
+.res li { font-size: 13.2px; padding: 3px 0; display: flex; gap: 8px; } .res li .m { flex-shrink: 0; width: 18px; }
+.hint, .sol { display: none; margin-top: 10px; } .hint.show, .sol.show { display: block; }
+
+/* ═══ WIDGET ═══ */
+.anat { background: #1e1e2e; border-radius: 10px; padding: 18px 14px 14px; font-family: Consolas, monospace; font-size: 17px; color: #cdd6f4; text-align: center; line-height: 2.2; }
+.anat span { padding: 2px 3px; border-radius: 4px; cursor: help; transition: background .15s; }
+.anat span:hover, .anat span.hl { background: rgba(255,209,102,.25); }
+.anat-out { font-size: 13px; background: #0f1b3d; color: #cdd6f4; border-radius: 8px; padding: 8px 12px; margin-top: 8px; min-height: 40px; }
+.bi-stage { background: repeating-linear-gradient(45deg, #fafbfd, #fafbfd 8px, #f1f4f9 8px, #f1f4f9 16px); border: 1px solid #dfe5f0; border-radius: 10px; padding: 12px; font-size: 14px; }
+.bi-stage .blk { outline: 2px solid var(--html); background: rgba(228,77,38,.08); margin: 6px 0; padding: 4px 6px; position: relative; }
+.bi-stage .inl { outline: 2px solid var(--css); background: rgba(38,77,228,.10); }
+.bi-stage .lbl { font-size: 10px; font-weight: 800; color: white; border-radius: 3px; padding: 0 4px; margin-right: 4px; vertical-align: 1px; font-family: Consolas, monospace; }
+.wf { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+.wf-box { display: grid; grid-template-columns: 3fr 1fr; grid-template-rows: auto 1fr auto; gap: 6px; height: 240px; }
+.wf-box button { border: 2px dashed #b0bec5; background: #f7f9fc; border-radius: 8px; font-family: Consolas, monospace; font-weight: 800; font-size: 12.5px; color: #78909c; cursor: pointer; transition: all .2s; }
+.wf-box button:hover { border-color: var(--navy); color: var(--navy); }
+.wf-box button.on { border-style: solid; color: white; }
+.wf-out { background: #0f1b3d; color: #cdd6f4; border-radius: 10px; padding: 12px 14px; font-size: 13px; min-height: 240px; }
+.wf-out b { color: var(--gold-l); }
+.sel-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.sel-in { width: 100%; border: 2px solid #dfe5f0; border-radius: 8px; padding: 8px 10px; font-family: Consolas, monospace; font-size: 14px; }
+.sel-in:focus { outline: none; border-color: var(--gold); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+.chip { border: 1.5px solid #cfd8e6; background: white; border-radius: 14px; padding: 2px 10px; font-size: 12px; font-family: Consolas, monospace; cursor: pointer; }
+.chip:hover { border-color: var(--gold); }
+.sel-dom { border: 1px solid #dfe5f0; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; background: white; }
+.sel-dom * { transition: background .2s, outline-color .2s; }
+.sel-dom .hit { background: #fff3c4 !important; outline: 2px solid var(--gold); }
+.sel-dom article { border: 1px solid #e3e9f3; border-radius: 8px; padding: 6px 10px; margin-top: 6px; }
+.sel-msg { font-size: 13px; margin-top: 6px; min-height: 22px; }
+.clr { display: grid; grid-template-columns: 1fr 1.2fr; gap: 14px; align-items: start; }
+.clr-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; font-size: 13px; }
+.clr-row input[type=color] { width: 54px; height: 40px; border: none; background: none; cursor: pointer; }
+.clr-out { font-family: Consolas, monospace; font-size: 13px; background: #1e1e2e; color: #cdd6f4; border-radius: 8px; padding: 10px 12px; line-height: 1.8; }
+.clr-prev { border-radius: 10px; padding: 18px; font-size: 18px; font-weight: 800; text-align: center; }
+.ct { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.ct span { font-size: 12px; font-weight: 800; border-radius: 8px; padding: 3px 10px; color: white; }
+.typo { display: grid; grid-template-columns: 260px 1fr; gap: 14px; }
+.ctl label { display: grid; grid-template-columns: 95px 1fr 50px; gap: 6px; align-items: center; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; }
+.ctl select, .ctl input[type=range] { width: 100%; } .ctl input[type=range] { accent-color: var(--navy); }
+.typo-out { border: 1px solid #dfe5f0; border-radius: 10px; padding: 14px 16px; background: white; min-height: 200px; }
+.pos { display: grid; grid-template-columns: 260px 1fr; gap: 14px; }
+.pos-stage { position: relative; height: 230px; overflow-y: auto; border: 1px solid #dfe5f0; border-radius: 10px; background: repeating-linear-gradient(0deg, #fafbfd, #fafbfd 20px, #f1f4f9 20px, #f1f4f9 40px); }
+.pos-parent { position: relative; margin: 30px 20px; padding: 10px; border: 2px dashed #90a4ae; border-radius: 8px; height: 330px; font-size: 12px; color: #78909c; }
+.pos-box { width: 90px; height: 54px; background: var(--css); color: white; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; z-index: 2; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+.pos-sib { width: 140px; height: 40px; background: #cfd8e6; border-radius: 6px; margin-top: 6px; display: flex; align-items: center; padding-left: 8px; font-size: 11.5px; color: #546e7a; }
+.flex-pg { display: grid; grid-template-columns: 260px 1fr; gap: 14px; }
+.flex-stage { border: 2px dashed #90a4ae; border-radius: 10px; min-height: 210px; padding: 8px; background: #f7f9fc; transition: all .3s; }
+.flex-stage div { background: var(--css); color: white; font-weight: 900; border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; justify-content: center; transition: all .3s; }
+.flex-stage div:nth-child(2) { padding: 22px 18px; background: #6a1b9a; } .flex-stage div:nth-child(3) { background: #00695c; } .flex-stage div:nth-child(4) { padding: 14px 30px; background: #e67e22; }
+.mini-code { font-family: Consolas, monospace; font-size: 12.5px; background: #1e1e2e; color: #cdd6f4; border-radius: 8px; padding: 10px 12px; margin-top: 8px; white-space: pre; overflow-x: auto; }
+
+/* ═══ PROYEK & KUIS ═══ */
+.ck { list-style: none; padding: 0 !important; } .ck li { display: flex; gap: 8px; font-size: 13.5px; padding: 3px 0; }
+.rubrik { width: 100%; border-collapse: collapse; font-size: 13px; background: white; border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); table-layout: fixed; }
+.rubrik th { background: var(--navy); color: white; text-align: left; padding: 8px 12px; } .rubrik td { padding: 7px 12px; border-bottom: 1px solid #edf0f6; vertical-align: top; overflow-wrap: anywhere; }
+.qz { background: white; border-radius: var(--r); box-shadow: var(--shadow); padding: 16px 20px; margin-bottom: 12px; }
+.qz .qn { font-size: 11px; font-weight: 800; color: var(--gold); letter-spacing: 1px; text-transform: uppercase; }
+.qz .qt { font-size: 14.5px; font-weight: 700; color: var(--navy); margin: 2px 0 10px; }
+.qz .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.qz button.o { text-align: left; border: 2px solid #e0e0e0; background: white; border-radius: 10px; padding: 9px 12px; font-size: 13.5px; cursor: pointer; font-family: inherit; color: #333; }
+.qz button.o:hover { border-color: var(--navy); }
+.qz button.o.ok { border-color: #4caf50; background: #e8f5e9; color: #2e7d32; font-weight: 700; } .qz button.o.no { border-color: #ef5350; background: #ffebee; color: #c62828; }
+.qz .fb { font-size: 13px; margin-top: 8px; display: none; } .qz .fb.show { display: block; }
+.qscore { text-align: center; background: var(--navy); color: white; border-radius: var(--r); padding: 14px; font-size: 18px; font-weight: 900; }
+.qscore span { color: var(--gold); }
+.refs li { font-size: 13.5px; margin-bottom: 4px; }
+footer { text-align: center; font-size: 12.5px; color: #888; padding: 20px; }
+
+@media (max-width: 980px) {
+  .hero-in, .wrap, .concept, .ed, .g2, .g3, .tog-demo, .wf, .sel-wrap, .clr, .typo, .pos, .flex-pg { grid-template-columns: 1fr; }
+  .toc { position: static; max-height: 260px; }
+  .hero h1 { font-size: 28px; }
+  .qz .opts { grid-template-columns: 1fr; }
+  #demo.styled .cards { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <div class="rise">
+      <div class="crumb"><a href="index.html">RKS213 Pemrograman Lanjutan</a> › Praktikum</div>
+      <span class="badge-top">PRAKTIKUM · Sub-CPMK 192.2 · pendamping Pertemuan 6</span>
+      <h1>Praktikum <span class="h">HTML</span> &amp; <span class="c">CSS</span>:<br>dari Kerangka ke Tampilan</h1>
+      <p class="lead">15 lab bertahap dengan editor langsung, pratinjau instan, dan pemeriksa otomatis. Topik mengikuti urutan tutorial W3Schools; setiap lab menautkan bab bacaannya. Kerjakan berurutan, lalu rangkai hasilnya menjadi mini-proyek prototipe UI.</p>
+      <div class="hero-pills"><span><b>8</b> lab HTML</span><span><b>7</b> lab CSS</span><span><b>1</b> mini-proyek</span><span><b>±</b> 2 × 150 menit</span><span>Progres tersimpan di browser</span></div>
+      <a class="cta" href="#pengantar">Mulai belajar ↓</a>
+    </div>
+    <div class="hero-art rise" style="animation-delay:.15s">
+      <svg viewBox="0 0 460 300" role="img" aria-label="Animasi: kode HTML membentuk kerangka halaman, lalu CSS mewarnainya menjadi tampilan jadi">
+        <g class="fl">
+          <rect x="130" y="20" width="310" height="250" rx="12" fill="#ffffff" stroke="rgba(255,255,255,.4)" stroke-width="2"/>
+          <rect x="130" y="20" width="310" height="22" rx="12" fill="#eceff1"/><circle cx="146" cy="31" r="4" fill="#f38ba8"/><circle cx="160" cy="31" r="4" fill="#f9e2af"/><circle cx="174" cy="31" r="4" fill="#a6e3a1"/>
+          <g class="bones" font-family="Times New Roman,serif" fill="#000">
+            <text x="146" y="70" font-size="20" font-weight="700">Profil Saya</text>
+            <text x="146" y="92" font-size="12" fill="#0000ee" text-decoration="underline">Beranda Proyek Kontak</text>
+            <text x="146" y="118" font-size="12">Mahasiswa Rekayasa Keamanan Siber.</text>
+            <text x="146" y="142" font-size="12">• HTML</text><text x="146" y="158" font-size="12">• CSS</text><text x="146" y="174" font-size="12">• JavaScript</text>
+            <rect x="146" y="190" width="70" height="20" fill="#eee" stroke="#999"/><text x="153" y="204" font-size="11" font-family="Arial">Hubungi</text>
+          </g>
+          <g class="paint">
+            <rect x="140" y="50" width="290" height="26" rx="6" fill="#0d2b6b"/>
+            <g fill="white" font-size="11" font-weight="700" font-family="Segoe UI,sans-serif"><text x="152" y="67">Beranda</text><text x="204" y="67">Proyek</text><text x="250" y="67">Kontak</text></g>
+            <text x="146" y="104" font-size="20" font-weight="900" fill="#0d2b6b" font-family="Segoe UI,sans-serif">Profil Saya</text>
+            <text x="146" y="122" font-size="11" fill="#666" font-family="Segoe UI,sans-serif">Mahasiswa Rekayasa Keamanan Siber</text>
+            <g font-family="Segoe UI,sans-serif" font-size="11" font-weight="800">
+              <rect x="146" y="136" width="86" height="58" rx="8" fill="#fff" stroke="#e3e9f3"/><rect x="146" y="136" width="86" height="5" rx="2" fill="#e44d26"/><text x="160" y="172" fill="#e44d26">HTML</text>
+              <rect x="240" y="136" width="86" height="58" rx="8" fill="#fff" stroke="#e3e9f3"/><rect x="240" y="136" width="86" height="5" rx="2" fill="#264de4"/><text x="260" y="172" fill="#264de4">CSS</text>
+              <rect x="334" y="136" width="86" height="58" rx="8" fill="#fff" stroke="#e3e9f3"/><rect x="334" y="136" width="86" height="5" rx="2" fill="#c9a800"/><text x="350" y="172" fill="#a08600">JavaScript</text>
+            </g>
+            <rect x="146" y="208" width="92" height="28" rx="8" fill="#e8a020"/><text x="166" y="226" font-size="12" font-weight="800" fill="#081a45" font-family="Segoe UI,sans-serif">Hubungi</text>
+          </g>
+        </g>
+        <g class="fl" style="animation-delay:-1.5s"><rect x="10" y="60" width="112" height="44" rx="10" fill="#e44d26"/><text x="66" y="80" font-size="13" font-weight="900" fill="white" text-anchor="middle" font-family="Consolas,monospace">&lt;html&gt;</text><text x="66" y="96" font-size="10.5" fill="white" text-anchor="middle">struktur</text></g>
+        <g class="fl" style="animation-delay:-2.7s"><rect x="10" y="150" width="112" height="44" rx="10" fill="#264de4"/><text x="66" y="170" font-size="13" font-weight="900" fill="white" text-anchor="middle" font-family="Consolas,monospace">{ css }</text><text x="66" y="186" font-size="10.5" fill="white" text-anchor="middle">tampilan</text></g>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <aside class="toc" id="toc">
+    <div class="prog"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="24" fill="none" stroke="#e8ecf4" stroke-width="7"/><circle id="progRing" cx="30" cy="30" r="24" fill="none" stroke="#27ae60" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 151" transform="rotate(-90 30 30)"/><text id="progTxt" x="30" y="35" font-size="13" font-weight="900" text-anchor="middle" fill="#0d2b6b">0%</text></svg><div><b id="progLbl">0 dari 15 lab</b><span>Lulus pemeriksa otomatis</span></div></div>
+    <h4>Pembuka</h4>
+    <a href="#pengantar"><span class="dot">i</span>Mengenal HTML &amp; CSS</a>
+    <a href="#persiapan"><span class="dot">⚙</span>Persiapan &amp; cara kerja</a>
+    <h4>Bagian A · HTML</h4><div id="tocH"></div>
+    <h4>Bagian B · CSS</h4><div id="tocC"></div>
+    <h4>Penutup</h4>
+    <a href="#proyek"><span class="dot">★</span>Mini-proyek</a>
+    <a href="#kuis"><span class="dot">?</span>Kuis akhir</a>
+    <a href="#referensi"><span class="dot">📖</span>Referensi</a>
+    <button class="reset" onclick="resetAll()">Hapus progres &amp; draf</button>
+  </aside>
+
+  <main>
+    <!-- ═══ PENGANTAR ═══ -->
+    <section class="sec" id="pengantar">
+      <div class="sec-h"><div class="sec-ico" style="background:var(--navy)">💡</div><div><div class="k">Pembuka</div><h2>Mengenal HTML dan CSS</h2></div></div>
+      <div class="g2">
+        <div class="lang h"><div class="big">&lt;/&gt;</div><div class="s">Struktur · "apa isinya?"</div><h3>HTML</h3>
+          <p><strong>HyperText Markup Language</strong> adalah bahasa <em>markup</em> untuk menandai isi halaman web: ini judul, ini paragraf, ini tautan, ini formulir. Browser membaca tanda (tag) tersebut lalu menyusunnya menjadi pohon <em>DOM</em>.</p>
+          <ul><li>Dirintis Tim Berners-Lee (CERN, 1991); kini berupa <strong>HTML Living Standard</strong> (WHATWG).</li><li>File <code>.html</code>, ditulis dengan tag seperti <code>&lt;h1&gt;…&lt;/h1&gt;</code>.</li><li>Fokus pada <em>makna</em> isi, bukan tampilan.</li></ul></div>
+        <div class="lang c"><div class="big">{ }</div><div class="s">Tampilan · "seperti apa?"</div><h3>CSS</h3>
+          <p><strong>Cascading Style Sheets</strong> adalah bahasa <em>style sheet</em> untuk mengatur tampilan elemen HTML: warna, huruf, jarak, tata letak, dan penyesuaian ke ukuran layar (responsif).</p>
+          <ul><li>Diusulkan Håkon Wium Lie (1994); CSS Level 1 menjadi rekomendasi W3C pada 1996; kini berkembang per modul (Flexbox, Grid, dll.).</li><li>File <code>.css</code>, ditulis sebagai <code>selector { properti: nilai; }</code>.</li><li>Satu file CSS dapat menata ratusan halaman sekaligus.</li></ul></div>
+      </div>
+      <div class="info"><b class="l">Catatan istilah</b>HTML dan CSS sering disebut "bahasa pemrograman", tetapi secara tepat HTML adalah <strong>bahasa markup</strong> dan CSS adalah <strong>bahasa style sheet</strong>: keduanya tidak memiliki variabel, percabangan, atau perulangan seperti bahasa pemrograman. Logika interaktif ditangani JavaScript (Pertemuan 6) dan PHP di server (Pertemuan 7).</div>
+
+      <div class="card" style="margin-top:16px">
+        <h3>🔬 Coba sendiri: lihat peran masing-masing lapisan</h3>
+        <div class="tog-demo">
+          <div class="tog-ctl">
+            <button class="tbtn" id="tg-raw" onclick="demoMode('raw')"><b>① HTML saja</b>Tampilan bawaan browser, tanpa CSS</button>
+            <button class="tbtn" id="tg-outline" onclick="demoMode('outline')"><b>② Lihat kerangka</b>Garis putus-putus = kotak setiap elemen</button>
+            <button class="tbtn on" id="tg-styled" onclick="demoMode('styled')"><b>③ HTML + CSS</b>Isi yang sama, tampilan ditata CSS</button>
+            <p class="tag-legend">Perhatikan: <strong>isi HTML tidak berubah sedikit pun</strong>. Hanya aturan CSS yang dinyalakan/dimatikan.</p>
+          </div>
+          <div class="stage"><div class="bar"><i style="background:#f38ba8"></i><i style="background:#f9e2af"></i><i style="background:#a6e3a1"></i>&nbsp; profil.html</div>
+            <div class="view"><div id="demo" class="styled">
+              <nav><ul><li><a href="#pengantar">Beranda</a></li><li><a href="#pengantar">Proyek</a></li><li><a href="#pengantar">Kontak</a></li></ul></nav>
+              <h1>Profil Saya</h1>
+              <p>Mahasiswa Rekayasa Keamanan Siber yang sedang belajar membangun aplikasi web yang aman.</p>
+              <div class="cards"><div>🧱 HTML: struktur</div><div>🎨 CSS: tampilan</div><div>⚡ JS: perilaku</div></div>
+              <span class="btn">Hubungi saya</span>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ PERSIAPAN ═══ -->
+    <section class="sec" id="persiapan">
+      <div class="sec-h"><div class="sec-ico" style="background:#00695c">⚙️</div><div><div class="k">Pembuka</div><h2>Persiapan dan Cara Kerja Halaman Ini</h2></div></div>
+      <div class="g3">
+        <div class="card"><h3>🧰 Alat</h3><ul><li>Browser modern (Edge/Chrome/Firefox) + <strong>DevTools (F12)</strong></li><li>Editor: VS Code + ekstensi <em>Live Server</em>, atau folder <code>public/</code> di XAMPP (Pertemuan 5)</li><li>Validator: <a href="https://validator.w3.org/" target="_blank" rel="noopener noreferrer">validator.w3.org</a></li></ul></div>
+        <div class="card"><h3>🧭 Alur setiap lab</h3><ol><li>Baca konsep singkat (dan bab W3Schools yang ditautkan)</li><li>Ubah kode di editor; pratinjau diperbarui otomatis</li><li>Tekan <strong>Periksa</strong>: pemeriksa menilai hasil Anda butir per butir</li><li>Lab yang lulus ditandai ✓ di daftar isi</li></ol></div>
+        <div class="card"><h3>💾 Penyimpanan</h3><p>Draf kode dan progres tersimpan di <em>localStorage</em> browser ini saja: tidak dikirim ke mana pun. Untuk dikumpulkan, salin kode ke file <code>.html</code>/<code>.css</code> di proyek Anda atau unduh dari mini-proyek.</p></div>
+      </div>
+      <div class="tip"><b class="l">Aturan mata kuliah (lebih ketat dari tutorial umum)</b>Gunakan <strong>elemen semantik</strong>, setiap input punya <code>&lt;label&gt;</code>, setiap gambar bermakna punya <code>alt</code>, tautan <code>target="_blank"</code> diberi <code>rel="noopener noreferrer"</code>, dan CSS ditulis di file eksternal (bukan atribut <code>style=""</code>). Di halaman latihan ini CSS ditulis di tab terpisah, setara dengan file eksternal.</div>
+    </section>
+
+    <!-- ═══ LAB HTML ═══ -->
+    <section class="sec" id="bagian-html">
+      <div class="sec-h"><div class="sec-ico" style="background:var(--html)">&lt;/&gt;</div><div><div class="k">Bagian A</div><h2>Lab HTML: Menyusun Struktur Halaman</h2></div></div>
+      <div id="labsH"></div>
+    </section>
+
+    <!-- ═══ LAB CSS ═══ -->
+    <section class="sec" id="bagian-css">
+      <div class="sec-h"><div class="sec-ico" style="background:var(--css)">{ }</div><div><div class="k">Bagian B</div><h2>Lab CSS: Menata Tampilan</h2></div></div>
+      <div id="labsC"></div>
+    </section>
+
+    <!-- ═══ MINI PROYEK ═══ -->
+    <section class="sec" id="proyek">
+      <div class="sec-h"><div class="sec-ico" style="background:var(--gold)">★</div><div><div class="k">Penutup</div><h2>Mini-Proyek: Halaman Profil Responsif</h2></div></div>
+      <div class="card">
+        <p>Gabungkan semua lab menjadi satu halaman profil (pribadi atau kelompok) yang responsif. Kerangka di bawah sengaja minim; lengkapi dan percantik. Daftar periksa di kanan diperbarui otomatis setiap Anda menekan <strong>Periksa</strong>. Hasil akhir dapat diunduh sebagai satu file <code>.html</code>, lalu dipecah menjadi <code>index.html</code> + <code>css/style.css</code> di folder <code>public/</code> proyek Anda (tugas prototipe UI Pertemuan 6).</p>
+        <div id="projEd"></div>
+      </div>
+      <table class="rubrik" style="margin-top:14px">
+        <thead><tr><th style="width:40%">Aspek penilaian mini-proyek</th><th>Indikator</th><th style="width:10%">Skor</th></tr></thead>
+        <tbody>
+          <tr><td>Struktur HTML semantik</td><td>header/nav/main/footer, satu h1, heading berurutan, alt, label</td><td>30</td></tr>
+          <tr><td>Tampilan CSS</td><td>warna konsisten &amp; kontras cukup, tipografi rapi, box model tertata</td><td>30</td></tr>
+          <tr><td>Tata letak responsif</td><td>Flexbox/Grid + media query, nyaman di layar ≤ 600px</td><td>25</td></tr>
+          <tr><td>Kebersihan &amp; praktik baik</td><td>lolos validator W3C, tanpa inline style, tautan eksternal ber-<code>rel="noopener"</code></td><td>15</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ═══ KUIS ═══ -->
+    <section class="sec" id="kuis">
+      <div class="sec-h"><div class="sec-ico" style="background:#6a1b9a">?</div><div><div class="k">Penutup</div><h2>Kuis Akhir (8 soal)</h2></div></div>
+      <div id="quiz"></div>
+      <div class="qscore" id="qscore" style="display:none"></div>
+    </section>
+
+    <!-- ═══ REFERENSI ═══ -->
+    <section class="sec" id="referensi">
+      <div class="sec-h"><div class="sec-ico" style="background:#546e7a">📖</div><div><div class="k">Penutup</div><h2>Referensi</h2></div></div>
+      <div class="card"><ul class="refs">
+        <li>W3Schools. <em>HTML Tutorial</em> dan <em>CSS Tutorial</em>: acuan urutan topik dan bacaan lanjutan setiap lab. <a href="https://www.w3schools.com/html/default.asp" target="_blank" rel="noopener noreferrer">w3schools.com/html</a> · <a href="https://www.w3schools.com/css/default.asp" target="_blank" rel="noopener noreferrer">w3schools.com/css</a></li>
+        <li>WHATWG. <em>HTML Living Standard</em>. <a href="https://html.spec.whatwg.org/" target="_blank" rel="noopener noreferrer">html.spec.whatwg.org</a></li>
+        <li>MDN Web Docs. <em>HTML</em>; <em>CSS</em>; <em>Learn web development</em>. <a href="https://developer.mozilla.org/" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a></li>
+        <li>Ruvalcaba, Z., Boehm, A., &amp; Delamater, M. (2024). <em>Murach's HTML and CSS</em> (6th ed.). Mike Murach &amp; Associates.</li>
+        <li>W3C. <em>Web Content Accessibility Guidelines (WCAG) 2.2</em>: rasio kontras 4.5:1. <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener noreferrer">w3.org/TR/WCAG22</a></li>
+        <li>Materi Pertemuan 6: <a href="week_6.html" target="_blank" rel="noopener">Web Statis: HTML, CSS &amp; JavaScript</a> (kalkulator spesifisitas, box model, DOM XSS).</li>
+      </ul></div>
+    </section>
+  </main>
+</div>
+<footer>RKS213 Pemrograman Lanjutan · Politeknik Siber dan Sandi Negara · Seluruh penjelasan dan contoh kode di halaman ini disusun untuk mata kuliah; urutan topik mengacu pada W3Schools.</footer>
+
+<script>
+/* ═══════════ DATA LAB ═══════════
+   Setiap lab: id, part ('h'|'c'), title, w3 [[judul, slug]], goal, concept (HTML tepercaya), ex (contoh kode),
+   exLang, widget, task [], hint, start {html, css}, sol {html, css}, render (perlu render iframe), checks [[label, fn(ctx)]] */
+const W3 = 'https://www.w3schools.com/';
+const LOGO = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='60'><rect width='120' height='60' rx='10' fill='%230d2b6b'/><text x='60' y='39' font-size='22' text-anchor='middle' fill='%23e8a020' font-family='sans-serif' font-weight='bold'>RKS</text></svg>";
+const DOC = (title, body, extraHead = '') => `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${title}</title>${extraHead}
+</head>
+<body>
+${body}
+</body>
+</html>`;
+
+/* helper pemeriksa */
+const $q = (d, s) => d.querySelector(s), $a = (d, s) => [...d.querySelectorAll(s)];
+const txt = el => (el && el.textContent || '').trim();
+const px = v => parseFloat(v) || 0;
+function rgb(s) { const m = String(s).match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/); return m ? { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] } : null; }
+function lum(c) { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); }
+function contrast(a, b) { const l1 = lum(a), l2 = lum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); }
+function cs(ctx, sel, prop, narrow) { const d = narrow ? ctx.d5 : ctx.d, w = narrow ? ctx.w5 : ctx.w, el = d.querySelector(sel); return el ? w.getComputedStyle(el)[prop] : null; }
+function allRules(d) { const out = []; const walk = list => { for (const r of list) { out.push(r); if (r.cssRules) walk(r.cssRules); } }; for (const sh of d.styleSheets) { try { walk(sh.cssRules); } catch (e) {} } return out; }
+const hasSel = (ctx, re) => allRules(ctx.d).some(r => r.selectorText && re.test(r.selectorText));
+function headingOrderOk(d) { const hs = $a(d, 'body h1, body h2, body h3, body h4, body h5, body h6').map(h => +h.tagName[1]); if (!hs.length || hs[0] !== 1) return false; for (let i = 1; i < hs.length; i++) if (hs[i] > hs[i - 1] + 1) return false; return true; }
+function hasComment(d) { const tw = d.createTreeWalker(d.body, NodeFilter.SHOW_COMMENT); return !!tw.nextNode(); }
+function labelled(d, el) { if (el.closest('label')) return true; return !!(el.id && d.querySelector(`label[for="${CSS.escape(el.id)}"]`)); }
+const cols = (d, sel) => new Set($a(d, sel + ' > *').map(e => Math.round(e.getBoundingClientRect().left))).size;
+const all = (arr, fn) => arr.length > 0 && arr.every(fn);
+const noDupId = d => { const ids = $a(d, '[id]').map(e => e.id); return ids.length === new Set(ids).size; };
+
+const LABS = [
+/* ──────────────── HTML ──────────────── */
+{ id: 'H1', part: 'h', title: 'Dokumen HTML Pertama', w3: [['HTML Introduction', 'html/html_intro'], ['HTML Editors', 'html/html_editors'], ['HTML Basic', 'html/html_basic'], ['HTML Page Title', 'html/html_page_title']],
+  goal: 'Menyusun kerangka dokumen HTML yang lengkap, valid, dan siap dikembangkan.',
+  concept: `<ul><li><code>&lt;!DOCTYPE html&gt;</code> membuat browser memakai <em>mode standar</em>.</li><li><code>&lt;html lang="id"&gt;</code> adalah akar dokumen; atribut <code>lang</code> membantu pembaca layar dan mesin pencari.</li><li><code>&lt;head&gt;</code> berisi metadata yang tidak tampil: pengodean karakter, pengaturan <em>viewport</em> untuk ponsel, dan judul tab.</li><li><code>&lt;body&gt;</code> berisi semua yang terlihat pengguna.</li><li>Simpan sebagai <code>index.html</code>, buka lewat Live Server/XAMPP. <b>Ctrl+U</b> menampilkan kode sumber; <b>F12</b> menampilkan DOM.</li></ul>`,
+  ex: DOC('Judul di tab browser', '  <h1>Judul utama halaman</h1>\n  <p>Paragraf pertama.</p>'), exLang: 'html',
+  task: ['Lengkapi deklarasi <code>&lt;!DOCTYPE html&gt;</code> dan atribut <code>lang="id"</code>.', 'Tambahkan <code>&lt;meta charset="UTF-8"&gt;</code> dan meta <code>viewport</code>.', 'Isi judul tab yang memuat kata <b>Profil</b>.', 'Tulis tepat satu <code>&lt;h1&gt;</code> berisi nama Anda.', 'Tambahkan minimal satu paragraf perkenalan.'],
+  hint: 'Bandingkan dengan contoh di atas. Meta viewport ditulis: <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</code>.',
+  start: { html: `<!-- Lengkapi dokumen ini -->
+<html>
+<head>
+  <title></title>
+</head>
+<body>
+
+</body>
+</html>`, css: '' },
+  sol: { html: DOC('Profil Ani Lestari', '  <h1>Ani Lestari</h1>\n  <p>Saya mahasiswa Rekayasa Keamanan Siber yang tertarik pada keamanan aplikasi web.</p>'), css: '' },
+  checks: [
+    ['Diawali <code>&lt;!DOCTYPE html&gt;</code>', c => /^\s*(<!--[\s\S]*?-->\s*)*<!doctype\s+html\s*>/i.test(c.src)],
+    ['Elemen <code>&lt;html&gt;</code> memiliki <code>lang="id"</code>', c => (c.doc.documentElement.getAttribute('lang') || '').toLowerCase() === 'id'],
+    ['Ada <code>&lt;meta charset="UTF-8"&gt;</code>', c => $a(c.doc, 'meta[charset]').some(m => /^utf-8$/i.test(m.getAttribute('charset')))],
+    ['Ada meta <code>viewport</code> dengan <code>width=device-width</code>', c => /width=device-width/.test(($q(c.doc, 'meta[name="viewport"]') || { content: '' }).getAttribute?.('content') || '')],
+    ['Judul tab memuat kata "Profil"', c => /profil/i.test(c.doc.title)],
+    ['Tepat satu <code>&lt;h1&gt;</code> yang berisi teks', c => $a(c.doc, 'h1').length === 1 && txt($q(c.doc, 'h1')) !== ''],
+    ['Minimal satu <code>&lt;p&gt;</code> berisi teks', c => $a(c.doc, 'body p').some(p => txt(p) !== '')]
+  ] },
+
+{ id: 'H2', part: 'h', title: 'Elemen, Atribut, Heading, Paragraf & Komentar', w3: [['HTML Elements', 'html/html_elements'], ['HTML Attributes', 'html/html_attributes'], ['HTML Headings', 'html/html_headings'], ['HTML Paragraphs', 'html/html_paragraphs'], ['HTML Comments', 'html/html_comments']],
+  goal: 'Memahami anatomi elemen dan menyusun hierarki judul yang benar.', widget: 'anatomy',
+  concept: `<ul><li><b>Elemen</b> = tag pembuka + isi + tag penutup. Elemen <em>kosong</em> (void) seperti <code>&lt;br&gt;</code>, <code>&lt;hr&gt;</code>, <code>&lt;img&gt;</code> tidak punya penutup.</li><li><b>Atribut</b> ditulis di tag pembuka sebagai <code>nama="nilai"</code>; biasakan memakai tanda kutip.</li><li><b>Heading</b> <code>h1</code>–<code>h6</code> membentuk kerangka isi: satu <code>h1</code> per halaman, dan jangan melompat tingkat (h2 → h4).</li><li><code>&lt;p&gt;</code> untuk paragraf, <code>&lt;br&gt;</code> pindah baris, <code>&lt;hr&gt;</code> pemisah topik.</li><li><b>Komentar</b> <code>&lt;!-- … --&gt;</code> tidak tampil di halaman, tetapi <em>terlihat</em> di View Source.</li></ul>
+  <div class="rule">🛡️ Jangan pernah menulis password, URL admin, atau catatan rahasia di komentar HTML: siapa pun dapat membacanya.</div>`,
+  ex: `<h1>Keamanan Akun</h1>
+<h2>Password</h2>
+<p title="Saran BSSN">Gunakan frasa sandi panjang.</p>
+<hr>
+<h2>Autentikasi Multi-Faktor</h2>
+<p>Aktifkan MFA di akun penting.<br>Gunakan aplikasi autentikator.</p>
+<!-- TODO: tambah bagian phishing -->`, exLang: 'html',
+  task: ['Satu <code>&lt;h1&gt;</code> "Keamanan Akun".', 'Minimal dua <code>&lt;h2&gt;</code>, masing-masing <b>langsung diikuti</b> sebuah <code>&lt;p&gt;</code>.', 'Urutan heading tidak melompat tingkat.', 'Pisahkan bagian dengan <code>&lt;hr&gt;</code>.', 'Tambahkan satu komentar HTML (yang tidak rahasia!).', 'Beri satu elemen atribut <code>title</code> sebagai keterangan tambahan.'],
+  hint: 'Atribut <code>title</code> muncul sebagai tooltip saat kursor diarahkan ke elemen.',
+  start: { html: DOC('Keamanan Akun', '  <h1>Keamanan Akun</h1>\n  <h4>Password</h4>\n  Gunakan frasa sandi panjang.'), css: '' },
+  sol: { html: DOC('Keamanan Akun', `  <h1>Keamanan Akun</h1>
+  <h2>Password</h2>
+  <p title="Saran untuk semua mahasiswa">Gunakan frasa sandi panjang dan unik.</p>
+  <hr>
+  <h2>Autentikasi Multi-Faktor</h2>
+  <p>Aktifkan MFA di akun email dan SIAKAD.</p>
+  <!-- Bagian phishing ditambahkan minggu depan -->`), css: '' },
+  checks: [
+    ['Tepat satu <code>&lt;h1&gt;</code>', c => $a(c.doc, 'h1').length === 1],
+    ['Minimal dua <code>&lt;h2&gt;</code>', c => $a(c.doc, 'h2').length >= 2],
+    ['Setiap <code>&lt;h2&gt;</code> langsung diikuti <code>&lt;p&gt;</code>', c => $a(c.doc, 'h2').length >= 2 && all($a(c.doc, 'h2'), h => h.nextElementSibling && h.nextElementSibling.tagName === 'P')],
+    ['Urutan heading diawali h1 dan tidak melompat tingkat', c => headingOrderOk(c.doc)],
+    ['Ada <code>&lt;hr&gt;</code>', c => !!$q(c.doc, 'hr')],
+    ['Ada komentar HTML di dalam body', c => hasComment(c.doc)],
+    ['Ada elemen ber-atribut <code>title</code> di body', c => !!$q(c.doc, 'body [title]')]
+  ] },
+
+{ id: 'H3', part: 'h', title: 'Format Teks, Kutipan & Entitas', w3: [['HTML Formatting', 'html/html_formatting'], ['HTML Quotations', 'html/html_quotation_elements'], ['HTML Entities', 'html/html_entities']],
+  goal: 'Memilih elemen format berdasarkan makna, dan menampilkan karakter khusus dengan entitas.',
+  concept: `<ul><li><code>&lt;strong&gt;</code> = sangat penting; <code>&lt;em&gt;</code> = penekanan. <code>&lt;b&gt;</code>/<code>&lt;i&gt;</code> hanya gaya visual, jadi utamakan yang bermakna.</li><li><code>&lt;mark&gt;</code> sorotan, <code>&lt;small&gt;</code> catatan kecil, <code>&lt;del&gt;</code>/<code>&lt;ins&gt;</code> revisi, <code>&lt;sub&gt;</code>/<code>&lt;sup&gt;</code> indeks.</li><li><code>&lt;blockquote&gt;</code> kutipan panjang, <code>&lt;q&gt;</code> kutipan pendek, <code>&lt;abbr title&gt;</code> singkatan, <code>&lt;code&gt;</code> potongan kode.</li><li><b>Entitas</b> menampilkan karakter yang punya arti khusus: <code>&amp;lt;</code> → &lt;, <code>&amp;gt;</code> → &gt;, <code>&amp;amp;</code> → &amp;, <code>&amp;copy;</code> → ©.</li></ul>
+  <div class="rule">🛡️ Mengubah <code>&lt;</code> menjadi <code>&amp;lt;</code> adalah prinsip <em>output encoding</em>: cara yang sama dipakai <code>htmlspecialchars()</code> di PHP (Pertemuan 7) untuk mencegah XSS.</div>`,
+  ex: `<p><strong>Peringatan:</strong> jangan bagikan kode OTP.</p>
+<p>Laporkan ke <abbr title="Computer Security Incident Response Team">CSIRT</abbr>
+   <em>sesegera mungkin</em>.</p>
+<blockquote>Keamanan adalah proses, bukan produk.</blockquote>
+<p>Tag <code>&lt;h1&gt;</code> ditampilkan sebagai teks.</p>`, exLang: 'html',
+  task: ['Kalimat peringatan memakai <code>&lt;strong&gt;</code>.', 'Satu penekanan memakai <code>&lt;em&gt;</code>.', 'Singkatan <b>BSSN</b> memakai <code>&lt;abbr&gt;</code> dengan <code>title</code> kepanjangannya.', 'Satu kutipan memakai <code>&lt;blockquote&gt;</code>.', 'Sorot satu kata dengan <code>&lt;mark&gt;</code>.', 'Tampilkan teks <code>&lt;script&gt;</code> <b>apa adanya</b> di dalam <code>&lt;code&gt;</code>, tanpa membuat elemen script.'],
+  hint: 'Untuk menampilkan &lt;script&gt; sebagai teks, tulis <code>&amp;lt;script&amp;gt;</code>.',
+  start: { html: DOC('Tips Keamanan', '  <h1>Tips Keamanan</h1>\n  <p>Peringatan: jangan klik tautan mencurigakan. Laporkan ke BSSN.</p>'), css: '' },
+  sol: { html: DOC('Tips Keamanan', `  <h1>Tips Keamanan</h1>
+  <p><strong>Peringatan:</strong> jangan klik tautan <em>mencurigakan</em>.</p>
+  <p>Laporkan ke <abbr title="Badan Siber dan Sandi Negara">BSSN</abbr> bila menemukan <mark>phishing</mark>.</p>
+  <blockquote>Keamanan adalah proses, bukan produk.</blockquote>
+  <p>Penyerang sering menyisipkan <code>&lt;script&gt;</code> ke kolom komentar.</p>`), css: '' },
+  checks: [
+    ['Ada <code>&lt;strong&gt;</code>', c => !!$q(c.doc, 'body strong')],
+    ['Ada <code>&lt;em&gt;</code>', c => !!$q(c.doc, 'body em')],
+    ['<code>&lt;abbr&gt;</code> BSSN dengan <code>title</code> terisi', c => $a(c.doc, 'abbr[title]').some(a => /bssn/i.test(txt(a)) && a.getAttribute('title').trim().length > 5)],
+    ['Ada <code>&lt;blockquote&gt;</code>', c => !!$q(c.doc, 'blockquote')],
+    ['Ada <code>&lt;mark&gt;</code>', c => !!$q(c.doc, 'mark')],
+    ['Teks "&lt;script&gt;" tampil di dalam <code>&lt;code&gt;</code> dan tidak ada elemen script', c => !$q(c.doc, 'script') && $a(c.doc, 'code').some(e => e.textContent.includes('<script>'))]
+  ] },
+
+{ id: 'H4', part: 'h', title: 'Tautan, Gambar & File Path', w3: [['HTML Links', 'html/html_links'], ['HTML Images', 'html/html_images'], ['HTML File Paths', 'html/html_filepaths'], ['HTML Favicon', 'html/html_favicon']],
+  goal: 'Membuat tautan internal/eksternal yang aman dan gambar yang aksesibel.',
+  concept: `<ul><li><code>&lt;a href&gt;</code> membuat <em>hyperlink</em>. Path <b>relatif</b> (<code>kontak.html</code>, <code>../img/logo.png</code>) untuk file di situs sendiri; path <b>absolut</b> (<code>https://…</code>) untuk situs lain.</li><li><code>href="#proyek"</code> melompat ke elemen ber-<code>id="proyek"</code> di halaman yang sama.</li><li><code>&lt;img src alt width height&gt;</code>: <code>alt</code> wajib untuk gambar bermakna; <code>width</code>/<code>height</code> mencegah halaman "melompat" saat gambar dimuat.</li><li>Favicon dipasang di head: <code>&lt;link rel="icon" href="favicon.ico"&gt;</code>.</li></ul>
+  <div class="rule">🛡️ Tautan <code>target="_blank"</code> diberi <code>rel="noopener noreferrer"</code> agar halaman tujuan tidak dapat mengendalikan tab asal (<em>reverse tabnabbing</em>).</div>`,
+  ex: `<a href="kontak.html">Kontak</a>
+<a href="https://developer.mozilla.org" target="_blank" rel="noopener noreferrer">MDN</a>
+<a href="#proyek">Lompat ke proyek</a>
+<img src="img/logo.png" alt="Logo PSSN" width="120" height="60">
+<section id="proyek">…</section>`, exLang: 'html',
+  task: ['Tautan <b>relatif</b> ke <code>kontak.html</code>.', 'Tautan <b>eksternal</b> <code>https://</code> yang dibuka di tab baru dengan <code>rel="noopener noreferrer"</code>.', 'Gambar logo dengan <code>alt</code> bermakna serta <code>width</code> dan <code>height</code>.', 'Tautan ke bagian <code>#proyek</code> dan elemen ber-<code>id="proyek"</code>.', 'Favicon: <code>&lt;link rel="icon"&gt;</code> di <code>&lt;head&gt;</code>.'],
+  hint: 'Gambar contoh sudah tersedia di kerangka (src berupa data URI); cukup lengkapi atributnya.',
+  start: { html: DOC('Tautan & Gambar', `  <h1>Portofolio</h1>
+  <img src="${LOGO}">
+  <p>Hubungi saya atau baca dokumentasi.</p>`), css: '' },
+  sol: { html: DOC('Tautan & Gambar', `  <h1>Portofolio</h1>
+  <img src="${LOGO}" alt="Logo RKS" width="120" height="60">
+  <p><a href="kontak.html">Hubungi saya</a> atau baca
+     <a href="https://developer.mozilla.org" target="_blank" rel="noopener noreferrer">dokumentasi MDN</a>.</p>
+  <p><a href="#proyek">Lihat proyek</a></p>
+  <section id="proyek"><h2>Proyek</h2><p>LaporSiber.</p></section>`, '\n  <link rel="icon" href="favicon.ico">'), css: '' },
+  checks: [
+    ['Tautan relatif ke <code>kontak.html</code>', c => $a(c.doc, 'a[href]').some(a => /^(\.\/)?kontak\.html$/i.test(a.getAttribute('href').trim()))],
+    ['Tautan eksternal https + <code>target="_blank"</code> + <code>rel</code> berisi noopener', c => $a(c.doc, 'a[href^="https://"]').some(a => a.getAttribute('target') === '_blank' && /\bnoopener\b/.test(a.getAttribute('rel') || ''))],
+    ['Semua tautan <code>_blank</code> memakai noopener', c => all($a(c.doc, 'a[target="_blank"]'), a => /\bnoopener\b/.test(a.getAttribute('rel') || ''))],
+    ['Gambar memiliki <code>alt</code> bermakna (≥ 3 huruf)', c => $a(c.doc, 'img').length > 0 && all($a(c.doc, 'img'), i => (i.getAttribute('alt') || '').trim().length >= 3)],
+    ['Gambar memiliki <code>width</code> dan <code>height</code>', c => $a(c.doc, 'img').length > 0 && all($a(c.doc, 'img'), i => i.hasAttribute('width') && i.hasAttribute('height'))],
+    ['Tautan <code>#proyek</code> menuju elemen yang benar-benar ada', c => !!$q(c.doc, 'a[href="#proyek"]') && !!c.doc.getElementById('proyek')],
+    ['Favicon <code>&lt;link rel="icon"&gt;</code> di head', c => !!$q(c.doc, 'head link[rel~="icon"]')]
+  ] },
+
+{ id: 'H5', part: 'h', title: 'Tabel & Daftar', w3: [['HTML Tables', 'html/html_tables'], ['HTML Lists', 'html/html_lists']],
+  goal: 'Menyajikan data tabular dengan tabel yang aksesibel dan menyusun daftar bertingkat.',
+  concept: `<ul><li>Tabel hanya untuk <b>data tabular</b>, bukan untuk tata letak halaman.</li><li><code>&lt;caption&gt;</code> judul tabel; <code>&lt;thead&gt;</code>/<code>&lt;tbody&gt;</code> mengelompokkan baris; <code>&lt;tr&gt;</code> baris; <code>&lt;th scope="col"&gt;</code> sel judul kolom; <code>&lt;td&gt;</code> sel data.</li><li><code>colspan</code>/<code>rowspan</code> menggabungkan sel.</li><li><code>&lt;ul&gt;</code> daftar tak berurut, <code>&lt;ol&gt;</code> berurut (langkah), <code>&lt;li&gt;</code> butirnya. Daftar bisa bersarang: <code>&lt;ul&gt;</code> di dalam <code>&lt;li&gt;</code>.</li></ul>`,
+  ex: `<table>
+  <caption>Jadwal Praktikum</caption>
+  <thead>
+    <tr><th scope="col">Hari</th><th scope="col">Materi</th><th scope="col">Ruang</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Senin</td><td>HTML</td><td>Lab 1</td></tr>
+    <tr><td colspan="3">Rabu: libur nasional</td></tr>
+  </tbody>
+</table>`, exLang: 'html',
+  task: ['Tabel jadwal dengan <code>&lt;caption&gt;</code>.', '<code>&lt;thead&gt;</code> berisi minimal 3 <code>&lt;th scope="col"&gt;</code>.', '<code>&lt;tbody&gt;</code> berisi minimal 3 baris.', 'Satu sel memakai <code>colspan</code>.', '<code>&lt;ol&gt;</code> langkah pengumpulan tugas (≥ 3 butir).', '<code>&lt;ul&gt;</code> perlengkapan yang memiliki sub-daftar bersarang.'],
+  hint: 'Daftar bersarang: <code>&lt;li&gt;Laptop &lt;ul&gt;&lt;li&gt;XAMPP&lt;/li&gt;&lt;/ul&gt;&lt;/li&gt;</code>.',
+  start: { html: DOC('Jadwal', '  <h1>Jadwal Praktikum</h1>\n  <!-- buat tabel dan daftar di sini -->'), css: '' },
+  sol: { html: DOC('Jadwal', `  <h1>Jadwal Praktikum</h1>
+  <table>
+    <caption>Jadwal Praktikum Pemrograman Lanjutan</caption>
+    <thead><tr><th scope="col">Hari</th><th scope="col">Materi</th><th scope="col">Ruang</th></tr></thead>
+    <tbody>
+      <tr><td>Senin</td><td>HTML</td><td>Lab 1</td></tr>
+      <tr><td>Selasa</td><td>CSS</td><td>Lab 2</td></tr>
+      <tr><td colspan="3">Rabu: libur nasional</td></tr>
+    </tbody>
+  </table>
+  <h2>Pengumpulan</h2>
+  <ol><li>Simpan file</li><li>Kompres menjadi ZIP</li><li>Unggah ke LMS</li></ol>
+  <h2>Perlengkapan</h2>
+  <ul><li>Laptop<ul><li>XAMPP</li><li>VS Code</li></ul></li><li>Koneksi internet</li></ul>`), css: '' },
+  checks: [
+    ['Tabel memiliki <code>&lt;caption&gt;</code>', c => !!$q(c.doc, 'table > caption')],
+    ['<code>&lt;thead&gt;</code> berisi ≥ 3 <code>&lt;th scope="col"&gt;</code>', c => $a(c.doc, 'thead th[scope="col"]').length >= 3],
+    ['<code>&lt;tbody&gt;</code> berisi ≥ 3 baris', c => $a(c.doc, 'tbody > tr').length >= 3],
+    ['Ada sel ber-<code>colspan</code>', c => !!$q(c.doc, 'td[colspan], th[colspan]')],
+    ['<code>&lt;ol&gt;</code> dengan ≥ 3 butir', c => $a(c.doc, 'ol').some(o => o.querySelectorAll(':scope > li').length >= 3)],
+    ['<code>&lt;ul&gt;</code> bersarang di dalam <code>&lt;li&gt;</code>', c => !!$q(c.doc, 'li > ul, li > ol')]
+  ] },
+
+{ id: 'H6', part: 'h', title: 'Block & Inline, Div, Class & Id', w3: [['HTML Block & Inline', 'html/html_blocks'], ['HTML Div', 'html/html_div'], ['HTML Classes', 'html/html_classes'], ['HTML Id', 'html/html_id']],
+  goal: 'Membedakan elemen block dan inline, serta memberi "pegangan" untuk CSS melalui class dan id.', widget: 'blockInline',
+  concept: `<ul><li><b>Block</b> (<code>div</code>, <code>p</code>, <code>h1</code>, <code>ul</code>, <code>section</code>) selalu mulai di baris baru dan selebar wadahnya.</li><li><b>Inline</b> (<code>span</code>, <code>a</code>, <code>strong</code>, <code>code</code>, <code>img</code>) mengalir di dalam baris teks.</li><li><code>&lt;div&gt;</code> (block) dan <code>&lt;span&gt;</code> (inline) tidak bermakna; pakai bila tidak ada elemen semantik yang cocok.</li><li><b>class</b> boleh dipakai banyak elemen dan satu elemen boleh punya beberapa class (<code>class="kartu unggulan"</code>). <b>id</b> harus <b>unik</b> dalam satu halaman.</li><li>Beri nama berdasarkan peran (<code>kartu</code>, <code>tombol-utama</code>), bukan tampilan (<code>merah</code>, <code>kiri</code>).</li></ul>`,
+  ex: `<div class="kartu unggulan">
+  <h3>LaporSiber</h3>
+  <p>Aplikasi pelaporan insiden <span class="label">v1.0</span></p>
+</div>
+<div class="kartu">…</div>
+<p id="kontak">Email: tim@contoh.ac.id</p>`, exLang: 'html',
+  task: ['Tiga <code>div</code> ber-class <code>kartu</code>, masing-masing berisi <code>&lt;h3&gt;</code> dan <code>&lt;p&gt;</code>.', 'Salah satu kartu juga ber-class <code>unggulan</code>.', 'Satu elemen ber-<code>id="kontak"</code>.', 'Satu <code>&lt;span&gt;</code> di dalam paragraf.', 'Tidak ada id yang dipakai dua kali.'],
+  hint: 'Kerangka berisi id ganda yang sengaja salah. Temukan dan perbaiki.',
+  start: { html: DOC('Proyek', `  <h1>Proyek Kami</h1>
+  <div id="kartu"><h3>LaporSiber</h3><p>Pelaporan insiden.</p></div>
+  <div id="kartu"><h3>InvenLab</h3><p>Inventaris lab.</p></div>`), css: '' },
+  sol: { html: DOC('Proyek', `  <h1>Proyek Kami</h1>
+  <div class="kartu unggulan"><h3>LaporSiber</h3><p>Pelaporan insiden <span class="label">baru</span>.</p></div>
+  <div class="kartu"><h3>InvenLab</h3><p>Inventaris lab.</p></div>
+  <div class="kartu"><h3>PresensiKu</h3><p>Presensi berbasis lokasi.</p></div>
+  <p id="kontak">Email: tim@contoh.ac.id</p>`), css: '' },
+  checks: [
+    ['Minimal 3 elemen <code>.kartu</code>', c => $a(c.doc, '.kartu').length >= 3],
+    ['Setiap <code>.kartu</code> berisi <code>&lt;h3&gt;</code> dan <code>&lt;p&gt;</code>', c => $a(c.doc, '.kartu').length >= 3 && all($a(c.doc, '.kartu'), k => k.querySelector('h3') && k.querySelector('p'))],
+    ['Ada elemen <code>.kartu.unggulan</code>', c => !!$q(c.doc, '.kartu.unggulan')],
+    ['Ada elemen <code>#kontak</code>', c => !!c.doc.getElementById('kontak')],
+    ['Ada <code>&lt;span&gt;</code> di dalam <code>&lt;p&gt;</code>', c => !!$q(c.doc, 'p span')],
+    ['Semua id unik', c => noDupId(c.doc)]
+  ] },
+
+{ id: 'H7', part: 'h', title: 'Layout Semantik & Head', w3: [['HTML Head', 'html/html_head'], ['HTML Layout', 'html/html_layout'], ['HTML Semantics', 'html/html5_semantic_elements'], ['HTML Responsive', 'html/html_responsive']],
+  goal: 'Menyusun kerangka halaman dengan elemen semantik yang dipahami browser, pembaca layar, dan mesin pencari.', widget: 'wireframe',
+  concept: `<ul><li><code>&lt;header&gt;</code> kepala halaman/bagian; <code>&lt;nav&gt;</code> navigasi utama; <code>&lt;main&gt;</code> isi utama (hanya satu); <code>&lt;section&gt;</code> bagian bertema; <code>&lt;article&gt;</code> konten mandiri; <code>&lt;aside&gt;</code> konten pendamping; <code>&lt;footer&gt;</code> kaki halaman.</li><li>Manfaat: aksesibilitas (pembaca layar dapat melompat ke <em>landmark</em>), SEO, dan kode yang mudah dirawat dibanding "div-soup".</li><li>Di <code>&lt;head&gt;</code>: <code>&lt;title&gt;</code>, <code>&lt;meta name="description"&gt;</code> (ringkasan di hasil pencarian), viewport, dan <code>&lt;link rel="stylesheet"&gt;</code>.</li></ul>`,
+  ex: `<header>
+  <nav><ul><li><a href="/">Beranda</a></li>…</ul></nav>
+</header>
+<main>
+  <section><h2>Tentang</h2>…</section>
+  <article><h2>Berita</h2>…</article>
+</main>
+<aside>Tautan terkait</aside>
+<footer>&copy; 2026 Tim LaporSiber</footer>`, exLang: 'html',
+  task: ['<code>&lt;header&gt;</code> yang berisi <code>&lt;nav&gt;</code> dengan daftar ≥ 3 tautan.', 'Tepat satu <code>&lt;main&gt;</code> yang berisi ≥ 1 <code>&lt;section&gt;</code> ber-heading.', 'Satu <code>&lt;aside&gt;</code>.', 'Satu <code>&lt;footer&gt;</code>.', '<code>&lt;meta name="description"&gt;</code> yang terisi di head.'],
+  hint: 'Kerangka masih berupa div-soup. Ganti div dengan elemen semantik yang sesuai perannya.',
+  start: { html: DOC('LaporSiber', `  <div class="atas">
+    <div class="menu"><a href="#">Beranda</a> <a href="#">Lapor</a> <a href="#">Statistik</a></div>
+  </div>
+  <div class="isi">
+    <div><h2>Tentang</h2><p>Layanan pelaporan insiden siber kampus.</p></div>
+  </div>
+  <div class="bawah">© 2026 Tim LaporSiber</div>`), css: '' },
+  sol: { html: DOC('LaporSiber', `  <header>
+    <nav><ul><li><a href="#">Beranda</a></li><li><a href="#">Lapor</a></li><li><a href="#">Statistik</a></li></ul></nav>
+  </header>
+  <main>
+    <section><h2>Tentang</h2><p>Layanan pelaporan insiden siber kampus.</p></section>
+  </main>
+  <aside><h2>Kontak darurat</h2><p>csirt@contoh.ac.id</p></aside>
+  <footer>&copy; 2026 Tim LaporSiber</footer>`, '\n  <meta name="description" content="LaporSiber: layanan pelaporan insiden siber kampus.">'), css: '' },
+  checks: [
+    ['<code>header</code> berisi <code>nav</code>', c => !!$q(c.doc, 'header nav')],
+    ['<code>nav</code> memiliki ≥ 3 tautan', c => $a(c.doc, 'nav a').length >= 3],
+    ['Tepat satu <code>&lt;main&gt;</code>', c => $a(c.doc, 'main').length === 1],
+    ['<code>main</code> berisi <code>section</code> yang memiliki heading', c => $a(c.doc, 'main section').some(s => s.querySelector('h1,h2,h3'))],
+    ['Ada <code>&lt;aside&gt;</code>', c => !!$q(c.doc, 'aside')],
+    ['Ada <code>&lt;footer&gt;</code>', c => !!$q(c.doc, 'footer')],
+    ['<code>meta name="description"</code> terisi', c => ((($q(c.doc, 'meta[name="description"]') || {}).getAttribute?.('content')) || '').trim().length >= 10]
+  ] },
+
+{ id: 'H8', part: 'h', title: 'Formulir', w3: [['HTML Forms', 'html/html_forms'], ['HTML Form Elements', 'html/html_form_elements'], ['HTML Input Types', 'html/html_form_input_types'], ['HTML Form Attributes', 'html/html_form_attributes']],
+  goal: 'Membangun formulir yang aksesibel dengan tipe input dan atribut validasi yang tepat.',
+  concept: `<ul><li><code>&lt;form action="daftar.php" method="post"&gt;</code>: tujuan dan metode pengiriman. Data sensitif (password) wajib <code>post</code> melalui HTTPS.</li><li>Atribut <code>name</code> menjadi kunci data yang dikirim (<code>$_POST['email']</code> di Pertemuan 7).</li><li>Setiap input punya <code>&lt;label for="id"&gt;</code>. <code>placeholder</code> <b>bukan</b> pengganti label.</li><li>Tipe: <code>text</code>, <code>email</code>, <code>password</code>, <code>number</code>, <code>date</code>, <code>radio</code> (satu pilihan, <code>name</code> sama), <code>checkbox</code>; plus <code>&lt;select&gt;</code>, <code>&lt;textarea&gt;</code>, <code>&lt;button type="submit"&gt;</code>.</li><li>Atribut validasi: <code>required</code>, <code>maxlength</code>, <code>min</code>/<code>max</code>, <code>pattern</code>; <code>autocomplete</code> membantu pengelola password.</li></ul>
+  <div class="rule">🛡️ Validasi HTML hanya membantu pengguna jujur, karena dapat dilewati lewat DevTools atau curl. Server <b>wajib</b> memvalidasi ulang (Pertemuan 6 slide 9 &amp; Pertemuan 7).</div>`,
+  ex: `<form action="daftar.php" method="post">
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" required autocomplete="email">
+
+  <label for="sandi">Password</label>
+  <input id="sandi" name="sandi" type="password" required
+         minlength="12" autocomplete="new-password">
+
+  <button type="submit">Daftar</button>
+</form>`, exLang: 'html',
+  task: ['<code>&lt;form&gt;</code> dengan <code>method="post"</code> dan <code>action</code>.', 'Input <code>email</code> ber-<code>required</code>.', 'Input <code>password</code> dengan <code>autocomplete</code>.', '<code>&lt;select&gt;</code> berisi ≥ 2 <code>&lt;option&gt;</code>.', 'Grup radio ≥ 2 opsi dengan <code>name</code> yang sama.', '<code>&lt;textarea&gt;</code> ber-<code>maxlength</code>.', 'Tombol <code>type="submit"</code>.', 'Setiap kontrol (kecuali tombol) memiliki label.'],
+  hint: 'Radio dan checkbox bisa "dibungkus" label: <code>&lt;label&gt;&lt;input type="radio" name="sesi" value="pagi"&gt; Pagi&lt;/label&gt;</code>.',
+  start: { html: DOC('Pendaftaran Workshop', `  <h1>Pendaftaran Workshop CTF</h1>
+  <form>
+    Email: <input name="email" placeholder="Email">
+    Password: <input name="sandi">
+    <input type="submit">
+  </form>`), css: '' },
+  sol: { html: DOC('Pendaftaran Workshop', `  <h1>Pendaftaran Workshop CTF</h1>
+  <form action="daftar.php" method="post">
+    <p><label for="email">Email</label>
+       <input id="email" name="email" type="email" required autocomplete="email"></p>
+    <p><label for="sandi">Password</label>
+       <input id="sandi" name="sandi" type="password" required minlength="12" autocomplete="new-password"></p>
+    <p><label for="prodi">Prodi</label>
+       <select id="prodi" name="prodi"><option value="rks">RKS</option><option value="rpk">RPK</option></select></p>
+    <fieldset><legend>Sesi</legend>
+      <label><input type="radio" name="sesi" value="pagi" required> Pagi</label>
+      <label><input type="radio" name="sesi" value="siang"> Siang</label>
+    </fieldset>
+    <p><label for="motivasi">Motivasi</label>
+       <textarea id="motivasi" name="motivasi" maxlength="300"></textarea></p>
+    <button type="submit">Daftar</button>
+  </form>`), css: '' },
+  checks: [
+    ['Form ber-<code>method="post"</code> dan memiliki <code>action</code>', c => $a(c.doc, 'form').some(f => (f.getAttribute('method') || '').toLowerCase() === 'post' && (f.getAttribute('action') || '').trim() !== '')],
+    ['Input <code>type="email"</code> ber-<code>required</code>', c => !!$q(c.doc, 'input[type="email"][required]')],
+    ['Input <code>type="password"</code> dengan <code>autocomplete</code>', c => !!$q(c.doc, 'input[type="password"][autocomplete]')],
+    ['<code>&lt;select&gt;</code> dengan ≥ 2 option', c => $a(c.doc, 'select').some(s => s.querySelectorAll('option').length >= 2)],
+    ['Grup radio ≥ 2 opsi dengan <code>name</code> sama', c => { const m = {}; $a(c.doc, 'input[type="radio"][name]').forEach(r => m[r.name] = (m[r.name] || 0) + 1); return Object.values(m).some(n => n >= 2); }],
+    ['<code>&lt;textarea&gt;</code> ber-<code>maxlength</code>', c => !!$q(c.doc, 'textarea[maxlength]')],
+    ['Tombol <code>type="submit"</code>', c => !!$q(c.doc, 'button[type="submit"], input[type="submit"]')],
+    ['Setiap input/select/textarea memiliki label', c => { const els = $a(c.doc, 'input:not([type="hidden"]):not([type="submit"]):not([type="button"]), select, textarea'); return els.length > 0 && els.every(e => labelled(c.doc, e)); }]
+  ] },
+
+/* ──────────────── CSS ──────────────── */
+{ id: 'C1', part: 'c', render: true, title: 'Sintaks, Selector & Cara Memasang CSS', w3: [['CSS Syntax', 'css/css_syntax'], ['CSS Selectors', 'css/css_selectors'], ['CSS How To', 'css/css_howto'], ['CSS Combinators', 'css/css_combinators']],
+  goal: 'Menulis aturan CSS dan memilih elemen dengan selector yang tepat.', widget: 'selector',
+  concept: `<ul><li>Aturan: <code>selector { properti: nilai; }</code>. Komentar: <code>/* … */</code>.</li><li>Selector dasar: tipe (<code>p</code>), class (<code>.penting</code>), id (<code>#judul</code>), grup (<code>h1, h2</code>), semua (<code>*</code>).</li><li>Kombinator: keturunan (<code>article p</code>), anak langsung (<code>ul &gt; li</code>), saudara (<code>h2 + p</code>); atribut (<code>input[type="email"]</code>); pseudo-class (<code>a:hover</code>, <code>li:first-child</code>).</li><li>Tiga cara memasang: <b>eksternal</b> <code>&lt;link rel="stylesheet" href="css/style.css"&gt;</code> (dianjurkan), internal <code>&lt;style&gt;</code>, inline <code>style=""</code> (hindari).</li><li>Bila dua aturan bertabrakan, yang lebih <em>spesifik</em> menang; bila sama, yang ditulis terakhir menang. Coba kalkulatornya di <a href="week_6.html#slide-13" target="_blank" rel="noopener">Pertemuan 6</a>.</li></ul>`,
+  ex: `/* css/style.css */
+h1, h2 { color: #0d2b6b; }
+.penting { color: #c0392b; font-weight: 700; }
+article p { font-size: 18px; }
+ul > li:first-child { font-style: italic; }`, exLang: 'css',
+  task: ['Semua <code>.penting</code> berwarna <code>#c0392b</code> dan tebal (≥ 700).', 'Paragraf <b>di dalam</b> <code>article</code> berukuran 18px, sedangkan paragraf di luar article tetap 16px.', '<code>#judul</code> ditulis kapital semua (<code>text-transform</code>).', '<code>h2</code> di dalam article memiliki garis bawah <code>border-bottom</code> 2px solid.', '<code>.catatan</code> bergaya miring.'],
+  hint: 'Gunakan selector keturunan <code>article p</code>, bukan <code>p</code> saja.',
+  start: { html: `<h1 id="judul">Berita Keamanan</h1>
+<p>Pengantar redaksi minggu ini.</p>
+<article>
+  <h2>Phishing Berkedok Beasiswa</h2>
+  <p>Waspadai email yang meminta <span class="penting">password</span>.</p>
+  <p class="catatan">Sumber: tim CSIRT kampus.</p>
+</article>
+<article>
+  <h2>Pembaruan Peramban</h2>
+  <p>Segera perbarui browser Anda <span class="penting">hari ini</span>.</p>
+</article>`, css: `/* Tulis aturan CSS Anda di sini */
+body { font-family: system-ui, sans-serif; }
+` },
+  sol: { html: null, css: `body { font-family: system-ui, sans-serif; }
+#judul { text-transform: uppercase; }
+.penting { color: #c0392b; font-weight: 700; }
+article p { font-size: 18px; }
+article h2 { border-bottom: 2px solid #e8a020; }
+.catatan { font-style: italic; }` },
+  checks: [
+    ['Semua <code>.penting</code> berwarna #c0392b', c => all($a(c.d, '.penting'), e => c.w.getComputedStyle(e).color === 'rgb(192, 57, 43)')],
+    ['Semua <code>.penting</code> tebal (≥ 700)', c => all($a(c.d, '.penting'), e => +c.w.getComputedStyle(e).fontWeight >= 700)],
+    ['Paragraf di dalam article = 18px', c => all($a(c.d, 'article p'), e => c.w.getComputedStyle(e).fontSize === '18px')],
+    ['Paragraf di luar article tetap 16px', c => all($a(c.d, 'body > p'), e => c.w.getComputedStyle(e).fontSize === '16px')],
+    ['<code>#judul</code> uppercase', c => cs(c, '#judul', 'textTransform') === 'uppercase'],
+    ['<code>article h2</code> ber-border-bottom 2px solid', c => all($a(c.d, 'article h2'), e => { const s = c.w.getComputedStyle(e); return s.borderBottomWidth === '2px' && s.borderBottomStyle === 'solid'; })],
+    ['<code>.catatan</code> miring', c => cs(c, '.catatan', 'fontStyle') === 'italic']
+  ] },
+
+{ id: 'C2', part: 'c', render: true, title: 'Warna & Latar Belakang', w3: [['CSS Colors', 'css/css_colors'], ['CSS Backgrounds', 'css/css_background']],
+  goal: 'Memakai format warna CSS dan memastikan teks tetap terbaca (kontras).', widget: 'color',
+  concept: `<ul><li>Format warna: nama (<code>navy</code>), HEX (<code>#0d2b6b</code>), <code>rgb(13 43 107)</code>, <code>rgb(… / 50%)</code> untuk transparansi, dan <code>hsl(220 78% 24%)</code> yang mudah diatur terang-gelapnya.</li><li>Latar: <code>background-color</code>, <code>background-image</code> (gambar atau <code>linear-gradient(…)</code>), <code>background-size: cover</code>, <code>background-repeat</code>.</li><li><b>Kontras</b> teks terhadap latar minimal <b>4.5 : 1</b> (WCAG AA) agar terbaca, termasuk oleh pengguna dengan gangguan penglihatan. Ukur dengan alat di bawah atau DevTools.</li></ul>`,
+  ex: `body { background-color: #f0f4f8; }
+.banner {
+  background-image: linear-gradient(135deg, #0d2b6b, #3b0d74);
+  color: white;
+  padding: 32px;
+}
+.tombol { background-color: hsl(38 81% 52%); color: #081a45; }`, exLang: 'css',
+  task: ['Latar <code>body</code> bukan putih polos.', '<code>.banner</code> memakai latar gradien (<code>linear-gradient</code>).', 'Teks di <code>.banner h1</code> berwarna terang (luminans tinggi) agar kontras dengan gradien gelap.', '<code>.tombol</code>: warna teks vs latar memiliki kontras ≥ 4.5 : 1.', '<code>.tombol</code> tanpa garis bawah.'],
+  hint: 'Kerangka memakai teks abu muda di atas kuning: kontrasnya buruk. Ukur dulu dengan alat warna di atas.',
+  start: { html: `<header class="banner">
+  <h1>Pekan Keamanan Siber Kampus</h1>
+  <p>Workshop, CTF, dan seminar · 10–14 Maret</p>
+</header>
+<main>
+  <p>Daftarkan tim Anda sekarang. Kuota terbatas.</p>
+  <a class="tombol" href="#">Daftar</a>
+</main>`, css: `body { font-family: system-ui, sans-serif; margin: 0; }
+.banner { padding: 24px; }
+main { padding: 0 24px; }
+.tombol {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background-color: #ffd166;
+  color: #cccccc;
+}` },
+  sol: { html: null, css: `body { font-family: system-ui, sans-serif; margin: 0; background-color: #f0f4f8; }
+.banner {
+  padding: 24px;
+  background-image: linear-gradient(135deg, #0d2b6b, #3b0d74);
+  color: #ffffff;
+}
+main { padding: 0 24px; }
+.tombol {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background-color: #ffd166;
+  color: #081a45;
+  text-decoration: none;
+}` },
+  checks: [
+    ['Latar body bukan putih polos', c => { const b = rgb(cs(c, 'body', 'backgroundColor')); return b && b.a > 0 && !(b.r === 255 && b.g === 255 && b.b === 255); }],
+    ['<code>.banner</code> berlatar gradien', c => /gradient/.test(cs(c, '.banner', 'backgroundImage') || '')],
+    ['Teks <code>.banner h1</code> terang (luminans ≥ 0.7)', c => { const t = rgb(cs(c, '.banner h1', 'color')); return t && lum(t) >= 0.7; }],
+    ['Kontras <code>.tombol</code> ≥ 4.5 : 1', c => { const f = rgb(cs(c, '.tombol', 'color')), b = rgb(cs(c, '.tombol', 'backgroundColor')); return f && b && b.a > 0 && contrast(f, b) >= 4.5; }],
+    ['<code>.tombol</code> tanpa garis bawah', c => !/underline/.test(cs(c, '.tombol', 'textDecorationLine') || '')]
+  ] },
+
+{ id: 'C3', part: 'c', render: true, title: 'Box Model: Border, Padding, Margin & Ukuran', w3: [['CSS Borders', 'css/css_border'], ['CSS Margins', 'css/css_margin'], ['CSS Padding', 'css/css_padding'], ['CSS Box Model', 'css/css_boxmodel']],
+  goal: 'Mengendalikan ukuran dan jarak elemen secara presisi dengan box model.',
+  concept: `<ul><li>Setiap elemen adalah kotak berlapis: <b>content → padding → border → margin</b>.</li><li>Secara bawaan (<code>box-sizing: content-box</code>), <code>width</code> hanya mengatur content, sehingga padding dan border <em>menambah</em> lebar tampak. Dengan <code>box-sizing: border-box</code>, <code>width</code> sudah termasuk padding dan border; inilah yang dipakai hampir semua proyek modern.</li><li>Shorthand: <code>margin: 24px auto</code> (atas-bawah 24px, kiri-kanan otomatis = tengah), <code>border: 1px solid #ccc</code>, <code>border-radius: 12px</code>.</li><li>Margin vertikal dua elemen block yang bersebelahan dapat "menyatu" (<em>margin collapsing</em>).</li></ul>
+  <div class="rule">🎚️ Visualisasi interaktif box model tersedia di <a href="week_6.html#slide-14" target="_blank" rel="noopener">Pertemuan 6, slide 14</a>.</div>`,
+  ex: `*, *::before, *::after { box-sizing: border-box; }
+.kartu {
+  width: 320px;          /* termasuk padding & border */
+  padding: 20px;
+  border: 1px solid #dfe5f0;
+  border-radius: 12px;
+  margin: 24px auto;     /* tengah secara horizontal */
+}`, exLang: 'css',
+  task: ['Lebar tampak <code>.kartu</code> tepat <b>320px</b> termasuk padding dan border.', 'Padding ≥ 16px di semua sisi.', 'Border ≥ 1px dengan gaya solid.', 'Sudut membulat ≥ 8px.', 'Kartu berada di tengah horizontal halaman.'],
+  hint: 'Tanpa <code>box-sizing: border-box</code>, width 320px + padding 2×20px + border 2×1px = 362px.',
+  start: { html: `<div class="kartu">
+  <h2>Ani Lestari</h2>
+  <p>Mahasiswa RKS · minat: keamanan aplikasi web.</p>
+</div>`, css: `body { font-family: system-ui, sans-serif; background: #f0f4f8; }
+.kartu {
+  background: white;
+  width: 320px;
+}` },
+  sol: { html: null, css: `body { font-family: system-ui, sans-serif; background: #f0f4f8; }
+.kartu {
+  box-sizing: border-box;
+  background: white;
+  width: 320px;
+  padding: 20px;
+  border: 1px solid #dfe5f0;
+  border-radius: 12px;
+  margin: 24px auto;
+}` },
+  checks: [
+    ['Lebar tampak <code>.kartu</code> = 320px', c => Math.abs($q(c.d, '.kartu').getBoundingClientRect().width - 320) < 0.6],
+    ['Padding ≥ 16px di semua sisi', c => ['Top', 'Right', 'Bottom', 'Left'].every(s => px(cs(c, '.kartu', 'padding' + s)) >= 16)],
+    ['Border ≥ 1px solid', c => ['Top', 'Right', 'Bottom', 'Left'].every(s => px(cs(c, '.kartu', 'border' + s + 'Width')) >= 1 && cs(c, '.kartu', 'border' + s + 'Style') === 'solid')],
+    ['Sudut membulat ≥ 8px', c => px(cs(c, '.kartu', 'borderTopLeftRadius')) >= 8],
+    ['Berada di tengah horizontal', c => { const ml = px(cs(c, '.kartu', 'marginLeft')), mr = px(cs(c, '.kartu', 'marginRight')); return ml > 0 && Math.abs(ml - mr) < 1.5; }]
+  ] },
+
+{ id: 'C4', part: 'c', render: true, title: 'Teks & Tipografi', w3: [['CSS Text', 'css/css_text'], ['CSS Fonts', 'css/css_font']],
+  goal: 'Mengatur huruf dan teks agar nyaman dibaca di berbagai perangkat.', widget: 'typo',
+  concept: `<ul><li><code>font-family</code> ditulis sebagai <em>tumpukan</em> dengan cadangan generik di akhir: <code>"Segoe UI", Roboto, sans-serif</code>. Bila font pertama tidak ada, browser memakai berikutnya.</li><li><code>font-size</code> dalam <code>px</code> atau <code>rem</code> (relatif ukuran dasar, ramah zoom); <code>font-weight</code> 400 normal, 700 tebal.</li><li><code>line-height</code> 1.5–1.7 untuk paragraf; <code>letter-spacing</code>, <code>text-align</code>, <code>text-transform</code>, <code>text-decoration</code>.</li><li>Font web eksternal (mis. Google Fonts) menambah permintaan ke pihak ketiga; pertimbangkan privasi dan kinerja, atau <em>self-host</em> filenya.</li></ul>`,
+  ex: `body {
+  font-family: "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem;
+}
+p { line-height: 1.6; }
+h1 { font-size: 2rem; letter-spacing: .5px; }
+.kutipan { font-style: italic; text-align: center; }`, exLang: 'css',
+  task: ['<code>body</code> memakai tumpukan font (≥ 2 nama) yang diakhiri font generik.', 'Paragraf ber-<code>line-height</code> ≥ 1.5 kali ukuran hurufnya.', '<code>h1</code> berukuran antara 28px dan 48px.', '<code>h1</code> ber-<code>letter-spacing</code> lebih dari 0.', '<code>.kutipan</code> miring dan rata tengah.'],
+  hint: 'Gunakan <code>line-height</code> tanpa satuan, misalnya <code>1.6</code>.',
+  start: { html: `<h1>Panduan Password Aman</h1>
+<p>Gunakan frasa sandi yang panjang dan unik untuk setiap layanan. Simpan di pengelola password, bukan di catatan ponsel.</p>
+<p>Aktifkan autentikasi multi-faktor pada akun email, SIAKAD, dan perbankan.</p>
+<blockquote class="kutipan">Keamanan adalah proses, bukan produk.</blockquote>`, css: `body { font-family: Arial; }
+p { line-height: 1.1; }
+` },
+  sol: { html: null, css: `body { font-family: "Segoe UI", Roboto, sans-serif; }
+p { line-height: 1.6; }
+h1 { font-size: 2.2rem; letter-spacing: .5px; }
+.kutipan { font-style: italic; text-align: center; }` },
+  checks: [
+    ['Tumpukan font ≥ 2 nama, diakhiri generik', c => { const f = (cs(c, 'body', 'fontFamily') || '').split(',').map(s => s.trim().replace(/["']/g, '').toLowerCase()); return f.length >= 2 && /^(sans-serif|serif|monospace|system-ui|cursive|ui-sans-serif|ui-serif)$/.test(f[f.length - 1]); }],
+    ['<code>line-height</code> paragraf ≥ 1.5 × font-size', c => all($a(c.d, 'p'), p => { const s = c.w.getComputedStyle(p); return s.lineHeight !== 'normal' && px(s.lineHeight) >= 1.5 * px(s.fontSize) - 0.01; })],
+    ['<code>h1</code> 28–48px', c => { const v = px(cs(c, 'h1', 'fontSize')); return v >= 28 && v <= 48; }],
+    ['<code>h1</code> letter-spacing > 0', c => px(cs(c, 'h1', 'letterSpacing')) > 0],
+    ['<code>.kutipan</code> miring', c => cs(c, '.kutipan', 'fontStyle') === 'italic'],
+    ['<code>.kutipan</code> rata tengah', c => cs(c, '.kutipan', 'textAlign') === 'center']
+  ] },
+
+{ id: 'C5', part: 'c', render: true, title: 'Tautan, Daftar, Tabel & Pseudo-class', w3: [['CSS Links', 'css/css_link'], ['CSS Lists', 'css/css_list'], ['CSS Tables', 'css/css_table'], ['CSS Pseudo-classes', 'css/css_pseudo_classes']],
+  goal: 'Menata navigasi, daftar, dan tabel, termasuk keadaan interaktif (hover dan fokus).',
+  concept: `<ul><li>Keadaan tautan: <code>:link</code>, <code>:visited</code>, <code>:hover</code>, <code>:focus-visible</code>, <code>:active</code>. Selalu sediakan gaya <b>fokus</b> agar pengguna keyboard tahu posisinya; jangan menghapus <code>outline</code> tanpa pengganti.</li><li>Menu dari daftar: <code>list-style: none; padding: 0;</code>.</li><li>Tabel: <code>border-collapse: collapse</code>, padding sel, latar <code>th</code>, dan baris belang dengan <code>tr:nth-child(even)</code>.</li></ul>`,
+  ex: `nav ul { list-style: none; padding: 0; display: flex; gap: 12px; }
+nav a { text-decoration: none; color: #0d2b6b; }
+nav a:hover, nav a:focus-visible { text-decoration: underline; }
+table { border-collapse: collapse; }
+th { background: #0d2b6b; color: white; }
+tbody tr:nth-child(even) { background: #f3f6fb; }`, exLang: 'css',
+  task: ['Daftar di <code>nav</code> tanpa bullet dan tanpa padding kiri.', 'Tautan di <code>nav</code> tanpa garis bawah.', 'Ada aturan <code>:hover</code> <b>dan</b> <code>:focus</code>/<code>:focus-visible</code> untuk tautan.', 'Tabel ber-<code>border-collapse: collapse</code>.', 'Sel <code>th</code> memiliki warna latar.', 'Baris ke-2 tabel berwarna berbeda dari baris ke-1 (belang).'],
+  hint: 'Untuk baris belang gunakan <code>tbody tr:nth-child(even)</code>.',
+  start: { html: `<nav>
+  <ul>
+    <li><a href="#">Beranda</a></li>
+    <li><a href="#">Laporan</a></li>
+    <li><a href="#">Statistik</a></li>
+  </ul>
+</nav>
+<table>
+  <thead><tr><th>No</th><th>Insiden</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Phishing email</td><td>Selesai</td></tr>
+    <tr><td>2</td><td>Defacement situs</td><td>Diproses</td></tr>
+    <tr><td>3</td><td>Akun dibobol</td><td>Baru</td></tr>
+  </tbody>
+</table>`, css: `body { font-family: system-ui, sans-serif; }
+td, th { padding: 6px 10px; text-align: left; }
+` },
+  sol: { html: null, css: `body { font-family: system-ui, sans-serif; }
+nav ul { list-style: none; padding: 0; display: flex; gap: 12px; }
+nav a { text-decoration: none; color: #0d2b6b; font-weight: 600; }
+nav a:hover, nav a:focus-visible { text-decoration: underline; }
+table { border-collapse: collapse; }
+td, th { padding: 6px 10px; text-align: left; border-bottom: 1px solid #dfe5f0; }
+th { background: #0d2b6b; color: white; }
+tbody tr:nth-child(even) { background: #f3f6fb; }` },
+  checks: [
+    ['<code>nav ul</code> tanpa bullet', c => cs(c, 'nav ul', 'listStyleType') === 'none'],
+    ['<code>nav ul</code> tanpa padding kiri', c => px(cs(c, 'nav ul', 'paddingLeft')) === 0],
+    ['Tautan nav tanpa garis bawah', c => all($a(c.d, 'nav a'), a => !/underline/.test(c.w.getComputedStyle(a).textDecorationLine))],
+    ['Ada aturan <code>:hover</code> dan <code>:focus</code>/<code>:focus-visible</code>', c => hasSel(c, /:hover/) && hasSel(c, /:focus/)],
+    ['Tabel <code>border-collapse: collapse</code>', c => cs(c, 'table', 'borderCollapse') === 'collapse'],
+    ['<code>th</code> memiliki warna latar', c => { const b = rgb(cs(c, 'th', 'backgroundColor')); return b && b.a > 0; }],
+    ['Baris ke-2 berbeda warna dari baris ke-1', c => { const r = $a(c.d, 'tbody tr'); if (r.length < 2) return false; const bg = el => { const t = c.w.getComputedStyle(el).backgroundColor, td = c.w.getComputedStyle(el.cells[0]).backgroundColor; return t + '|' + td; }; return bg(r[0]) !== bg(r[1]); }]
+  ] },
+
+{ id: 'C6', part: 'c', render: true, title: 'Display, Position, Z-index & Overflow', w3: [['CSS Display', 'css/css_display_visibility'], ['CSS Position', 'css/css_positioning'], ['CSS Z-index', 'css/css_z-index'], ['CSS Overflow', 'css/css_overflow']],
+  goal: 'Mengatur cara elemen ditampilkan dan diposisikan.', widget: 'position',
+  concept: `<ul><li><code>display</code>: <code>block</code>, <code>inline</code>, <code>inline-block</code>, <code>none</code> (hilang dari tata letak), <code>flex</code>, <code>grid</code>. <code>visibility: hidden</code> menyembunyikan tetapi tetap memakan tempat.</li><li><code>position</code>: <code>static</code> (bawaan), <code>relative</code> (digeser dari posisi asal, sekaligus menjadi "jangkar"), <code>absolute</code> (terhadap leluhur terdekat yang ber-position), <code>fixed</code> (terhadap layar), <code>sticky</code> (menempel saat di-scroll).</li><li><code>z-index</code> mengatur tumpukan elemen yang ber-position; <code>overflow</code> mengatur isi yang melebihi kotak.</li></ul>
+  <div class="rule">🛡️ <code>display: none</code> <b>bukan</b> pengamanan: teks tetap ada di kode sumber dan DOM. Data yang tidak boleh dilihat pengguna jangan dikirim ke browser sama sekali.</div>`,
+  ex: `.kartu { position: relative; }
+.lencana { position: absolute; top: 8px; right: 8px; z-index: 1; }
+.atas { position: sticky; top: 0; }
+.draf { display: none; }`, exLang: 'css',
+  task: ['<code>.kartu</code> menjadi jangkar (<code>position: relative</code>).', '<code>.lencana</code> menempel di <b>pojok kanan atas</b> kartu (<code>absolute</code>).', '<code>.lencana</code> ber-<code>z-index</code> ≥ 1.', 'Header <code>.atas</code> menempel saat di-scroll (<code>sticky</code>, <code>top: 0</code>).', '<code>.draf</code> tidak ditampilkan (lalu renungkan catatan keamanan di atas).'],
+  hint: 'Tanpa <code>position: relative</code> pada kartu, lencana absolute akan menempel ke pojok halaman.',
+  start: { html: `<header class="atas">Portal Mahasiswa</header>
+<div class="kartu">
+  <span class="lencana">BARU</span>
+  <h2>Pengumuman UTS</h2>
+  <p>Jadwal UTS telah terbit di SIAKAD.</p>
+</div>
+<p class="draf">Catatan internal: jadwal belum final.</p>
+<div class="panjang">Konten panjang untuk mencoba scroll…</div>`, css: `body { font-family: system-ui, sans-serif; margin: 0; }
+.atas { background: #0d2b6b; color: white; padding: 12px 16px; font-weight: 700; }
+.kartu { margin: 16px; padding: 16px; border: 1px solid #dfe5f0; border-radius: 12px; }
+.lencana { background: #c0392b; color: white; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 8px; }
+.panjang { height: 900px; margin: 16px; background: #f3f6fb; }
+` },
+  sol: { html: null, css: `body { font-family: system-ui, sans-serif; margin: 0; }
+.atas { background: #0d2b6b; color: white; padding: 12px 16px; font-weight: 700; position: sticky; top: 0; z-index: 10; }
+.kartu { margin: 16px; padding: 16px; border: 1px solid #dfe5f0; border-radius: 12px; position: relative; }
+.lencana { background: #c0392b; color: white; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 8px;
+  position: absolute; top: 8px; right: 8px; z-index: 1; }
+.draf { display: none; }
+.panjang { height: 900px; margin: 16px; background: #f3f6fb; }` },
+  checks: [
+    ['<code>.kartu</code> position relative', c => cs(c, '.kartu', 'position') === 'relative'],
+    ['<code>.lencana</code> position absolute', c => cs(c, '.lencana', 'position') === 'absolute'],
+    ['<code>.lencana</code> di pojok kanan atas kartu', c => { const k = $q(c.d, '.kartu').getBoundingClientRect(), l = $q(c.d, '.lencana').getBoundingClientRect(); return l.right <= k.right + 0.5 && k.right - l.right <= 24 && l.top >= k.top - 0.5 && l.top - k.top <= 24; }],
+    ['<code>.lencana</code> z-index ≥ 1', c => +cs(c, '.lencana', 'zIndex') >= 1],
+    ['<code>.atas</code> sticky dengan top 0', c => cs(c, '.atas', 'position') === 'sticky' && px(cs(c, '.atas', 'top')) === 0 && cs(c, '.atas', 'top') !== 'auto'],
+    ['<code>.draf</code> display none', c => cs(c, '.draf', 'display') === 'none']
+  ] },
+
+{ id: 'C7', part: 'c', render: true, title: 'Flexbox, Grid & Desain Responsif', w3: [['CSS Flexbox', 'css/css3_flexbox'], ['CSS Grid', 'css/css_grid'], ['CSS Media Queries', 'css/css_rwd_mediaqueries'], ['CSS Navigation Bar', 'css/css_navbar'], ['CSS Website Layout', 'css/css_website_layout']],
+  goal: 'Menyusun tata letak modern yang menyesuaikan ukuran layar.', widget: 'flex',
+  concept: `<ul><li><b>Flexbox</b> (1 dimensi: baris <em>atau</em> kolom): <code>display: flex</code>, <code>justify-content</code> (sumbu utama), <code>align-items</code> (sumbu silang), <code>gap</code>, <code>flex-wrap</code>. Cocok untuk navbar dan deretan tombol.</li><li><b>Grid</b> (2 dimensi): <code>display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;</code>. Cocok untuk galeri dan tata letak halaman.</li><li><b>Media query</b> menerapkan aturan pada ukuran layar tertentu: <code>@media (max-width: 600px) { … }</code>. Jangan lupa meta viewport (Lab H1).</li></ul>`,
+  ex: `.menu { display: flex; gap: 16px; align-items: center; }
+.galeri { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 600px) {
+  .galeri { grid-template-columns: 1fr; }
+}`, exLang: 'css',
+  task: ['<code>.menu</code> tersusun mendatar dengan flex dan <code>gap</code> &gt; 0.', 'Item <code>.menu</code> rata tengah secara vertikal (<code>align-items: center</code>).', '<code>.galeri</code> berupa grid 3 kolom di layar lebar (800px).', 'Di layar ≤ 600px, <code>.galeri</code> menjadi 1 kolom (media query).', 'Jarak antar sel galeri ≥ 8px.'],
+  hint: 'Pemeriksa merender halaman Anda dua kali: lebar 800px dan 500px. Ubah lebar pratinjau dengan tombol 📱/🖥️.',
+  start: { html: `<nav class="menu">
+  <strong>LaporSiber</strong>
+  <a href="#">Beranda</a><a href="#">Laporan</a><a href="#">Statistik</a><a href="#">Kontak</a>
+</nav>
+<section class="galeri">
+  <div>Laporan #1</div><div>Laporan #2</div><div>Laporan #3</div>
+  <div>Laporan #4</div><div>Laporan #5</div><div>Laporan #6</div>
+</section>`, css: `body { font-family: system-ui, sans-serif; margin: 16px; }
+.menu { background: #0d2b6b; padding: 10px 16px; border-radius: 10px; }
+.menu a, .menu strong { color: white; text-decoration: none; }
+.galeri { margin-top: 16px; }
+.galeri div { background: #264de4; color: white; padding: 24px; border-radius: 10px; text-align: center; }
+` },
+  sol: { html: null, css: `body { font-family: system-ui, sans-serif; margin: 16px; }
+.menu { background: #0d2b6b; padding: 10px 16px; border-radius: 10px;
+  display: flex; gap: 16px; align-items: center; }
+.menu a, .menu strong { color: white; text-decoration: none; }
+.galeri { margin-top: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.galeri div { background: #264de4; color: white; padding: 24px; border-radius: 10px; text-align: center; }
+@media (max-width: 600px) {
+  .galeri { grid-template-columns: 1fr; }
+}` },
+  checks: [
+    ['<code>.menu</code> display flex', c => /flex/.test(cs(c, '.menu', 'display'))],
+    ['<code>.menu</code> gap &gt; 0', c => px(cs(c, '.menu', 'columnGap')) > 0],
+    ['<code>.menu</code> align-items center', c => cs(c, '.menu', 'alignItems') === 'center'],
+    ['<code>.galeri</code> tampil 3 kolom pada 800px', c => cols(c.d, '.galeri') === 3],
+    ['<code>.galeri</code> tampil 1 kolom pada 500px', c => cols(c.d5, '.galeri') === 1],
+    ['Jarak sel galeri ≥ 8px', c => px(cs(c, '.galeri', 'columnGap')) >= 8 && px(cs(c, '.galeri', 'rowGap')) >= 8]
+  ] }
+];
+
+/* ═══ MINI PROYEK ═══ */
+const PROJ = { id: 'P', part: 'p', render: true, full: true,
+  start: { html: DOC('Profil Saya', `  <header>
+    <nav>
+      <!-- menu navigasi -->
+    </nav>
+  </header>
+  <main>
+    <h1>Nama Anda</h1>
+    <!-- section tentang, keahlian (kartu), proyek, kontak -->
+  </main>
+  <footer>
+    <!-- hak cipta -->
+  </footer>`), css: `/* style.css: mulai dari sini */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+` },
+  checks: [
+    ['Struktur header + nav + main + footer', c => !!($q(c.doc, 'header nav') && $q(c.doc, 'main') && $q(c.doc, 'footer'))],
+    ['Tepat satu h1 dan urutan heading benar', c => $a(c.doc, 'h1').length === 1 && headingOrderOk(c.doc)],
+    ['≥ 3 section/article berisi heading', c => $a(c.doc, 'main section, main article').filter(s => s.querySelector('h2,h3')).length >= 3],
+    ['Semua gambar ber-alt; semua input berlabel', c => $a(c.doc, 'img').every(i => (i.getAttribute('alt') || '').trim() !== '') && $a(c.doc, 'input:not([type="hidden"]):not([type="submit"]), select, textarea').every(e => labelled(c.doc, e))],
+    ['Tautan _blank memakai noopener', c => $a(c.doc, 'a[target="_blank"]').every(a => /\bnoopener\b/.test(a.getAttribute('rel') || ''))],
+    ['Tanpa atribut <code>style=""</code> inline', c => !$q(c.doc, '[style]')],
+    ['Font dengan cadangan generik', c => /(sans-serif|serif|monospace|system-ui)\s*$/.test(cs(c, 'body', 'fontFamily') || '')],
+    ['Memakai Flexbox atau Grid', c => $a(c.d, 'body *').some(e => /flex|grid/.test(c.w.getComputedStyle(e).display))],
+    ['Ada media query', c => allRules(c.d).some(r => r.type === 4 || r instanceof c.w.CSSMediaRule)],
+    ['Tidak ada scroll horizontal di layar 500px', c => c.d5.documentElement.scrollWidth <= 501]
+  ] };
+
+/* ═══ KUIS ═══ */
+const QZ = [
+  ['Peran utama HTML dalam halaman web adalah…', ['Mengatur warna dan tata letak', 'Menandai struktur dan makna isi', 'Menjalankan logika di server', 'Menyimpan data ke database'], 1, 'HTML adalah bahasa markup untuk struktur dan makna; tampilan diurus CSS, logika oleh JavaScript/PHP.'],
+  ['Elemen <code>&lt;meta charset="UTF-8"&gt;</code> diletakkan di…', ['&lt;body&gt;', '&lt;footer&gt;', '&lt;head&gt;', 'Setelah &lt;/html&gt;'], 2, 'Metadata (charset, viewport, title) berada di head dan tidak tampil di halaman.'],
+  ['Atribut yang wajib diisi bermakna pada gambar informatif adalah…', ['title', 'alt', 'class', 'loading'], 1, 'alt dibaca pembaca layar dan tampil bila gambar gagal dimuat.'],
+  ['Selector untuk SEMUA elemen ber-class "kartu" adalah…', ['#kartu', 'kartu', '.kartu', '*kartu'], 2, 'Titik untuk class, tanda pagar untuk id (yang harus unik).'],
+  ['Dengan <code>box-sizing: border-box; width: 300px; padding: 20px;</code>, lebar tampak elemen adalah…', ['300px', '340px', '320px', '260px'], 0, 'border-box: width sudah termasuk padding dan border.'],
+  ['Cara paling ringkas membuat galeri 3 kolom sama lebar adalah…', ['float: left pada setiap item', 'display: grid; grid-template-columns: repeat(3, 1fr);', 'position: absolute pada setiap item', '&lt;table&gt; untuk tata letak'], 1, 'Grid adalah alat tata letak 2 dimensi; tabel hanya untuk data tabular.'],
+  ['Tautan yang dibuka dengan <code>target="_blank"</code> sebaiknya diberi…', ['rel="noopener noreferrer"', 'download', 'hidden', 'role="button"'], 0, 'Mencegah halaman tujuan mengendalikan tab asal (reverse tabnabbing).'],
+  ['Menyembunyikan nomor telepon admin dengan <code>display: none</code> adalah…', ['Aman, karena pengguna tidak melihatnya', 'Aman bila memakai z-index negatif', 'Tidak aman: data tetap ada di kode sumber dan DOM', 'Aman jika halaman memakai HTTPS'], 2, 'CSS hanya mengatur tampilan. Data rahasia tidak boleh dikirim ke browser sama sekali.']
+];
+
+/* ═══════════ UTILITAS ═══════════ */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function hlHTML(s) {
+  return s.replace(/<!--[\s\S]*?-->|<[^>]+>|[^<]+|</g, m => {
+    if (m.startsWith('<!--')) return `<span class="c">${esc(m)}</span>`;
+    if (m[0] === '<' && m.length > 1) return esc(m).replace(/^(&lt;\/?)([\w!-]+)/, '$1<span class="t">$2</span>').replace(/([\w:-]+)=(&quot;.*?&quot;)/g, '<span class="a">$1</span>=<span class="v">$2</span>');
+    return esc(m);
+  });
+}
+function hlCSS(s) {
+  const re = /(\/\*[\s\S]*?\*\/)|([^{}\/;]+)(\{)|([\w-]+)(\s*:)([^;{}]*)/g; let out = '', last = 0, m;
+  while ((m = re.exec(s))) {
+    out += esc(s.slice(last, m.index));
+    if (m[1]) out += `<span class="c">${esc(m[1])}</span>`;
+    else if (m[2] !== undefined) out += `<span class="p">${esc(m[2])}</span>${m[3]}`;
+    else out += `<span class="a">${esc(m[4])}</span>${esc(m[5])}<span class="v">${esc(m[6])}</span>`;
+    last = re.lastIndex;
+  }
+  return out + esc(s.slice(last));
+}
+const hl = (s, lang) => lang === 'css' ? hlCSS(s) : hlHTML(s);
+
+/* ═══════════ PENYIMPANAN ═══════════ */
+const KEY = 'rks213-praktik-htmlcss-v1';
+let ST = { pass: {}, code: {} };
+try { const raw = localStorage.getItem(KEY); if (raw) ST = Object.assign(ST, JSON.parse(raw)); } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
+function resetAll() { if (!confirm('Hapus semua progres dan draf kode di browser ini?')) return; ST = { pass: {}, code: {} }; save(); location.reload(); }
+
+/* ═══════════ DOKUMEN & RENDER ═══════════ */
+function buildDoc(html, css) {
+  const style = css ? `<style>\n${css}\n</style>` : '';
+  if (/<html[\s>]/i.test(html)) return /<\/head>/i.test(html) ? html.replace(/<\/head>/i, style + '\n</head>') : style + html;
+  return `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">${style}</head><body>\n${html}\n</body></html>`;
+}
+/* Pemeriksa CSS: render di iframe tersembunyi sandbox="allow-same-origin" TANPA allow-scripts,
+   sehingga skrip mahasiswa tidak pernah berjalan tetapi gaya terhitung (computed style) dapat dibaca. */
+function renderHidden(doc, width) {
+  return new Promise((resolve, reject) => {
+    const f = document.createElement('iframe');
+    f.setAttribute('sandbox', 'allow-same-origin');
+    f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+    f.style.cssText = `position:absolute;left:-12000px;top:0;width:${width}px;height:700px;border:0;visibility:hidden`;
+    const t = setTimeout(() => reject(new Error('timeout')), 5000);
+    f.onload = () => { clearTimeout(t); try { const d = f.contentDocument; if (!d) throw new Error('no-access'); resolve({ f, d, w: f.contentWindow }); } catch (e) { f.remove(); reject(e); } };
+    f.srcdoc = doc;          /* set sebelum dipasang agar tidak memuat about:blank lebih dulu */
+    document.body.appendChild(f);
+  });
+}
+async function runChecks(lab, html, css) {
+  const ctx = { src: html, css, doc: new DOMParser().parseFromString(lab.part === 'h' ? html : buildDoc(html, css), 'text/html') };
+  const frames = [];
+  try {
+    if (lab.render) {
+      const doc = buildDoc(html, css);
+      const a = await renderHidden(doc, 800); frames.push(a.f); ctx.d = a.d; ctx.w = a.w;
+      const b = await renderHidden(doc, 500); frames.push(b.f); ctx.d5 = b.d; ctx.w5 = b.w;
+    }
+    return lab.checks.map(([label, fn]) => { let ok = false; try { ok = !!fn(ctx); } catch (e) { ok = false; } return [label, ok]; });
+  } catch (e) {
+    return [['Pemeriksa CSS tidak dapat merender halaman di browser ini. Buka halaman melalui http(s), lalu coba lagi.', false]];
+  } finally { frames.forEach(f => f.remove()); }
+}
+
+/* ═══════════ EDITOR ═══════════ */
+function editorHTML(id, hasCss, part) {
+  const showH = part !== 'c';
+  return `<div class="ed">
+    <div>
+      <div class="ed-tabs"><button class="ed-tab h ${showH ? 'on' : ''}" data-ed="${id}" data-t="html">index.html</button>${hasCss ? `<button class="ed-tab c ${showH ? '' : 'on'}" data-ed="${id}" data-t="css">style.css</button>` : ''}</div>
+      <textarea id="ta-${id}" spellcheck="false" aria-label="Editor kode ${id}"></textarea>
+    </div>
+    <div class="pv"><div class="bar">👁️ Pratinjau langsung <span style="flex:1"></span><button class="b ghost" style="padding:2px 8px;font-size:11px" data-w="${id}">📱 500px</button></div><iframe id="pv-${id}" sandbox="" title="Pratinjau ${id}"></iframe></div>
+  </div>`;
+}
+const ED = {};
+function initEditor(lab) {
+  const id = lab.id, saved = ST.code[id] || {};
+  const e = ED[id] = { lab, html: saved.html ?? lab.start.html, css: saved.css ?? lab.start.css, tab: lab.part === 'c' ? 'css' : 'html', timer: 0, narrow: false };
+  const ta = document.getElementById('ta-' + id), pv = document.getElementById('pv-' + id);
+  const load = () => { ta.value = e[e.tab]; document.querySelectorAll(`.ed-tab[data-ed="${id}"]`).forEach(b => b.classList.toggle('on', b.dataset.t === e.tab)); };
+  const update = () => { pv.srcdoc = buildDoc(e.html, e.css); };
+  document.querySelectorAll(`.ed-tab[data-ed="${id}"]`).forEach(b => b.onclick = () => { e.tab = b.dataset.t; load(); });
+  ta.addEventListener('input', () => { e[e.tab] = ta.value; ST.code[id] = { html: e.html, css: e.css }; clearTimeout(e.timer); e.timer = setTimeout(() => { update(); save(); }, 300); });
+  ta.addEventListener('keydown', ev => { if (ev.key === 'Tab') { ev.preventDefault(); ta.setRangeText('  ', ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); } });
+  const wb = document.querySelector(`[data-w="${id}"]`);
+  wb.onclick = () => { e.narrow = !e.narrow; pv.style.maxWidth = e.narrow ? '500px' : ''; pv.style.margin = e.narrow ? '0 auto' : ''; wb.textContent = e.narrow ? '🖥️ lebar' : '📱 500px'; };
+  e.set = (h, c) => { if (h != null) e.html = h; if (c != null) e.css = c; ST.code[id] = { html: e.html, css: e.css }; save(); load(); update(); };
+  load(); update();
+}
+
+/* ═══════════ RENDER LAB ═══════════ */
+function labCard(lab, i) {
+  const n = lab.part === 'h' ? 'A' + (i + 1) : 'B' + (i + 1);
+  return `<article class="lab ${lab.part}" id="lab-${lab.id}">
+    <div class="lab-h"><div class="no">${n}</div><div><h3>${lab.title}</h3><div class="w3">📚 Bacaan W3Schools: ${lab.w3.map(([t, s]) => `<a href="${W3 + s}.asp" target="_blank" rel="noopener noreferrer">${t}</a>`).join(' · ')}</div></div><span class="st" id="st-${lab.id}">belum lulus</span></div>
+    <div class="lab-b">
+      <p class="goal">🎯 <b>Tujuan:</b> ${lab.goal}</p>
+      <div class="concept"><div class="txt">${lab.concept}</div><div><pre class="code">${hl(lab.ex, lab.exLang)}</pre></div></div>
+      ${lab.widget ? `<div class="widget" id="w-${lab.id}"></div>` : ''}
+      <div class="task"><h4>🛠️ Tantangan</h4><ol>${lab.task.map(t => `<li>${t}</li>`).join('')}</ol></div>
+      ${editorHTML(lab.id, lab.part === 'c', lab.part)}
+      <div class="btns"><button class="b go" onclick="check('${lab.id}')">✔ Periksa</button><button class="b ghost" onclick="tog('hint-${lab.id}')">💡 Petunjuk</button><button class="b ghost" onclick="tog('sol-${lab.id}')">👀 Contoh solusi</button><button class="b ghost" onclick="resetLab('${lab.id}')">↺ Kembalikan kerangka</button></div>
+      <div class="res" id="res-${lab.id}"></div>
+      <div class="hint tip" id="hint-${lab.id}"><b class="l">Petunjuk</b>${lab.hint}</div>
+      <div class="sol" id="sol-${lab.id}"><div class="info" style="margin-top:0"><b class="l">Contoh solusi</b>Ini salah satu jawaban; jawaban lain yang memenuhi semua butir juga benar. Coba dulu sebelum melihat! <button class="b gold" style="padding:3px 10px;font-size:12px;margin-left:6px" onclick="useSol('${lab.id}')">Muat ke editor</button></div><pre class="code" style="margin-top:8px">${hl(lab.part === 'h' ? lab.sol.html : lab.sol.css, lab.part === 'h' ? 'html' : 'css')}</pre></div>
+    </div></article>`;
+}
+function tog(id) { document.getElementById(id).classList.toggle('show'); }
+function resetLab(id) { const L = ED[id].lab; if (confirm('Kembalikan kode lab ini ke kerangka awal?')) ED[id].set(L.start.html, L.start.css); }
+function useSol(id) { const L = ED[id].lab; ED[id].set(L.sol.html ?? null, L.sol.css ?? null); }
+async function check(id) {
+  const e = ED[id], lab = e.lab, box = document.getElementById('res-' + id);
+  box.className = 'res show'; box.innerHTML = '<div class="hd" style="background:#78909c">⏳ Memeriksa…</div>';
+  const r = await runChecks(lab, e.html, e.css), ok = r.every(x => x[1]), n = r.filter(x => x[1]).length;
+  box.className = 'res show ' + (ok ? 'pass' : 'fail');
+  box.innerHTML = `<div class="hd">${ok ? '🎉 Lulus! Semua butir terpenuhi.' : `Hampir: ${n} dari ${r.length} butir terpenuhi`}</div><ul>${r.map(([l, v]) => `<li><span class="m">${v ? '✅' : '⬜'}</span><span>${l}</span></li>`).join('')}</ul>`;
+  if (lab.id !== 'P') { if (ok) ST.pass[id] = true; save(); paintProgress(); }
+  return r;
+}
+function paintProgress() {
+  const total = LABS.length, done = LABS.filter(l => ST.pass[l.id]).length, pct = Math.round(done / total * 100);
+  document.getElementById('progRing').setAttribute('stroke-dasharray', `${(pct / 100 * 151).toFixed(1)} 151`);
+  document.getElementById('progTxt').textContent = pct + '%';
+  document.getElementById('progLbl').textContent = `${done} dari ${total} lab`;
+  LABS.forEach(l => { const d = document.getElementById('dot-' + l.id), s = document.getElementById('st-' + l.id); if (d) d.classList.toggle('done', !!ST.pass[l.id]); if (s) { s.classList.toggle('done', !!ST.pass[l.id]); s.textContent = ST.pass[l.id] ? '✓ lulus' : 'belum lulus'; } });
+}
+
+/* ═══════════ WIDGET ═══════════ */
+const WIDGETS = {
+  anatomy(el) {
+    const P = [['t', '&lt;a', 'Tag pembuka: nama elemen <code>a</code> (anchor/hyperlink).'], ['at', ' href', 'Atribut <b>href</b>: alamat tujuan tautan.'], ['v', '="https://contoh.ac.id"', 'Nilai atribut, ditulis di antara tanda kutip.'], ['at', ' title', 'Atribut <b>title</b>: keterangan yang muncul sebagai tooltip.'], ['v', '="Situs kampus"', 'Nilai atribut title.'], ['t', '&gt;', 'Penutup tag pembuka.'], ['x', 'Kunjungi kampus', '<b>Isi</b> elemen: teks yang dapat diklik.'], ['t', '&lt;/a&gt;', 'Tag penutup, diawali garis miring.']];
+    el.innerHTML = `<div class="anat">${P.map((p, i) => `<span data-i="${i}" style="color:${{ t: '#89b4fa', at: '#fab387', v: '#a6e3a1', x: '#cdd6f4' }[p[0]]}">${p[1]}</span>`).join('')}</div><div class="anat-out" id="anOut">Arahkan kursor atau ketuk bagian kode di atas. Seluruh baris ini disebut satu <b>elemen</b>.</div>`;
+    el.querySelectorAll('.anat span').forEach(s => { const f = () => { el.querySelectorAll('.anat span').forEach(x => x.classList.remove('hl')); s.classList.add('hl'); el.querySelector('#anOut').innerHTML = P[s.dataset.i][2]; }; s.onmouseenter = f; s.onclick = f; });
+  },
+  blockInline(el) {
+    el.innerHTML = `<div class="g2"><div class="bi-stage" id="biS">
+      <div class="blk"><span class="lbl" style="background:var(--html)">div</span>Kotak block memenuhi lebar wadah.</div>
+      <p class="blk"><span class="lbl" style="background:var(--html)">p</span>Paragraf adalah block. Di dalamnya ada <span class="inl"><span class="lbl" style="background:var(--css)">strong</span><strong>teks penting</strong></span>, <span class="inl"><span class="lbl" style="background:var(--css)">a</span><a href="#lab-H6">tautan</a></span>, dan <span class="inl"><span class="lbl" style="background:var(--css)">code</span><code>kode</code></span> yang mengalir dalam baris.</p>
+      <h4 class="blk"><span class="lbl" style="background:var(--html)">h4</span>Heading juga block</h4></div>
+      <div class="card" style="box-shadow:none;border:1px solid #e3e9f3"><h3>🔎 Amati</h3><p><span style="color:var(--html);font-weight:800">Oranye = block</span>: selalu baris baru, selebar wadah.<br><span style="color:var(--css);font-weight:800">Biru = inline</span>: selebar isinya, berbaris bersama teks.</p><label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13.5px"><input type="checkbox" id="biT" checked> Tampilkan kotak &amp; label</label><p style="font-size:12.5px;color:#777;margin-top:8px">Di halaman sungguhan, centang "Show element outlines" lewat ekstensi atau gunakan DevTools → Elements untuk melihat kotak setiap elemen.</p></div></div>`;
+    el.querySelector('#biT').onchange = ev => { el.querySelectorAll('.blk, .inl').forEach(x => { x.style.outline = ev.target.checked ? '' : 'none'; x.style.background = ev.target.checked ? '' : 'none'; }); el.querySelectorAll('.lbl').forEach(x => x.style.display = ev.target.checked ? '' : 'none'); };
+  },
+  wireframe(el) {
+    const A = { header: ['#1565c0', 'Kepala halaman: logo, judul situs, sering berisi nav.', '<header>…</header>'], nav: ['#6a1b9a', 'Blok tautan navigasi utama.', '<nav><ul><li><a href="/">Beranda</a></li></ul></nav>'], main: ['#0d2b6b', 'Isi utama yang unik untuk halaman ini. Hanya satu per halaman.', '<main>…</main>'], aside: ['#e67e22', 'Konten pendamping: tautan terkait, iklan, info tambahan.', '<aside>…</aside>'], footer: ['#00695c', 'Kaki halaman: hak cipta, kontak, tautan kebijakan.', '<footer>&copy; 2026</footer>'] };
+    el.innerHTML = `<div class="wf"><div class="wf-box" style="grid-template-areas:'header header' 'nav nav' 'main aside' 'footer footer';grid-template-rows:40px 34px 1fr 40px">${Object.keys(A).map(k => `<button data-k="${k}" style="grid-area:${k}">&lt;${k}&gt;</button>`).join('')}</div><div class="wf-out" id="wfOut"><b>Klik setiap kotak</b> untuk mengenali landmark semantik. Pembaca layar dapat melompat langsung ke landmark ini, sesuatu yang tidak mungkin pada <code style="background:#1e2b52;color:#cdd6f4">&lt;div&gt;</code> polos.</div></div>`;
+    const seen = new Set();
+    el.querySelectorAll('.wf-box button').forEach(b => b.onclick = () => { const k = b.dataset.k, a = A[k]; seen.add(k); b.classList.add('on'); b.style.background = a[0]; b.style.borderColor = a[0];
+      el.querySelector('#wfOut').innerHTML = `<b>&lt;${k}&gt;</b><p style="margin:6px 0">${a[1]}</p><pre class="code" style="margin:0">${hlHTML(a[2])}</pre><p style="margin-top:8px;font-size:12px;color:#a6adc8">${seen.size}/5 landmark dikenali${seen.size === 5 ? ' 🎉' : ''}</p>`; });
+  },
+  selector(el) {
+    el.innerHTML = `<div class="sel-wrap"><div><b style="font-size:13.5px;color:var(--navy)">🎯 Penguji selector</b><input class="sel-in" id="selIn" value="article p" aria-label="Selector CSS"><div class="chips">${['p', 'article p', 'body > p', '.penting', '#judul', 'h1, h2', 'article:first-of-type h2', 'p:not(.catatan)', '[class]', '*'].map(s => `<button class="chip">${esc(s)}</button>`).join('')}</div><div class="sel-msg" id="selMsg"></div></div>
+      <div class="sel-dom" id="selDom"><h1 id="judul">Berita Keamanan</h1><p>Pengantar redaksi minggu ini.</p><article><h2>Phishing Berkedok Beasiswa</h2><p>Waspadai email yang meminta <span class="penting">password</span>.</p><p class="catatan">Sumber: tim CSIRT kampus.</p></article><article><h2>Pembaruan Peramban</h2><p>Segera perbarui browser Anda <span class="penting">hari ini</span>.</p></article></div></div>`;
+    const dom = el.querySelector('#selDom'), inp = el.querySelector('#selIn'), msg = el.querySelector('#selMsg');
+    const run = () => { dom.querySelectorAll('.hit').forEach(x => x.classList.remove('hit')); const s = inp.value.trim(); if (!s) { msg.textContent = ''; return; }
+      try { const m = s.split(',').flatMap(p => [...dom.querySelectorAll(':scope ' + p.trim().replace(/^body\s*>\s*/, '> '))]); const u = [...new Set(m)]; u.forEach(x => x.classList.add('hit')); msg.innerHTML = u.length ? `✅ <b>${u.length}</b> elemen terpilih: ${u.map(x => '<code>' + x.tagName.toLowerCase() + (x.id ? '#' + x.id : '') + (x.className && typeof x.className === 'string' ? '.' + x.className.replace(/\bhit\b/, '').trim().split(/\s+/).filter(Boolean).join('.') : '') + '</code>').join(' ')}` : '⚪ Tidak ada elemen yang cocok.'; }
+      catch (e) { msg.innerHTML = '<span style="color:var(--bad)">❌ Selector tidak valid.</span>'; } };
+    inp.oninput = run; el.querySelectorAll('.chip').forEach(c => c.onclick = () => { inp.value = c.textContent; run(); }); run();
+  },
+  color(el) {
+    el.innerHTML = `<div class="clr"><div>
+      <div class="clr-row"><input type="color" id="cFg" value="#081a45" aria-label="Warna teks"><span><b>Warna teks</b></span></div>
+      <div class="clr-row"><input type="color" id="cBg" value="#ffd166" aria-label="Warna latar"><span><b>Warna latar</b></span></div>
+      <div class="clr-out" id="cOut"></div></div>
+      <div><div class="clr-prev" id="cPrev">Daftar Sekarang</div><div class="ct" id="cCt"></div><p style="font-size:12.5px;color:#666;margin-top:8px">WCAG 2.2: teks normal minimal <b>4.5 : 1</b> (AA) dan 7 : 1 (AAA); teks besar (≥ 24px atau tebal ≥ 18.66px) minimal 3 : 1.</p></div></div>`;
+    const hex2 = h => ({ r: parseInt(h.slice(1, 3), 16), g: parseInt(h.slice(3, 5), 16), b: parseInt(h.slice(5, 7), 16) });
+    const hsl = ({ r, g, b }) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let h = 0, s = 0; if (mx !== mn) { const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; } return `hsl(${Math.round(h)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%)`; };
+    const upd = () => { const f = el.querySelector('#cFg').value, b = el.querySelector('#cBg').value, F = hex2(f), B = hex2(b), k = contrast(F, B);
+      el.querySelector('#cPrev').style.cssText = `color:${f};background:${b}`;
+      el.querySelector('#cOut').innerHTML = `<span style="color:#7f849c">/* teks */</span><br>color: ${f};<br>color: rgb(${F.r} ${F.g} ${F.b});<br>color: ${hsl(F)};<br><span style="color:#7f849c">/* latar */</span><br>background: ${b};<br>background: ${hsl(B)};`;
+      const badge = (lbl, ok) => `<span style="background:${ok ? '#27ae60' : '#c0392b'}">${ok ? '✓' : '✗'} ${lbl}</span>`;
+      el.querySelector('#cCt').innerHTML = `<span style="background:#0d2b6b">Kontras ${k.toFixed(2)} : 1</span>` + badge('AA teks normal', k >= 4.5) + badge('AAA', k >= 7) + badge('AA teks besar', k >= 3); };
+    el.querySelectorAll('input').forEach(i => i.oninput = upd); upd();
+  },
+  typo(el) {
+    const F = { 'system-ui, sans-serif': 'Sistem (sans-serif)', 'Georgia, "Times New Roman", serif': 'Georgia (serif)', 'Consolas, "Courier New", monospace': 'Consolas (monospace)', '"Segoe UI", Roboto, sans-serif': 'Segoe UI / Roboto' };
+    el.innerHTML = `<div class="typo"><div class="ctl">
+      <label>font-family<select id="tFam" style="grid-column:span 2">${Object.entries(F).map(([v, l]) => `<option value='${v}'>${l}</option>`).join('')}</select></label>
+      <label>font-size<input type="range" id="tSz" min="12" max="24" value="16"><span id="tSzV"></span></label>
+      <label>line-height<input type="range" id="tLh" min="10" max="22" value="16"><span id="tLhV"></span></label>
+      <label>letter-spacing<input type="range" id="tLs" min="-1" max="4" step=".5" value="0"><span id="tLsV"></span></label>
+      <label>font-weight<input type="range" id="tFw" min="300" max="800" step="100" value="400"><span id="tFwV"></span></label>
+      <label>text-align<select id="tAl" style="grid-column:span 2"><option>left</option><option>center</option><option>justify</option></select></label>
+      <div class="mini-code" id="tCode"></div></div>
+      <div class="typo-out" id="tOut"><h4 style="margin-bottom:6px;color:var(--navy)">Mengapa tipografi penting?</h4><p>Teks yang terlalu rapat atau terlalu kecil melelahkan mata dan membuat pengguna melewatkan informasi penting, termasuk peringatan keamanan. Atur jarak baris sekitar 1,5–1,7 dan ukuran huruf minimal 16px untuk paragraf.</p><p style="margin-top:8px">Perhatikan bagaimana pilihan font serif, sans-serif, dan monospace mengubah "suara" halaman Anda.</p></div></div>`;
+    const g = id => el.querySelector('#' + id);
+    const upd = () => { const v = { f: g('tFam').value, s: g('tSz').value, l: (g('tLh').value / 10).toFixed(1), ls: g('tLs').value, w: g('tFw').value, a: g('tAl').value };
+      Object.assign(g('tOut').style, { fontFamily: v.f, fontSize: v.s + 'px', lineHeight: v.l, letterSpacing: v.ls + 'px', fontWeight: v.w, textAlign: v.a });
+      g('tSzV').textContent = v.s + 'px'; g('tLhV').textContent = v.l; g('tLsV').textContent = v.ls + 'px'; g('tFwV').textContent = v.w;
+      g('tCode').innerHTML = hlCSS(`p {\n  font-family: ${v.f};\n  font-size: ${v.s}px;\n  line-height: ${v.l};\n  letter-spacing: ${v.ls}px;\n  font-weight: ${v.w};\n  text-align: ${v.a};\n}`); };
+    el.querySelectorAll('input, select').forEach(i => i.oninput = upd); upd();
+  },
+  position(el) {
+    el.innerHTML = `<div class="pos"><div class="ctl">
+      <div class="chips" id="pBtns">${['static', 'relative', 'absolute', 'fixed', 'sticky'].map(p => `<button class="chip" data-p="${p}">${p}</button>`).join('')}</div>
+      <label>top<input type="range" id="pTop" min="0" max="120" value="20"><span id="pTopV"></span></label>
+      <label>left<input type="range" id="pLeft" min="0" max="200" value="40"><span id="pLeftV"></span></label>
+      <div class="mini-code" id="pCode"></div><p id="pNote" style="font-size:12.5px;color:#444;margin-top:8px;line-height:1.5"></p></div>
+      <div class="pos-stage" id="pStage" style="transform:translateZ(0)"><div class="pos-parent">.induk (position: relative)<div class="pos-sib">saudara sebelum</div><div class="pos-box" id="pBox">.kotak</div><div class="pos-sib">saudara sesudah</div><div class="pos-sib">scroll ke bawah ↓</div></div></div></div>`;
+    const N = { static: 'Bawaan: mengikuti alur normal; top/left diabaikan.', relative: 'Digeser dari posisi asalnya; ruang aslinya tetap dipesan (perhatikan celah di antara saudara).', absolute: 'Keluar dari alur (saudara merapat) dan diposisikan terhadap .induk yang ber-position relative.', fixed: 'Terkunci terhadap viewport: tetap di tempat saat area ini di-scroll. (Di demo ini dibatasi ke kotak abu-abu.)', sticky: 'Normal sampai mencapai batas top saat di-scroll, lalu menempel. Scroll kotak abu-abu untuk melihatnya.' };
+    let pos = 'relative'; const g = id => el.querySelector('#' + id);
+    const upd = () => { const b = g('pBox'), t = g('pTop').value, l = g('pLeft').value; b.style.position = pos; b.style.top = t + 'px'; b.style.left = l + 'px';
+      g('pTopV').textContent = t + 'px'; g('pLeftV').textContent = l + 'px'; g('pNote').textContent = N[pos];
+      el.querySelectorAll('#pBtns .chip').forEach(c => { c.style.background = c.dataset.p === pos ? '#fff8e1' : ''; c.style.borderColor = c.dataset.p === pos ? 'var(--gold)' : ''; });
+      g('pCode').innerHTML = hlCSS(`.kotak {\n  position: ${pos};\n  top: ${t}px;\n  left: ${l}px;\n}`); };
+    el.querySelectorAll('#pBtns .chip').forEach(c => c.onclick = () => { pos = c.dataset.p; upd(); });
+    el.querySelectorAll('input').forEach(i => i.oninput = upd); upd();
+  },
+  flex(el) {
+    const O = { 'flex-direction': ['row', 'column', 'row-reverse'], 'justify-content': ['flex-start', 'center', 'space-between', 'space-around', 'flex-end'], 'align-items': ['stretch', 'flex-start', 'center', 'flex-end'], 'flex-wrap': ['nowrap', 'wrap'] };
+    el.innerHTML = `<div class="flex-pg"><div class="ctl">${Object.entries(O).map(([k, vs]) => `<label style="grid-template-columns:110px 1fr">${k}<select data-k="${k}">${vs.map(v => `<option>${v}</option>`).join('')}</select></label>`).join('')}
+      <label>gap<input type="range" id="fGap" min="0" max="40" value="10"><span id="fGapV"></span></label><div class="mini-code" id="fCode"></div></div>
+      <div><div class="flex-stage" id="fStage"><div>1</div><div>2</div><div>3</div><div>4</div></div><p style="font-size:12.5px;color:#666;margin-top:6px">Kotak berbeda ukuran sengaja dibuat agar efek <code>align-items</code> terlihat. Garis putus-putus = flex container.</p></div></div>`;
+    const st = el.querySelector('#fStage'), g = id => el.querySelector('#' + id);
+    const upd = () => { const v = {}; el.querySelectorAll('select[data-k]').forEach(s => v[s.dataset.k] = s.value); const gap = g('fGap').value;
+      st.style.display = 'flex'; st.style.flexDirection = v['flex-direction']; st.style.justifyContent = v['justify-content']; st.style.alignItems = v['align-items']; st.style.flexWrap = v['flex-wrap']; st.style.gap = gap + 'px';
+      g('fGapV').textContent = gap + 'px';
+      g('fCode').innerHTML = hlCSS(`.wadah {\n  display: flex;\n${Object.entries(v).map(([k, x]) => `  ${k}: ${x};`).join('\n')}\n  gap: ${gap}px;\n}`); };
+    el.querySelectorAll('select, input').forEach(i => i.oninput = upd); upd();
+  }
+};
+
+/* ═══════════ PENGANTAR: demo lapisan ═══════════ */
+function demoMode(m) {
+  const d = document.getElementById('demo');
+  d.className = m === 'raw' ? 'raw' : m === 'outline' ? 'raw outline' : 'styled';
+  ['raw', 'outline', 'styled'].forEach(k => document.getElementById('tg-' + k).classList.toggle('on', k === m));
+}
+
+/* ═══════════ MINI PROYEK ═══════════ */
+function initProject() {
+  const host = document.getElementById('projEd');
+  host.innerHTML = `${editorHTML('P', true, 'p')}
+    <div class="btns"><button class="b go" onclick="check('P')">✔ Periksa proyek</button><button class="b gold" onclick="downloadProj()">⬇ Unduh sebagai .html</button><button class="b ghost" onclick="resetLab('P')">↺ Kerangka awal</button></div>
+    <div class="g2" style="margin-top:4px"><div class="res show" id="res-P"><div class="hd" style="background:#78909c">Daftar periksa mini-proyek</div><ul>${PROJ.checks.map(c => `<li><span class="m">⬜</span><span>${c[0]}</span></li>`).join('')}</ul></div>
+    <div class="tip"><b class="l">Ide isi</b>Bagian <em>Tentang</em>, <em>Keahlian</em> (kartu grid), <em>Proyek</em> (tabel atau kartu), dan <em>Kontak</em> (formulir dari Lab A8). Untuk proyek kelompok: halaman beranda prototipe aplikasi Anda.</div></div>`;
+  initEditor(PROJ);
+}
+function downloadProj() {
+  const e = ED.P, blob = new Blob([buildDoc(e.html, e.css)], { type: 'text/html' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'profil.html'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ═══════════ KUIS ═══════════ */
+function initQuiz() {
+  const ans = {};
+  document.getElementById('quiz').innerHTML = QZ.map((q, i) => `<div class="qz" id="qz${i}"><div class="qn">Soal ${i + 1} dari ${QZ.length}</div><div class="qt">${q[0]}</div><div class="opts">${q[1].map((o, k) => `<button class="o" data-q="${i}" data-k="${k}">${String.fromCharCode(65 + k)}. ${o}</button>`).join('')}</div><div class="fb" id="qf${i}"></div></div>`).join('');
+  document.querySelectorAll('.qz button.o').forEach(b => b.onclick = () => {
+    const i = +b.dataset.q, k = +b.dataset.k, q = QZ[i]; if (i in ans) return; ans[i] = k;
+    document.querySelectorAll(`#qz${i} button.o`).forEach(x => { const kk = +x.dataset.k; if (kk === q[2]) x.classList.add('ok'); else if (kk === k) x.classList.add('no'); x.disabled = true; });
+    const f = document.getElementById('qf' + i); f.className = 'fb show'; f.style.color = k === q[2] ? '#2e7d32' : '#c62828'; f.innerHTML = (k === q[2] ? '✅ Benar. ' : '❌ Kurang tepat. ') + q[3];
+    if (Object.keys(ans).length === QZ.length) { const s = QZ.filter((qq, j) => ans[j] === qq[2]).length, el = document.getElementById('qscore'); el.style.display = 'block'; el.innerHTML = `Skor Anda: <span>${s} / ${QZ.length}</span> ${s === QZ.length ? '🎉' : s >= 6 ? '👍' : '📖 ulangi lab terkait'}`; }
+  });
+}
+
+/* ═══════════ INISIALISASI ═══════════ */
+(function init() {
+  const H = LABS.filter(l => l.part === 'h'), C = LABS.filter(l => l.part === 'c');
+  document.getElementById('labsH').innerHTML = H.map(labCard).join('');
+  document.getElementById('labsC').innerHTML = C.map(labCard).join('');
+  const tocItem = (l, i, p) => `<a href="#lab-${l.id}" data-id="${l.id}"><span class="dot" id="dot-${l.id}">✓</span>${p}${i + 1} · ${l.title}</a>`;
+  document.getElementById('tocH').innerHTML = H.map((l, i) => tocItem(l, i, 'A')).join('');
+  document.getElementById('tocC').innerHTML = C.map((l, i) => tocItem(l, i, 'B')).join('');
+  LABS.forEach(l => { initEditor(l); if (l.widget) WIDGETS[l.widget](document.getElementById('w-' + l.id)); });
+  initProject(); initQuiz(); paintProgress();
+  /* sorot item daftar isi sesuai bagian yang sedang dibaca */
+  const links = [...document.querySelectorAll('.toc a')], map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { links.forEach(a => a.classList.remove('on')); const a = map.get(en.target.id); if (a) a.classList.add('on'); } }), { rootMargin: '-20% 0px -70% 0px' });
+    map.forEach((a, id) => { const t = document.getElementById(id); if (t) io.observe(t); });
+  }
+})();
+
+</script>
+</body>
+</html>

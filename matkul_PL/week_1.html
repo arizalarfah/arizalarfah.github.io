@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pertemuan 1 – Kebutuhan Dunia Digital akan Aplikasi Web &amp; Mobile | RKS213 PSSN</title>
+<style>
+:root {
+  --pssn-blue: #0d2b6b; --pssn-darkblue: #081a45; --pssn-gold: #e8a020; --pssn-lightgold: #ffd166;
+  --bg-light: #f0f4f8; --text-dark: #1a1a2e;
+  --c-plan: #1565c0; --c-agile: #27ae60; --c-ops: #6a1b9a; --c-sec: #c0392b; --c-v: #00695c; --c-iter: #e67e22;
+  --c-red: #c0392b; --c-green: #27ae60;
+  --shadow: 0 4px 20px rgba(0,0,0,.12); --radius: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg-light); color: var(--text-dark); overflow: hidden; height: 100vh; width: 100vw; }
+code { font-family: Consolas, 'Courier New', monospace; background: #eef1f8; padding: 1px 5px; border-radius: 4px; font-size: .92em; }
+
+/* ═══ SLIDESHOW SHELL ═══ */
+#slideshow { width: 100%; height: 100vh; position: relative; }
+.slide { position: absolute; inset: 0; display: flex; flex-direction: column; opacity: 0; pointer-events: none; transition: opacity .45s ease; overflow-y: auto; }
+.slide.active { opacity: 1; pointer-events: all; }
+#navbar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 999; background: var(--pssn-darkblue); display: flex; align-items: center; justify-content: space-between; padding: 10px 24px; gap: 12px; box-shadow: 0 -2px 12px rgba(0,0,0,.3); }
+.nav-btn { background: var(--pssn-gold); color: var(--pssn-darkblue); border: none; border-radius: 8px; padding: 8px 22px; font-weight: 700; font-size: 14px; cursor: pointer; transition: background .2s, transform .1s; }
+.nav-btn:hover { background: var(--pssn-lightgold); transform: translateY(-1px); }
+.nav-btn:disabled { background: #555; color: #aaa; cursor: not-allowed; transform: none; }
+#slide-counter { color: #aaa; font-size: 13px; min-width: 70px; text-align: center; }
+#progress-bar { flex: 1; height: 6px; background: #333; border-radius: 3px; overflow: hidden; }
+#progress-fill { height: 100%; background: var(--pssn-gold); border-radius: 3px; transition: width .4s ease; }
+#slide-title-bar { color: #ccc; font-size: 12px; flex: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.slide-header { flex-shrink: 0; background: linear-gradient(120deg, var(--pssn-darkblue), var(--pssn-blue) 60%, #1a3a8f); padding: 24px 48px 20px; color: white; display: flex; align-items: center; gap: 18px; position: relative; overflow: hidden; }
+.slide-header::after { content: ''; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(232,160,32,.25), transparent 70%); }
+.slide-header .h-ico { width: 54px; height: 54px; border-radius: 14px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0; }
+.slide-header .h-num { font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--pssn-lightgold); margin-bottom: 2px; }
+.slide-header h2 { font-size: 22px; font-weight: 800; margin-bottom: 2px; }
+.slide-header p { font-size: 13.5px; color: rgba(255,255,255,.72); }
+.slide-body { padding: 24px 48px 100px; flex: 1 0 auto; max-width: 1280px; width: 100%; margin: 0 auto; }
+
+/* ═══ ANIMASI — hanya berjalan saat slide aktif ═══ */
+.anim { opacity: 0; }
+.slide.active .anim { animation: rise .6s cubic-bezier(.2,.7,.3,1) both; animation-delay: calc(var(--d, 0) * 110ms + 150ms); }
+.slide.active .anim-pop { animation: pop .55s cubic-bezier(.3,1.5,.5,1) both; animation-delay: calc(var(--d, 0) * 110ms + 150ms); }
+.slide.active .anim-left { animation: fromLeft .6s ease both; animation-delay: calc(var(--d, 0) * 110ms + 150ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes fromLeft { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: none; } }
+@keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes dash { to { stroke-dashoffset: -24; } }
+@keyframes spinSlow { to { transform: rotate(360deg); } }
+.float { animation: floaty 4s ease-in-out infinite; }
+.flow-line { stroke-dasharray: 6 6; animation: dash 1s linear infinite; }
+.draw { stroke-dasharray: 1200; stroke-dashoffset: 1200; }
+.slide.active .draw { animation: drawIn 2.2s ease forwards .3s; }
+@keyframes drawIn { to { stroke-dashoffset: 0; } }
+
+/* ═══ KOMPONEN UMUM ═══ */
+.section-label { display: inline-block; background: var(--pssn-gold); color: var(--pssn-darkblue); font-weight: 800; font-size: 11px; letter-spacing: 1.5px; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; margin-bottom: 12px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.two-col.wide-l { grid-template-columns: 1.25fr 1fr; }
+.three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.four-col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.card { background: white; border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+.card h3 { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.card p, .card li { font-size: 13.5px; line-height: 1.7; color: #444; }
+.card ul, .card ol { padding-left: 18px; }
+.card ul li, .card ol li { margin-bottom: 4px; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.tag { background: #e8eaf6; color: #3949ab; font-size: 11.5px; font-weight: 600; border-radius: 6px; padding: 4px 10px; }
+.tag.green { background: #e8f5e9; color: #2e7d32; } .tag.red { background: #ffebee; color: #c62828; }
+.tag.gold { background: #fff8e1; color: #e65100; } .tag.teal { background: #e0f7fa; color: #00695c; } .tag.purple { background: #f3e5f5; color: #6a1b9a; }
+.tip-box { background: linear-gradient(135deg, #fff8e1, #fffde7); border-left: 4px solid var(--pssn-gold); border-radius: 8px; padding: 12px 16px; margin-top: 14px; }
+.tip-box .tip-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #e67e22; margin-bottom: 4px; }
+.tip-box p, .tip-box li { font-size: 12.5px; color: #555; line-height: 1.6; }
+.info-box { background: #e3f2fd; border-left: 4px solid var(--pssn-blue); border-radius: 8px; padding: 12px 16px; margin-top: 14px; }
+.info-box p { font-size: 12.5px; color: #333; line-height: 1.6; }
+.warn-box { background: #ffebee; border-left: 4px solid var(--c-red); border-radius: 8px; padding: 12px 16px; margin-top: 12px; }
+.warn-box .warn-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--c-red); margin-bottom: 4px; }
+.warn-box p { font-size: 12.5px; color: #555; line-height: 1.6; }
+.quote-box { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 20px; border-left: 5px solid var(--pssn-gold); }
+.quote-box p { font-size: 14px; line-height: 1.65; color: #333; font-style: italic; }
+.quote-box .q-src { font-size: 11.5px; color: #888; font-style: normal; margin-top: 6px; }
+.src { font-size: 11.5px; color: #888; margin-top: 12px; }
+.src a { color: #16a085; text-decoration: none; }
+.svg-wrap svg { width: 100%; height: auto; display: block; }
+
+/* ═══ COVER ═══ */
+#s0 { background: radial-gradient(ellipse at 20% 70%, rgba(232,160,32,.15), transparent 55%), linear-gradient(135deg, #081a45 0%, #0d2b6b 45%, #3b0d74 100%); justify-content: center; align-items: center; text-align: center; padding: 40px 24px 90px; }
+#s0::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 56px 56px; }
+.cover-badge { background: rgba(232,160,32,.2); border: 1px solid var(--pssn-gold); color: var(--pssn-gold); border-radius: 20px; padding: 6px 18px; font-size: 13px; font-weight: 600; letter-spacing: 1px; margin-bottom: 18px; display: inline-block; }
+.cover-title { color: white; font-size: 40px; font-weight: 800; line-height: 1.15; margin-bottom: 10px; text-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.cover-title span { color: var(--pssn-lightgold); }
+.cover-subtitle { color: rgba(255,255,255,.8); font-size: 17px; margin-bottom: 8px; }
+.cover-art { max-width: 640px; margin: 14px auto 12px; }
+.cover-pills { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.cover-pill { background: rgba(255,255,255,.1); color: white; border: 1px solid rgba(255,255,255,.2); border-radius: 8px; padding: 7px 14px; font-size: 13px; }
+.cover-pill strong { color: var(--pssn-gold); }
+.cover-inst { color: rgba(255,255,255,.5); font-size: 12.5px; margin-top: 22px; }
+.spin-g { transform-origin: 320px 95px; animation: spinSlow 40s linear infinite; }
+
+/* ═══ TUJUAN ═══ */
+.cp-box { background: white; border-radius: var(--radius); padding: 16px 20px; box-shadow: var(--shadow); margin-bottom: 16px; border-left: 5px solid var(--pssn-blue); display: flex; gap: 16px; align-items: center; }
+.cp-box .cp-code { background: var(--pssn-blue); color: white; font-weight: 800; font-size: 12px; padding: 6px 12px; border-radius: 8px; white-space: nowrap; }
+.cp-box p { font-size: 14px; font-weight: 600; color: var(--pssn-blue); line-height: 1.5; }
+.goal-card { background: white; border-radius: var(--radius); padding: 18px 16px; box-shadow: var(--shadow); text-align: center; border-top: 4px solid; position: relative; }
+.goal-card .g-ico { width: 64px; height: 64px; margin: 0 auto 10px; display: block; }
+.goal-card .g-ltr { position: absolute; top: 10px; left: 12px; font-weight: 900; font-size: 12px; color: white; width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.goal-card h4 { font-size: 13.5px; font-weight: 800; margin-bottom: 4px; }
+.goal-card p { font-size: 12.5px; color: #555; line-height: 1.5; }
+.goal-card .bloom { display: inline-block; margin-top: 8px; font-size: 10.5px; font-weight: 700; background: #f3f4f8; color: #666; padding: 2px 8px; border-radius: 10px; }
+.rps-strip { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 16px; background: white; border-radius: 10px; padding: 12px 16px; box-shadow: var(--shadow); }
+.rps-strip b { font-size: 12px; color: var(--pssn-blue); margin-right: 4px; }
+
+/* ═══ STAT ═══ */
+.stat-card { background: white; border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); text-align: center; }
+.stat-card .big { font-size: 34px; font-weight: 900; line-height: 1.1; }
+.stat-card .lbl { font-size: 12.5px; color: #555; margin-top: 4px; line-height: 1.45; }
+.stat-card .who { font-size: 10.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #999; margin-top: 8px; }
+.donut-bg { stroke: #e8ecf4; }
+.donut-fg { stroke-dasharray: 0 400; transition: stroke-dasharray 1.6s cubic-bezier(.3,.7,.3,1) .3s; }
+
+/* ═══ STEPPER TAHAPAN SDLC ═══ */
+.ph-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; position: relative; margin-bottom: 16px; }
+.ph-row::before { content: ''; position: absolute; top: 30px; left: 7%; right: 7%; height: 4px; background: #dfe5f0; border-radius: 2px; }
+.ph-btn { position: relative; z-index: 1; background: none; border: none; cursor: pointer; text-align: center; font-family: inherit; padding: 0 2px; }
+.ph-btn .ph-dot { width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; font-size: 25px; background: white; border: 4px solid #cfd8e6; box-shadow: var(--shadow); transition: transform .2s, border-color .2s, background .2s; }
+.ph-btn .ph-n { font-size: 10px; font-weight: 800; letter-spacing: 1px; color: #999; }
+.ph-btn .ph-name { font-size: 12.5px; font-weight: 800; color: var(--pssn-blue); line-height: 1.25; }
+.ph-btn:hover .ph-dot { transform: translateY(-3px); }
+.ph-btn.on .ph-dot { border-color: var(--pssn-gold); background: #fff8e1; transform: scale(1.1); }
+.ph-btn:focus-visible { outline: 3px solid var(--pssn-gold); outline-offset: 4px; border-radius: 8px; }
+.ph-detail { background: white; border-radius: var(--radius); box-shadow: var(--shadow); display: grid; grid-template-columns: 1.1fr 1fr 1fr; overflow: hidden; }
+.ph-detail > div { padding: 14px 18px; border-right: 1px solid #edf0f6; }
+.ph-detail > div:last-child { border-right: none; background: #fff6f5; }
+.ph-detail h5 { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 6px; }
+.ph-detail ul { padding-left: 18px; } .ph-detail li, .ph-detail p { font-size: 13px; color: #333; line-height: 1.6; }
+.ph-detail .ph-title { font-size: 16px; font-weight: 800; color: var(--pssn-blue); margin-bottom: 4px; }
+.ph-anim { animation: fromLeft .35s ease both; }
+
+/* ═══ TIMELINE EVOLUSI ═══ */
+.tl { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin: 6px 0 16px; }
+.tl::before { content: ''; position: absolute; top: 44px; left: 4%; right: 4%; height: 4px; background: linear-gradient(90deg, var(--c-plan), var(--c-v), var(--c-iter), var(--c-agile), var(--c-ops), var(--c-sec)); border-radius: 2px; }
+.tl-item { text-align: center; position: relative; z-index: 1; }
+.tl-year { font-size: 13px; font-weight: 900; color: var(--pssn-blue); margin-bottom: 4px; }
+.tl-dot { width: 26px; height: 26px; border-radius: 50%; margin: 0 auto 8px; border: 4px solid white; box-shadow: 0 0 0 3px currentColor; background: currentColor; }
+.tl-item h5 { font-size: 12px; font-weight: 800; color: #222; margin-bottom: 2px; line-height: 1.3; }
+.tl-item p { font-size: 11px; color: #666; line-height: 1.4; }
+.spectrum { display: flex; align-items: center; gap: 12px; background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 18px; }
+.spectrum .bar { flex: 1; height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--c-plan), var(--c-v), var(--c-iter), var(--c-agile), var(--c-ops)); position: relative; }
+.spectrum b { font-size: 12.5px; color: var(--pssn-blue); white-space: nowrap; }
+.spectrum .sp-lbl { font-size: 11px; color: #777; }
+
+/* ═══ MODEL CARD ═══ */
+.model-hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: start; }
+.pc-list { list-style: none; padding: 0 !important; }
+.pc-list li { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; font-size: 13px; color: #333; line-height: 1.5; }
+.pc-list .pi { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: white; margin-top: 1px; }
+.pi.plus { background: var(--c-green); } .pi.minus { background: var(--c-red); } .pi.case { background: var(--pssn-gold); color: var(--pssn-darkblue); }
+.pat-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 14px 16px; border-top: 4px solid; transition: transform .2s; }
+.pat-card:hover { transform: translateY(-4px); }
+.pat-card .pat-art { height: 96px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+.pat-card .pat-art svg { height: 100%; width: auto; max-width: 100%; }
+.pat-card h4 { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+.pat-card p { font-size: 12.5px; color: #555; line-height: 1.5; }
+.pat-card .ex { font-size: 11.5px; color: #333; background: #f5f7fb; border-radius: 6px; padding: 5px 8px; margin-top: 8px; }
+.value-card { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 14px; display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.value-card .v-l { font-weight: 800; color: var(--c-agile); font-size: 13px; flex: 1; }
+.value-card .v-o { font-size: 11px; color: #999; font-weight: 700; }
+.value-card .v-r { color: #888; font-size: 12.5px; flex: 1; text-align: right; }
+.metric { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 12px; border-left: 5px solid; }
+.metric h5 { font-size: 12.5px; font-weight: 800; color: #222; }
+.metric p { font-size: 11.5px; color: #666; line-height: 1.4; margin-top: 2px; }
+.metric .grp { font-size: 9.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+
+/* ═══ TABEL ═══ */
+.data-table { width: 100%; border-collapse: collapse; table-layout: fixed; background: white; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); font-size: 12.5px; }
+.data-table th { background: var(--pssn-blue); color: white; text-align: left; padding: 10px 12px; font-size: 12px; }
+.data-table td { padding: 8px 12px; border-bottom: 1px solid #e6eaf2; vertical-align: top; line-height: 1.5; color: #333; overflow-wrap: anywhere; }
+.data-table tr:nth-child(even) td { background: #f7f9fc; }
+.data-table td.code { font-weight: 800; color: var(--pssn-blue); }
+.slide.active .data-table tbody tr { animation: fromLeft .45s ease both; }
+.slide.active .data-table tbody tr:nth-child(1) { animation-delay: .15s; } .slide.active .data-table tbody tr:nth-child(2) { animation-delay: .22s; }
+.slide.active .data-table tbody tr:nth-child(3) { animation-delay: .29s; } .slide.active .data-table tbody tr:nth-child(4) { animation-delay: .36s; }
+.slide.active .data-table tbody tr:nth-child(5) { animation-delay: .43s; } .slide.active .data-table tbody tr:nth-child(6) { animation-delay: .50s; }
+.slide.active .data-table tbody tr:nth-child(7) { animation-delay: .57s; } .slide.active .data-table tbody tr:nth-child(8) { animation-delay: .64s; }
+.dot3 { display: inline-flex; gap: 3px; vertical-align: middle; }
+.dot3 i { width: 9px; height: 9px; border-radius: 50%; background: #dfe5f0; display: inline-block; }
+.dot3 i.f { background: var(--pssn-gold); }
+
+/* ═══ PEMILIH MODEL ═══ */
+.pk-wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; }
+.pk-q { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 14px; margin-bottom: 8px; }
+.pk-q h5 { font-size: 12.5px; font-weight: 800; color: var(--pssn-blue); margin-bottom: 6px; }
+.pk-opts { display: flex; gap: 6px; flex-wrap: wrap; }
+.pk-opt { border: 2px solid #dfe5f0; background: #f7f9fc; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; color: #444; font-family: inherit; transition: all .15s; }
+.pk-opt:hover { border-color: var(--pssn-blue); }
+.pk-opt.on { border-color: var(--pssn-gold); background: #fff8e1; color: var(--pssn-darkblue); font-weight: 800; }
+.pk-presets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.pk-preset { border: none; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; color: white; font-family: inherit; }
+.pk-preset:hover { filter: brightness(1.1); }
+.pk-result { background: #0f1b3d; border-radius: var(--radius); padding: 16px 18px; color: #cdd6f4; box-shadow: var(--shadow); }
+.pk-result h4 { color: var(--pssn-lightgold); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+.pk-bar { display: grid; grid-template-columns: 112px 1fr 38px; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12.5px; }
+.pk-bar .trk { height: 16px; background: #1e2b52; border-radius: 8px; overflow: hidden; }
+.pk-bar .trk i { display: block; height: 100%; width: 0; border-radius: 8px; transition: width .6s cubic-bezier(.3,.7,.3,1); }
+.pk-bar.top b { color: var(--pssn-lightgold); }
+.pk-rec { margin-top: 12px; background: #0a1330; border-radius: 8px; padding: 10px 14px; font-size: 12.5px; line-height: 1.6; min-height: 92px; }
+.pk-rec strong { color: #a6e3a1; }
+.pk-rec em { color: #f9e2af; font-style: normal; }
+
+/* ═══ SECURE SDLC ═══ */
+.shift { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 16px; }
+.fw-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; border-top: 4px solid; }
+.fw-card h4 { font-size: 14px; font-weight: 800; margin-bottom: 2px; }
+.fw-card .fw-org { font-size: 11px; color: #888; font-weight: 700; margin-bottom: 8px; }
+.fw-card p, .fw-card li { font-size: 12.5px; color: #444; line-height: 1.55; }
+.fw-card ul { padding-left: 16px; }
+.fw-chip { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 6px; padding: 2px 8px; margin: 2px 2px 2px 0; color: white; }
+.req-card { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 12px; border-left: 5px solid; }
+.req-card h5 { font-size: 12.5px; font-weight: 800; color: #222; margin-bottom: 2px; }
+.req-card p { font-size: 11.5px; color: #555; line-height: 1.45; }
+.law { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 18px; border-left: 5px solid var(--c-sec); }
+.law h4 { font-size: 14px; font-weight: 800; color: var(--c-sec); margin-bottom: 6px; }
+.law p { font-size: 12.5px; color: #444; line-height: 1.6; }
+.law-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.law-grid span { font-size: 11px; background: #fff3f2; color: #8e2a20; border-radius: 6px; padding: 4px 6px; font-weight: 600; text-align: center; }
+
+/* ═══ DISKUSI / RUBRIK / RANGKUMAN / TUGAS / KUIS / REF ═══ */
+.disc-card { background: white; border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); display: flex; gap: 14px; align-items: flex-start; border-top: 3px solid var(--pssn-gold); }
+.disc-num { width: 40px; height: 40px; border-radius: 50%; background: var(--pssn-blue); color: var(--pssn-gold); font-size: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.disc-card p { font-size: 13.5px; color: #333; line-height: 1.6; font-weight: 500; }
+.disc-card ol { padding-left: 18px; margin-top: 4px; } .disc-card li { font-size: 13px; color: #333; line-height: 1.6; }
+.disc-card .hint { font-size: 11.5px; color: #888; margin-top: 4px; font-weight: 400; }
+.sum-card { background: white; border-radius: 12px; padding: 16px 12px; box-shadow: var(--shadow); text-align: center; border-top: 4px solid; }
+.sum-card .sum-ico { font-size: 30px; margin-bottom: 6px; }
+.sum-card h5 { font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+.sum-card p { font-size: 11.5px; color: #666; line-height: 1.4; }
+.key-points { background: white; border-radius: var(--radius); padding: 18px 22px; box-shadow: var(--shadow); margin-top: 16px; }
+.key-points h4 { font-size: 14px; font-weight: 800; color: var(--pssn-blue); margin-bottom: 12px; }
+.kp-item { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+.kp-check { width: 22px; height: 22px; background: var(--c-green); border-radius: 50%; color: white; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.kp-text { font-size: 13px; color: #333; line-height: 1.5; }
+.task-card { background: white; border-radius: var(--radius); padding: 20px 24px; box-shadow: var(--shadow); margin-bottom: 14px; border-left: 5px solid; }
+.task-card h4 { font-size: 15px; font-weight: 800; margin-bottom: 8px; }
+.task-card p, .task-card li { font-size: 13.5px; color: #444; line-height: 1.7; }
+.task-card ol, .task-card ul { padding-left: 18px; margin-top: 6px; }
+.task-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.task-chip { background: #f5f5f5; border: 1px solid #e0e0e0; border-radius: 6px; padding: 4px 10px; font-size: 11.5px; color: #555; }
+.task-chip strong { color: var(--pssn-blue); }
+.deliv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 4px; }
+.deliv .d-item { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 14px; text-align: center; }
+.deliv .d-item .d-ico { font-size: 30px; }
+.deliv .d-item h5 { font-size: 12.5px; color: var(--pssn-blue); margin: 4px 0 2px; }
+.deliv .d-item p { font-size: 11.5px; color: #666; line-height: 1.4; }
+.quiz-container { max-width: 760px; margin: 0 auto; }
+.q-num { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--pssn-gold); margin-bottom: 6px; }
+.q-text { font-size: 15px; font-weight: 600; color: var(--pssn-blue); margin-bottom: 14px; line-height: 1.5; }
+.q-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+.q-option { background: white; border: 2px solid #e0e0e0; border-radius: 10px; padding: 12px 16px; cursor: pointer; transition: all .2s; font-size: 13.5px; color: #333; font-weight: 500; }
+.q-option:hover { border-color: var(--pssn-blue); background: #f0f4ff; }
+.q-option.correct { border-color: #4caf50; background: #e8f5e9; color: #2e7d32; font-weight: 700; }
+.q-option.wrong { border-color: #ef5350; background: #ffebee; color: #c62828; }
+.q-feedback { font-size: 13px; padding: 10px 14px; border-radius: 8px; margin-top: 8px; display: none; line-height: 1.6; }
+.q-feedback.show { display: block; }
+.q-feedback.ok { background: #e8f5e9; color: #2e7d32; border-left: 3px solid #4caf50; }
+.q-feedback.ko { background: #ffebee; color: #c62828; border-left: 3px solid #ef5350; }
+.quiz-score { text-align: center; background: var(--pssn-blue); color: white; border-radius: var(--radius); padding: 16px; margin-top: 16px; display: none; }
+.quiz-score h3 { font-size: 22px; font-weight: 900; color: var(--pssn-gold); }
+.quiz-score p { font-size: 14px; color: rgba(255,255,255,.8); margin-top: 4px; }
+.quiz-nav { display: flex; gap: 10px; margin-top: 12px; justify-content: center; }
+.quiz-btn { background: #666; color: white; border: none; border-radius: 8px; padding: 10px 24px; font-weight: 700; font-size: 13px; cursor: pointer; }
+.ref-list { list-style: none; padding: 0; }
+.ref-list li { background: white; border-radius: 8px; padding: 9px 14px; margin-bottom: 7px; box-shadow: 0 2px 8px rgba(0,0,0,.07); font-size: 12.5px; color: #444; line-height: 1.5; border-left: 3px solid var(--pssn-blue); }
+.ref-list li span { font-weight: 700; color: var(--pssn-blue); }
+.ref-list li a { color: #16a085; text-decoration: none; }
+.ref-list li .new { display: inline-block; font-size: 10px; font-weight: 800; background: var(--pssn-gold); color: var(--pssn-darkblue); border-radius: 4px; padding: 0 6px; margin-left: 4px; }
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 900px) {
+  .four-col, .law-grid { grid-template-columns: 1fr 1fr; }
+  .ph-row { grid-template-columns: repeat(4, 1fr); row-gap: 14px; }
+  .ph-row::before, .tl::before { display: none; }
+  .tl { grid-template-columns: repeat(4, 1fr); row-gap: 14px; }
+  .ph-detail { grid-template-columns: 1fr; }
+  .ph-detail > div { border-right: none; border-bottom: 1px solid #edf0f6; }
+  .model-hero, .pk-wrap, .two-col.wide-l { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .slide-header { padding: 18px 16px 14px; gap: 12px; }
+  .slide-header .h-ico { width: 42px; height: 42px; font-size: 22px; }
+  .slide-header h2 { font-size: 17px; }
+  .slide-body { padding: 16px 16px 100px; }
+  .two-col, .three-col, .q-options, .deliv { grid-template-columns: 1fr; }
+  .ph-row, .tl { grid-template-columns: repeat(2, 1fr); }
+  .pipe-wrap { overflow-x: auto; } .pipe-wrap svg { min-width: 760px; }
+  .cover-title { font-size: 27px; }
+  .cp-box { flex-direction: column; align-items: flex-start; }
+  .value-card { flex-wrap: wrap; } .value-card .v-r { text-align: left; }
+  .spectrum { flex-wrap: wrap; }
+  #navbar { padding: 8px 10px; gap: 8px; }
+  #slide-title-bar { display: none; }
+  .nav-btn { padding: 8px 14px; }
+  .data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; }
+  .data-table thead { display: none; }
+  .data-table tr { border-bottom: 3px solid #e6eaf2; padding: 6px 0; }
+  .data-table td { border: none; padding: 3px 12px; }
+  .data-table td[data-label]::before { content: attr(data-label); display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; color: #888; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim, .slide.active .anim, .slide.active .anim-pop, .slide.active .anim-left { animation: none !important; opacity: 1 !important; }
+  .float, .flow-line, .spin-g, .ph-anim, .slide.active .data-table tbody tr { animation: none !important; }
+  .draw, .slide.active .draw { animation: none !important; stroke-dashoffset: 0 !important; }
+  .donut-fg, .pk-bar .trk i { transition: none !important; }
+}
+
+
+/* dipinjam dari Pertemuan 5 */
+.code-block { background: #1e1e2e; color: #cdd6f4; border-radius: 8px; padding: 12px 14px; font-family: Consolas, 'Courier New', monospace; font-size: 12px; line-height: 1.6; margin: 8px 0; overflow-x: auto; white-space: pre; }
+.code-block .bad { color: #f38ba8; } .code-block .good { color: #a6e3a1; } .code-block .cm { color: #7f849c; font-style: italic; }
+.code-block .kw { color: #cba6f7; font-weight: 700; } .code-block .st { color: #f9e2af; } .code-block .fn { color: #89b4fa; }
+.code-title { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; margin-top: 6px; }
+.code-title .pill { font-size: 10.5px; border-radius: 6px; padding: 2px 8px; color: white; }
+/* accordion troubleshooting */
+details.ts { background: white; border-radius: 10px; box-shadow: var(--shadow); margin-bottom: 8px; border-left: 5px solid var(--c-red); overflow: hidden; }
+details.ts summary { cursor: pointer; padding: 10px 14px; font-size: 13px; font-weight: 700; color: #333; list-style: none; display: flex; gap: 8px; align-items: center; }
+details.ts summary::-webkit-details-marker { display: none; }
+details.ts summary::after { content: '▸'; margin-left: auto; color: #999; } details.ts[open] summary::after { content: '▾'; }
+details.ts .ts-b { padding: 0 14px 12px; font-size: 12.5px; color: #444; line-height: 1.6; }
+details.ts .ts-b code { font-size: 11.5px; }
+.seg { display: inline-flex; border-radius: 8px; overflow: hidden; border: 2px solid var(--pssn-blue); }
+.seg button { border: none; background: white; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--pssn-blue); font-family: inherit; }
+.seg button.on { background: var(--pssn-blue); color: white; }
+.chip-btn { border: 1.5px solid #cfd8e6; background: white; border-radius: 14px; padding: 3px 10px; font-size: 11.5px; font-family: Consolas, monospace; cursor: pointer; }
+.chip-btn:hover { border-color: var(--pssn-gold); }
+.sql-game { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 18px; }
+.sql-stmt { background: #1e1e2e; color: #f9e2af; font-family: Consolas, monospace; font-size: 15px; border-radius: 8px; padding: 14px 16px; margin: 8px 0 12px; min-height: 52px; }
+.sql-opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sql-opt { border: none; border-radius: 8px; padding: 10px; color: white; font-weight: 800; cursor: pointer; font-size: 13px; font-family: inherit; }
+.sql-opt small { display: block; font-weight: 600; font-size: 10.5px; opacity: .9; }
+.sql-opt:disabled { opacity: .45; cursor: default; }
+.sql-fb { font-size: 13px; margin-top: 10px; min-height: 40px; line-height: 1.55; }
+/* dipinjam dari Pertemuan 3 */
+details.fix { background: white; border-radius: 10px; box-shadow: var(--shadow); margin-bottom: 10px; overflow: hidden; }
+details.fix summary { cursor: pointer; padding: 12px 16px; font-size: 13.5px; color: #c62828; list-style: none; display: flex; gap: 10px; align-items: center; }
+details.fix summary::-webkit-details-marker { display: none; }
+details.fix summary::after { content: 'Perbaiki ▸'; margin-left: auto; font-size: 11px; font-weight: 800; color: white; background: var(--pssn-blue); border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
+details.fix[open] summary::after { content: 'Tutup ▾'; background: #888; }
+details.fix .fix-body { padding: 0 16px 12px; font-size: 13px; color: #2e7d32; line-height: 1.6; animation: fromLeft .35s ease both; }
+.fix-body .why { color: #666; font-size: 12px; margin-top: 4px; }
+.pb-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.pb-btn { border: none; border-radius: 8px; padding: 8px 14px; font-weight: 700; font-size: 12.5px; cursor: pointer; color: white; font-family: inherit; }
+.pb-btn:hover { filter: brightness(1.1); }
+.badge-ok, .badge-warn, .badge-bad { display: inline-block; font-size: 10.5px; font-weight: 800; border-radius: 8px; padding: 1px 8px; color: white; white-space: nowrap; }
+.badge-ok { background: #27ae60; } .badge-warn { background: #e67e22; } .badge-bad { background: #c0392b; }
+/* langkah instalasi */
+.steps { counter-reset: st; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.step { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 12px 14px 12px 52px; position: relative; }
+.step::before { counter-increment: st; content: counter(st); position: absolute; left: 12px; top: 12px; width: 30px; height: 30px; border-radius: 50%; background: var(--pssn-blue); color: var(--pssn-gold); font-weight: 900; display: flex; align-items: center; justify-content: center; }
+.step h5 { font-size: 13px; font-weight: 800; color: var(--pssn-blue); } .step p { font-size: 12px; color: #444; line-height: 1.5; margin-top: 2px; }
+
+/* ═══ KHUSUS PERTEMUAN 1 ═══ */
+.two-col > *, .three-col > *, .four-col > * { min-width: 0; }
+.fix-note { background: #fff3e0; border-left: 4px solid #e67e22; border-radius: 8px; padding: 10px 14px; margin-top: 12px; font-size: 12.5px; color: #5d4037; line-height: 1.6; }
+.fix-note b.lbl { display: block; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #e65100; margin-bottom: 2px; }
+.fix-note s { color: #b71c1c; }
+.run-btn { border: none; background: var(--c-green); color: white; font-weight: 800; border-radius: 8px; padding: 6px 14px; cursor: pointer; font-family: inherit; font-size: 12.5px; }
+.run-btn:hover { filter: brightness(1.1); } .run-btn.blue { background: var(--c-plan); } .run-btn.grey { background: #78909c; }
+.pg-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+.pg-bar .lbl { font-size: 11.5px; font-weight: 800; color: #777; }
+.txt-in { width: 100%; border: 2px solid #dfe5f0; border-radius: 8px; padding: 7px 10px; font-family: Consolas, monospace; font-size: 13px; }
+.txt-in:focus { outline: none; border-color: var(--pssn-gold); }
+/* profil */
+.prof { display: grid; grid-template-columns: 220px 1fr; gap: 22px; align-items: center; }
+.avatar { width: 200px; height: 200px; border-radius: 50%; background: linear-gradient(135deg, var(--pssn-blue), #3b0d74); display: flex; align-items: center; justify-content: center; color: var(--pssn-lightgold); font-size: 72px; font-weight: 900; box-shadow: var(--shadow); border: 6px solid white; }
+.prof h3 { font-size: 26px; font-weight: 900; color: var(--pssn-blue); letter-spacing: 6px; }
+.prof .aff { font-size: 14px; color: #555; margin: 4px 0 10px; line-height: 1.6; }
+.chip-link { display: inline-flex; gap: 6px; align-items: center; background: white; border: 1.5px solid #dfe5f0; border-radius: 18px; padding: 5px 12px; font-size: 13px; color: var(--pssn-blue); text-decoration: none; font-weight: 700; margin: 0 6px 6px 0; }
+.chip-link:hover { border-color: var(--pssn-gold); }
+/* agenda */
+.agenda { counter-reset: ag; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.ag { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px 14px 58px; position: relative; border-top: 4px solid; }
+.ag::before { counter-increment: ag; content: counter(ag); position: absolute; left: 14px; top: 14px; width: 32px; height: 32px; border-radius: 50%; background: var(--pssn-blue); color: var(--pssn-gold); font-weight: 900; display: flex; align-items: center; justify-content: center; }
+.ag h5 { font-size: 14px; font-weight: 800; color: var(--pssn-blue); } .ag p { font-size: 12px; color: #555; line-height: 1.5; margin-top: 3px; }
+.ag .min { font-size: 10.5px; font-weight: 800; color: #999; letter-spacing: 1px; text-transform: uppercase; margin-top: 6px; }
+/* roadmap */
+.rm { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.rm-c { border: 2px solid transparent; border-radius: 10px; padding: 8px 6px; cursor: pointer; text-align: center; font-family: inherit; color: white; transition: transform .15s; }
+.rm-c:hover { transform: translateY(-2px); } .rm-c.on { border-color: var(--pssn-gold); box-shadow: 0 0 0 3px rgba(232,160,32,.35); }
+.rm-c b { display: block; font-size: 18px; font-weight: 900; } .rm-c span { font-size: 10px; font-weight: 700; opacity: .92; line-height: 1.25; display: block; }
+.rm-det { background: #0f1b3d; color: #cdd6f4; border-radius: var(--radius); padding: 12px 16px; margin-top: 10px; font-size: 13px; line-height: 1.6; min-height: 70px; }
+.rm-det a { color: #ffd166; font-weight: 800; }
+.rm-leg { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11.5px; margin-top: 8px; color: #555; }
+.rm-leg i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+/* era */
+.era-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.era-btn { background: white; border: 2px solid #dfe5f0; border-radius: 12px; padding: 10px 12px; cursor: pointer; font-family: inherit; text-align: left; }
+.era-btn .y { font-size: 11px; font-weight: 800; color: #999; letter-spacing: 1px; } .era-btn .n { font-size: 14px; font-weight: 900; color: var(--pssn-blue); }
+.era-btn.on { border-color: var(--pssn-gold); background: #fff8e1; }
+.era-det { display: grid; grid-template-columns: 1.1fr 1fr 1fr; background: white; border-radius: var(--radius); box-shadow: var(--shadow); margin-top: 10px; overflow: hidden; }
+.era-det > div { padding: 12px 16px; border-right: 1px solid #edf0f6; } .era-det > div:last-child { border-right: none; background: #fff6f5; }
+.era-det h5 { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 4px; }
+.era-det p, .era-det li { font-size: 13px; color: #333; line-height: 1.6; } .era-det ul { padding-left: 18px; }
+/* game */
+.tp-opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.tp-opt { border: 2px solid #dfe5f0; background: #f7f9fc; border-radius: 8px; padding: 9px; font-weight: 800; font-size: 13.5px; cursor: pointer; color: var(--pssn-blue); font-family: inherit; }
+.tp-opt:hover { border-color: var(--pssn-blue); }
+.tp-opt.correct { border-color: #4caf50; background: #e8f5e9; color: #2e7d32; } .tp-opt.wrong { border-color: #ef5350; background: #ffebee; color: #c62828; }
+.tp-opt:disabled { cursor: default; }
+/* glosarium */
+.gl-wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+.gl-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.gl-chip { border: 2px solid #dfe5f0; background: white; border-radius: 10px; padding: 10px 8px; font-size: 14px; font-weight: 900; cursor: pointer; color: var(--pssn-blue); font-family: inherit; transition: all .15s; }
+.gl-chip small { display: block; font-size: 10.5px; font-weight: 600; color: #888; }
+.gl-chip:hover { border-color: var(--pssn-blue); } .gl-chip.on { border-color: var(--pssn-gold); background: #fff8e1; }
+.gl-def { background: #0f1b3d; color: #cdd6f4; border-radius: var(--radius); padding: 16px 18px; min-height: 250px; box-shadow: var(--shadow); }
+.gl-def h4 { color: var(--pssn-lightgold); font-size: 18px; margin-bottom: 6px; } .gl-def p { font-size: 13px; line-height: 1.65; }
+.gl-def .ex { margin-top: 10px; background: #0a1330; border-radius: 8px; padding: 8px 12px; font-size: 12px; font-family: Consolas, monospace; color: #a6e3a1; white-space: pre-wrap; }
+.gl-def .sec { margin-top: 10px; font-size: 12.5px; color: #f9e2af; } .gl-def .wk { margin-top: 8px; font-size: 12px; color: #89b4fa; }
+/* stat tiles */
+.st-tile { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; }
+.st-tile .lbl { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #888; }
+.st-tile .big { font-size: 28px; font-weight: 900; color: var(--text-dark); line-height: 1.15; margin-top: 4px; }
+.st-tile .prev { font-size: 12px; color: #666; margin-top: 2px; }
+.st-tile .delta { display: inline-block; font-size: 11.5px; font-weight: 800; border-radius: 10px; padding: 1px 8px; margin-top: 6px; }
+.delta.up { background: #ffebee; color: #b71c1c; } .delta.down { background: #e8f5e9; color: #1b5e20; }
+/* bar chart */
+.bc { position: relative; }
+.bc svg { width: 100%; height: auto; display: block; overflow: visible; }
+.bc .bar { transition: opacity .15s; } .bc .bar:hover, .bc .hit:hover + .bar { opacity: .8; }
+.bc-tip { position: absolute; pointer-events: none; background: #0f1b3d; color: white; font-size: 12px; border-radius: 6px; padding: 5px 9px; white-space: nowrap; opacity: 0; transition: opacity .1s; transform: translate(-50%, -110%); z-index: 5; }
+.bc-tip b { color: var(--pssn-lightgold); }
+details.tbl { margin-top: 6px; font-size: 12px; } details.tbl summary { cursor: pointer; color: #16a085; font-weight: 700; }
+details.tbl table { border-collapse: collapse; margin-top: 4px; } details.tbl td, details.tbl th { border: 1px solid #e0e0e0; padding: 2px 8px; text-align: right; } details.tbl td:first-child, details.tbl th:first-child { text-align: left; }
+/* severity bar */
+.sev { display: flex; height: 34px; border-radius: 8px; overflow: hidden; gap: 2px; background: white; }
+.sev div { display: flex; align-items: center; justify-content: center; color: white; font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; }
+.sev-leg { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; margin-top: 6px; color: #444; }
+.sev-leg i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+/* vuln explorer & IDOR */
+.vx-list { display: flex; flex-direction: column; gap: 6px; }
+.vx-btn { text-align: left; background: white; border: 2px solid #dfe5f0; border-radius: 10px; padding: 8px 12px; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 800; color: #333; display: flex; gap: 10px; align-items: center; }
+.vx-btn .rk { width: 26px; height: 26px; border-radius: 50%; background: var(--c-red); color: white; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+.vx-btn.on { border-color: var(--pssn-gold); background: #fff8e1; }
+.vx-det { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; font-size: 13px; line-height: 1.6; color: #333; min-height: 150px; }
+.vx-det h4 { color: var(--c-red); font-size: 15px; margin-bottom: 4px; }
+.browser { background: white; border-radius: 10px; box-shadow: var(--shadow); overflow: hidden; border: 1px solid #cfd8e6; }
+.browser .bar { background: #eceff1; padding: 6px 10px; display: flex; gap: 6px; align-items: center; }
+.browser .bar input { flex: 1; border: 1px solid #cfd8e6; border-radius: 14px; padding: 4px 10px; font-family: Consolas, monospace; font-size: 12px; }
+.browser .pg { padding: 12px 14px; font-size: 13px; min-height: 120px; line-height: 1.6; }
+.browser .pg.bad { background: #fff5f5; } .browser .pg.ok { background: #f1f8e9; }
+.seg { display: inline-flex; border-radius: 8px; overflow: hidden; border: 2px solid var(--pssn-blue); }
+.seg button { border: none; background: white; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--pssn-blue); font-family: inherit; }
+.seg button.on { background: var(--pssn-blue); color: white; }
+/* regulasi */
+.rg-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.rg-tab { border: 2px solid #dfe5f0; background: white; border-radius: 10px; padding: 7px 12px; cursor: pointer; font-family: inherit; text-align: left; }
+.rg-tab b { display: block; font-size: 13px; color: var(--pssn-blue); } .rg-tab span { font-size: 10.5px; color: #888; font-weight: 700; }
+.rg-tab.on { border-color: var(--pssn-gold); background: #fff8e1; }
+.rg-body { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 18px; min-height: 260px; border-left: 5px solid var(--c-sec); }
+.rg-body h4 { font-size: 16px; color: var(--c-sec); margin-bottom: 2px; } .rg-body .sub { font-size: 12px; color: #888; margin-bottom: 10px; font-weight: 700; }
+.rg-body p, .rg-body li { font-size: 13px; color: #333; line-height: 1.65; } .rg-body ol, .rg-body ul { padding-left: 20px; }
+.rg-body .why { background: #e3f2fd; border-radius: 8px; padding: 8px 12px; margin-top: 10px; font-size: 12.5px; color: #0d2b6b; }
+/* cvss */
+.cv { background: #0f1b3d; color: #cdd6f4; border-radius: var(--radius); padding: 16px 18px; }
+.cv input[type=range] { width: 100%; accent-color: var(--pssn-gold); }
+.cv .score { font-size: 46px; font-weight: 900; line-height: 1; }
+.cv .rate { display: inline-block; font-size: 14px; font-weight: 900; border-radius: 8px; padding: 3px 12px; color: white; margin-left: 10px; vertical-align: middle; }
+.cv-scale { display: flex; gap: 2px; margin-top: 10px; border-radius: 6px; overflow: hidden; }
+.cv-scale div { color: white; font-size: 10.5px; font-weight: 800; text-align: center; padding: 4px 0; }
+.va-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.va { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 12px; border-top: 4px solid; }
+.va b { font-size: 10.5px; color: #999; letter-spacing: 1px; } .va h5 { font-size: 13px; font-weight: 800; color: var(--pssn-blue); margin: 2px 0; } .va p { font-size: 11.5px; color: #555; line-height: 1.45; }
+@media (max-width: 900px) {
+  .prof, .gl-wrap { grid-template-columns: 1fr; }
+  .agenda, .era-row, .tp-opts { grid-template-columns: 1fr 1fr; }
+  .rm { grid-template-columns: repeat(4, 1fr); }
+  .era-det { grid-template-columns: 1fr; }
+  .gl-chips { grid-template-columns: 1fr 1fr; }
+  .va-steps { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<div id="slideshow">
+
+<!-- ═══════════════════════════════ S0 – COVER ═══════════════════════════════ -->
+<div class="slide active" id="s0" data-title="Cover">
+  <div style="position:relative;z-index:1;width:100%;max-width:880px;margin:0 auto;">
+    <div class="cover-badge anim" style="--d:0">RKS213 · Pertemuan 1 · Pengantar · Bobot 5%</div>
+    <div class="cover-title anim" style="--d:1">Kebutuhan Dunia Digital akan<br><span>Aplikasi Web &amp; Mobile</span></div>
+    <div class="cover-subtitle anim" style="--d:2">Kontrak Kuliah · Evolusi Digital · Lanskap Ancaman · Regulasi · Penilaian Kerentanan</div>
+    <div class="cover-art svg-wrap anim" style="--d:3">
+      <svg viewBox="0 0 640 170" role="img" aria-label="Ilustrasi laptop dengan browser dan ponsel dengan aplikasi yang terhubung ke cloud, dilindungi perisai keamanan">
+        <defs><marker id="cv1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffd166"/></marker></defs>
+        <g class="float"><rect x="40" y="30" width="200" height="120" rx="10" fill="#1e1e2e" stroke="rgba(255,255,255,.3)" stroke-width="2"/><rect x="40" y="30" width="200" height="20" rx="10" fill="rgba(255,255,255,.12)"/>
+          <rect x="56" y="38" width="120" height="6" rx="3" fill="rgba(255,255,255,.35)"/><rect x="56" y="62" width="168" height="14" rx="3" fill="#1565c0"/><rect x="56" y="84" width="80" height="50" rx="4" fill="#26a69a"/><rect x="144" y="84" width="80" height="22" rx="4" fill="#e8a020"/><rect x="144" y="112" width="80" height="22" rx="4" fill="#6a1b9a"/>
+          <text x="140" y="166" font-size="12" fill="white" text-anchor="middle" font-weight="700">Aplikasi Web</text></g>
+        <g class="float" style="animation-delay:-1.6s"><rect x="420" y="26" width="64" height="120" rx="12" fill="#1e1e2e" stroke="rgba(255,255,255,.3)" stroke-width="2"/>
+          <g fill="#e8a020"><rect x="430" y="44" width="18" height="18" rx="4"/><rect x="456" y="44" width="18" height="18" rx="4" fill="#26a69a"/><rect x="430" y="70" width="18" height="18" rx="4" fill="#1565c0"/><rect x="456" y="70" width="18" height="18" rx="4" fill="#c0392b"/></g>
+          <text x="452" y="166" font-size="12" fill="white" text-anchor="middle" font-weight="700">Aplikasi Mobile</text></g>
+        <g class="float" style="animation-delay:-.8s"><path d="M290 60 a22 22 0 0 1 42 -8 a18 18 0 0 1 30 14 a14 14 0 0 1 -4 28 h-64 a16 16 0 0 1 -4 -34z" fill="rgba(255,255,255,.85)"/><text x="324" y="84" font-size="11" fill="#0d2b6b" text-anchor="middle" font-weight="800">Cloud · API</text></g>
+        <g stroke="#ffd166" stroke-width="2.5" fill="none" class="flow-line" marker-end="url(#cv1)"><path d="M244 90 H282"/><path d="M370 78 H414"/></g>
+        <g transform="translate(560 40)" class="float" style="animation-delay:-2.4s"><path d="M30 2 L58 12 V34 C58 54 46 66 30 72 C14 66 2 54 2 34 V12 Z" fill="#e8a020" stroke="#081a45" stroke-width="2.5"/><path d="M18 36 l8 8 l16 -17" stroke="#081a45" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+      </svg>
+    </div>
+    <div class="cover-pills anim" style="--d:4">
+      <div class="cover-pill"><strong>Sub-CPMK</strong> 191.1</div>
+      <div class="cover-pill"><strong>Metode:</strong> Ceramah Interaktif · Diskusi Studi Kasus</div>
+      <div class="cover-pill"><strong>Data:</strong> Lanskap Keamanan Siber Indonesia 2024 (BSSN)</div>
+    </div>
+    <div class="cover-inst anim" style="--d:5">Gunakan tombol ▶ atau tombol panah ← → untuk berpindah slide</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S1 – AGENDA ═══════════════════════════════ -->
+<div class="slide" id="s1" data-title="Agenda Pertemuan 1">
+  <div class="slide-header"><div class="h-ico">🗓️</div><div><div class="h-num">Pembuka</div><h2>Agenda Pertemuan 1</h2><p>Tatap muka 3 × 50 menit</p></div></div>
+  <div class="slide-body">
+    <div class="agenda">
+      <div class="ag anim" style="--d:0;border-color:var(--c-plan)"><h5>Perkenalan &amp; Kontrak Kuliah</h5><p>Dosen, gambaran mata kuliah, CPMK, peta 16 pertemuan, penilaian, aturan kelas</p><div class="min">± 30 menit</div></div>
+      <div class="ag anim" style="--d:1;border-color:var(--c-v)"><h5>Kebutuhan Aplikasi Web &amp; Mobile</h5><p>Evolusi dunia digital, desktop vs web vs mobile, peran dalam transformasi digital, tren teknologi</p><div class="min">± 45 menit</div></div>
+      <div class="ag anim" style="--d:2;border-color:var(--c-sec)"><h5>Mengapa Harus Aman?</h5><p>Lanskap ancaman siber Indonesia 2024, temuan kerentanan aplikasi, regulasi keamanan SPBE</p><div class="min">± 45 menit</div></div>
+      <div class="ag anim" style="--d:3;border-color:var(--pssn-gold)"><h5>Diskusi, Kuis &amp; Tugas</h5><p>Studi kasus, penilaian kerentanan (pengantar), pembentukan kelompok proyek</p><div class="min">± 30 menit</div></div>
+    </div>
+    <div class="info-box anim" style="--d:4"><p><strong>Benang merah mata kuliah:</strong> setiap pertemuan membahas <em>cara membangun</em> aplikasi web/mobile sekaligus <em>cara mengamankannya</em>. Sebagai calon insinyur keamanan siber, Anda perlu memahami bagaimana aplikasi dibuat agar bisa menilai, menguji, dan memperkuatnya.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S2 – PERKENALAN ═══════════════════════════════ -->
+<div class="slide" id="s2" data-title="Perkenalan Dosen">
+  <div class="slide-header"><div class="h-ico">👋</div><div><div class="h-num">Pembuka</div><h2>Perkenalan</h2><p>Dosen pengampu RKS213 Pemrograman Lanjutan</p></div></div>
+  <div class="slide-body">
+    <div class="prof anim" style="--d:0">
+      <div class="avatar">A</div>
+      <div>
+        <h3>ARIZAL</h3>
+        <div class="aff">Badan Siber dan Sandi Negara<br>Dosen, Politeknik Siber dan Sandi Negara</div>
+        <div><a class="chip-link" href="https://arizal.my.id" target="_blank" rel="noopener noreferrer">🌐 arizal.my.id</a><a class="chip-link" href="mailto:arizal@poltekssn.ac.id">✉️ arizal@poltekssn.ac.id</a><span class="chip-link">📚 Materi &amp; tugas: LMS kampus</span></div>
+      </div>
+    </div>
+    <div class="three-col" style="margin-top:20px">
+      <div class="card anim" style="--d:1"><h3>🙋 Giliran Anda</h3><p>Sebutkan nama, asal daerah, satu aplikasi web/mobile yang paling sering Anda pakai, dan satu hal yang menurut Anda <em>bisa salah</em> dari sisi keamanannya.</p></div>
+      <div class="card anim" style="--d:2"><h3>💬 Komunikasi</h3><p>Pertanyaan materi disampaikan di kelas atau forum LMS agar jawabannya bermanfaat untuk semua. Urusan pribadi melalui email institusi dengan subjek <code>[RKS213] …</code>.</p></div>
+      <div class="card anim" style="--d:3"><h3>🧭 Harapan</h3><p>Di akhir semester Anda mampu membangun aplikasi web dan mobile sederhana yang <strong>aman</strong>, dan menjelaskan risiko serta kontrolnya.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S3 – TENTANG MK & ROADMAP ═══════════════════════════════ -->
+<div class="slide" id="s3" data-title="Tentang Mata Kuliah & Peta 16 Pertemuan">
+  <div class="slide-header"><div class="h-ico">🗺️</div><div><div class="h-num">Kontrak Kuliah · Interaktif</div><h2>Tentang Mata Kuliah dan Peta 16 Pertemuan</h2><p>RKS213 · 4 SKS (Teori 2 + Praktik 2) · Semester III · tatap muka 3 × 50 menit per pertemuan</p></div></div>
+  <div class="slide-body">
+    <div class="quote-box anim" style="--d:0;margin-bottom:12px"><p>Mata kuliah ini membahas konsep dan implementasi pengembangan aplikasi berbasis <strong style="font-style:normal">web dan mobile</strong> yang relevan dengan kebutuhan dunia digital dan keamanan siber: SDLC, arsitektur web, lingkungan pengembangan, bahasa sisi klien dan server, framework Laravel, serta Android (Kotlin), melalui <strong style="font-style:normal">project-based learning</strong>.</p></div>
+    <div class="four-col anim" style="--d:1;margin-bottom:12px">
+      <div class="req-card" style="border-color:#1565c0"><h5>CPMK191</h5><p>Menjelaskan jenis, metode, dan bahasa pemrograman</p></div>
+      <div class="req-card" style="border-color:#00695c"><h5>CPMK192</h5><p>Mendemonstrasikan program sederhana dengan berbagai bahasa</p></div>
+      <div class="req-card" style="border-color:#6a1b9a"><h5>CPMK193</h5><p>Membuat aplikasi sederhana berbasis web</p></div>
+      <div class="req-card" style="border-color:#27ae60"><h5>CPMK194</h5><p>Membuat aplikasi sederhana berbasis peranti bergerak</p></div>
+    </div>
+    <div class="rm anim" style="--d:2" id="rmGrid"></div>
+    <div class="rm-leg"><span><i style="background:#1565c0"></i>Konsep (CPMK191)</span><span><i style="background:#00695c"></i>Web dasar (CPMK192)</span><span><i style="background:#6a1b9a"></i>Web lanjut (CPMK193)</span><span><i style="background:#27ae60"></i>Mobile (CPMK194)</span><span><i style="background:#e8a020"></i>Proyek</span><span><i style="background:#c0392b"></i>Ujian</span></div>
+    <div class="rm-det" id="rmDet"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S4 – KONTRAK ═══════════════════════════════ -->
+<div class="slide" id="s4" data-title="Kontrak Kuliah, Penilaian & Pustaka">
+  <div class="slide-header"><div class="h-ico">🤝</div><div><div class="h-num">Kontrak Kuliah</div><h2>Penilaian, Aturan Kelas, dan Pustaka</h2><p>Disepakati bersama pada pertemuan ini</p></div></div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="card anim" style="--d:0"><h3>📊 Komponen penilaian (RPS)</h3>
+        <table class="data-table" style="box-shadow:none;font-size:12px">
+          <tbody>
+            <tr><td>Aktivitas &amp; tugas per pertemuan (Mg 1–7, 9–14)</td><td style="width:26%"><b>5% / Mg</b></td></tr>
+            <tr><td>UTS: tes tertulis + unjuk kerja (Mg 8)</td><td><b>15%</b></td></tr>
+            <tr><td>Presentasi proyek akhir (Mg 15)</td><td><b>10%</b></td></tr>
+            <tr><td>UAS: tes proyek / final project (Mg 16)</td><td><b>15%</b></td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:12px;color:#777;margin-top:6px">Teknik: diskusi, kuis, observasi praktik, penilaian kode, proposal, presentasi, dan demo proyek.</p></div>
+      <div class="card anim" style="--d:1"><h3>📜 Aturan kelas</h3><ul>
+        <li><strong>Plagiat → nilai 0</strong>, tanpa toleransi (termasuk menyalin kode/laporan teman).</li>
+        <li>Camilan boleh 🍬.</li>
+        <li>HP mode senyap, tidak digunakan kecuali ada instruksi.</li>
+        <li>Boleh mengantuk, asal jangan tidur 😄.</li>
+        <li>Kamera menyala saat perkuliahan daring.</li>
+        <li>Peran kelas (ketua kelas, PJ lab, PJ LMS): silakan dinegosiasikan.</li>
+      </ul></div>
+      <div class="card anim" style="--d:2"><h3>📚 Pustaka (RPS)</h3>
+        <p><b>Utama</b></p><ul>
+          <li>Welling &amp; Thomson. <em>PHP and MySQL Web Development</em>.</li>
+          <li><em>Murach's JavaScript and jQuery</em>, 4th ed. (Delamater &amp; Ruvalcaba, 2020).</li>
+          <li>Felker, D. <em>Android Application Development For Dummies</em>. Wiley.</li></ul>
+        <p style="margin-top:4px"><b>Pendukung</b></p><ul>
+          <li>Sommerville, I. <em>Software Engineering</em> (10th ed.). Pearson.</li>
+          <li>Dokumentasi Laravel, Kotlin, Android Developers, MDN Web Docs.</li></ul></div>
+    </div>
+    <div class="fix-note anim" style="--d:3"><b class="lbl">✏️ Koreksi materi pptx</b>Slide pptx menulis <s>3 SKS (150 menit)</s>. Menurut RPS, mata kuliah ini <strong>4 SKS (T2 + P2)</strong>; 150 menit adalah durasi tatap muka per pertemuan. Penulis buku jQuery bukan <s>Murach, J.</s>; Murach adalah penerbitnya (Mike Murach &amp; Associates). Edisi terbarunya adalah edisi ke-4 (2020), bukan 2023.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S5 – TUJUAN ═══════════════════════════════ -->
+<div class="slide" id="s5" data-title="Tujuan Pembelajaran">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Pendahuluan</div><h2>Tujuan Pembelajaran</h2><p>Sub-CPMK 191.1 · Indikator: ketepatan menjelaskan urgensi aplikasi web dan mobile pada era digital</p></div></div>
+  <div class="slide-body">
+    <div class="cp-box anim" style="--d:0"><div class="cp-code">Sub-CPMK 191.1</div><p>Mahasiswa mampu menjelaskan kebutuhan dunia digital akan aplikasi berbasis web dan mobile.</p></div>
+    <div class="four-col">
+      <div class="goal-card anim" style="--d:1;border-color:var(--c-plan)"><div class="g-ltr" style="background:var(--c-plan)">a</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><path d="M6 52 L20 38 L32 44 L58 14" stroke="#1565c0" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="58" cy="14" r="5" fill="#e8a020"/></svg>
+        <h4>Menjelaskan</h4><p><strong>Evolusi dunia digital</strong> dan kebutuhan sistem aplikasi modern</p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:2;border-color:var(--c-v)"><div class="g-ltr" style="background:var(--c-v)">b</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><rect x="4" y="14" width="30" height="22" rx="3" fill="#00695c"/><rect x="14" y="38" width="10" height="4" fill="#00695c"/><rect x="38" y="10" width="22" height="16" rx="3" fill="#1565c0"/><rect x="44" y="32" width="14" height="26" rx="3" fill="#e8a020"/></svg>
+        <h4>Membedakan</h4><p>Karakteristik aplikasi <strong>desktop, web, dan mobile</strong></p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:3;border-color:#6a1b9a"><div class="g-ltr" style="background:#6a1b9a">c</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="none" stroke="#6a1b9a" stroke-width="6"/><path d="M32 8 v48 M8 32 h48" stroke="#6a1b9a" stroke-width="4"/><ellipse cx="32" cy="32" rx="11" ry="24" fill="none" stroke="#6a1b9a" stroke-width="4"/></svg>
+        <h4>Menjelaskan</h4><p>Peran aplikasi web &amp; mobile dalam <strong>transformasi digital</strong> dan keamanan data</p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:4;border-color:var(--c-sec)"><div class="g-ltr" style="background:var(--c-sec)">d</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><path d="M32 4 L56 13 V32 C56 48 46 57 32 61 C18 57 8 48 8 32 V13 Z" fill="#c0392b"/><text x="32" y="42" font-size="24" fill="white" text-anchor="middle" font-weight="900">!</text></svg>
+        <h4>Mengidentifikasi</h4><p><strong>Tren teknologi</strong> (IoT, cloud, mobile) dan ancaman yang menyertainya</p><span class="bloom">C3 · Mengaplikasikan</span></div>
+    </div>
+    <div class="rps-strip anim" style="--d:5"><b>RPS Mg 1:</b><span class="tag">Ceramah interaktif, diskusi studi kasus [TM 3×50′]</span><span class="tag teal">Video &amp; e-book di LMS [PT+BM (1+1)×3×60′]</span><span class="tag gold">Teknik: non-test (diskusi, tanya jawab)</span><span class="tag purple">Pustaka: Pengantar TI Digital; artikel industri web &amp; mobile</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S6 – EVOLUSI ═══════════════════════════════ -->
+<div class="slide" id="s6" data-title="1. Evolusi Dunia Digital">
+  <div class="slide-header"><div class="h-ico">⏳</div><div><div class="h-num">Bagian 1 · Interaktif</div><h2>Evolusi Dunia Digital dan Kebutuhan Sistem Aplikasi Modern</h2><p>Klik setiap era: perhatikan bagaimana ancaman keamanan ikut berevolusi bersama teknologinya</p></div></div>
+  <div class="slide-body">
+    <div class="era-row anim" style="--d:0" id="eraRow"></div>
+    <div class="era-det anim" style="--d:1" id="eraDet"></div>
+    <div class="two-col" style="margin-top:12px">
+      <div class="info-box anim" style="--d:2;margin-top:0"><p><strong>Tuntutan aplikasi masa kini:</strong> <em>always connected</em> (terhubung 24 jam), <em>cloud-based</em> (data tersimpan terpusat), dan <em>security-aware</em> (autentikasi, enkripsi, pemantauan). Tantangan utamanya: keamanan data, kecepatan akses, dan skalabilitas.</p></div>
+      <div class="fix-note anim" style="--d:3;margin-top:0"><b class="lbl">✏️ Catatan istilah</b>Pptx menyebut era keempat <s>"Web 3.0"</s>. Istilah itu ambigu: <em>Web 3.0</em> = Semantic Web (Berners-Lee), sedangkan <em>Web3</em> = web berbasis blockchain. Deck ini memakai sebutan netral <strong>era digital terintegrasi</strong> (cloud, API, AI, IoT).</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S7 – DESKTOP WEB MOBILE ═══════════════════════════════ -->
+<div class="slide" id="s7" data-title="2. Desktop vs Web vs Mobile">
+  <div class="slide-header"><div class="h-ico">🖥️</div><div><div class="h-num">Bagian 2</div><h2>Perbandingan Aplikasi Desktop, Web, dan Mobile</h2><p>Tidak ada yang "terbaik" secara mutlak; pilihan mengikuti kebutuhan pengguna dan risiko</p></div></div>
+  <div class="slide-body">
+    <table class="data-table anim" style="--d:0">
+      <thead><tr><th style="width:13%">Aspek</th><th>🖥️ Desktop</th><th>🌐 Web</th><th>📱 Mobile</th></tr></thead>
+      <tbody>
+        <tr><td class="code">Instalasi</td><td data-label="Desktop">Dipasang manual di setiap komputer</td><td data-label="Web">Tanpa instalasi, cukup browser</td><td data-label="Mobile">Dari Play Store / App Store</td></tr>
+        <tr><td class="code">Platform</td><td data-label="Desktop">Spesifik OS (Windows, macOS, Linux)</td><td data-label="Web">Lintas platform lewat browser</td><td data-label="Mobile">Android / iOS</td></tr>
+        <tr><td class="code">Pembaruan</td><td data-label="Desktop">Manual / updater per perangkat</td><td data-label="Web">Terpusat di server, langsung berlaku</td><td data-label="Mobile">Lewat toko aplikasi (pengguna bisa menunda)</td></tr>
+        <tr><td class="code">Kinerja</td><td data-label="Desktop">Cepat, memakai sumber daya lokal penuh</td><td data-label="Web">Bergantung koneksi dan server</td><td data-label="Mobile">Cepat, portabel, terbatas baterai</td></tr>
+        <tr><td class="code">Keamanan</td><td data-label="Desktop">Bergantung keamanan OS &amp; perangkat</td><td data-label="Web">Bergantung konfigurasi server &amp; keamanan aplikasi web (OWASP)</td><td data-label="Mobile">Sandboxing OS, izin aplikasi, keamanan API</td></tr>
+        <tr><td class="code">Kelebihan</td><td data-label="Desktop">Stabil, bisa luring</td><td data-label="Web">Mudah diakses dan dikelola</td><td data-label="Mobile">Mobilitas, sensor (GPS, kamera, biometrik), notifikasi</td></tr>
+        <tr><td class="code">Kelemahan</td><td data-label="Desktop">Kurang fleksibel, sulit kolaborasi</td><td data-label="Web">Butuh jaringan; permukaan serangan publik</td><td data-label="Mobile">Fragmentasi perangkat, perlu pembaruan rutin</td></tr>
+      </tbody>
+    </table>
+    <div class="tip-box anim" style="--d:1"><div class="tip-label">Kesimpulan</div><p>Dunia digital mendorong aplikasi <strong>web dan mobile</strong> karena terhubung, adaptif, dan kolaboratif. Konsekuensinya: data mengalir lintas platform dan selalu terekspos ke internet, sehingga <strong>keamanan dan pengelolaan data</strong> menjadi tantangan utama. Banyak layanan modern memakai keduanya sekaligus: web untuk admin, mobile untuk pengguna, keduanya bertemu di <strong>API</strong>.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S8 – GAME PLATFORM ═══════════════════════════════ -->
+<div class="slide" id="s8" data-title="2b. Latihan: Pilih Platform">
+  <div class="slide-header"><div class="h-ico">🎮</div><div><div class="h-num">Bagian 2 · Latihan</div><h2>Latihan: Platform Mana yang Paling Tepat?</h2><p>Baca kebutuhan, pilih platform, lalu diskusikan alasannya</p></div></div>
+  <div class="slide-body">
+    <div class="sql-game anim" style="--d:0;max-width:880px;margin:0 auto">
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#888"><span id="pfNum"></span><span id="pfScore"></span></div>
+      <div class="sql-stmt" id="pfQ" style="color:#cdd6f4;font-family:'Segoe UI',sans-serif;font-size:15px;line-height:1.55"></div>
+      <div class="tp-opts" id="pfOpts"></div>
+      <div class="sql-fb" id="pfFb"></div>
+      <div class="pg-bar"><button class="run-btn blue" id="pfNext" onclick="pfNext()">Berikutnya ▶</button><button class="run-btn grey" onclick="pfReset()">🔄 Ulangi</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S9 – CLIENT/SERVER ═══════════════════════════════ -->
+<div class="slide" id="s9" data-title="3. Client-side, Server-side & Cloud">
+  <div class="slide-header"><div class="h-ico">🔀</div><div><div class="h-num">Bagian 3</div><h2>Server-side, Client-side, Client–Server, dan Aplikasi Cloud</h2><p>Di mana kode berjalan menentukan siapa yang bisa melihat dan mengubahnya</p></div></div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="fw-card anim" style="--d:0;border-color:#c9a800"><h4>Client-side</h4><div class="fw-org">Diproses di browser / perangkat</div><p>HTML, CSS, JavaScript. Responsif karena tidak perlu bolak-balik ke server.</p><ul><li><span class="badge-bad">Risiko</span> kode bisa dilihat dan diubah pengguna; validasi di sini bisa dilewati.</li></ul></div>
+      <div class="fw-card anim" style="--d:1;border-color:#777bb3"><h4>Server-side</h4><div class="fw-org">Diproses di server</div><p>PHP, Node.js, Python, ASP.NET. Membuat halaman dinamis dan memegang logika bisnis, data, dan otorisasi.</p><ul><li><span class="badge-ok">Plus</span> kode tidak dikirim ke klien. <span class="badge-warn">Catatan</span> tersembunyi ≠ aman; server tetap harus divalidasi dan dikeraskan.</li></ul></div>
+      <div class="fw-card anim" style="--d:2;border-color:var(--c-plan)"><h4>Client–Server</h4><div class="fw-org">Arsitektur permintaan–respons</div><p>Klien mengirim <em>request</em>, server membalas <em>response</em>. Contoh: aplikasi web yang memanggil API (AJAX/<code>fetch</code>) tanpa memuat ulang halaman, atau aplikasi mobile yang memanggil REST API.</p><p style="margin-top:4px;font-size:12px;color:#777">Dibahas mendalam di Mg 4.</p></div>
+    </div>
+    <div class="two-col" style="margin-top:14px">
+      <div class="card anim" style="--d:3"><h3>🌐 Aplikasi web</h3><p>Diakses melalui browser dan di-host di web server. Tidak perlu instalasi, cukup koneksi internet. Contoh: SIAKAD, portal berita, LMS.</p></div>
+      <div class="card anim" style="--d:4"><h3>☁️ Aplikasi cloud</h3><p>Dirancang berjalan di atas layanan cloud (komputasi elastis, penyimpanan, basis data terkelola, analitik) dan dapat diakses dari <em>berbagai klien</em>: web, mobile, atau desktop. Contoh: Dropbox (punya aplikasi sinkronisasi desktop), Salesforce, Google Docs.</p><p style="margin-top:6px;font-size:12px;color:#777">Batasnya kabur: aplikasi web modern umumnya di-hosting di cloud. Bedanya ada pada <strong>skalabilitas dan model layanan</strong> (IaaS/PaaS/SaaS), bukan pada cara mengaksesnya.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S10 – TEKNOLOGI ═══════════════════════════════ -->
+<div class="slide" id="s10" data-title="3b. Teknologi Pembangun Web & Mobile">
+  <div class="slide-header"><div class="h-ico">🧩</div><div><div class="h-num">Bagian 3 · Interaktif</div><h2>URL, HTTP, HTML, JSON, XML, CSS, JS, Wasm, WebView</h2><p>Klik setiap kartu: definisi, contoh, catatan keamanan, dan di pertemuan mana dipelajari</p></div></div>
+  <div class="slide-body">
+    <div class="gl-wrap">
+      <div class="gl-chips anim" style="--d:0" id="tkChips"></div>
+      <div class="gl-def anim" style="--d:1" id="tkDef"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S11 – TRANSFORMASI DIGITAL ═══════════════════════════════ -->
+<div class="slide" id="s11" data-title="4. Peran dalam Transformasi Digital">
+  <div class="slide-header"><div class="h-ico">🏛️</div><div><div class="h-num">Bagian 4</div><h2>Peran Aplikasi Web &amp; Mobile dalam Transformasi Digital</h2><p>Layanan publik, ekonomi digital, pendidikan, dan tuntutan keamanan data</p></div></div>
+  <div class="slide-body">
+    <div class="four-col">
+      <div class="fw-card anim" style="--d:0;border-color:var(--c-plan)"><h4>🏛️ Layanan publik</h4><div class="fw-org">e-Government / SPBE</div><ul><li><b>SP4N-LAPOR!</b>: pengaduan publik (web + mobile)</li><li><b>IKD</b>: Identitas Kependudukan Digital (pendamping e-KTP fisik)</li><li><b>SATUSEHAT Mobile</b>: penerus PeduliLindungi (2023)</li></ul><p style="margin-top:4px">Transparansi, efisiensi, pemantauan waktu nyata.</p></div>
+      <div class="fw-card anim" style="--d:1;border-color:#e67e22"><h4>🛒 E-commerce</h4><div class="fw-org">Ekonomi digital</div><p>Tokopedia, Shopee, dan lainnya memakai arsitektur <strong>web + mobile</strong> yang bertemu di API: personalisasi, pembayaran digital, rekomendasi.</p><p style="margin-top:4px;font-size:12px;color:#777">Bukalapak menghentikan penjualan produk fisik pada Februari 2025 dan berfokus pada produk virtual.</p></div>
+      <div class="fw-card anim" style="--d:2;border-color:var(--c-v)"><h4>🎓 Pendidikan</h4><div class="fw-org">LMS &amp; sistem akademik</div><p>LMS kampus (<code>lms.poltekssn.ac.id</code>) adalah aplikasi web; akses melalui ponsel membuat materi tersedia kapan pun dan di mana pun.</p></div>
+      <div class="fw-card anim" style="--d:3;border-color:var(--c-sec)"><h4>🛡️ Keamanan data</h4><div class="fw-org">Kontrol minimum</div><ul><li>Enkripsi transport (TLS / HTTPS)</li><li>Autentikasi multi-faktor (2FA/MFA)</li><li>Pembatasan &amp; otorisasi akses API</li><li>Audit &amp; penilaian kerentanan berkala</li><li>Kepatuhan UU PDP (27/2022)</li></ul></div>
+    </div>
+    <div class="fix-note anim" style="--d:4"><b class="lbl">✏️ Pembaruan materi pptx</b>Domain LMS <s>LMS.poltekssn.co.id</s> → <strong>lms.poltekssn.ac.id</strong> (sesuai RPS). <s>PeduliLindungi</s> telah bertransformasi menjadi <strong>SATUSEHAT Mobile</strong> (2023). <s>e-KTP</s> adalah kartu fisik; layanan aplikasinya adalah <strong>IKD</strong>. Bukalapak tidak lagi menjual produk fisik sejak 2025.</div>
+    <div class="warn-box anim" style="--d:5"><div class="warn-label">Relevansi untuk mahasiswa Rekayasa Keamanan Siber</div><p>Anda tidak hanya harus mampu <em>membuat</em> aplikasi web &amp; mobile, tetapi juga <em>mengamankannya</em> dari XSS, SQL Injection, akses tidak sah, dan kebocoran data. Layanan publik digital = Sistem Elektronik yang wajib andal dan aman menurut undang-undang (Bagian 7).</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S12 – TREN ═══════════════════════════════ -->
+<div class="slide" id="s12" data-title="5. Tren Teknologi: IoT, Cloud, Mobile, AI">
+  <div class="slide-header"><div class="h-ico">📡</div><div><div class="h-num">Bagian 5</div><h2>Tren Teknologi yang Mendorong Kebutuhan Aplikasi Modern</h2><p>Setiap tren menambah kebutuhan aplikasi, dan juga menambah permukaan serangan</p></div></div>
+  <div class="slide-body">
+    <div class="four-col">
+      <div class="fw-card anim" style="--d:0;border-color:#00695c"><h4>🌡️ Internet of Things</h4><div class="fw-org">Perangkat fisik yang terhubung</div><p>Sensor suhu, CCTV pintar, <em>smart campus</em>. Butuh aplikasi web &amp; mobile untuk pemantauan dan kendali jarak jauh.</p><p style="margin-top:6px"><span class="badge-bad">Risiko</span> kredensial bawaan, firmware usang, privasi data sensor. Botnet Mirai, yang menginfeksi perangkat IoT, adalah trafik anomali #1 di Indonesia pada 2024.</p></div>
+      <div class="fw-card anim" style="--d:1;border-color:var(--c-plan)"><h4>☁️ Cloud Computing</h4><div class="fw-org">AWS, Azure, Google Cloud</div><p>Skalabilitas, efisiensi biaya, kolaborasi. Contoh: Google Workspace, Microsoft 365, GitHub Codespaces.</p><p style="margin-top:6px"><span class="badge-bad">Risiko</span> salah konfigurasi akses, kebocoran kunci API, kebijakan lokasi data.</p></div>
+      <div class="fw-card anim" style="--d:2;border-color:#e67e22"><h4>📱 Mobile Computing</h4><div class="fw-org">Anytime, anywhere access</div><p>Ponsel sebagai pusat aktivitas digital mendorong antarmuka ringan dan arsitektur <strong>berbasis API</strong>.</p><p style="margin-top:6px"><span class="badge-bad">Risiko</span> konsumsi energi, konektivitas, aplikasi palsu/berbahaya (APK), izin berlebihan, dan batas <em>security sandbox</em>.</p></div>
+      <div class="fw-card anim" style="--d:3;border-color:#6a1b9a"><h4>🤖 AI dalam Aplikasi</h4><div class="fw-org">Tambahan: tren 2024–2026</div><p>Fitur AI generatif (chatbot, ringkasan, rekomendasi) kini disematkan di aplikasi web/mobile melalui API.</p><p style="margin-top:6px"><span class="badge-bad">Risiko</span> <em>prompt injection</em>, kebocoran data ke model, keluaran tidak tervalidasi (lihat OWASP Top 10 for LLM Applications).</p></div>
+    </div>
+    <div class="info-box anim" style="--d:4"><p><strong>Keterkaitan cloud &amp; mobile:</strong> aplikasi mobile umumnya "tipis": data dan logika berada di cloud, diakses melalui API. Karena itu, keamanan data bergantung pada <strong>keamanan API dan konfigurasi cloud</strong>, bukan hanya pada aplikasi di ponsel.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S13 – LANSKAP BSSN ═══════════════════════════════ -->
+<div class="slide" id="s13" data-title="6. Lanskap Keamanan Siber Indonesia 2024">
+  <div class="slide-header"><div class="h-ico">📈</div><div><div class="h-num">Bagian 6 · Data</div><h2>Lanskap Keamanan Siber Indonesia 2024 (BSSN)</h2><p>Mengapa aplikasi yang kita bangun harus aman sejak awal</p></div></div>
+  <div class="slide-body">
+    <div class="four-col" id="bsTiles"></div>
+    <div class="two-col" style="margin-top:14px">
+      <div class="card anim" style="--d:4"><h3>🏢 Notifikasi indikasi insiden per sektor, 2024</h3><div class="bc" id="chSektor"></div></div>
+      <div>
+        <div class="card anim" style="--d:5"><h3>🔎 Cara membaca data ini</h3><ul>
+          <li><strong>Administrasi pemerintahan</strong> menerima 914 dari 1.367 notifikasi (≈ 67%), sektor yang paling banyak membangun aplikasi web layanan publik.</li>
+          <li>Perubahan jumlah, naik maupun turun, belum tentu mencerminkan perubahan risiko; cakupan sensor dan metode penghitungan dapat berubah.</li>
+          <li>Lonjakan tercatat <strong>web defacement ≈ 30×</strong> (sebagian besar sisipan judi online) menunjukkan aplikasi web yang rentan adalah sasaran empuk.</li>
+        </ul></div>
+        <p class="src">Sumber: BSSN, <em>Lanskap Keamanan Siber Indonesia 2024</em> (angka 2023 dari laporan yang sama). Data diambil dari kutipan laporan pada materi pptx.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S14 – DEFACEMENT ═══════════════════════════════ -->
+<div class="slide" id="s14" data-title="6b. Web Defacement 2024">
+  <div class="slide-header"><div class="h-ico">🧨</div><div><div class="h-num">Bagian 6 · Data</div><h2>Web Defacement: 5.780 Kasus, dan Kampus Paling Banyak</h2><p>Defacement = penyerang mengeksploitasi situs/server rentan untuk merusak, mengubah, atau menghapus konten</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <div class="card anim" style="--d:0"><h3>🌐 Domain terdampak web defacement, 2024</h3><div class="bc" id="chDomain"></div></div>
+      <div>
+        <div class="st-tile anim" style="--d:1"><div class="lbl">Disisipi konten judi online</div><div class="big">4.071</div><div class="prev">dari 5.780 kasus defacement (≈ 70%)</div></div>
+        <div class="card anim" style="--d:2;margin-top:12px"><h3>🎰 Defacement slot judi online</h3><p>Situs resmi disusupi untuk menyematkan tautan, skrip, atau halaman yang mengarahkan ke judi daring. Pintu masuknya biasanya celah pada <strong>CMS, plugin/tema usang</strong>, kredensial lemah, atau fitur unggah file yang tidak dibatasi.</p></div>
+        <div class="warn-box anim" style="--d:3"><div class="warn-label">Pelajaran untuk pengembang</div><p><code>.ac.id</code> (2.362) dan <code>.sch.id</code> (1.706) mendominasi: situs institusi pendidikan sering dibangun cepat lalu <strong>tidak dirawat</strong>. Pembaruan komponen, hardening (Mg 5), dan validasi unggahan adalah kewajiban, bukan opsi.</p></div>
+        <p class="src">Arsip pemantauan publik: defacer.id/archive, zone-h.org. Sumber data: BSSN, Lanskap Keamanan Siber Indonesia 2024.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S15 – RANSOMWARE & PHISHING ═══════════════════════════════ -->
+<div class="slide" id="s15" data-title="6c. Ransomware & Phishing 2024">
+  <div class="slide-header"><div class="h-ico">🔒</div><div><div class="h-num">Bagian 6 · Data</div><h2>Ransomware dan Phishing: Pola Serangan 2024</h2><p>Arahkan kursor ke batang untuk melihat nilai; buka "Lihat tabel" untuk data lengkap</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="card anim" style="--d:0"><h3>🦠 Top 5 ransomware (anomali trafik), 2024</h3><div class="bc" id="chRansom"></div></div>
+        <div class="card anim" style="--d:1;margin-top:12px;padding:12px 16px"><p><b>LockBit</b> dijual sebagai <em>Ransomware-as-a-Service</em> dengan bagi hasil antara pembuat dan afiliasi, menyebar lewat phishing dan perangkat lunak rentan, dan mengancam membocorkan data korban. <b>Ryuk</b> masuk lewat Trickbot/Emotet, lalu bergerak lateral dan mengenkripsi file (<code>.RYK</code>). Pemulihan: cek alat dekripsi gratis di <a href="https://www.nomoreransom.org/" target="_blank" rel="noopener noreferrer">nomoreransom.org</a>.</p></div>
+      </div>
+      <div>
+        <div class="card anim" style="--d:2"><h3>🎣 Trafik ke situs phishing per bulan, 2024</h3><div class="bc" id="chPhish"></div></div>
+        <div class="tip-box anim" style="--d:3"><div class="tip-label">Kaitan dengan pengembangan aplikasi</div><p>Phishing mencuri kredensial yang lalu dipakai untuk masuk ke aplikasi Anda. Kontrol di sisi aplikasi: <strong>MFA</strong>, pembatasan percobaan login, notifikasi login baru, dan domain resmi yang konsisten agar pengguna mudah mengenali halaman asli. <em>Diskusi:</em> mengapa trafik Desember (6,19 juta) melonjak hampir 4× dibanding November?</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S16 – ITSA & IDOR ═══════════════════════════════ -->
+<div class="slide" id="s16" data-title="6d. Temuan Kerentanan Aplikasi (ITSA) & IDOR">
+  <div class="slide-header"><div class="h-ico">🔍</div><div><div class="h-num">Bagian 6 · Simulasi</div><h2>Temuan Kerentanan Aplikasi Instansi (ITSA BSSN 2024)</h2><p>IT Security Assessment: 462 aplikasi · 131 instansi · 1.931 kerentanan</p></div></div>
+  <div class="slide-body">
+    <div class="card anim" style="--d:0;padding:12px 16px">
+      <div class="sev" id="sevBar"></div>
+      <div class="sev-leg" id="sevLeg"></div>
+    </div>
+    <div class="two-col" style="margin-top:12px">
+      <div class="anim" style="--d:1">
+        <div class="section-label">Top 5 kerentanan, klik untuk detail</div>
+        <div class="vx-list" id="vxList"></div>
+        <div class="vx-det" id="vxDet" style="margin-top:8px"></div>
+      </div>
+      <div class="anim" style="--d:2">
+        <div class="section-label">Simulasi IDOR: ubah user_id di URL</div>
+        <div class="pg-bar"><span class="seg"><button id="idM1" class="on" onclick="idMode('rentan')">Aplikasi rentan ❌</button><button id="idM2" onclick="idMode('aman')">Aplikasi aman ✅</button></span><span class="lbl">Login sebagai: <b>Ani (1001)</b></span></div>
+        <div class="browser">
+          <div class="bar"><span>🔒</span><input id="idUrl" value="https://siakad.contoh.ac.id/profile?user_id=1001" onkeydown="if(event.key==='Enter')idGo()" aria-label="URL"><button class="run-btn blue" onclick="idGo()">Buka</button></div>
+          <div class="pg" id="idPg"></div>
+        </div>
+        <div class="pg-bar" style="margin-top:6px"><span class="lbl">Coba:</span><button class="chip-btn" onclick="idSet(1001)">user_id=1001</button><button class="chip-btn" onclick="idSet(1002)">user_id=1002</button><button class="chip-btn" onclick="idSet(1003)">user_id=1003</button></div>
+        <p id="idNote" style="font-size:12.5px;color:#444;line-height:1.55"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S17 – REGULASI ═══════════════════════════════ -->
+<div class="slide" id="s17" data-title="7. Regulasi Keamanan SPBE & Sistem Elektronik">
+  <div class="slide-header"><div class="h-ico">⚖️</div><div><div class="h-num">Bagian 7 · Interaktif</div><h2>Regulasi: Aplikasi yang Aman adalah Kewajiban Hukum</h2><p>Klik setiap regulasi. Aplikasi yang Anda bangun adalah <em>Sistem Elektronik</em>; penyelenggaranya adalah <em>PSE</em></p></div></div>
+  <div class="slide-body">
+    <div class="rg-tabs anim" style="--d:0" id="rgTabs"></div>
+    <div class="rg-body anim" style="--d:1" id="rgBody"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S18 – PENILAIAN KERENTANAN ═══════════════════════════════ -->
+<div class="slide" id="s18" data-title="8. Pengantar Penilaian Kerentanan">
+  <div class="slide-header"><div class="h-ico">🩺</div><div><div class="h-num">Bagian 8 · Interaktif</div><h2>Pengantar Penilaian Kerentanan (Vulnerability Assessment)</h2><p>Proses sistematis untuk mengidentifikasi, mengukur, dan menganalisis kelemahan sistem, termasuk personel, lalu merekomendasikan perbaikan</p></div></div>
+  <div class="slide-body">
+    <div class="va-steps anim" style="--d:0">
+      <div class="va" style="border-color:#78909c"><b>TAHAP 1</b><h5>Perencanaan</h5><p>Tujuan, ruang lingkup, tim, jadwal, <strong>izin tertulis</strong>, backup</p></div>
+      <div class="va" style="border-color:var(--c-plan)"><b>TAHAP 2</b><h5>Identifikasi Aset</h5><p>Data sensitif, perangkat, aplikasi, topologi; klasifikasi kritikalitas</p></div>
+      <div class="va" style="border-color:#e67e22"><b>TAHAP 3</b><h5>Identifikasi Kerentanan</h5><p>Pemindaian &amp; enumerasi (otomatis/manual), validasi temuan</p></div>
+      <div class="va" style="border-color:var(--c-sec)"><b>TAHAP 4</b><h5>Analisis Risiko</h5><p>Dampak × kemungkinan → prioritas perbaikan</p></div>
+      <div class="va" style="border-color:var(--c-green)"><b>TAHAP 5</b><h5>Laporan &amp; Tindak Lanjut</h5><p>Dokumentasi, perbaikan, verifikasi ulang, pemantauan</p></div>
+    </div>
+    <div class="two-col" style="margin-top:12px">
+      <div class="cv anim" style="--d:1">
+        <div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#ffd166">SKOR DASAR CVSS v3.1 → TINGKAT RISIKO</div>
+        <div style="margin:8px 0"><span class="score" id="cvScore">7.5</span><span class="rate" id="cvRate">HIGH</span></div>
+        <input type="range" min="0" max="100" value="75" id="cvIn" oninput="cvUpd()" aria-label="Skor CVSS">
+        <div class="cv-scale"><div style="flex:1;background:#607d8b">None 0</div><div style="flex:39;background:#2e7d32">Low 0.1–3.9</div><div style="flex:30;background:#f9a825;color:#3e2723">Medium 4.0–6.9</div><div style="flex:20;background:#e65100">High 7.0–8.9</div><div style="flex:11;background:#b71c1c">Critical 9.0–10</div></div>
+        <p id="cvEx" style="font-size:12.5px;line-height:1.55;margin-top:10px;min-height:58px"></p>
+      </div>
+      <div>
+        <div class="card anim" style="--d:2"><h3>🏷️ CVE, NVD, dan KEV</h3><ul>
+          <li><strong>CVE</strong> (Common Vulnerabilities and Exposures): penanda unik kerentanan publik, dikelola Program CVE (MITRE, disponsori CISA). Contoh: <code>CVE-2019-11043</code>, eksekusi kode jarak jauh pada <strong>PHP-FPM</strong> di belakang nginx dengan konfigurasi tertentu.</li>
+          <li><strong>NVD</strong> (NIST): basis data yang memperkaya CVE dengan skor CVSS. Cari di <a href="https://nvd.nist.gov/vuln/search" target="_blank" rel="noopener noreferrer">nvd.nist.gov</a>.</li>
+          <li><strong>KEV</strong> (Known Exploited Vulnerabilities, CISA): daftar CVE yang <em>terbukti</em> dieksploitasi aktif. Prioritaskan perbaikannya.</li>
+        </ul></div>
+        <div class="fix-note anim" style="--d:3"><b class="lbl">✏️ Koreksi materi pptx</b><s>KVE</s> → <strong>KEV</strong> (Known Exploited Vulnerabilities Catalog, dikelola CISA, bukan MITRE). CVE-2019-11043 bukan <s>"Injection di PHP"</s>, melainkan <em>buffer underflow</em> di PHP-FPM yang berujung pada eksekusi kode jarak jauh. Contoh tingkat risiko di pptx (SQLi = High, XSS = Medium) hanyalah tipikal; skor sebenarnya bergantung konteks.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S19 – LAB & ETIKA ═══════════════════════════════ -->
+<div class="slide" id="s19" data-title="8b. Lingkungan Lab & Etika Pengujian">
+  <div class="slide-header"><div class="h-ico">🧪</div><div><div class="h-num">Bagian 8 · Pengayaan</div><h2>Lingkungan Lab Penilaian Kerentanan dan Etika Pengujian</h2><p>Disiapkan sekarang, dipakai sepanjang semester untuk menguji aplikasi buatan sendiri</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="card anim" style="--d:0">
+        <h3>🖧 Topologi lab (jaringan NAT terisolasi)</h3>
+        <div class="svg-wrap"><svg viewBox="0 0 520 230" role="img" aria-label="Topologi: Kali Linux dan tiga mesin target (Metasploitable 2, VulnUni, OWASP Juice Shop) di jaringan NAT 192.168.39.0/24 melalui gateway virtual">
+          <rect x="10" y="10" width="500" height="210" rx="12" fill="#f5f7fb" stroke="#90a4ae" stroke-dasharray="6 4"/>
+          <text x="22" y="30" font-size="12" font-weight="800" fill="#546e7a">NAT Network 192.168.39.0/24 (VirtualBox / VMware)</text>
+          <rect x="200" y="44" width="120" height="34" rx="8" fill="#78909c"/><text x="260" y="66" font-size="12" fill="white" text-anchor="middle" font-weight="800">Virtual Gateway</text>
+          <path d="M260 78 V104 M70 104 H450 M70 104 V128 M200 104 V128 M320 104 V128 M450 104 V128" stroke="#546e7a" stroke-width="2.5" fill="none"/>
+          <rect x="16" y="128" width="108" height="56" rx="8" fill="#0d2b6b"/><text x="70" y="152" font-size="12" fill="#ffd166" text-anchor="middle" font-weight="900">Kali Linux</text><text x="70" y="170" font-size="10" fill="white" text-anchor="middle">penguji + Nessus</text>
+          <rect x="146" y="128" width="108" height="56" rx="8" fill="#c0392b"/><text x="200" y="152" font-size="12" fill="white" text-anchor="middle" font-weight="800">Metasploitable 2</text><text x="200" y="170" font-size="10" fill="white" text-anchor="middle">target VM</text>
+          <rect x="266" y="128" width="108" height="56" rx="8" fill="#c0392b"/><text x="320" y="152" font-size="12" fill="white" text-anchor="middle" font-weight="800">VulnUni</text><text x="320" y="170" font-size="10" fill="white" text-anchor="middle">target VM</text>
+          <rect x="396" y="128" width="108" height="56" rx="8" fill="#c0392b"/><text x="450" y="152" font-size="10.5" fill="white" text-anchor="middle" font-weight="800">OWASP Juice Shop</text><text x="450" y="170" font-size="10" fill="white" text-anchor="middle">aplikasi web rentan</text>
+          <text x="260" y="208" font-size="11" fill="#c0392b" text-anchor="middle" font-weight="700">Target sengaja dibuat rentan: jangan pernah dihubungkan ke jaringan publik/kampus</text>
+        </svg></div>
+      </div>
+      <div>
+        <div class="card anim" style="--d:1"><h3>🧰 Persiapan (mandiri)</h3><ol>
+          <li>Pasang VirtualBox atau VMware Workstation; buat <em>NAT Network</em> <code>192.168.39.0/24</code>.</li>
+          <li>Unduh VM Kali Linux resmi (<code>kali.org/get-kali</code>), adapter jaringan = NAT Network.</li>
+          <li>Unduh target dari VulnHub (Metasploitable 2, VulnUni) atau jalankan OWASP Juice Shop.</li>
+          <li>(Opsional) Nessus Essentials: kode aktivasi gratis dari Tenable, layanan <code>nessusd</code>, akses <code>https://kali:8834</code>.</li>
+        </ol></div>
+        <div class="warn-box anim" style="--d:2"><div class="warn-label">⚖️ Etika &amp; hukum: hanya uji yang Anda miliki atau yang diizinkan tertulis</div><p>Memindai atau mengakses sistem orang lain tanpa izin, termasuk situs kampus atau instansi, merupakan <strong>tindak pidana akses ilegal</strong> (dahulu UU ITE Pasal 30; sejak 2 Januari 2026 diatur dalam KUHP baru, UU 1/2023) sekaligus melanggar kode etik mahasiswa. Penilaian kerentanan resmi (seperti ITSA) selalu diawali surat izin dan ruang lingkup yang disepakati. Pada mata kuliah ini, sasaran uji adalah <strong>VM lab dan aplikasi buatan Anda sendiri</strong>.</p></div>
+        <div class="fix-note anim" style="--d:3"><b class="lbl">✏️ Catatan atas materi pptx</b>Saran "mencari IP sebuah domain lewat who.is lalu memindainya dengan Nessus" <strong>tidak</strong> diterapkan di kelas ini, kecuali domain tersebut milik Anda atau Anda memiliki izin tertulis.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S20 – DISKUSI ═══════════════════════════════ -->
+<div class="slide" id="s20" data-title="Diskusi Kelas">
+  <div class="slide-header"><div class="h-ico">💬</div><div><div class="h-num">Diskusi Studi Kasus</div><h2>Pertanyaan Refleksi dan Diskusi Kelas</h2><p>Diskusi berkelompok (3 orang) selama 15 menit, lalu presentasi singkat</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="disc-card anim" style="--d:0"><div class="disc-num">1</div><div><p>Mengapa aplikasi web lebih dominan dibanding aplikasi desktop di era digital modern? Kapan desktop masih lebih tepat?</p><div class="hint">Kaitkan dengan instalasi, pembaruan terpusat, lintas platform.</div></div></div>
+      <div class="disc-card anim" style="--d:1"><div class="disc-num">2</div><div><p>Bagaimana aspek keamanan menjadi faktor penting dalam pengembangan aplikasi mobile?</p><div class="hint">Izin aplikasi, penyimpanan data lokal, keamanan API, APK palsu.</div></div></div>
+      <div class="disc-card anim" style="--d:2"><div class="disc-num">3</div><div><p>Sebutkan contoh nyata aplikasi web/mobile yang mendukung transformasi digital pemerintahan Indonesia. Apa ancaman terbesarnya?</p><div class="hint">Gunakan data Lanskap BSSN 2024 (sektor administrasi pemerintahan, defacement).</div></div></div>
+      <div class="disc-card anim" style="--d:3"><div class="disc-num">4</div><div><p>Jelaskan keterkaitan cloud computing dan mobile computing dalam konteks keamanan data.</p><div class="hint">Di mana data disimpan, siapa yang bertanggung jawab (shared responsibility), API.</div></div></div>
+    </div>
+    <div class="disc-card anim" style="--d:4;margin-top:14px;border-top-color:var(--c-sec)"><div class="disc-num">⭐</div><div><p><strong>Studi kasus:</strong> 2.362 situs <code>.ac.id</code> terkena defacement pada 2024. Jika Anda menjadi pengembang situs kampus, sebutkan tiga keputusan teknis sejak <em>awal</em> proyek yang dapat mencegahnya.</p><div class="hint">Petunjuk: komponen terbarui, akun admin + MFA, validasi unggahan, hardening server, pemantauan perubahan file.</div></div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S21 – TUGAS ═══════════════════════════════ -->
+<div class="slide" id="s21" data-title="Tugas & Persiapan">
+  <div class="slide-header"><div class="h-ico">📝</div><div><div class="h-num">Penugasan</div><h2>Tugas Pertemuan 1 dan Persiapan Proyek</h2><p>Sub-CPMK 191.1 · penilaian non-test: diskusi, tanya jawab, dan tulisan analisis singkat</p></div></div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="task-card anim" style="--d:0;border-color:var(--c-plan)">
+        <h4>🔎 1. Analisis Layanan Digital (individu)</h4>
+        <p>Pilih satu layanan digital publik atau kampus. Tulis 1–2 halaman:</p>
+        <ol><li>Platform (web/mobile/keduanya) dan alasannya</li><li>Pengguna &amp; kebutuhan yang dilayani</li><li>Tiga ancaman relevan, dikaitkan dengan data Lanskap BSSN 2024</li><li>Minimal dua regulasi yang berlaku</li><li>Tiga rekomendasi keamanan dasar</li></ol>
+        <p style="font-size:12px;color:#c0392b;margin-top:4px"><b>Analisis pasif saja</b>: berdasarkan pengamatan sebagai pengguna dan sumber publik; tanpa pemindaian atau pengujian.</p>
+      </div>
+      <div class="task-card anim" style="--d:1;border-color:var(--pssn-gold)">
+        <h4>👥 2. Bentuk Kelompok Proyek</h4>
+        <ul><li>Kelompok 3 orang; serahkan nama anggota via LMS.</li><li>Siapkan 2–3 <strong>ide masalah</strong> yang bisa diselesaikan dengan aplikasi web + mobile (mis. pelaporan insiden, inventaris lab, presensi).</li><li>Ide dimatangkan menjadi proposal pada <strong>workshop Mg 3</strong>.</li></ul>
+      </div>
+      <div class="task-card anim" style="--d:2;border-color:var(--c-v)">
+        <h4>🎬 3. Belajar Mandiri (LMS)</h4>
+        <ul><li>Tonton video dan baca e-book pengantar di LMS (1+1 × 3 × 60′).</li><li>Siapkan lab (slide 20) secara bertahap (disarankan, tidak dinilai).</li><li>Baca ringkasan <em>Lanskap Keamanan Siber Indonesia 2024</em> di situs BSSN.</li></ul>
+      </div>
+    </div>
+    <div class="task-meta anim" style="--d:3"><span class="task-chip"><strong>Format:</strong> PDF (tugas 1) · form LMS (tugas 2)</span><span class="task-chip"><strong>Deadline:</strong> sebelum Pertemuan 2</span><span class="task-chip"><strong>Penilaian:</strong> pedoman penilaian dosen (ketepatan menjelaskan urgensi aplikasi web &amp; mobile)</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S22 – RANGKUMAN ═══════════════════════════════ -->
+<div class="slide" id="s22" data-title="Rangkuman">
+  <div class="slide-header"><div class="h-ico">📚</div><div><div class="h-num">Penutup</div><h2>Rangkuman</h2><p>Poin kunci Pertemuan 1</p></div></div>
+  <div class="slide-body">
+    <div class="four-col">
+      <div class="sum-card anim-pop" style="--d:0;border-color:var(--c-plan)"><div class="sum-ico">⏳</div><h5>Evolusi</h5><p>Stand-alone → web statis → web 2.0 &amp; mobile → terintegrasi</p></div>
+      <div class="sum-card anim-pop" style="--d:1;border-color:var(--c-v)"><div class="sum-ico">📱</div><h5>Platform</h5><p>Desktop · web · mobile, bertemu di API</p></div>
+      <div class="sum-card anim-pop" style="--d:2;border-color:var(--c-sec)"><div class="sum-ico">📈</div><h5>Ancaman</h5><p>Defacement 5.780 · ITSA 1.931 kerentanan</p></div>
+      <div class="sum-card anim-pop" style="--d:3;border-color:#6a1b9a"><div class="sum-ico">⚖️</div><h5>Regulasi</h5><p>Sistem elektronik wajib andal &amp; aman</p></div>
+    </div>
+    <div class="key-points anim" style="--d:4">
+      <h4>🔑 Poin Kunci</h4>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Dunia digital membutuhkan aplikasi yang <strong>selalu terhubung, berbasis cloud, dan sadar keamanan</strong>. Web dan mobile dominan karena mudah diakses, terpusat, dan kolaboratif.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Pilih platform berdasarkan kebutuhan: desktop untuk kerja luring/berat, web untuk akses luas tanpa instalasi, mobile untuk mobilitas dan sensor. Banyak layanan memakai web + mobile yang berbagi <strong>API</strong>.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Data BSSN 2024: defacement naik dari 189 ke 5.780 kasus (terbanyak <code>.ac.id</code>), dan ITSA menemukan 1.931 kerentanan pada 462 aplikasi instansi, didominasi information disclosure, IDOR, XSS, password lemah, dan broken access control.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">UU ITE, PP 71/2019, Perpres SPBE, dan Peraturan BSSN 4/2021 mewajibkan sistem elektronik <strong>andal dan aman</strong>; penilaian kerentanan adalah bagian dari program keamanan, dan hanya dilakukan dengan izin.</div></div>
+    </div>
+    <div class="tip-box anim" style="--d:5"><div class="tip-label">➡️ Pertemuan berikutnya (Minggu 2)</div><p><strong>Software Development Life Cycle (SDLC) dan Secure SDLC</strong>: bagaimana keamanan dimasukkan sejak tahap kebutuhan, bukan ditambal di akhir.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S23 – KUIS ═══════════════════════════════ -->
+<div class="slide" id="s23" data-title="Kuis Interaktif">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Evaluasi</div><h2>Kuis Interaktif — Pertemuan 1</h2><p>5 soal pilihan ganda · Sub-CPMK 191.1</p></div></div>
+  <div class="slide-body">
+    <div class="quiz-container anim" style="--d:0">
+      <div class="q-block" id="q1-block">
+        <div class="q-num">Soal 1 dari 5</div>
+        <div class="q-text">Keunggulan utama aplikasi web dibanding aplikasi desktop adalah…</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(1,'A')">A. Selalu bisa dipakai tanpa jaringan</div>
+          <div class="q-option" onclick="answer(1,'B')">B. Diakses lewat browser tanpa instalasi, dan pembaruan berlaku terpusat dari server</div>
+          <div class="q-option" onclick="answer(1,'C')">C. Kodenya tidak mungkin diserang</div>
+          <div class="q-option" onclick="answer(1,'D')">D. Hanya berjalan di satu sistem operasi</div>
+        </div>
+        <div id="f1" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q2-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 2 dari 5</div>
+        <div class="q-text">Menurut Lanskap Keamanan Siber Indonesia 2024, domain dengan kasus web defacement terbanyak adalah…</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(2,'A')">A. <code>.go.id</code></div>
+          <div class="q-option" onclick="answer(2,'B')">B. <code>.co.id</code></div>
+          <div class="q-option" onclick="answer(2,'C')">C. <code>.ac.id</code></div>
+          <div class="q-option" onclick="answer(2,'D')">D. <code>.mil.id</code></div>
+        </div>
+        <div id="f2" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q3-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 3 dari 5</div>
+        <div class="q-text">Contoh kerentanan <em>Insecure Direct Object Reference</em> (IDOR) adalah…</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(3,'A')">A. Mengganti <code>?user_id=1001</code> menjadi <code>1002</code> lalu melihat profil pengguna lain</div>
+          <div class="q-option" onclick="answer(3,'B')">B. Menyisipkan <code>&lt;script&gt;</code> pada kolom komentar</div>
+          <div class="q-option" onclick="answer(3,'C')">C. Menebak password <code>123456</code></div>
+          <div class="q-option" onclick="answer(3,'D')">D. Server menampilkan versi Apache di header</div>
+        </div>
+        <div id="f3" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q4-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 4 dari 5</div>
+        <div class="q-text">Ketentuan bahwa setiap Penyelenggara Sistem Elektronik harus menyelenggarakan sistem elektronik secara <em>andal dan aman</em> terdapat pada…</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(4,'A')">A. Perpres 82/2022 Pasal 1</div>
+          <div class="q-option" onclick="answer(4,'B')">B. UU PDP Pasal 1</div>
+          <div class="q-option" onclick="answer(4,'C')">C. Peraturan BSSN 4/2021 Pasal 8</div>
+          <div class="q-option" onclick="answer(4,'D')">D. UU ITE Pasal 15 (dan PP 71/2019 Pasal 3)</div>
+        </div>
+        <div id="f4" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q5-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 5 dari 5</div>
+        <div class="q-text">Sebuah temuan memiliki skor dasar CVSS v3.1 sebesar <b>7.5</b>. Tingkat risikonya adalah…</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(5,'A')">A. Medium</div>
+          <div class="q-option" onclick="answer(5,'B')">B. High</div>
+          <div class="q-option" onclick="answer(5,'C')">C. Critical</div>
+          <div class="q-option" onclick="answer(5,'D')">D. Low</div>
+        </div>
+        <div id="f5" class="q-feedback"></div>
+      </div>
+      <div class="quiz-score" id="quiz-score"><h3 id="score-text"></h3><p id="score-sub"></p></div>
+      <div class="quiz-nav"><button class="quiz-btn" onclick="resetQuiz()">🔄 Ulangi Kuis</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S24 – REFERENSI ═══════════════════════════════ -->
+<div class="slide" id="s24" data-title="Referensi">
+  <div class="slide-header"><div class="h-ico">📖</div><div><div class="h-num">Pustaka</div><h2>Referensi</h2><p>Sumber materi Pertemuan 1 — Sub-CPMK 191.1</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="section-label anim" style="--d:0">Buku (RPS)</div>
+        <ul class="ref-list anim" style="--d:1">
+          <li><span>[1]</span> Welling, L., &amp; Thomson, L. (2022). <em>PHP and MySQL Web Development</em>. Addison-Wesley.</li>
+          <li><span>[2]</span> Delamater, M., &amp; Ruvalcaba, Z. (2020). <em>Murach's JavaScript and jQuery</em> (4th ed.). Mike Murach &amp; Associates.</li>
+          <li><span>[3]</span> Felker, D. <em>Android Application Development For Dummies</em>. Wiley.</li>
+          <li><span>[4]</span> Sommerville, I. (2021). <em>Software Engineering</em> (10th ed.). Pearson.</li>
+          <li><span>[5]</span> MDN Web Docs. <em>Web technology for developers</em>. <a href="https://developer.mozilla.org/" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a></li>
+        </ul>
+        <div class="section-label">Data &amp; Standar</div>
+        <ul class="ref-list anim" style="--d:2">
+          <li><span>[6]</span> BSSN. <em>Lanskap Keamanan Siber Indonesia 2024</em>. Badan Siber dan Sandi Negara.</li>
+          <li><span>[7]</span> FIRST. <em>CVSS v3.1 Specification</em> (rentang tingkat risiko). <a href="https://www.first.org/cvss/v3-1/specification-document" target="_blank" rel="noopener noreferrer">first.org</a></li>
+          <li><span>[8]</span> CISA. <em>Known Exploited Vulnerabilities Catalog</em>. <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener noreferrer">cisa.gov</a> · NIST <em>NVD</em>. <a href="https://nvd.nist.gov/" target="_blank" rel="noopener noreferrer">nvd.nist.gov</a></li>
+          <li><span>[9]</span> OWASP. (2025). <em>Top 10:2025</em>; <em>Top 10 for LLM Applications</em>. <a href="https://owasp.org/Top10/2025/" target="_blank" rel="noopener noreferrer">owasp.org</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="section-label">Regulasi</div>
+        <ul class="ref-list anim" style="--d:1">
+          <li><span>[10]</span> UU No. 11 Tahun 2008 tentang Informasi dan Transaksi Elektronik, diubah terakhir dengan UU No. 1 Tahun 2024.</li>
+          <li><span>[10a]</span> UU No. 1 Tahun 2023 tentang KUHP (berlaku 2 Januari 2026), Pasal 622 ayat (1) huruf r.</li>
+          <li><span>[11]</span> PP No. 71 Tahun 2019 tentang Penyelenggaraan Sistem dan Transaksi Elektronik.</li>
+          <li><span>[12]</span> Perpres No. 95 Tahun 2018 tentang Sistem Pemerintahan Berbasis Elektronik.</li>
+          <li><span>[13]</span> Perpres No. 132 Tahun 2022 tentang Arsitektur SPBE Nasional.</li>
+          <li><span>[14]</span> Perpres No. 82 Tahun 2022 tentang Pelindungan Infrastruktur Informasi Vital.</li>
+          <li><span>[15]</span> Peraturan BSSN No. 4 Tahun 2021 tentang Pedoman Manajemen Keamanan Informasi SPBE dan Standar Teknis &amp; Prosedur Keamanan SPBE.</li>
+          <li><span>[16]</span> UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi. <b class="new">TAMBAHAN</b></li>
+        </ul>
+        <div class="section-label">Pemantauan &amp; Lab</div>
+        <ul class="ref-list anim" style="--d:2">
+          <li><span>[17]</span> No More Ransom. <a href="https://www.nomoreransom.org/" target="_blank" rel="noopener noreferrer">nomoreransom.org</a> · Kali Linux. <a href="https://www.kali.org/" target="_blank" rel="noopener noreferrer">kali.org</a> · VulnHub; OWASP Juice Shop.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end slideshow -->
+
+<div id="navbar">
+  <button class="nav-btn" id="btn-prev" onclick="changeSlide(-1)" disabled>◀ Prev</button>
+  <span id="slide-title-bar"></span>
+  <div id="progress-bar"><div id="progress-fill"></div></div>
+  <span id="slide-counter"></span>
+  <button class="nav-btn" id="btn-next" onclick="changeSlide(1)">Next ▶</button>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+let current = 0;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const fmt = n => n.toLocaleString('id-ID');
+
+/* ═══ Peta 16 pertemuan (RPS) ═══ */
+const RM_COL = { k: '#1565c0', w: '#00695c', l: '#6a1b9a', m: '#27ae60', p: '#e8a020', u: '#c0392b' };
+const RM = [
+  [1, 'k', 'Kebutuhan aplikasi web & mobile', '191.1', 'Ceramah interaktif, diskusi studi kasus', 'week_1.html'],
+  [2, 'k', 'SDLC & Secure SDLC', '191.2', 'Ceramah + diskusi studi kasus, kuis', 'week_2.html'],
+  [3, 'p', 'Perencanaan proyek akhir', '194.4', 'Workshop proposal proyek', 'week_3.html'],
+  [4, 'k', 'Arsitektur aplikasi web', '191.3', 'Ceramah & simulasi arsitektur', 'week_4.html'],
+  [5, 'w', 'Lingkungan pengembangan (XAMPP, DBMS)', '192.1', 'Praktikum lab web server', 'week_5.html'],
+  [6, 'w', 'Web statis: HTML, CSS, JS', '192.2', 'Praktikum pembuatan web', 'week_6.html'],
+  [7, 'w', 'Web dinamis: PHP & JSON', '192.3', 'Praktikum PHP', 'week_7.html'],
+  [8, 'u', 'UTS', '191.1–192.3', 'Tes tertulis & unjuk kerja (15%)', ''],
+  [9, 'l', 'Laravel & REST API', '193.2', 'Praktikum Laravel', ''],
+  [10, 'l', 'Desain database (ERD, DDL, DML)', '193.1', 'Praktikum SQL', ''],
+  [11, 'm', 'Arsitektur Android & Kotlin', '194.1', 'Ceramah interaktif', ''],
+  [12, 'm', 'UI & event handling Android', '194.2', 'Praktikum Android Studio', ''],
+  [13, 'm', 'SQLite & koneksi REST API mobile', '194.3', 'Praktikum koneksi API', ''],
+  [14, 'p', 'Finalisasi & integrasi proyek', '194.4', 'Review proyek', ''],
+  [15, 'p', 'Presentasi proyek akhir', '194.4', 'Presentasi kelompok (10%)', ''],
+  [16, 'u', 'UAS: tes proyek', '193.1–194.4', 'Final project (15%)', '']
+];
+function rmShow(i) {
+  const r = RM[i];
+  document.querySelectorAll('.rm-c').forEach((b, k) => b.classList.toggle('on', k === i));
+  document.getElementById('rmDet').innerHTML = `<b style="color:#ffd166">Minggu ${r[0]} · ${esc(r[2])}</b><br>Sub-CPMK ${r[3]} · ${esc(r[4])}` +
+    (r[5] ? (i === 0 ? ' · <em>Anda di sini</em>' : ` · <a href="${r[5]}" target="_blank" rel="noopener">buka materi ↗</a>`) : ' · materi menyusul');
+}
+document.getElementById('rmGrid').innerHTML = RM.map((r, i) => `<button class="rm-c" style="background:${RM_COL[r[1]]}${r[1] === 'p' ? ';color:#081a45' : ''}" onclick="rmShow(${i})"><b>${r[0]}</b><span>${esc(r[2])}</span></button>`).join('');
+rmShow(0);
+
+/* ═══ Evolusi dunia digital ═══ */
+const ERA = [
+  ['< 1990-an', 'Era pra-digital', 'Sistem manual atau aplikasi desktop <em>stand-alone</em>; berbagi data lewat media fisik (disket, CD, USB).', ['Aplikasi kasir lokal', 'Spreadsheet di satu komputer', 'Arsip kertas'], 'Akses dan kolaborasi terbatas; data hilang/dicuri bersama perangkat; virus menyebar lewat disket.'],
+  ['± 1991–2004', 'Internet & Web 1.0', 'Web statis (HTML dasar) untuk publikasi informasi; <em>read-only</em>, minim interaksi.', ['Situs profil perusahaan', 'Portal berita awal', 'Direktori web'], 'Web defacement, server salah konfigurasi, layanan tanpa enkripsi (HTTP, FTP).'],
+  ['± 2004/2005–', 'Web 2.0 & revolusi mobile', 'Web dinamis dan interaktif (AJAX, PHP, JavaScript, framework). Ponsel pintar (iPhone 2007, Android 2008) melahirkan ekosistem aplikasi yang selalu terhubung.', ['Facebook, Gmail', 'Marketplace', 'Aplikasi mobile & app store'], 'XSS, SQL injection, CSRF, pengambilalihan akun, malware mobile, phishing massal.'],
+  ['2010-an – kini', 'Era digital terintegrasi', 'Integrasi data, cloud, API, IoT, dan AI; otomatisasi proses bisnis. Aplikasi dirancang <em>always connected, cloud-based, security-aware</em>.', ['Super-app & layanan SPBE', 'Smart campus / IoT', 'Asisten AI di aplikasi'], 'Kebocoran data skala besar, penyalahgunaan API, ransomware, serangan rantai pasok, botnet IoT.']
+];
+function eraShow(i) {
+  document.querySelectorAll('.era-btn').forEach((b, k) => b.classList.toggle('on', k === i));
+  const e = ERA[i];
+  document.getElementById('eraDet').innerHTML = `<div><h5>Ciri</h5><p>${e[2]}</p></div><div><h5>Contoh</h5><ul>${e[3].map(x => `<li>${x}</li>`).join('')}</ul></div><div><h5>⚠️ Ancaman khas</h5><p>${e[4]}</p></div>`;
+}
+document.getElementById('eraRow').innerHTML = ERA.map((e, i) => `<button class="era-btn" onclick="eraShow(${i})"><div class="y">${e[0]}</div><div class="n">${e[1]}</div></button>`).join('');
+eraShow(0);
+
+/* ═══ Game pilih platform ═══ */
+const PF_OPT = ['🖥️ Desktop', '🌐 Web', '📱 Mobile', '🌐+📱 Web + Mobile'];
+const PF = [
+  ['Aplikasi kasir toko kecil yang harus tetap berjalan saat internet mati, dipakai di satu komputer.', 0, 'Kebutuhan utama adalah bekerja luring di satu perangkat; desktop paling sederhana dan stabil.'],
+  ['Portal pendaftaran mahasiswa baru yang diakses ribuan calon dari berbagai perangkat, tanpa instalasi.', 1, 'Akses luas lintas perangkat tanpa instalasi, dan pembaruan terpusat: ciri khas aplikasi web.'],
+  ['Presensi petugas lapangan dengan lokasi GPS, foto kamera, dan notifikasi pengingat.', 2, 'Memerlukan sensor perangkat (GPS, kamera) dan notifikasi push, keunggulan aplikasi mobile.'],
+  ['Marketplace: pembeli belanja dari ponsel, penjual mengelola toko dan laporan dari laptop.', 3, 'Dua kelompok pengguna dengan kebutuhan berbeda: mobile untuk pembeli, web untuk penjual/admin, keduanya memakai API yang sama.'],
+  ['Alat forensik disk yang membaca citra disk berukuran ratusan GB dan membutuhkan akses perangkat keras penuh.', 0, 'Data besar lokal dan akses perangkat keras tingkat rendah lebih cocok untuk aplikasi desktop.'],
+  ['Dasbor pemantauan sensor suhu ruang server kampus untuk admin, ditambah peringatan ke ponsel teknisi saat suhu kritis.', 3, 'Dasbor analitik nyaman di web, sedangkan peringatan real-time paling efektif lewat notifikasi mobile.']
+];
+let pfI = 0, pfS = 0, pfDone = false;
+function pfShow() {
+  pfDone = false;
+  document.getElementById('pfNum').textContent = `Skenario ${pfI + 1} dari ${PF.length}`;
+  document.getElementById('pfScore').textContent = `Skor: ${pfS}`;
+  document.getElementById('pfQ').textContent = PF[pfI][0];
+  document.getElementById('pfOpts').innerHTML = PF_OPT.map((o, i) => `<button class="tp-opt" onclick="pfAns(${i})">${o}</button>`).join('');
+  document.getElementById('pfFb').textContent = '';
+  document.getElementById('pfNext').disabled = true;
+}
+function pfAns(i) {
+  if (pfDone) return; pfDone = true;
+  const q = PF[pfI], ok = i === q[1]; if (ok) pfS++;
+  document.querySelectorAll('#pfOpts .tp-opt').forEach((b, k) => { b.disabled = true; if (k === q[1]) b.classList.add('correct'); else if (k === i) b.classList.add('wrong'); });
+  const fb = document.getElementById('pfFb');
+  fb.style.color = ok ? '#2e7d32' : '#c62828';
+  fb.textContent = (ok ? '✅ Tepat! ' : `❌ Jawaban yang paling tepat: ${PF_OPT[q[1]]}. `) + q[2];
+  document.getElementById('pfScore').textContent = `Skor: ${pfS}`;
+  if (pfI < PF.length - 1) document.getElementById('pfNext').disabled = false;
+  else fb.textContent += `  Selesai, skor akhir ${pfS}/${PF.length}.`;
+}
+function pfNext() { if (pfI < PF.length - 1) { pfI++; pfShow(); } }
+function pfReset() { pfI = 0; pfS = 0; pfShow(); }
+pfShow();
+
+/* ═══ Teknologi pembangun ═══ */
+const TK = [
+  ['URL', 'Alamat sumber daya', 'Uniform Resource Locator: alamat untuk mengakses sumber daya di internet. Strukturnya: skema, host/domain, port, path, query string, fragment.', 'https://siakad.contoh.ac.id:443/nilai?smt=3#ipk', 'Parameter query adalah input pengguna (titik masuk IDOR, SQLi, XSS). Jangan menaruh token/password di URL.', 'Mg 4 & 6'],
+  ['HTTP', 'Protokol web', 'HyperText Transfer Protocol: protokol permintaan–respons antara klien dan server. Bersifat stateless; metode GET, POST, PUT, DELETE; kode status 2xx/3xx/4xx/5xx.', 'GET /index.php HTTP/1.1\nHost: contoh.ac.id\n\nHTTP/1.1 200 OK', 'Tanpa TLS, isinya bisa disadap/diubah. Gunakan HTTPS dan header keamanan.', 'Mg 4'],
+  ['HTML', 'Struktur halaman', 'HyperText Markup Language: bahasa markup untuk struktur dan isi halaman (tag, atribut, elemen blok dan inline).', '<h1>Halo</h1>\n<a href="/login">Masuk</a>', 'Data pengguna yang masuk ke HTML tanpa encoding = XSS.', 'Mg 6'],
+  ['JSON', 'Pertukaran data', 'JavaScript Object Notation: format data teks yang ringan dan mudah dibaca, standar de facto komunikasi klien–server (REST API).', '{"nim":"2401001","ipk":3.75}', 'Validasi struktur dan tipe data yang diterima; jangan mempercayai isi JSON dari klien.', 'Mg 7, 9, 13'],
+  ['XML', 'Markup data', 'eXtensible Markup Language: bahasa markup untuk menyimpan dan mengangkut data; self-descriptive dan dapat diperluas (SOAP, RSS, konfigurasi).', '<mhs><nim>2401001</nim></mhs>', 'Parser XML yang salah konfigurasi rentan XXE (XML External Entity).', '—'],
+  ['CSS', 'Tampilan', 'Cascading Style Sheets: bahasa untuk mendesain tampilan (selector, properti, layout, desain responsif).', 'h1 { color: navy; }', 'CSS/JS pihak ketiga dari CDN sebaiknya dikunci dengan Subresource Integrity.', 'Mg 6'],
+  ['JS', 'Interaktivitas', 'JavaScript: bahasa pemrograman untuk halaman interaktif: manipulasi DOM, event handling, AJAX/fetch. Juga berjalan di server (Node.js).', "fetch('/api/laporan').then(r => r.json())", 'Kode JS terlihat dan dapat diubah pengguna; validasi klien bukan kontrol keamanan.', 'Mg 6 & 7'],
+  ['Wasm', 'WebAssembly', 'Format instruksi biner yang dijalankan browser dengan performa mendekati native; dikompilasi dari C/C++/Rust. Dipakai untuk game, grafis, kriptografi, pengolah video.', 'lib.wasm ← kompilasi dari Rust/C', 'Berjalan dalam sandbox browser yang sama; kode biner lebih sulit diaudit dan pernah disalahgunakan untuk cryptojacking.', 'pengayaan'],
+  ['WebView', 'Web di dalam app', 'Komponen aplikasi mobile untuk menampilkan konten web tanpa membuka browser. Banyak aplikasi "hybrid" memakai WebView.', 'webView.loadUrl("https://contoh.ac.id")', 'Hanya muat URL tepercaya lewat HTTPS; jembatan JS ↔ native (addJavascriptInterface) berisiko jika memuat konten tak tepercaya.', 'Mg 12–13']
+];
+function tkShow(i) {
+  const t = TK[i];
+  document.querySelectorAll('#tkChips .gl-chip').forEach((b, k) => b.classList.toggle('on', k === i));
+  document.getElementById('tkDef').innerHTML = `<h4>${esc(t[0])} · ${esc(t[1])}</h4><p>${esc(t[2])}</p><div class="ex">${esc(t[3])}</div><div class="sec">🛡️ ${esc(t[4])}</div><div class="wk">📅 Dipelajari: ${esc(t[5])}</div>`;
+}
+document.getElementById('tkChips').innerHTML = TK.map((t, i) => `<button class="gl-chip" onclick="tkShow(${i})">${esc(t[0])}<small>${esc(t[1])}</small></button>`).join('');
+tkShow(0);
+
+/* ═══ Bar chart (SVG, satu seri) ═══ */
+function barChart(id, data, opt = {}) {
+  const el = document.getElementById(id);
+  const W = 560, H = opt.h || 230, padL = 6, padR = 6, padT = 22, padB = opt.rot ? 56 : 34;
+  const max = Math.max(...data.map(d => d[1])) * 1.08, n = data.length;
+  const slot = (W - padL - padR) / n, bw = Math.min(46, slot * 0.68);
+  const y = v => padT + (H - padT - padB) * (1 - v / max);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.label || '')}">`;
+  for (let g = 1; g <= 3; g++) { const gy = padT + (H - padT - padB) * (g / 4); s += `<line x1="${padL}" x2="${W - padR}" y1="${gy}" y2="${gy}" stroke="#eceff1"/>`; }
+  s += `<line x1="${padL}" x2="${W - padR}" y1="${H - padB}" y2="${H - padB}" stroke="#b0bec5"/>`;
+  data.forEach((d, i) => {
+    const cx = padL + slot * i + slot / 2, x = cx - bw / 2, top = y(d[1]), h = Math.max(1, H - padB - top);
+    const col = opt.hl && opt.hl.includes(d[0]) ? '#e8a020' : '#1565c0';
+    const r = Math.min(4, h);
+    s += `<path class="bar" d="M${x} ${H - padB} V${top + r} Q${x} ${top} ${x + r} ${top} H${x + bw - r} Q${x + bw} ${top} ${x + bw} ${top + r} V${H - padB} Z" fill="${col}"/>`;
+    if (!opt.noVal || (opt.hl && opt.hl.includes(d[0]))) s += `<text x="${cx}" y="${top - 6}" font-size="11" fill="#333" text-anchor="middle" font-weight="700">${opt.short ? opt.short(d[1]) : fmt(d[1])}</text>`;
+    s += opt.rot ? `<text x="${cx}" y="${H - padB + 12}" font-size="10.5" fill="#555" text-anchor="end" transform="rotate(-35 ${cx} ${H - padB + 12})">${esc(d[0])}</text>`
+                 : `<text x="${cx}" y="${H - padB + 16}" font-size="10.5" fill="#555" text-anchor="middle">${esc(d[0])}</text>`;
+    s += `<rect class="hit" data-i="${i}" x="${padL + slot * i}" y="${padT - 10}" width="${slot}" height="${H - padT - padB + 10}" fill="transparent"/>`;
+  });
+  s += '</svg>';
+  el.innerHTML = s + '<div class="bc-tip"></div>' +
+    `<details class="tbl"><summary>Lihat tabel</summary><table><tr><th>${esc(opt.cat || 'Kategori')}</th><th>${esc(opt.val || 'Nilai')}</th></tr>${data.map(d => `<tr><td>${esc(d[0])}</td><td>${fmt(d[1])}</td></tr>`).join('')}</table></details>`;
+  const tip = el.querySelector('.bc-tip'), svg = el.querySelector('svg');
+  el.querySelectorAll('.hit').forEach(h => {
+    h.addEventListener('mousemove', ev => {
+      const d = data[+h.dataset.i], rb = el.getBoundingClientRect();
+      tip.innerHTML = `${esc(d[0])}: <b>${fmt(d[1])}</b>${opt.tipExtra ? opt.tipExtra(d) : ''}`;
+      tip.style.left = (ev.clientX - rb.left) + 'px'; tip.style.top = (ev.clientY - rb.top) + 'px'; tip.style.opacity = 1;
+    });
+    h.addEventListener('mouseleave', () => tip.style.opacity = 0);
+  });
+}
+const M = v => v >= 1e6 ? (v / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' jt' : fmt(v);
+
+/* ═══ Data BSSN (Lanskap Keamanan Siber Indonesia 2024) ═══ */
+const BS_TILES = [
+  ['Notifikasi indikasi insiden', 1367, 1762],
+  ['Anomali trafik ransomware', 514508, 1011209],
+  ['Trafik situs phishing', 26771610, 47231390],
+  ['Kasus web defacement', 5780, 189]
+];
+document.getElementById('bsTiles').innerHTML = BS_TILES.map((t, i) => {
+  const ch = (t[1] - t[2]) / t[2] * 100, up = ch > 0;
+  const lab = up ? `▲ naik ≈ ${Math.floor(t[1] / t[2])}×` : `▼ turun ${Math.abs(ch).toLocaleString('id-ID', { maximumFractionDigits: 1 })}%`;
+  return `<div class="st-tile anim" style="--d:${i}"><div class="lbl">${t[0]}, 2024</div><div class="big">${fmt(t[1])}</div><div class="prev">2023: ${fmt(t[2])}</div><span class="delta ${up ? 'up' : 'down'}">${lab}</span></div>`;
+}).join('');
+barChart('chSektor', [['Adm. Pemerintahan', 914], ['ESDM', 31], ['Transportasi', 51], ['Keuangan', 86], ['Kesehatan', 26], ['TIK', 102], ['Pangan', 2], ['Pertahanan', 25], ['Lainnya', 130]],
+  { rot: true, h: 240, hl: ['Adm. Pemerintahan'], label: 'Notifikasi per sektor 2024; administrasi pemerintahan tertinggi dengan 914', cat: 'Sektor', val: 'Notifikasi' });
+barChart('chDomain', [['GO.ID', 1240], ['AC.ID', 2362], ['SCH.ID', 1706], ['MY.ID', 125], ['NET.ID', 8], ['MIL.ID', 10], ['OR.ID', 60], ['DESA.ID', 106], ['BIZ.ID', 12], ['CO.ID', 151]],
+  { h: 260, hl: ['AC.ID'], label: 'Domain terdampak defacement 2024; AC.ID tertinggi dengan 2.362', cat: 'Domain', val: 'Kasus', tipExtra: d => ` (${(d[1] / 5780 * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })}% dari 5.780)` });
+barChart('chRansom', [['LockBit', 102798], ['Blocker', 49537], ['Ryuk', 43538], ['Gandcrab', 42308], ['Crowti', 37559]],
+  { h: 200, label: 'Top 5 ransomware 2024; LockBit tertinggi', cat: 'Ransomware', val: 'Anomali trafik' });
+barChart('chPhish', [['Jan', 1693477], ['Feb', 1999831], ['Mar', 2734129], ['Apr', 2605570], ['Mei', 2004178], ['Jun', 2025366], ['Jul', 1637560], ['Agu', 1888881], ['Sep', 1156956], ['Okt', 1135012], ['Nov', 1699237], ['Des', 6191413]],
+  { h: 200, hl: ['Des'], noVal: true, short: M, label: 'Trafik phishing per bulan 2024; lonjakan Desember 6,19 juta', cat: 'Bulan', val: 'Trafik phishing' });
+
+/* ═══ ITSA: tingkat risiko & top 5 ═══ */
+const SEV = [['Critical', 13.3, '#b71c1c'], ['High', 21.0, '#e65100'], ['Medium', 18.1, '#f9a825'], ['Low', 32.2, '#2e7d32'], ['Info', 15.5, '#607d8b']];
+document.getElementById('sevBar').innerHTML = SEV.map(s => `<div style="flex:${s[1]};background:${s[2]}${s[0] === 'Medium' ? ';color:#3e2723' : ''}" title="${s[0]}: ${s[1]}%">${s[0]} ${s[1].toLocaleString('id-ID')}%</div>`).join('');
+document.getElementById('sevLeg').innerHTML = '<span><b>Sebaran tingkat risiko 1.931 kerentanan ITSA 2024</b></span>' + SEV.map(s => `<span><i style="background:${s[2]}"></i>${s[0]} ${s[1].toLocaleString('id-ID')}%</span>`).join('') + '<span style="color:#888">Sektor terbanyak: administrasi pemerintahan (84 dari 131 instansi)</span>';
+const VX = [
+  ['Information Disclosure', 'Aplikasi membocorkan informasi kepada pihak yang tidak berhak: pesan error berisi query/path, file backup, direktori terbuka, versi server di header, data pengguna di respons API.', 'Error SQL lengkap tampil di halaman login; <code>backup.sql</code> dapat diunduh.', 'A01/A02:2025', 'Pesan error generik, hapus file sisa, nonaktifkan directory listing (Mg 5 & 7).'],
+  ['Insecure Direct Object Reference (IDOR)', 'Pengguna dapat mengakses atau mengubah data milik orang lain hanya dengan mengganti ID di URL/parameter, karena server tidak memeriksa kepemilikan.', '<code>/profile?user_id=1001</code> → <code>1002</code>. Coba simulasinya di kanan.', 'A01:2025 Broken Access Control', 'Periksa otorisasi di server untuk setiap objek: <em>apakah data ini milik pengguna yang login?</em>'],
+  ['Cross-Site Scripting (XSS)', 'Skrip penyerang disisipkan ke halaman dan dijalankan di browser korban. <em>Stored</em>: tersimpan di server (mis. komentar). <em>Reflected</em>: dipantulkan dari input URL/form.', 'Komentar berisi <code>&lt;img src=x onerror=…&gt;</code> berjalan di browser setiap pembaca.', 'A05:2025 Injection', 'Output encoding (<code>htmlspecialchars</code>), <code>textContent</code>, CSP (Mg 6 & 7).'],
+  ['Weak Password Policy', 'Tidak ada kebijakan password yang baik: password pendek/umum diizinkan, tanpa pembatasan percobaan login, tanpa MFA.', 'Akun admin dengan password <code>admin123</code> dapat ditebak.', 'A07:2025 Authentication Failures', 'Panjang minimum, cek password bocor, rate limit, MFA, <code>password_hash</code>.'],
+  ['Broken Access Control', 'Kontrol akses tidak memadai: otorisasi tidak dicek, parameter URL dapat diubah, validasi hanya di klien, sesi tidak terlindungi, salah konfigurasi.', 'Pengguna biasa membuka <code>/admin/hapus.php?id=5</code> dan berhasil.', 'A01:2025 Broken Access Control', 'Deny by default; cek peran di server pada setiap endpoint.']
+];
+function vxShow(i) {
+  const v = VX[i];
+  document.querySelectorAll('.vx-btn').forEach((b, k) => b.classList.toggle('on', k === i));
+  document.getElementById('vxDet').innerHTML = `<h4>${v[0]}</h4><p>${v[1]}</p><p style="margin-top:6px"><b>Contoh:</b> ${v[2]}</p><p style="margin-top:6px"><span class="tag red">OWASP ${v[3]}</span> <b>Mitigasi:</b> ${v[4]}</p>`;
+}
+document.getElementById('vxList').innerHTML = VX.map((v, i) => `<button class="vx-btn" onclick="vxShow(${i})"><span class="rk">${i + 1}</span>${v[0]}</button>`).join('');
+vxShow(1);
+
+/* ═══ Simulasi IDOR ═══ */
+const ID_USERS = { 1001: ['Ani Lestari', '2401001', 'RKS', '3,75', 'ani@contoh.ac.id'], 1002: ['Budi Santoso', '2401002', 'RKS', '3,12', 'budi@contoh.ac.id'], 1003: ['Citra Admin', '—', 'Staf TI', '—', 'citra@contoh.ac.id · peran: admin'] };
+let idM = 'rentan';
+function idMode(m) { idM = m; document.getElementById('idM1').classList.toggle('on', m === 'rentan'); document.getElementById('idM2').classList.toggle('on', m === 'aman'); idGo(); }
+function idSet(n) { document.getElementById('idUrl').value = 'https://siakad.contoh.ac.id/profile?user_id=' + n; idGo(); }
+function idGo() {
+  const m = document.getElementById('idUrl').value.match(/user_id=(\d+)/), id = m ? +m[1] : NaN;
+  const pg = document.getElementById('idPg'), note = document.getElementById('idNote'), u = ID_USERS[id];
+  if (!u) { pg.className = 'pg'; pg.innerHTML = '<b>404</b> · Pengguna tidak ditemukan.'; note.textContent = 'Coba user_id 1001–1003.'; return; }
+  if (id !== 1001 && idM === 'aman') {
+    pg.className = 'pg ok'; pg.innerHTML = '<b style="color:#2e7d32">403 Forbidden</b><br>Anda tidak berhak melihat profil ini.';
+    note.innerHTML = '✅ Server membandingkan <code>user_id</code> yang diminta dengan ID di <b>sesi login</b> (atau peran admin) sebelum mengembalikan data.'; return;
+  }
+  pg.className = 'pg' + (id !== 1001 ? ' bad' : '');
+  pg.innerHTML = `<b>${esc(u[0])}</b><br>NIM: ${u[1]} · Prodi: ${u[2]} · IPK: ${u[3]}<br>Email: ${esc(u[4])}`;
+  note.innerHTML = id === 1001 ? 'Ini profil Anda sendiri. Sekarang ubah angka di URL menjadi 1002.' : '❌ <b>IDOR!</b> Anda login sebagai Ani, tetapi bisa melihat data pribadi pengguna lain hanya dengan mengganti angka. Bila ada fitur ubah/hapus dengan pola yang sama, dampaknya lebih besar. Pilih "Aplikasi aman".';
+}
+idGo();
+
+/* ═══ Regulasi ═══ */
+const RG = [
+  ['UU ITE', 'UU 11/2008 jo. UU 1/2024', `<ul><li><b>Pasal 4 huruf e</b>: pemanfaatan TI bertujuan memberikan <em>rasa aman, keadilan, dan kepastian hukum</em> bagi pengguna dan penyelenggara.</li><li><b>Pasal 15</b>: setiap Penyelenggara Sistem Elektronik harus menyelenggarakan sistem elektronik secara <strong>andal dan aman</strong> serta bertanggung jawab atas beroperasinya.</li><li><b>Pasal 16</b>: persyaratan minimum, antara lain dapat <strong>melindungi ketersediaan, keutuhan, keotentikan, kerahasiaan, dan keteraksesan</strong> informasi; beroperasi sesuai prosedur; dilengkapi petunjuk yang dapat dipahami.</li><li><b>Akses ilegal</b>: dahulu diatur Pasal 30 jo. Pasal 46. Sejak KUHP baru (UU 1/2023) berlaku pada 2 Januari 2026, kedua pasal itu dicabut (Pasal 622 ayat (1) huruf r KUHP) dan pemidanaannya diatur di KUHP. Mengakses sistem orang lain tanpa hak <strong>tetap tindak pidana</strong>.</li></ul>`, 'Aplikasi yang Anda bangun adalah Sistem Elektronik. Keamanan bukan fitur tambahan, melainkan kewajiban hukum penyelenggaranya.'],
+  ['PP PSTE', 'PP 71/2019', `<ul><li><b>Pasal 3</b>: penyelenggaraan sistem elektronik secara andal, aman, dan bertanggung jawab.</li><li><b>Pasal 4</b>: persyaratan minimum operasional (menampilkan kembali informasi secara utuh, melindungi CIA + otentikasi + keteraksesan, prosedur dan petunjuk).</li><li><b>Bagian Ketujuh, Pengamanan:</b> rekam jejak audit (Ps 22), pengamanan komponen <em>people–process–technology</em> (Ps 23), manajemen insiden (Ps 24), kerahasiaan/keutuhan/otentikasi/keteraksesan/ketersediaan (Ps 26), <em>security awareness</em> (Ps 28), kompetensi personel (Ps 32).</li></ul>`, 'Turunan teknisnya untuk pengembang: logging/audit trail, penanganan insiden, dan kontrol CIA pada aplikasi.'],
+  ['Perpres SPBE', 'Perpres 95/2018', `<ul><li><b>Pasal 2</b>: 7 prinsip SPBE: efektivitas, keterpaduan, kesinambungan, efisiensi, akuntabilitas, interoperabilitas, dan <strong>keamanan</strong> (kerahasiaan, keutuhan, ketersediaan, keaslian, kenirsangkalan).</li><li><b>Pasal 40</b>: penjaminan tiap aspek, misalnya klasifikasi &amp; pembatasan akses, enkripsi/kriptografi (kerahasiaan); deteksi modifikasi &amp; tanda tangan elektronik (keutuhan); cadangan &amp; pemulihan (ketersediaan); verifikasi, validasi, <em>hash function</em> (keaslian); tanda tangan digital &amp; sertifikat (kenirsangkalan).</li><li><b>Pasal 41</b>: instansi wajib menerapkan Keamanan SPBE sesuai standar teknis dan prosedur yang diatur lembaga di bidang keamanan siber (BSSN).</li></ul>`, 'Aplikasi pemerintah wajib memenuhi kelima aspek keamanan ini.'],
+  ['Perpres Arsitektur SPBE', 'Perpres 132/2022', `<p><b>Pasal 1</b>: Arsitektur SPBE adalah kerangka dasar yang mendeskripsikan integrasi <strong>proses bisnis, data dan informasi, infrastruktur, aplikasi, dan keamanan</strong> SPBE.</p><p style="margin-top:6px">Arsitektur keamanan mencakup:</p><ul><li><b>Standar keamanan</b>: standar teknis &amp; prosedur keamanan SPBE, standar internasional.</li><li><b>Penerapan keamanan</b>: edukasi kesadaran, identifikasi kerentanan, peningkatan keamanan, penanganan insiden, audit.</li><li><b>Kelaikan keamanan</b>: penilaian kerentanan dan risiko terhadap aplikasi umum dan infrastruktur nasional.</li></ul>`, 'Keamanan adalah salah satu dari lima domain arsitektur, sejajar dengan aplikasi dan data, bukan sekadar lapisan tambahan.'],
+  ['Perpres PIIV', 'Perpres 82/2022', `<p><b>Pasal 1</b>: <strong>Infrastruktur Informasi Vital (IIV)</strong> adalah sistem elektronik yang memanfaatkan teknologi informasi dan/atau teknologi operasional, berdiri sendiri maupun saling bergantung, yang menunjang sektor strategis. Jika terganggu, rusak, atau hancur, IIV berdampak serius terhadap kepentingan umum, pelayanan publik, pertahanan dan keamanan, atau perekonomian nasional.</p>`, 'Aplikasi web/mobile di sektor IIV (keuangan, energi, transportasi, kesehatan, dll.) memikul tuntutan keamanan yang lebih ketat.'],
+  ['Peraturan BSSN 4/2021', 'Manajemen & Standar Teknis Keamanan SPBE', `<p><b>Pasal 8</b>: program kerja Keamanan SPBE meliputi:</p><ol><li>edukasi kesadaran Keamanan SPBE;</li><li><strong>penilaian kerentanan</strong> Keamanan SPBE;</li><li>peningkatan Keamanan SPBE;</li><li>penanganan insiden Keamanan SPBE; dan</li><li>audit Keamanan SPBE.</li></ol><p style="margin-top:6px">Peraturan ini juga memuat standar teknis keamanan aplikasi (dibahas di Mg 2: Pasal 25–26).</p>`, 'Penilaian kerentanan (Bagian 8) secara eksplisit menjadi program wajib, dan itulah peran lulusan RKS.'],
+  ['UU PDP', 'UU 27/2022 · tambahan', `<p>Mengatur pemrosesan data pribadi: dasar pemrosesan, hak subjek data, kewajiban pengendali data (termasuk menjaga keamanan dan memberitahukan kegagalan pelindungan data), serta sanksi. Berlaku penuh setelah masa transisi dua tahun (Oktober 2024).</p>`, 'Hampir semua aplikasi memproses data pribadi (nama, NIM, email). Kumpulkan seperlunya, lindungi, dan gunakan data dummy saat praktikum.']
+];
+function rgShow(i) {
+  const r = RG[i];
+  document.querySelectorAll('.rg-tab').forEach((b, k) => b.classList.toggle('on', k === i));
+  document.getElementById('rgBody').innerHTML = `<h4>${r[0]}</h4><div class="sub">${r[1]}</div>${r[2]}<div class="why">💡 <b>Artinya bagi pengembang:</b> ${r[3]}</div>`;
+}
+document.getElementById('rgTabs').innerHTML = RG.map((r, i) => `<button class="rg-tab" onclick="rgShow(${i})"><b>${r[0]}</b><span>${r[1]}</span></button>`).join('');
+rgShow(0);
+
+/* ═══ CVSS → tingkat risiko ═══ */
+const CV_EX = {
+  None: 'Tidak ada dampak keamanan.',
+  Low: 'Contoh tipikal: versi server terungkap di header respons. Perbaikan sederhana: sembunyikan banner, perbarui versi.',
+  Medium: 'Contoh tipikal: reflected XSS yang butuh interaksi korban. Dampak signifikan pada pengguna.',
+  High: 'Contoh tipikal: SQL injection yang membocorkan basis data. Harus segera diperbaiki.',
+  Critical: 'Contoh tipikal: eksekusi kode jarak jauh tanpa autentikasi. Pengambilalihan sistem penuh; perbaiki secepatnya.'
+};
+function cvUpd() {
+  const v = document.getElementById('cvIn').value / 10;
+  const [r, c] = v === 0 ? ['None', '#607d8b'] : v < 4 ? ['Low', '#2e7d32'] : v < 7 ? ['Medium', '#f9a825'] : v < 9 ? ['High', '#e65100'] : ['Critical', '#b71c1c'];
+  document.getElementById('cvScore').textContent = v.toFixed(1);
+  const rt = document.getElementById('cvRate'); rt.textContent = r.toUpperCase(); rt.style.background = c; rt.style.color = r === 'Medium' ? '#3e2723' : 'white';
+  document.getElementById('cvEx').textContent = CV_EX[r] + (r !== 'None' ? ' (Tingkat aktual bergantung pada konteks dan vektor CVSS.)' : '');
+}
+cvUpd();
+
+/* ═══ Kuis ═══ */
+const TOTAL_Q = 5;
+const correct = { 1:'B', 2:'C', 3:'A', 4:'D', 5:'B' };
+const explanations = {
+  1: '✅ Benar! Web diakses lewat browser lintas platform tanpa instalasi, dan pembaruan di server langsung berlaku untuk semua pengguna.',
+  2: '✅ Benar! .ac.id mencatat 2.362 dari 5.780 kasus (≈ 41%), disusul .sch.id dan .go.id.',
+  3: '✅ Benar! IDOR terjadi saat server tidak memeriksa apakah objek yang diminta milik pengguna yang login.',
+  4: '✅ Benar! UU ITE Pasal 15 (ditegaskan kembali di PP 71/2019 Pasal 3): sistem elektronik wajib andal dan aman.',
+  5: '✅ Benar! Rentang High pada CVSS v3.1 adalah 7.0–8.9.'
+};
+const wrongExp = {
+  1: '❌ Kurang tepat. Aplikasi web justru bergantung pada jaringan dan tetap bisa diserang. Keunggulannya: tanpa instalasi, lintas platform, pembaruan terpusat.',
+  2: '❌ Kurang tepat. Domain akademik .ac.id adalah yang terbanyak (2.362 kasus), sebuah peringatan bagi pengembang di lingkungan kampus.',
+  3: '❌ Kurang tepat. Opsi lain adalah XSS, password lemah, dan information disclosure. IDOR = mengakses objek milik orang lain dengan mengubah referensinya.',
+  4: '❌ Kurang tepat. Perpres 82/2022 Pasal 1 berisi definisi IIV, dan Peraturan BSSN 4/2021 Pasal 8 berisi program kerja. Kewajiban andal & aman ada di UU ITE Pasal 15.',
+  5: '❌ Kurang tepat. CVSS v3.1: Low 0.1–3.9, Medium 4.0–6.9, High 7.0–8.9, Critical 9.0–10.0. Jadi 7.5 = High.'
+};
+let answered = {};
+function answer(q, opt) {
+  if (answered[q]) return;
+  answered[q] = opt;
+  const block = document.getElementById('q'+q+'-block');
+  block.querySelectorAll('.q-option').forEach((el, i) => {
+    const ltr = String.fromCharCode(65 + i);
+    if (ltr === correct[q]) el.classList.add('correct'); else if (ltr === opt) el.classList.add('wrong');
+    el.style.pointerEvents = 'none';
+  });
+  const ok = opt === correct[q], fb = document.getElementById('f'+q);
+  fb.className = 'q-feedback show ' + (ok ? 'ok' : 'ko');
+  fb.textContent = ok ? explanations[q] : wrongExp[q];
+  setTimeout(() => {
+    if (q < TOTAL_Q) { const nb = document.getElementById('q'+(q+1)+'-block'); nb.style.display = 'block'; nb.scrollIntoView({behavior:'smooth', block:'nearest'}); }
+    else showScore();
+  }, 1200);
+}
+/* msgs harus berisi TOTAL_Q + 1 entri (skor 0..TOTAL_Q) */
+const msgs = ['Pelajari lagi materi pengantar 🔁','Masih perlu review, baca ulang slide terkait 📖','Lumayan, review poin yang salah 📖','Cukup baik, sedikit lagi 💪','Bagus! Hampir sempurna 👍','Sempurna! Semua benar 🎉'];
+function showScore() {
+  let score = 0; for (let q = 1; q <= TOTAL_Q; q++) if (answered[q] === correct[q]) score++;
+  const el = document.getElementById('quiz-score'); el.style.display = 'block';
+  document.getElementById('score-text').textContent = score + ' / ' + TOTAL_Q + ' benar';
+  document.getElementById('score-sub').textContent = msgs[score];
+  el.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function resetQuiz() {
+  answered = {};
+  for (let q = 1; q <= TOTAL_Q; q++) {
+    const block = document.getElementById('q'+q+'-block');
+    block.style.display = q === 1 ? 'block' : 'none';
+    block.querySelectorAll('.q-option').forEach(el => { el.className = 'q-option'; el.style.pointerEvents = ''; });
+    const f = document.getElementById('f'+q); f.className = 'q-feedback'; f.textContent = '';
+  }
+  document.getElementById('quiz-score').style.display = 'none';
+}
+
+
+/* ═══ Navigasi ═══ */
+function goTo(idx) {
+  slides[current].classList.remove('active');
+  current = Math.max(0, Math.min(idx, slides.length - 1));
+  const s = slides[current];
+  s.classList.add('active');
+  s.scrollTop = 0;
+  history.replaceState(null, '', '#slide-' + (current + 1));
+  updateNav();
+}
+function changeSlide(dir) { goTo(current + dir); }
+function updateNav() {
+  const total = slides.length;
+  document.getElementById('btn-prev').disabled = current === 0;
+  document.getElementById('btn-next').disabled = current === total - 1;
+  document.getElementById('slide-counter').textContent = (current + 1) + ' / ' + total;
+  document.getElementById('progress-fill').style.width = ((current + 1) / total * 100) + '%';
+  document.getElementById('slide-title-bar').textContent = slides[current].dataset.title || '';
+}
+document.addEventListener('keydown', e => {
+  /* jangan pindah slide saat mengetik di formulir */
+  if (e.target.closest && e.target.closest('input:not([type=checkbox]), textarea, select, [contenteditable]')) return;
+  if (e.target.closest && e.target.closest('button, summary, label')) { if (e.key === ' ' || e.key === 'Enter') return; }
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') changeSlide(1);
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') changeSlide(-1);
+  if (e.key === 'Home') goTo(0);
+  if (e.key === 'End') goTo(slides.length - 1);
+});
+const m = location.hash.match(/^#slide-(\d+)$/);
+if (m) goTo(parseInt(m[1], 10) - 1); else updateNav();
+</script>
+</body>
+</html>

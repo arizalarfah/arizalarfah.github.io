@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pertemuan 7 – Web Dinamis: PHP &amp; JSON | RKS213 PSSN</title>
+<style>
+:root {
+  --pssn-blue: #0d2b6b; --pssn-darkblue: #081a45; --pssn-gold: #e8a020; --pssn-lightgold: #ffd166;
+  --bg-light: #f0f4f8; --text-dark: #1a1a2e;
+  --c-plan: #1565c0; --c-agile: #27ae60; --c-ops: #6a1b9a; --c-sec: #c0392b; --c-v: #00695c; --c-iter: #e67e22;
+  --c-red: #c0392b; --c-green: #27ae60;
+  --shadow: 0 4px 20px rgba(0,0,0,.12); --radius: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg-light); color: var(--text-dark); overflow: hidden; height: 100vh; width: 100vw; }
+code { font-family: Consolas, 'Courier New', monospace; background: #eef1f8; padding: 1px 5px; border-radius: 4px; font-size: .92em; }
+
+/* ═══ SLIDESHOW SHELL ═══ */
+#slideshow { width: 100%; height: 100vh; position: relative; }
+.slide { position: absolute; inset: 0; display: flex; flex-direction: column; opacity: 0; pointer-events: none; transition: opacity .45s ease; overflow-y: auto; }
+.slide.active { opacity: 1; pointer-events: all; }
+#navbar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 999; background: var(--pssn-darkblue); display: flex; align-items: center; justify-content: space-between; padding: 10px 24px; gap: 12px; box-shadow: 0 -2px 12px rgba(0,0,0,.3); }
+.nav-btn { background: var(--pssn-gold); color: var(--pssn-darkblue); border: none; border-radius: 8px; padding: 8px 22px; font-weight: 700; font-size: 14px; cursor: pointer; transition: background .2s, transform .1s; }
+.nav-btn:hover { background: var(--pssn-lightgold); transform: translateY(-1px); }
+.nav-btn:disabled { background: #555; color: #aaa; cursor: not-allowed; transform: none; }
+#slide-counter { color: #aaa; font-size: 13px; min-width: 70px; text-align: center; }
+#progress-bar { flex: 1; height: 6px; background: #333; border-radius: 3px; overflow: hidden; }
+#progress-fill { height: 100%; background: var(--pssn-gold); border-radius: 3px; transition: width .4s ease; }
+#slide-title-bar { color: #ccc; font-size: 12px; flex: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.slide-header { flex-shrink: 0; background: linear-gradient(120deg, var(--pssn-darkblue), var(--pssn-blue) 60%, #1a3a8f); padding: 24px 48px 20px; color: white; display: flex; align-items: center; gap: 18px; position: relative; overflow: hidden; }
+.slide-header::after { content: ''; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(232,160,32,.25), transparent 70%); }
+.slide-header .h-ico { width: 54px; height: 54px; border-radius: 14px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0; }
+.slide-header .h-num { font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--pssn-lightgold); margin-bottom: 2px; }
+.slide-header h2 { font-size: 22px; font-weight: 800; margin-bottom: 2px; }
+.slide-header p { font-size: 13.5px; color: rgba(255,255,255,.72); }
+.slide-body { padding: 24px 48px 100px; flex: 1 0 auto; max-width: 1280px; width: 100%; margin: 0 auto; }
+
+/* ═══ ANIMASI — hanya berjalan saat slide aktif ═══ */
+.anim { opacity: 0; }
+.slide.active .anim { animation: rise .6s cubic-bezier(.2,.7,.3,1) both; animation-delay: calc(var(--d, 0) * 110ms + 150ms); }
+.slide.active .anim-pop { animation: pop .55s cubic-bezier(.3,1.5,.5,1) both; animation-delay: calc(var(--d, 0) * 110ms + 150ms); }
+.slide.active .anim-left { animation: fromLeft .6s ease both; animation-delay: calc(var(--d, 0) * 110ms + 150ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes fromLeft { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: none; } }
+@keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes dash { to { stroke-dashoffset: -24; } }
+@keyframes spinSlow { to { transform: rotate(360deg); } }
+.float { animation: floaty 4s ease-in-out infinite; }
+.flow-line { stroke-dasharray: 6 6; animation: dash 1s linear infinite; }
+.draw { stroke-dasharray: 1200; stroke-dashoffset: 1200; }
+.slide.active .draw { animation: drawIn 2.2s ease forwards .3s; }
+@keyframes drawIn { to { stroke-dashoffset: 0; } }
+
+/* ═══ KOMPONEN UMUM ═══ */
+.section-label { display: inline-block; background: var(--pssn-gold); color: var(--pssn-darkblue); font-weight: 800; font-size: 11px; letter-spacing: 1.5px; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; margin-bottom: 12px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.two-col.wide-l { grid-template-columns: 1.25fr 1fr; }
+.three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.four-col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.card { background: white; border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+.card h3 { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.card p, .card li { font-size: 13.5px; line-height: 1.7; color: #444; }
+.card ul, .card ol { padding-left: 18px; }
+.card ul li, .card ol li { margin-bottom: 4px; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.tag { background: #e8eaf6; color: #3949ab; font-size: 11.5px; font-weight: 600; border-radius: 6px; padding: 4px 10px; }
+.tag.green { background: #e8f5e9; color: #2e7d32; } .tag.red { background: #ffebee; color: #c62828; }
+.tag.gold { background: #fff8e1; color: #e65100; } .tag.teal { background: #e0f7fa; color: #00695c; } .tag.purple { background: #f3e5f5; color: #6a1b9a; }
+.tip-box { background: linear-gradient(135deg, #fff8e1, #fffde7); border-left: 4px solid var(--pssn-gold); border-radius: 8px; padding: 12px 16px; margin-top: 14px; }
+.tip-box .tip-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #e67e22; margin-bottom: 4px; }
+.tip-box p, .tip-box li { font-size: 12.5px; color: #555; line-height: 1.6; }
+.info-box { background: #e3f2fd; border-left: 4px solid var(--pssn-blue); border-radius: 8px; padding: 12px 16px; margin-top: 14px; }
+.info-box p { font-size: 12.5px; color: #333; line-height: 1.6; }
+.warn-box { background: #ffebee; border-left: 4px solid var(--c-red); border-radius: 8px; padding: 12px 16px; margin-top: 12px; }
+.warn-box .warn-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--c-red); margin-bottom: 4px; }
+.warn-box p { font-size: 12.5px; color: #555; line-height: 1.6; }
+.quote-box { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 20px; border-left: 5px solid var(--pssn-gold); }
+.quote-box p { font-size: 14px; line-height: 1.65; color: #333; font-style: italic; }
+.quote-box .q-src { font-size: 11.5px; color: #888; font-style: normal; margin-top: 6px; }
+.src { font-size: 11.5px; color: #888; margin-top: 12px; }
+.src a { color: #16a085; text-decoration: none; }
+.svg-wrap svg { width: 100%; height: auto; display: block; }
+
+/* ═══ COVER ═══ */
+#s0 { background: radial-gradient(ellipse at 20% 70%, rgba(232,160,32,.15), transparent 55%), linear-gradient(135deg, #081a45 0%, #0d2b6b 45%, #3b0d74 100%); justify-content: center; align-items: center; text-align: center; padding: 40px 24px 90px; }
+#s0::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 56px 56px; }
+.cover-badge { background: rgba(232,160,32,.2); border: 1px solid var(--pssn-gold); color: var(--pssn-gold); border-radius: 20px; padding: 6px 18px; font-size: 13px; font-weight: 600; letter-spacing: 1px; margin-bottom: 18px; display: inline-block; }
+.cover-title { color: white; font-size: 40px; font-weight: 800; line-height: 1.15; margin-bottom: 10px; text-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.cover-title span { color: var(--pssn-lightgold); }
+.cover-subtitle { color: rgba(255,255,255,.8); font-size: 17px; margin-bottom: 8px; }
+.cover-art { max-width: 640px; margin: 14px auto 12px; }
+.cover-pills { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.cover-pill { background: rgba(255,255,255,.1); color: white; border: 1px solid rgba(255,255,255,.2); border-radius: 8px; padding: 7px 14px; font-size: 13px; }
+.cover-pill strong { color: var(--pssn-gold); }
+.cover-inst { color: rgba(255,255,255,.5); font-size: 12.5px; margin-top: 22px; }
+.spin-g { transform-origin: 320px 95px; animation: spinSlow 40s linear infinite; }
+
+/* ═══ TUJUAN ═══ */
+.cp-box { background: white; border-radius: var(--radius); padding: 16px 20px; box-shadow: var(--shadow); margin-bottom: 16px; border-left: 5px solid var(--pssn-blue); display: flex; gap: 16px; align-items: center; }
+.cp-box .cp-code { background: var(--pssn-blue); color: white; font-weight: 800; font-size: 12px; padding: 6px 12px; border-radius: 8px; white-space: nowrap; }
+.cp-box p { font-size: 14px; font-weight: 600; color: var(--pssn-blue); line-height: 1.5; }
+.goal-card { background: white; border-radius: var(--radius); padding: 18px 16px; box-shadow: var(--shadow); text-align: center; border-top: 4px solid; position: relative; }
+.goal-card .g-ico { width: 64px; height: 64px; margin: 0 auto 10px; display: block; }
+.goal-card .g-ltr { position: absolute; top: 10px; left: 12px; font-weight: 900; font-size: 12px; color: white; width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.goal-card h4 { font-size: 13.5px; font-weight: 800; margin-bottom: 4px; }
+.goal-card p { font-size: 12.5px; color: #555; line-height: 1.5; }
+.goal-card .bloom { display: inline-block; margin-top: 8px; font-size: 10.5px; font-weight: 700; background: #f3f4f8; color: #666; padding: 2px 8px; border-radius: 10px; }
+.rps-strip { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 16px; background: white; border-radius: 10px; padding: 12px 16px; box-shadow: var(--shadow); }
+.rps-strip b { font-size: 12px; color: var(--pssn-blue); margin-right: 4px; }
+
+/* ═══ STAT ═══ */
+.stat-card { background: white; border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); text-align: center; }
+.stat-card .big { font-size: 34px; font-weight: 900; line-height: 1.1; }
+.stat-card .lbl { font-size: 12.5px; color: #555; margin-top: 4px; line-height: 1.45; }
+.stat-card .who { font-size: 10.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #999; margin-top: 8px; }
+.donut-bg { stroke: #e8ecf4; }
+.donut-fg { stroke-dasharray: 0 400; transition: stroke-dasharray 1.6s cubic-bezier(.3,.7,.3,1) .3s; }
+
+/* ═══ STEPPER TAHAPAN SDLC ═══ */
+.ph-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; position: relative; margin-bottom: 16px; }
+.ph-row::before { content: ''; position: absolute; top: 30px; left: 7%; right: 7%; height: 4px; background: #dfe5f0; border-radius: 2px; }
+.ph-btn { position: relative; z-index: 1; background: none; border: none; cursor: pointer; text-align: center; font-family: inherit; padding: 0 2px; }
+.ph-btn .ph-dot { width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; font-size: 25px; background: white; border: 4px solid #cfd8e6; box-shadow: var(--shadow); transition: transform .2s, border-color .2s, background .2s; }
+.ph-btn .ph-n { font-size: 10px; font-weight: 800; letter-spacing: 1px; color: #999; }
+.ph-btn .ph-name { font-size: 12.5px; font-weight: 800; color: var(--pssn-blue); line-height: 1.25; }
+.ph-btn:hover .ph-dot { transform: translateY(-3px); }
+.ph-btn.on .ph-dot { border-color: var(--pssn-gold); background: #fff8e1; transform: scale(1.1); }
+.ph-btn:focus-visible { outline: 3px solid var(--pssn-gold); outline-offset: 4px; border-radius: 8px; }
+.ph-detail { background: white; border-radius: var(--radius); box-shadow: var(--shadow); display: grid; grid-template-columns: 1.1fr 1fr 1fr; overflow: hidden; }
+.ph-detail > div { padding: 14px 18px; border-right: 1px solid #edf0f6; }
+.ph-detail > div:last-child { border-right: none; background: #fff6f5; }
+.ph-detail h5 { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 6px; }
+.ph-detail ul { padding-left: 18px; } .ph-detail li, .ph-detail p { font-size: 13px; color: #333; line-height: 1.6; }
+.ph-detail .ph-title { font-size: 16px; font-weight: 800; color: var(--pssn-blue); margin-bottom: 4px; }
+.ph-anim { animation: fromLeft .35s ease both; }
+
+/* ═══ TIMELINE EVOLUSI ═══ */
+.tl { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin: 6px 0 16px; }
+.tl::before { content: ''; position: absolute; top: 44px; left: 4%; right: 4%; height: 4px; background: linear-gradient(90deg, var(--c-plan), var(--c-v), var(--c-iter), var(--c-agile), var(--c-ops), var(--c-sec)); border-radius: 2px; }
+.tl-item { text-align: center; position: relative; z-index: 1; }
+.tl-year { font-size: 13px; font-weight: 900; color: var(--pssn-blue); margin-bottom: 4px; }
+.tl-dot { width: 26px; height: 26px; border-radius: 50%; margin: 0 auto 8px; border: 4px solid white; box-shadow: 0 0 0 3px currentColor; background: currentColor; }
+.tl-item h5 { font-size: 12px; font-weight: 800; color: #222; margin-bottom: 2px; line-height: 1.3; }
+.tl-item p { font-size: 11px; color: #666; line-height: 1.4; }
+.spectrum { display: flex; align-items: center; gap: 12px; background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 18px; }
+.spectrum .bar { flex: 1; height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--c-plan), var(--c-v), var(--c-iter), var(--c-agile), var(--c-ops)); position: relative; }
+.spectrum b { font-size: 12.5px; color: var(--pssn-blue); white-space: nowrap; }
+.spectrum .sp-lbl { font-size: 11px; color: #777; }
+
+/* ═══ MODEL CARD ═══ */
+.model-hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: start; }
+.pc-list { list-style: none; padding: 0 !important; }
+.pc-list li { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; font-size: 13px; color: #333; line-height: 1.5; }
+.pc-list .pi { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: white; margin-top: 1px; }
+.pi.plus { background: var(--c-green); } .pi.minus { background: var(--c-red); } .pi.case { background: var(--pssn-gold); color: var(--pssn-darkblue); }
+.pat-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 14px 16px; border-top: 4px solid; transition: transform .2s; }
+.pat-card:hover { transform: translateY(-4px); }
+.pat-card .pat-art { height: 96px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+.pat-card .pat-art svg { height: 100%; width: auto; max-width: 100%; }
+.pat-card h4 { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+.pat-card p { font-size: 12.5px; color: #555; line-height: 1.5; }
+.pat-card .ex { font-size: 11.5px; color: #333; background: #f5f7fb; border-radius: 6px; padding: 5px 8px; margin-top: 8px; }
+.value-card { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 14px; display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.value-card .v-l { font-weight: 800; color: var(--c-agile); font-size: 13px; flex: 1; }
+.value-card .v-o { font-size: 11px; color: #999; font-weight: 700; }
+.value-card .v-r { color: #888; font-size: 12.5px; flex: 1; text-align: right; }
+.metric { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 12px; border-left: 5px solid; }
+.metric h5 { font-size: 12.5px; font-weight: 800; color: #222; }
+.metric p { font-size: 11.5px; color: #666; line-height: 1.4; margin-top: 2px; }
+.metric .grp { font-size: 9.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+
+/* ═══ TABEL ═══ */
+.data-table { width: 100%; border-collapse: collapse; table-layout: fixed; background: white; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); font-size: 12.5px; }
+.data-table th { background: var(--pssn-blue); color: white; text-align: left; padding: 10px 12px; font-size: 12px; }
+.data-table td { padding: 8px 12px; border-bottom: 1px solid #e6eaf2; vertical-align: top; line-height: 1.5; color: #333; overflow-wrap: anywhere; }
+.data-table tr:nth-child(even) td { background: #f7f9fc; }
+.data-table td.code { font-weight: 800; color: var(--pssn-blue); }
+.slide.active .data-table tbody tr { animation: fromLeft .45s ease both; }
+.slide.active .data-table tbody tr:nth-child(1) { animation-delay: .15s; } .slide.active .data-table tbody tr:nth-child(2) { animation-delay: .22s; }
+.slide.active .data-table tbody tr:nth-child(3) { animation-delay: .29s; } .slide.active .data-table tbody tr:nth-child(4) { animation-delay: .36s; }
+.slide.active .data-table tbody tr:nth-child(5) { animation-delay: .43s; } .slide.active .data-table tbody tr:nth-child(6) { animation-delay: .50s; }
+.slide.active .data-table tbody tr:nth-child(7) { animation-delay: .57s; } .slide.active .data-table tbody tr:nth-child(8) { animation-delay: .64s; }
+.dot3 { display: inline-flex; gap: 3px; vertical-align: middle; }
+.dot3 i { width: 9px; height: 9px; border-radius: 50%; background: #dfe5f0; display: inline-block; }
+.dot3 i.f { background: var(--pssn-gold); }
+
+/* ═══ PEMILIH MODEL ═══ */
+.pk-wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; }
+.pk-q { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 14px; margin-bottom: 8px; }
+.pk-q h5 { font-size: 12.5px; font-weight: 800; color: var(--pssn-blue); margin-bottom: 6px; }
+.pk-opts { display: flex; gap: 6px; flex-wrap: wrap; }
+.pk-opt { border: 2px solid #dfe5f0; background: #f7f9fc; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; color: #444; font-family: inherit; transition: all .15s; }
+.pk-opt:hover { border-color: var(--pssn-blue); }
+.pk-opt.on { border-color: var(--pssn-gold); background: #fff8e1; color: var(--pssn-darkblue); font-weight: 800; }
+.pk-presets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.pk-preset { border: none; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; color: white; font-family: inherit; }
+.pk-preset:hover { filter: brightness(1.1); }
+.pk-result { background: #0f1b3d; border-radius: var(--radius); padding: 16px 18px; color: #cdd6f4; box-shadow: var(--shadow); }
+.pk-result h4 { color: var(--pssn-lightgold); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+.pk-bar { display: grid; grid-template-columns: 112px 1fr 38px; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12.5px; }
+.pk-bar .trk { height: 16px; background: #1e2b52; border-radius: 8px; overflow: hidden; }
+.pk-bar .trk i { display: block; height: 100%; width: 0; border-radius: 8px; transition: width .6s cubic-bezier(.3,.7,.3,1); }
+.pk-bar.top b { color: var(--pssn-lightgold); }
+.pk-rec { margin-top: 12px; background: #0a1330; border-radius: 8px; padding: 10px 14px; font-size: 12.5px; line-height: 1.6; min-height: 92px; }
+.pk-rec strong { color: #a6e3a1; }
+.pk-rec em { color: #f9e2af; font-style: normal; }
+
+/* ═══ SECURE SDLC ═══ */
+.shift { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 16px; }
+.fw-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; border-top: 4px solid; }
+.fw-card h4 { font-size: 14px; font-weight: 800; margin-bottom: 2px; }
+.fw-card .fw-org { font-size: 11px; color: #888; font-weight: 700; margin-bottom: 8px; }
+.fw-card p, .fw-card li { font-size: 12.5px; color: #444; line-height: 1.55; }
+.fw-card ul { padding-left: 16px; }
+.fw-chip { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 6px; padding: 2px 8px; margin: 2px 2px 2px 0; color: white; }
+.req-card { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 12px; border-left: 5px solid; }
+.req-card h5 { font-size: 12.5px; font-weight: 800; color: #222; margin-bottom: 2px; }
+.req-card p { font-size: 11.5px; color: #555; line-height: 1.45; }
+.law { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 18px; border-left: 5px solid var(--c-sec); }
+.law h4 { font-size: 14px; font-weight: 800; color: var(--c-sec); margin-bottom: 6px; }
+.law p { font-size: 12.5px; color: #444; line-height: 1.6; }
+.law-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.law-grid span { font-size: 11px; background: #fff3f2; color: #8e2a20; border-radius: 6px; padding: 4px 6px; font-weight: 600; text-align: center; }
+
+/* ═══ DISKUSI / RUBRIK / RANGKUMAN / TUGAS / KUIS / REF ═══ */
+.disc-card { background: white; border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); display: flex; gap: 14px; align-items: flex-start; border-top: 3px solid var(--pssn-gold); }
+.disc-num { width: 40px; height: 40px; border-radius: 50%; background: var(--pssn-blue); color: var(--pssn-gold); font-size: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.disc-card p { font-size: 13.5px; color: #333; line-height: 1.6; font-weight: 500; }
+.disc-card ol { padding-left: 18px; margin-top: 4px; } .disc-card li { font-size: 13px; color: #333; line-height: 1.6; }
+.disc-card .hint { font-size: 11.5px; color: #888; margin-top: 4px; font-weight: 400; }
+.sum-card { background: white; border-radius: 12px; padding: 16px 12px; box-shadow: var(--shadow); text-align: center; border-top: 4px solid; }
+.sum-card .sum-ico { font-size: 30px; margin-bottom: 6px; }
+.sum-card h5 { font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+.sum-card p { font-size: 11.5px; color: #666; line-height: 1.4; }
+.key-points { background: white; border-radius: var(--radius); padding: 18px 22px; box-shadow: var(--shadow); margin-top: 16px; }
+.key-points h4 { font-size: 14px; font-weight: 800; color: var(--pssn-blue); margin-bottom: 12px; }
+.kp-item { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+.kp-check { width: 22px; height: 22px; background: var(--c-green); border-radius: 50%; color: white; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.kp-text { font-size: 13px; color: #333; line-height: 1.5; }
+.task-card { background: white; border-radius: var(--radius); padding: 20px 24px; box-shadow: var(--shadow); margin-bottom: 14px; border-left: 5px solid; }
+.task-card h4 { font-size: 15px; font-weight: 800; margin-bottom: 8px; }
+.task-card p, .task-card li { font-size: 13.5px; color: #444; line-height: 1.7; }
+.task-card ol, .task-card ul { padding-left: 18px; margin-top: 6px; }
+.task-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.task-chip { background: #f5f5f5; border: 1px solid #e0e0e0; border-radius: 6px; padding: 4px 10px; font-size: 11.5px; color: #555; }
+.task-chip strong { color: var(--pssn-blue); }
+.deliv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 4px; }
+.deliv .d-item { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 14px; text-align: center; }
+.deliv .d-item .d-ico { font-size: 30px; }
+.deliv .d-item h5 { font-size: 12.5px; color: var(--pssn-blue); margin: 4px 0 2px; }
+.deliv .d-item p { font-size: 11.5px; color: #666; line-height: 1.4; }
+.quiz-container { max-width: 760px; margin: 0 auto; }
+.q-num { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--pssn-gold); margin-bottom: 6px; }
+.q-text { font-size: 15px; font-weight: 600; color: var(--pssn-blue); margin-bottom: 14px; line-height: 1.5; }
+.q-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+.q-option { background: white; border: 2px solid #e0e0e0; border-radius: 10px; padding: 12px 16px; cursor: pointer; transition: all .2s; font-size: 13.5px; color: #333; font-weight: 500; }
+.q-option:hover { border-color: var(--pssn-blue); background: #f0f4ff; }
+.q-option.correct { border-color: #4caf50; background: #e8f5e9; color: #2e7d32; font-weight: 700; }
+.q-option.wrong { border-color: #ef5350; background: #ffebee; color: #c62828; }
+.q-feedback { font-size: 13px; padding: 10px 14px; border-radius: 8px; margin-top: 8px; display: none; line-height: 1.6; }
+.q-feedback.show { display: block; }
+.q-feedback.ok { background: #e8f5e9; color: #2e7d32; border-left: 3px solid #4caf50; }
+.q-feedback.ko { background: #ffebee; color: #c62828; border-left: 3px solid #ef5350; }
+.quiz-score { text-align: center; background: var(--pssn-blue); color: white; border-radius: var(--radius); padding: 16px; margin-top: 16px; display: none; }
+.quiz-score h3 { font-size: 22px; font-weight: 900; color: var(--pssn-gold); }
+.quiz-score p { font-size: 14px; color: rgba(255,255,255,.8); margin-top: 4px; }
+.quiz-nav { display: flex; gap: 10px; margin-top: 12px; justify-content: center; }
+.quiz-btn { background: #666; color: white; border: none; border-radius: 8px; padding: 10px 24px; font-weight: 700; font-size: 13px; cursor: pointer; }
+.ref-list { list-style: none; padding: 0; }
+.ref-list li { background: white; border-radius: 8px; padding: 9px 14px; margin-bottom: 7px; box-shadow: 0 2px 8px rgba(0,0,0,.07); font-size: 12.5px; color: #444; line-height: 1.5; border-left: 3px solid var(--pssn-blue); }
+.ref-list li span { font-weight: 700; color: var(--pssn-blue); }
+.ref-list li a { color: #16a085; text-decoration: none; }
+.ref-list li .new { display: inline-block; font-size: 10px; font-weight: 800; background: var(--pssn-gold); color: var(--pssn-darkblue); border-radius: 4px; padding: 0 6px; margin-left: 4px; }
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 900px) {
+  .four-col, .law-grid { grid-template-columns: 1fr 1fr; }
+  .ph-row { grid-template-columns: repeat(4, 1fr); row-gap: 14px; }
+  .ph-row::before, .tl::before { display: none; }
+  .tl { grid-template-columns: repeat(4, 1fr); row-gap: 14px; }
+  .ph-detail { grid-template-columns: 1fr; }
+  .ph-detail > div { border-right: none; border-bottom: 1px solid #edf0f6; }
+  .model-hero, .pk-wrap, .two-col.wide-l { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .slide-header { padding: 18px 16px 14px; gap: 12px; }
+  .slide-header .h-ico { width: 42px; height: 42px; font-size: 22px; }
+  .slide-header h2 { font-size: 17px; }
+  .slide-body { padding: 16px 16px 100px; }
+  .two-col, .three-col, .q-options, .deliv { grid-template-columns: 1fr; }
+  .ph-row, .tl { grid-template-columns: repeat(2, 1fr); }
+  .pipe-wrap { overflow-x: auto; } .pipe-wrap svg { min-width: 760px; }
+  .cover-title { font-size: 27px; }
+  .cp-box { flex-direction: column; align-items: flex-start; }
+  .value-card { flex-wrap: wrap; } .value-card .v-r { text-align: left; }
+  .spectrum { flex-wrap: wrap; }
+  #navbar { padding: 8px 10px; gap: 8px; }
+  #slide-title-bar { display: none; }
+  .nav-btn { padding: 8px 14px; }
+  .data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; }
+  .data-table thead { display: none; }
+  .data-table tr { border-bottom: 3px solid #e6eaf2; padding: 6px 0; }
+  .data-table td { border: none; padding: 3px 12px; }
+  .data-table td[data-label]::before { content: attr(data-label); display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; color: #888; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim, .slide.active .anim, .slide.active .anim-pop, .slide.active .anim-left { animation: none !important; opacity: 1 !important; }
+  .float, .flow-line, .spin-g, .ph-anim, .slide.active .data-table tbody tr { animation: none !important; }
+  .draw, .slide.active .draw { animation: none !important; stroke-dashoffset: 0 !important; }
+  .donut-fg, .pk-bar .trk i { transition: none !important; }
+}
+
+
+/* dipinjam dari Pertemuan 5 */
+.code-block { background: #1e1e2e; color: #cdd6f4; border-radius: 8px; padding: 12px 14px; font-family: Consolas, 'Courier New', monospace; font-size: 12px; line-height: 1.6; margin: 8px 0; overflow-x: auto; white-space: pre; }
+.code-block .bad { color: #f38ba8; } .code-block .good { color: #a6e3a1; } .code-block .cm { color: #7f849c; font-style: italic; }
+.code-block .kw { color: #cba6f7; font-weight: 700; } .code-block .st { color: #f9e2af; } .code-block .fn { color: #89b4fa; }
+.code-title { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; margin-top: 6px; }
+.code-title .pill { font-size: 10.5px; border-radius: 6px; padding: 2px 8px; color: white; }
+/* accordion troubleshooting */
+details.ts { background: white; border-radius: 10px; box-shadow: var(--shadow); margin-bottom: 8px; border-left: 5px solid var(--c-red); overflow: hidden; }
+details.ts summary { cursor: pointer; padding: 10px 14px; font-size: 13px; font-weight: 700; color: #333; list-style: none; display: flex; gap: 8px; align-items: center; }
+details.ts summary::-webkit-details-marker { display: none; }
+details.ts summary::after { content: '▸'; margin-left: auto; color: #999; } details.ts[open] summary::after { content: '▾'; }
+details.ts .ts-b { padding: 0 14px 12px; font-size: 12.5px; color: #444; line-height: 1.6; }
+details.ts .ts-b code { font-size: 11.5px; }
+.seg { display: inline-flex; border-radius: 8px; overflow: hidden; border: 2px solid var(--pssn-blue); }
+.seg button { border: none; background: white; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--pssn-blue); font-family: inherit; }
+.seg button.on { background: var(--pssn-blue); color: white; }
+.chip-btn { border: 1.5px solid #cfd8e6; background: white; border-radius: 14px; padding: 3px 10px; font-size: 11.5px; font-family: Consolas, monospace; cursor: pointer; }
+.chip-btn:hover { border-color: var(--pssn-gold); }
+.sql-game { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 18px; }
+.sql-stmt { background: #1e1e2e; color: #f9e2af; font-family: Consolas, monospace; font-size: 15px; border-radius: 8px; padding: 14px 16px; margin: 8px 0 12px; min-height: 52px; }
+.sql-opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sql-opt { border: none; border-radius: 8px; padding: 10px; color: white; font-weight: 800; cursor: pointer; font-size: 13px; font-family: inherit; }
+.sql-opt small { display: block; font-weight: 600; font-size: 10.5px; opacity: .9; }
+.sql-opt:disabled { opacity: .45; cursor: default; }
+.sql-fb { font-size: 13px; margin-top: 10px; min-height: 40px; line-height: 1.55; }
+/* dipinjam dari Pertemuan 3 */
+details.fix { background: white; border-radius: 10px; box-shadow: var(--shadow); margin-bottom: 10px; overflow: hidden; }
+details.fix summary { cursor: pointer; padding: 12px 16px; font-size: 13.5px; color: #c62828; list-style: none; display: flex; gap: 10px; align-items: center; }
+details.fix summary::-webkit-details-marker { display: none; }
+details.fix summary::after { content: 'Perbaiki ▸'; margin-left: auto; font-size: 11px; font-weight: 800; color: white; background: var(--pssn-blue); border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
+details.fix[open] summary::after { content: 'Tutup ▾'; background: #888; }
+details.fix .fix-body { padding: 0 16px 12px; font-size: 13px; color: #2e7d32; line-height: 1.6; animation: fromLeft .35s ease both; }
+.fix-body .why { color: #666; font-size: 12px; margin-top: 4px; }
+.pb-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.pb-btn { border: none; border-radius: 8px; padding: 8px 14px; font-weight: 700; font-size: 12.5px; cursor: pointer; color: white; font-family: inherit; }
+.pb-btn:hover { filter: brightness(1.1); }
+.badge-ok, .badge-warn, .badge-bad { display: inline-block; font-size: 10.5px; font-weight: 800; border-radius: 8px; padding: 1px 8px; color: white; white-space: nowrap; }
+.badge-ok { background: #27ae60; } .badge-warn { background: #e67e22; } .badge-bad { background: #c0392b; }
+/* langkah instalasi */
+.steps { counter-reset: st; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.step { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 12px 14px 12px 52px; position: relative; }
+.step::before { counter-increment: st; content: counter(st); position: absolute; left: 12px; top: 12px; width: 30px; height: 30px; border-radius: 50%; background: var(--pssn-blue); color: var(--pssn-gold); font-weight: 900; display: flex; align-items: center; justify-content: center; }
+.step h5 { font-size: 13px; font-weight: 800; color: var(--pssn-blue); } .step p { font-size: 12px; color: #444; line-height: 1.5; margin-top: 2px; }
+
+/* ═══ KHUSUS PERTEMUAN 7 ═══ */
+.two-col > *, .three-col > *, .four-col > * { min-width: 0; }
+.code-block .tg { color: #89b4fa; } .code-block .at { color: #fab387; } .code-block .vl { color: #a6e3a1; } .code-block .vr { color: #f5c2e7; }
+.fix-note { background: #fff3e0; border-left: 4px solid #e67e22; border-radius: 8px; padding: 10px 14px; margin-top: 12px; font-size: 12.5px; color: #5d4037; line-height: 1.6; }
+.fix-note b.lbl { display: block; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #e65100; margin-bottom: 2px; }
+.run-btn { border: none; background: var(--c-green); color: white; font-weight: 800; border-radius: 8px; padding: 6px 14px; cursor: pointer; font-family: inherit; font-size: 12.5px; }
+.run-btn:hover { filter: brightness(1.1); }
+.run-btn.red { background: var(--c-red); } .run-btn.blue { background: var(--c-plan); } .run-btn.grey { background: #78909c; } .run-btn.purple { background: #6a1b9a; }
+.pg-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+.pg-bar .lbl { font-size: 11.5px; font-weight: 800; color: #777; }
+.txt-in { width: 100%; border: 2px solid #dfe5f0; border-radius: 8px; padding: 7px 10px; font-family: Consolas, monospace; font-size: 13px; }
+.txt-in:focus { outline: none; border-color: var(--pssn-gold); }
+.frame { width: 100%; height: 150px; border: 1px solid #cfd8e6; border-radius: 8px; background: white; }
+/* lifecycle stepper */
+.lc-steps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 10px; }
+.lc-step { background: white; border: 2px solid #dfe5f0; border-radius: 10px; padding: 8px 10px; cursor: pointer; font-family: inherit; text-align: left; transition: all .15s; }
+.lc-step b { display: block; font-size: 10.5px; color: #999; letter-spacing: 1px; } .lc-step span { font-size: 12.5px; font-weight: 800; color: var(--pssn-blue); }
+.lc-step.on { border-color: var(--pssn-gold); background: #fff8e1; }
+.lc-detail { background: #0f1b3d; color: #cdd6f4; border-radius: var(--radius); padding: 12px 16px; margin-top: 10px; font-size: 13px; line-height: 1.6; min-height: 76px; }
+.lc-detail code { background: #1e2b52; color: #f9e2af; }
+.lc-node { transition: opacity .3s; }
+.lc-node.dim { opacity: .25; }
+/* tebak output */
+.tp-opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.tp-opt { border: 2px solid #dfe5f0; background: #f7f9fc; border-radius: 8px; padding: 9px; font-family: Consolas, monospace; font-weight: 700; font-size: 13.5px; cursor: pointer; color: var(--pssn-blue); }
+.tp-opt:hover { border-color: var(--pssn-blue); }
+.tp-opt.correct { border-color: #4caf50; background: #e8f5e9; color: #2e7d32; }
+.tp-opt.wrong { border-color: #ef5350; background: #ffebee; color: #c62828; }
+.tp-opt:disabled { cursor: default; }
+/* toggles */
+.tog { display: flex; gap: 8px; align-items: center; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.07); padding: 7px 12px; font-size: 12.5px; cursor: pointer; margin-bottom: 6px; }
+.tog input { width: 16px; height: 16px; accent-color: #27ae60; }
+.resp { background: #1e1e2e; color: #cdd6f4; border-radius: 8px; padding: 10px 12px; font-family: Consolas, monospace; font-size: 11.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; min-height: 90px; }
+.resp .st-ok { color: #a6e3a1; font-weight: 700; } .resp .st-bad { color: #f38ba8; font-weight: 700; } .resp .hd { color: #89b4fa; } .resp .dim { color: #7f849c; }
+/* tabel users simulasi */
+.users { width: 100%; border-collapse: collapse; font-size: 12px; background: white; border-radius: 8px; overflow: hidden; box-shadow: var(--shadow); }
+.users th { background: #263238; color: white; padding: 5px 8px; text-align: left; font-size: 11px; }
+.users td { padding: 5px 8px; border-bottom: 1px solid #eceff1; font-family: Consolas, monospace; }
+.users tr.hit td { background: #ffebee; color: #b71c1c; font-weight: 700; }
+.users tr.ok td { background: #e8f5e9; color: #1b5e20; font-weight: 700; }
+.sqlv { background: #1e1e2e; color: #f9e2af; font-family: Consolas, monospace; font-size: 12.5px; border-radius: 8px; padding: 10px 12px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+.sqlv .inj { color: #f38ba8; font-weight: 800; text-decoration: underline wavy; } .sqlv .ph { color: #a6e3a1; font-weight: 800; }
+/* json */
+.js-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.js-ta { width: 100%; height: 210px; background: #1e1e2e; color: #cdd6f4; border: none; border-radius: 8px; padding: 10px 12px; font-family: Consolas, monospace; font-size: 12.5px; line-height: 1.55; resize: vertical; }
+.js-ta:focus { outline: 2px solid var(--pssn-gold); }
+.js-st { border-radius: 8px; padding: 8px 12px; font-size: 12.5px; font-weight: 700; margin-bottom: 8px; }
+.js-st.ok { background: #e8f5e9; color: #2e7d32; } .js-st.bad { background: #ffebee; color: #c62828; }
+.js-tree { background: white; border-radius: 8px; box-shadow: var(--shadow); padding: 10px 12px; font-family: Consolas, monospace; font-size: 12px; line-height: 1.6; max-height: 210px; overflow: auto; }
+.js-tree .k { color: #6a1b9a; font-weight: 700; } .js-tree .t { font-size: 10px; font-weight: 800; border-radius: 4px; padding: 0 5px; color: white; margin-left: 4px; }
+.js-tree ul { list-style: none; padding-left: 16px; border-left: 1px dashed #cfd8e6; margin-left: 4px; }
+.rule { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; line-height: 1.5; margin-bottom: 5px; }
+.rule .ok, .rule .no { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; color: white; font-weight: 900; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+.rule .ok { background: #27ae60; } .rule .no { background: #c0392b; }
+/* API tester */
+.api-req { display: flex; flex-direction: column; gap: 6px; }
+.api-btn { text-align: left; border: 2px solid #dfe5f0; background: white; border-radius: 8px; padding: 7px 10px; cursor: pointer; font-family: Consolas, monospace; font-size: 12px; color: #333; }
+.api-btn:hover { border-color: var(--pssn-blue); } .api-btn.on { border-color: var(--pssn-gold); background: #fff8e1; }
+.api-btn .m { display: inline-block; min-width: 44px; font-weight: 800; color: white; border-radius: 4px; padding: 0 6px; margin-right: 6px; text-align: center; }
+.m.get { background: #27ae60; } .m.post { background: #e67e22; } .m.del { background: #c0392b; }
+@media (max-width: 900px) {
+  .lc-steps { grid-template-columns: repeat(3, 1fr); }
+  .js-wrap { grid-template-columns: 1fr; }
+  .tp-opts { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<div id="slideshow">
+
+<!-- ═══════════════════════════════ S0 – COVER ═══════════════════════════════ -->
+<div class="slide active" id="s0" data-title="Cover">
+  <div style="position:relative;z-index:1;width:100%;max-width:880px;margin:0 auto;">
+    <div class="cover-badge anim" style="--d:0">RKS213 · Pertemuan 7 · Praktikum · Bobot 5%</div>
+    <div class="cover-title anim" style="--d:1">Pengembangan Halaman Web Dinamis:<br><span>PHP &amp; JSON</span></div>
+    <div class="cover-subtitle anim" style="--d:2">Server-side Scripting · Form &amp; Database (PDO) · JSON API · fetch()</div>
+    <div class="cover-art svg-wrap anim" style="--d:3">
+      <svg viewBox="0 0 640 170" role="img" aria-label="Ilustrasi browser mengirim permintaan ke PHP di server, PHP membaca database, lalu mengembalikan HTML atau JSON">
+        <defs><marker id="cv7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffd166"/></marker></defs>
+        <g class="float"><rect x="20" y="40" width="150" height="96" rx="10" fill="#1e1e2e" stroke="rgba(255,255,255,.3)" stroke-width="2"/><rect x="20" y="40" width="150" height="18" rx="9" fill="rgba(255,255,255,.12)"/>
+          <text x="95" y="80" font-size="12" fill="#cdd6f4" text-anchor="middle" font-family="Consolas,monospace">fetch('api/…')</text>
+          <text x="95" y="102" font-size="11" fill="#a6e3a1" text-anchor="middle" font-family="Consolas,monospace">res.json()</text>
+          <text x="95" y="156" font-size="12" fill="white" text-anchor="middle" font-weight="700">Browser</text></g>
+        <g class="float" style="animation-delay:-1.5s"><rect x="250" y="30" width="140" height="110" rx="14" fill="#777bb3"/>
+          <text x="320" y="82" font-size="30" fill="white" text-anchor="middle" font-weight="900" font-style="italic">php</text>
+          <text x="320" y="108" font-size="11" fill="white" text-anchor="middle" font-family="Consolas,monospace">&lt;?php echo … ?&gt;</text>
+          <text x="320" y="160" font-size="12" fill="white" text-anchor="middle" font-weight="700">Apache + PHP 8.4</text></g>
+        <g class="float" style="animation-delay:-2.6s" transform="translate(480 40)"><path d="M0 10 v60 a40 11 0 0 0 80 0 v-60" fill="#26a69a"/><ellipse cx="40" cy="10" rx="40" ry="11" fill="#4db6ac"/>
+          <text x="40" y="52" font-size="11" fill="white" text-anchor="middle" font-weight="800">MariaDB</text><text x="40" y="104" font-size="12" fill="white" text-anchor="middle" font-weight="700">PDO</text></g>
+        <g stroke="#ffd166" stroke-width="2.5" fill="none" marker-end="url(#cv7)" class="flow-line"><path d="M172 70 H246"/><path d="M394 70 H476"/><path d="M476 104 H394"/><path d="M246 104 H172"/></g>
+        <g font-size="10.5" fill="#ffd166" font-family="Consolas,monospace" text-anchor="middle"><text x="209" y="64">GET</text><text x="209" y="122">{ "data": … }</text><text x="435" y="64">SELECT …</text><text x="435" y="122">rows</text></g>
+      </svg>
+    </div>
+    <div class="cover-pills anim" style="--d:4">
+      <div class="cover-pill"><strong>Sub-CPMK</strong> 192.3</div>
+      <div class="cover-pill"><strong>Metode:</strong> Praktikum PHP</div>
+      <div class="cover-pill"><strong>Acuan:</strong> PHP 8.4 · RFC 8259 · OWASP A05:2025</div>
+    </div>
+    <div class="cover-inst anim" style="--d:5">Gunakan tombol ▶ atau tombol panah ← → untuk berpindah slide</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S1 – TUJUAN ═══════════════════════════════ -->
+<div class="slide" id="s1" data-title="Tujuan Pembelajaran">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Pembuka</div><h2>Tujuan Pembelajaran</h2><p>Sub-CPMK 192.3 · Indikator: ketepatan koneksi server-side &amp; manipulasi data JSON</p></div></div>
+  <div class="slide-body">
+    <div class="cp-box anim" style="--d:0"><div class="cp-code">Sub-CPMK 192.3</div><p>Mahasiswa mampu mengembangkan halaman web dinamis menggunakan PHP dan JSON yang terhubung ke database secara benar dan aman.</p></div>
+    <div class="four-col">
+      <div class="goal-card anim" style="--d:1;border-color:#777bb3"><div class="g-ltr" style="background:#777bb3">a</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><ellipse cx="32" cy="32" rx="28" ry="16" fill="#777bb3"/><text x="32" y="38" font-size="15" fill="white" text-anchor="middle" font-weight="900" font-style="italic">php</text></svg>
+        <h4>Menjelaskan</h4><p>Siklus <strong>request–response</strong> PHP dan perbedaan halaman statis vs dinamis</p><span class="bloom">C2 · Memahami</span></div>
+      <div class="goal-card anim" style="--d:2;border-color:var(--c-plan)"><div class="g-ltr" style="background:var(--c-plan)">b</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><rect x="8" y="10" width="48" height="44" rx="6" fill="#1565c0"/><text x="32" y="38" font-size="13" fill="white" text-anchor="middle" font-family="Consolas,monospace" font-weight="900">$_POST</text></svg>
+        <h4>Memproses</h4><p><strong>Form</strong> di server: validasi, output encoding, PRG, CSRF token</p><span class="bloom">P3 · Presisi</span></div>
+      <div class="goal-card anim" style="--d:3;border-color:var(--c-v)"><div class="g-ltr" style="background:var(--c-v)">c</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><path d="M10 14 v36 a22 7 0 0 0 44 0 v-36" fill="#26a69a"/><ellipse cx="32" cy="14" rx="22" ry="7" fill="#80cbc4"/><text x="32" y="40" font-size="10" fill="white" text-anchor="middle" font-weight="900">PDO</text></svg>
+        <h4>Menghubungkan</h4><p>PHP ke <strong>MariaDB</strong> dengan PDO dan <em>prepared statement</em></p><span class="bloom">P3 · Presisi</span></div>
+      <div class="goal-card anim" style="--d:4;border-color:#e67e22"><div class="g-ltr" style="background:#e67e22">d</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><text x="32" y="44" font-size="34" fill="#e67e22" text-anchor="middle" font-weight="900" font-family="Consolas,monospace">{ }</text></svg>
+        <h4>Memanipulasi</h4><p><strong>JSON</strong>: encode/decode di PHP, endpoint API, dan <code>fetch()</code> di JS</p><span class="bloom">P3 · Presisi</span></div>
+    </div>
+    <div class="rps-strip anim" style="--d:5"><b>RPS Mg 7:</b><span class="tag">Praktikum PHP [TM 3×50′]</span><span class="tag teal">Tugas praktik via LMS [PT+BM (1+1)×3×60′]</span><span class="tag gold">Teknik: uji fungsi kode, unjuk kerja</span><span class="tag purple">Pustaka: Welling (2022) Bab 4–6</span></div>
+    <div class="tip-box anim" style="--d:6"><div class="tip-label">🧰 Persiapan</div><p>XAMPP dengan virtual host <code>proyek.test</code> → <code>public/</code> dan user database aplikasi (Mg 5), prototipe HTML formulir (Mg 6), serta DevTools tab <em>Network</em> atau <code>curl</code> untuk menguji permintaan.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S2 – SIKLUS PHP ═══════════════════════════════ -->
+<div class="slide" id="s2" data-title="1. Web Dinamis & Siklus Request PHP">
+  <div class="slide-header"><div class="h-ico">🔄</div><div><div class="h-num">Bagian 1 · Interaktif</div><h2>Web Dinamis: Siklus Request–Response PHP</h2><p>Klik setiap langkah untuk melihat apa yang terjadi di setiap komponen</p></div></div>
+  <div class="slide-body">
+    <div class="card anim" style="--d:0">
+      <div class="svg-wrap"><svg viewBox="0 0 1000 170" role="img" aria-label="Alur: browser mengirim HTTP request ke Apache, Apache menyerahkan file .php ke PHP engine, PHP menjalankan query ke MariaDB, lalu mengembalikan HTML atau JSON ke browser">
+        <defs><marker id="ar7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0d2b6b"/></marker></defs>
+        <g class="lc-node" id="lcN0"><rect x="10" y="40" width="150" height="80" rx="10" fill="#1565c0"/><text x="85" y="76" font-size="15" fill="white" text-anchor="middle" font-weight="800">Browser</text><text x="85" y="98" font-size="11" fill="white" text-anchor="middle">HTML/CSS/JS (Mg 6)</text></g>
+        <g class="lc-node" id="lcN1"><rect x="270" y="40" width="150" height="80" rx="10" fill="#c0392b"/><text x="345" y="76" font-size="15" fill="white" text-anchor="middle" font-weight="800">Apache</text><text x="345" y="98" font-size="11" fill="white" text-anchor="middle">web server :80/443</text></g>
+        <g class="lc-node" id="lcN2"><rect x="530" y="40" width="150" height="80" rx="10" fill="#777bb3"/><text x="605" y="76" font-size="15" fill="white" text-anchor="middle" font-weight="800">PHP engine</text><text x="605" y="98" font-size="11" fill="white" text-anchor="middle">menjalankan .php</text></g>
+        <g class="lc-node" id="lcN3"><rect x="790" y="40" width="190" height="80" rx="10" fill="#00695c"/><text x="885" y="76" font-size="15" fill="white" text-anchor="middle" font-weight="800">MariaDB</text><text x="885" y="98" font-size="11" fill="white" text-anchor="middle">via PDO (port 3306)</text></g>
+        <g stroke="#0d2b6b" stroke-width="2.5" fill="none" marker-end="url(#ar7)"><path d="M160 60 H266"/><path d="M420 60 H526"/><path d="M680 60 H786"/><path d="M786 100 H684"/><path d="M526 100 H424"/><path d="M266 100 H164"/></g>
+        <g font-size="11.5" fill="#333" text-anchor="middle" font-family="Consolas,monospace"><text x="213" y="52">① request</text><text x="473" y="52">② handler</text><text x="733" y="52">③ query</text><text x="733" y="140">④ baris</text><text x="473" y="140">⑤ output</text><text x="213" y="140">⑥ HTML/JSON</text></g>
+      </svg></div>
+      <div class="lc-steps" id="lcSteps"></div>
+      <div class="lc-detail" id="lcDetail"></div>
+    </div>
+    <div class="two-col" style="margin-top:12px">
+      <div class="info-box anim" style="--d:1;margin-top:0"><p><strong>Statis (Mg 6):</strong> server mengirim file apa adanya; semua pengunjung menerima isi yang sama. <strong>Dinamis (Mg 7):</strong> server <em>membuat</em> respons per permintaan berdasarkan input, sesi, dan database. Browser hanya menerima <strong>hasil</strong> eksekusi PHP, bukan kode PHP-nya.</p></div>
+      <div class="warn-box anim" style="--d:2;margin-top:0"><div class="warn-label">Batas kepercayaan (trust boundary)</div><p>Semua yang datang dari browser (<code>$_GET</code>, <code>$_POST</code>, cookie, header, body JSON) <strong>tidak tepercaya</strong>. Validasi di langkah ②, gunakan parameter terikat di ③, dan lakukan <em>encoding</em> di ⑤.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S3 – PHP DASAR ═══════════════════════════════ -->
+<div class="slide" id="s3" data-title="1b. Mengenal PHP">
+  <div class="slide-header"><div class="h-ico">🐘</div><div><div class="h-num">Bagian 1 · PHP</div><h2>Mengenal PHP: Sejarah, Versi, dan Cara Menulis</h2><p><b>PHP: Hypertext Preprocessor</b> (akronim rekursif), bahasa skrip sisi server yang disisipkan ke HTML</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="tl" style="grid-template-columns:repeat(5,1fr);margin-top:0">
+          <div class="tl-item anim" style="--d:0;color:#777bb3"><div class="tl-year">1994–95</div><div class="tl-dot"></div><h5>Personal Home Page Tools</h5><p>Rasmus Lerdorf; rilis publik 1995</p></div>
+          <div class="tl-item anim" style="--d:1;color:#6a1b9a"><div class="tl-year">1998</div><div class="tl-dot"></div><h5>PHP 3</h5><p>Nama menjadi "PHP: Hypertext Preprocessor"</p></div>
+          <div class="tl-item anim" style="--d:2;color:#1565c0"><div class="tl-year">2015</div><div class="tl-dot"></div><h5>PHP 7</h5><p>Kinerja ~2× lipat, scalar type hints</p></div>
+          <div class="tl-item anim" style="--d:3;color:#00695c"><div class="tl-year">2020</div><div class="tl-dot"></div><h5>PHP 8</h5><p>JIT, <code>match</code>, named arguments, union types</p></div>
+          <div class="tl-item anim" style="--d:4;color:#27ae60"><div class="tl-year">2026</div><div class="tl-dot"></div><h5>8.3 · 8.4 · 8.5</h5><p>XAMPP 8.4.28 (Mg 5); PHP 8.2 EOL 31 Des 2026</p></div>
+        </div>
+        <div class="card anim" style="--d:5"><h3>📌 Ciri PHP</h3><ul><li>Dijalankan di <strong>server</strong>; klien hanya melihat keluarannya.</li><li>Bertipe dinamis, tetapi mendukung deklarasi tipe (<code>declare(strict_types=1)</code>).</li><li>Dipakai WordPress, Laravel (Mg 9), phpMyAdmin.</li><li>Pustaka bawaan lengkap: PDO, JSON, session, filter, password hashing.</li></ul></div>
+      </div>
+      <div>
+<div class="code-block anim" style="--d:2"><span class="cm">&lt;!-- public/halo.php : PHP disisipkan di HTML --&gt;</span>
+<span class="tg">&lt;!DOCTYPE html&gt;</span>
+<span class="tg">&lt;html</span> <span class="at">lang</span>=<span class="vl">"id"</span><span class="tg">&gt;</span>
+<span class="tg">&lt;body&gt;</span>
+  <span class="kw">&lt;?php</span> <span class="vr">$nama</span> = <span class="st">'Mahasiswa RKS'</span>; <span class="kw">?&gt;</span>
+  <span class="tg">&lt;h1&gt;</span>Halo, <span class="kw">&lt;?=</span> htmlspecialchars(<span class="vr">$nama</span>) <span class="kw">?&gt;</span>!<span class="tg">&lt;/h1&gt;</span>
+  <span class="tg">&lt;p&gt;</span>Sekarang: <span class="kw">&lt;?=</span> date(<span class="st">'d-m-Y H:i'</span>) <span class="kw">?&gt;</span><span class="tg">&lt;/p&gt;</span>
+<span class="tg">&lt;/body&gt;</span>
+<span class="tg">&lt;/html&gt;</span></div>
+<div class="code-block anim" style="--d:3"><span class="cm">// src/fungsi.php : file PHP murni</span>
+<span class="kw">&lt;?php</span>
+<span class="kw">declare</span>(strict_types=<span class="st">1</span>);
+
+<span class="kw">function</span> <span class="fn">e</span>(<span class="kw">string</span> <span class="vr">$s</span>): <span class="kw">string</span> {
+    <span class="kw">return</span> htmlspecialchars(<span class="vr">$s</span>, ENT_QUOTES, <span class="st">'UTF-8'</span>);
+}
+<span class="cm">// tanpa ?&gt; di akhir file agar tidak ada spasi/enter</span>
+<span class="cm">// yang terkirim tanpa sengaja (merusak header())</span></div>
+        <div class="tip-box anim" style="--d:4"><div class="tip-label">Cara menjalankan</div><p>Simpan di <code>public/</code>, akses <code>http://proyek.test/halo.php</code>. Membuka file langsung (<code>file:///…/halo.php</code>) <strong>tidak</strong> menjalankan PHP; kodenya hanya ditampilkan atau diunduh. CLI: <code>php -S localhost:8000 -t public</code>.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S4 – SINTAKS ═══════════════════════════════ -->
+<div class="slide" id="s4" data-title="2. Sintaks Dasar PHP">
+  <div class="slide-header"><div class="h-ico">🔤</div><div><div class="h-num">Bagian 2 · PHP</div><h2>Sintaks Dasar: Variabel, String, Array, Kontrol, Fungsi</h2><p>Banyak yang mirip JavaScript (Mg 6), tetapi perhatikan perbedaannya</p></div></div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="card anim" style="--d:0"><h3>📦 Variabel &amp; string</h3>
+<div class="code-block"><span class="vr">$nama</span>  = <span class="st">'Ani'</span>;      <span class="cm">// string</span>
+<span class="vr">$sks</span>   = <span class="st">4</span>;          <span class="cm">// int</span>
+<span class="vr">$ipk</span>   = <span class="st">3.75</span>;       <span class="cm">// float</span>
+<span class="vr">$aktif</span> = <span class="kw">true</span>;       <span class="cm">// bool</span>
+<span class="kw">const</span> KAMPUS = <span class="st">'PSSN'</span>;
+
+<span class="kw">echo</span> <span class="st">"Halo $nama"</span>;  <span class="cm">// Halo Ani</span>
+<span class="kw">echo</span> <span class="st">'Halo $nama'</span>;  <span class="cm">// Halo $nama</span>
+<span class="kw">echo</span> <span class="st">'IPK: '</span> . <span class="vr">$ipk</span>; <span class="cm">// titik = gabung</span>
+<span class="kw">var_dump</span>(<span class="vr">$sks</span>);       <span class="cm">// int(4)</span></div>
+        <p>Variabel diawali <code>$</code>. Petik dua menyisipkan variabel, petik satu tidak. Penggabung string adalah <code>.</code>, bukan <code>+</code>.</p></div>
+      <div class="card anim" style="--d:1"><h3>🗂️ Array</h3>
+<div class="code-block"><span class="cm">// indexed</span>
+<span class="vr">$mk</span> = [<span class="st">'PL'</span>, <span class="st">'KPL'</span>, <span class="st">'Jarkom'</span>];
+<span class="vr">$mk</span>[] = <span class="st">'Kripto'</span>;      <span class="cm">// tambah</span>
+<span class="kw">echo</span> count(<span class="vr">$mk</span>);        <span class="cm">// 4</span>
+
+<span class="cm">// associative (kunci =&gt; nilai)</span>
+<span class="vr">$mhs</span> = [
+  <span class="st">'nim'</span>  =&gt; <span class="st">'2401001'</span>,
+  <span class="st">'nama'</span> =&gt; <span class="st">'Ani'</span>,
+  <span class="st">'nilai'</span> =&gt; [<span class="st">85</span>, <span class="st">90</span>],
+];
+<span class="kw">foreach</span> (<span class="vr">$mhs</span> <span class="kw">as</span> <span class="vr">$k</span> =&gt; <span class="vr">$v</span>) { … }
+<span class="kw">echo</span> <span class="vr">$mhs</span>[<span class="st">'email'</span>] ?? <span class="st">'-'</span>; <span class="cm">// default</span></div>
+        <p>Array asosiatif PHP setara objek di JavaScript dan menjadi <strong>objek JSON</strong> saat di-<code>json_encode</code>.</p></div>
+      <div class="card anim" style="--d:2"><h3>🔁 Kontrol &amp; fungsi</h3>
+<div class="code-block"><span class="kw">function</span> <span class="fn">huruf</span>(<span class="kw">int</span> <span class="vr">$n</span>): <span class="kw">string</span> {
+  <span class="kw">return match</span> (<span class="kw">true</span>) {
+    <span class="vr">$n</span> &gt;= <span class="st">80</span> =&gt; <span class="st">'A'</span>,
+    <span class="vr">$n</span> &gt;= <span class="st">70</span> =&gt; <span class="st">'B'</span>,
+    <span class="kw">default</span> =&gt; <span class="st">'C'</span>,
+  };
+}
+<span class="kw">for</span> (<span class="vr">$i</span> = <span class="st">1</span>; <span class="vr">$i</span> &lt;= <span class="st">3</span>; <span class="vr">$i</span>++) {
+  <span class="kw">if</span> (<span class="vr">$i</span> === <span class="st">2</span>) <span class="kw">continue</span>;
+  <span class="kw">echo</span> <span class="vr">$i</span>, huruf(<span class="vr">$i</span> * <span class="st">40</span>);
+}
+<span class="kw">require</span> __DIR__ . <span class="st">'/../src/fungsi.php'</span>;</div>
+        <p><code>require</code> menghentikan skrip bila file tidak ada; <code>include</code> hanya memberi peringatan. Jangan pernah <code>include</code> path dari input pengguna (<em>file inclusion</em>).</p></div>
+    </div>
+    <div class="tip-box anim" style="--d:3"><div class="tip-label">Perbandingan di PHP 8</div><p>Gunakan <code>===</code> seperti di JS. Sejak PHP 8, <code>0 == "abc"</code> bernilai <b>false</b> (di PHP 7 bernilai true, sumber banyak bug login). Perbandingan string rahasia (token) memakai <code>hash_equals()</code>.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S5 – TEBAK OUTPUT ═══════════════════════════════ -->
+<div class="slide" id="s5" data-title="2b. Latihan: Tebak Output PHP">
+  <div class="slide-header"><div class="h-ico">🎮</div><div><div class="h-num">Bagian 2 · Latihan</div><h2>Latihan: Tebak Output Kode PHP</h2><p>Baca potongan kode, lalu pilih keluaran yang benar (PHP 8.4)</p></div></div>
+  <div class="slide-body">
+    <div class="sql-game anim" style="--d:0;max-width:860px;margin:0 auto">
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#888"><span id="toNum"></span><span id="toScore"></span></div>
+      <div class="sql-stmt" id="toQ" style="white-space:pre;font-size:14px"></div>
+      <div class="tp-opts" id="toOpts"></div>
+      <div class="sql-fb" id="toFb"></div>
+      <div class="pg-bar"><button class="run-btn blue" id="toNext" onclick="toNext()">Berikutnya ▶</button><button class="run-btn grey" onclick="toReset()">🔄 Ulangi</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S6 – SUPERGLOBAL & FORM ═══════════════════════════════ -->
+<div class="slide" id="s6" data-title="3. Superglobal & Pemrosesan Form">
+  <div class="slide-header"><div class="h-ico">📮</div><div><div class="h-num">Bagian 3 · Form</div><h2>Superglobal dan Pola Pemrosesan Form yang Benar</h2><p>Formulir prototipe Mg 6 kini diproses di server</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <table class="data-table anim" style="--d:0">
+          <thead><tr><th style="width:36%">Superglobal</th><th>Isi</th></tr></thead>
+          <tbody>
+            <tr><td><code>$_GET</code></td><td data-label="Isi">Parameter query URL (<code>?id=7</code>): untuk membaca/mencari, bukan mengubah data</td></tr>
+            <tr><td><code>$_POST</code></td><td data-label="Isi">Isi form <code>method="post"</code> (urlencoded / multipart)</td></tr>
+            <tr><td><code>$_SERVER</code></td><td data-label="Isi"><code>REQUEST_METHOD</code>, <code>REMOTE_ADDR</code>, header. <code>HTTP_*</code> dapat dipalsukan klien</td></tr>
+            <tr><td><code>$_FILES</code></td><td data-label="Isi">File unggahan: cek ukuran, MIME, ganti nama, simpan di luar <code>public/</code></td></tr>
+            <tr><td><code>$_SESSION</code> / <code>$_COOKIE</code></td><td data-label="Isi">Data sesi (di server) / cookie (di browser, tidak tepercaya)</td></tr>
+            <tr><td><code>php://input</code></td><td data-label="Isi">Body mentah, mis. JSON dari <code>fetch()</code> (Bagian 5)</td></tr>
+          </tbody>
+        </table>
+        <div class="tip-box anim" style="--d:1"><div class="tip-label">Pola PRG (Post/Redirect/Get)</div><p>Setelah POST berhasil, kirim <code>header('Location: daftar.php', true, 303)</code>. Dengan begitu, menekan F5 tidak mengirim ulang data (laporan ganda).</p></div>
+      </div>
+<div class="code-block anim" style="--d:2;font-size:11.5px"><span class="cm">// public/simpan.php</span>
+<span class="kw">&lt;?php</span>
+<span class="kw">declare</span>(strict_types=<span class="st">1</span>);
+session_start();
+<span class="kw">require</span> __DIR__ . <span class="st">'/../config/koneksi.php'</span>; <span class="cm">// di luar public/</span>
+
+<span class="kw">if</span> (<span class="vr">$_SERVER</span>[<span class="st">'REQUEST_METHOD'</span>] !== <span class="st">'POST'</span>) {
+    http_response_code(<span class="st">405</span>); <span class="kw">exit</span>(<span class="st">'Metode tidak diizinkan'</span>);
+}
+<span class="cm">// 1. CSRF: token di form harus sama dengan token di sesi</span>
+<span class="kw">if</span> (!hash_equals(<span class="vr">$_SESSION</span>[<span class="st">'csrf'</span>] ?? <span class="st">''</span>, <span class="vr">$_POST</span>[<span class="st">'csrf'</span>] ?? <span class="st">''</span>)) {
+    http_response_code(<span class="st">403</span>); <span class="kw">exit</span>(<span class="st">'Token tidak valid'</span>);
+}
+<span class="cm">// 2. Validasi server (allow-list), jangan percaya validasi HTML5</span>
+<span class="vr">$judul</span>    = trim(<span class="vr">$_POST</span>[<span class="st">'judul'</span>] ?? <span class="st">''</span>);
+<span class="vr">$kategori</span> = <span class="vr">$_POST</span>[<span class="st">'kategori'</span>] ?? <span class="st">''</span>;
+<span class="vr">$err</span> = [];
+<span class="kw">if</span> (<span class="vr">$judul</span> === <span class="st">''</span> || mb_strlen(<span class="vr">$judul</span>) &gt; <span class="st">150</span>) <span class="vr">$err</span>[] = <span class="st">'Judul wajib, maks. 150 karakter'</span>;
+<span class="kw">if</span> (!in_array(<span class="vr">$kategori</span>, [<span class="st">'phishing'</span>,<span class="st">'malware'</span>,<span class="st">'ddos'</span>,<span class="st">'lainnya'</span>], <span class="kw">true</span>))
+    <span class="vr">$err</span>[] = <span class="st">'Kategori tidak valid'</span>;
+<span class="kw">if</span> (<span class="vr">$err</span>) { <span class="vr">$_SESSION</span>[<span class="st">'err'</span>] = <span class="vr">$err</span>; header(<span class="st">'Location: form.php'</span>); <span class="kw">exit</span>; }
+
+<span class="cm">// 3. Simpan dengan prepared statement</span>
+<span class="vr">$st</span> = <span class="vr">$pdo</span>-&gt;prepare(<span class="st">'INSERT INTO laporan (judul, kategori) VALUES (?, ?)'</span>);
+<span class="vr">$st</span>-&gt;execute([<span class="vr">$judul</span>, <span class="vr">$kategori</span>]);
+
+<span class="cm">// 4. PRG</span>
+header(<span class="st">'Location: daftar.php?ok=1'</span>, <span class="kw">true</span>, <span class="st">303</span>);
+<span class="kw">exit</span>;</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S7 – SIMULASI REFLECTED XSS ═══════════════════════════════ -->
+<div class="slide" id="s7" data-title="3b. Simulasi: Validasi & Output Encoding">
+  <div class="slide-header"><div class="h-ico">🧪</div><div><div class="h-num">Bagian 3 · Simulasi</div><h2>Simulasi Server: Validasi dan <code style="background:rgba(255,255,255,.15);color:white">htmlspecialchars()</code></h2><p>Kirim data ke "server PHP" tiruan, lalu nyalakan/matikan kontrolnya. OWASP A05:2025 (CWE-79)</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="anim" style="--d:0">
+        <div class="card">
+          <div class="pg-bar"><span class="lbl" style="width:70px">nama</span><input id="rxNama" class="txt-in" style="flex:1" aria-label="nama"></div>
+          <div class="pg-bar"><span class="lbl" style="width:70px">komentar</span><input id="rxKom" class="txt-in" style="flex:1" aria-label="komentar"></div>
+          <div class="pg-bar"><span class="lbl">Contoh:</span><button class="chip-btn" onclick="rxSet(0)">normal</button><button class="chip-btn" onclick="rxSet(1)">&lt;img onerror&gt;</button><button class="chip-btn" onclick="rxSet(2)">nama kosong</button><button class="chip-btn" onclick="rxSet(3)">"&gt;&lt;b&gt;</button></div>
+          <label class="tog"><input type="checkbox" id="rxVal" onchange="rxRun()"> Validasi server (wajib, maks. 50 karakter)</label>
+          <label class="tog"><input type="checkbox" id="rxEnc" onchange="rxRun()"> Output encoding <code>htmlspecialchars()</code></label>
+          <button class="run-btn" onclick="rxRun()">POST /komentar.php ▶</button>
+        </div>
+        <div class="code-block" id="rxCode" style="margin-top:10px"></div>
+      </div>
+      <div class="anim" style="--d:1">
+        <div class="section-label">Respons HTTP (sumber HTML)</div>
+        <div class="resp" id="rxResp"></div>
+        <div class="section-label" style="margin-top:10px">Dirender browser (sandbox)</div>
+        <iframe class="frame" id="rxOut" sandbox="allow-scripts" title="Hasil render respons"></iframe>
+        <p id="rxNote" style="font-size:12.5px;color:#444;line-height:1.55;margin-top:6px"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S8 – PDO ═══════════════════════════════ -->
+<div class="slide" id="s8" data-title="4. Koneksi Database dengan PDO">
+  <div class="slide-header"><div class="h-ico">🗄️</div><div><div class="h-num">Bagian 4 · Database</div><h2>Koneksi PHP–MariaDB dengan PDO</h2><p>Melanjutkan Mg 5: user aplikasi least privilege, konfigurasi di luar document root</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <div>
+<div class="code-block anim" style="--d:0"><span class="cm">// config/koneksi.php  (di LUAR public/)</span>
+<span class="kw">&lt;?php</span>
+<span class="kw">declare</span>(strict_types=<span class="st">1</span>);
+<span class="vr">$dsn</span> = <span class="st">'mysql:host=127.0.0.1;dbname=db_laporsiber;charset=utf8mb4'</span>;
+<span class="kw">try</span> {
+    <span class="vr">$pdo</span> = <span class="kw">new</span> PDO(<span class="vr">$dsn</span>, getenv(<span class="st">'DB_USER'</span>), getenv(<span class="st">'DB_PASS'</span>), [
+        PDO::ATTR_ERRMODE            =&gt; PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE =&gt; PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES   =&gt; <span class="kw">false</span>,
+    ]);
+} <span class="kw">catch</span> (PDOException <span class="vr">$e</span>) {
+    error_log(<span class="vr">$e</span>-&gt;getMessage());        <span class="cm">// detail ke log</span>
+    http_response_code(<span class="st">500</span>);
+    <span class="kw">exit</span>(<span class="st">'Layanan sedang bermasalah.'</span>); <span class="cm">// pesan generik</span>
+}</div>
+<div class="code-block anim" style="--d:1"><span class="cm">// SELECT dengan parameter bernama</span>
+<span class="vr">$st</span> = <span class="vr">$pdo</span>-&gt;prepare(<span class="st">'SELECT id, judul, status FROM laporan WHERE kategori = :k ORDER BY id DESC'</span>);
+<span class="vr">$st</span>-&gt;execute([<span class="st">'k'</span> =&gt; <span class="vr">$kategori</span>]);
+<span class="kw">foreach</span> (<span class="vr">$st</span>-&gt;fetchAll() <span class="kw">as</span> <span class="vr">$r</span>) {
+    <span class="kw">echo</span> <span class="st">'&lt;li&gt;'</span> . e(<span class="vr">$r</span>[<span class="st">'judul'</span>]) . <span class="st">'&lt;/li&gt;'</span>;   <span class="cm">// encode saat output</span>
+}</div>
+      </div>
+      <div>
+        <div class="card anim" style="--d:2"><h3>⚙️ Arti opsi PDO</h3><ul>
+          <li><code>charset=utf8mb4</code>: wajib agar karakter dan emoji tersimpan benar.</li>
+          <li><code>ERRMODE_EXCEPTION</code>: error dilempar sebagai exception (bawaan sejak PHP 8.0), jadi tidak ada kegagalan diam-diam.</li>
+          <li><code>FETCH_ASSOC</code>: baris menjadi array asosiatif, siap di-<code>json_encode</code>.</li>
+          <li><code>EMULATE_PREPARES=false</code>: prepared statement asli di sisi MariaDB.</li>
+        </ul></div>
+        <div class="card anim" style="--d:3;margin-top:12px"><h3>🔐 Kredensial</h3><p>Ambil dari variabel lingkungan atau file <code>.env</code> di luar <code>public/</code> yang masuk <code>.gitignore</code>. Gunakan user <code>app_laporsiber</code> (hak SELECT/INSERT/UPDATE/DELETE saja), bukan root.</p></div>
+        <div class="info-box anim" style="--d:4"><p><strong>Mengapa PDO, bukan <code>mysqli</code>?</strong> Keduanya mendukung prepared statement. PDO dipilih karena satu API untuk banyak DBMS (MariaDB, PostgreSQL, SQLite di Mg 13) dan menjadi dasar Eloquent di Laravel (Mg 9).</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S9 – SIMULASI SQLi ═══════════════════════════════ -->
+<div class="slide" id="s9" data-title="4b. Simulasi: SQL Injection vs Prepared Statement">
+  <div class="slide-header"><div class="h-ico">💉</div><div><div class="h-num">Bagian 4 · Simulasi</div><h2>SQL Injection vs Prepared Statement</h2><p>Fitur "cari laporan publik per kategori". OWASP A05:2025 Injection (CWE-89)</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="anim" style="--d:0">
+        <div class="card">
+          <div class="pg-bar"><span class="lbl">?kategori=</span><input id="sqIn" class="txt-in" style="flex:1" oninput="sqRun()" aria-label="Parameter kategori"></div>
+          <div class="pg-bar"><span class="lbl">Contoh:</span><span id="sqPresets"></span></div>
+          <div class="pg-bar"><span class="seg"><button id="sqM1" class="on" onclick="sqMode('concat')">Gabung string ❌</button><button id="sqM2" onclick="sqMode('prep')">Prepared ✅</button></span></div>
+          <div class="code-block" id="sqCode" style="margin:6px 0 0"></div>
+        </div>
+        <div class="section-label" style="margin-top:10px">Query yang diterima MariaDB</div>
+        <div class="sqlv" id="sqSql"></div>
+      </div>
+      <div class="anim" style="--d:1">
+        <div class="section-label">Hasil</div>
+        <div id="sqRes"></div>
+        <p id="sqNote" style="font-size:12.5px;color:#444;line-height:1.55;margin-top:8px"></p>
+        <div class="tip-box"><div class="tip-label">Inti pencegahan</div><p>Pada prepared statement, <strong>struktur query dikirim terpisah dari data</strong>. Apa pun isi parameter (tanda petik, <code>OR 1=1</code>, <code>UNION</code>) diperlakukan sebagai nilai, bukan sebagai kode SQL. Escape manual (<code>addslashes</code>) dan blacklist kata bukan solusi.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S10 – SESI, PASSWORD, CSRF ═══════════════════════════════ -->
+<div class="slide" id="s10" data-title="4c. Sesi, Password & CSRF">
+  <div class="slide-header"><div class="h-ico">🔑</div><div><div class="h-num">Bagian 4 · Keamanan</div><h2>Sesi, Password, dan Token CSRF di PHP</h2><p>Tiga fungsi bawaan yang wajib dipakai sejak prototipe pertama</p></div></div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="card anim" style="--d:0;border-top:4px solid #6a1b9a"><h3>🔒 Password</h3>
+<div class="code-block"><span class="cm">// registrasi</span>
+<span class="vr">$hash</span> = password_hash(<span class="vr">$pw</span>, PASSWORD_DEFAULT);
+<span class="cm">// simpan $hash (VARCHAR(255))</span>
+
+<span class="cm">// login</span>
+<span class="kw">if</span> (password_verify(<span class="vr">$pw</span>, <span class="vr">$row</span>[<span class="st">'password'</span>])) {
+    session_regenerate_id(<span class="kw">true</span>);
+    <span class="vr">$_SESSION</span>[<span class="st">'uid'</span>] = <span class="vr">$row</span>[<span class="st">'id'</span>];
+}</div>
+        <p>Jangan pernah memakai <code>md5()</code>/<code>sha1()</code> untuk password. <code>PASSWORD_DEFAULT</code> saat ini bcrypt, dengan salt otomatis. Berkaitan dengan A04 &amp; A07:2025.</p></div>
+      <div class="card anim" style="--d:1;border-top:4px solid #1565c0"><h3>🍪 Sesi</h3>
+<div class="code-block">session_set_cookie_params([
+  <span class="st">'httponly'</span> =&gt; <span class="kw">true</span>,  <span class="cm">// tak terbaca JS</span>
+  <span class="st">'secure'</span>   =&gt; <span class="kw">true</span>,  <span class="cm">// hanya HTTPS</span>
+  <span class="st">'samesite'</span> =&gt; <span class="st">'Lax'</span>,
+]);
+session_start();</div>
+        <ul><li><code>session_regenerate_id(true)</code> setelah login (cegah <em>session fixation</em>).</li><li>Simpan ID pengguna di <code>$_SESSION</code>, bukan di cookie biasa atau di tabel <code>mahasiswa.id_session</code> (temuan Mg 5).</li><li>Logout: <code>session_destroy()</code>.</li></ul></div>
+      <div class="card anim" style="--d:2;border-top:4px solid #c0392b"><h3>🎫 Token CSRF</h3>
+<div class="code-block"><span class="cm">// form.php</span>
+<span class="vr">$_SESSION</span>[<span class="st">'csrf'</span>] ??= bin2hex(random_bytes(<span class="st">32</span>));
+<span class="cm">// di dalam &lt;form method="post"&gt;</span>
+<span class="tg">&lt;input</span> <span class="at">type</span>=<span class="vl">"hidden"</span> <span class="at">name</span>=<span class="vl">"csrf"</span>
+  <span class="at">value</span>=<span class="vl">"&lt;?= e($_SESSION['csrf']) ?&gt;"</span><span class="tg">&gt;</span>
+<span class="cm">// simpan.php → hash_equals(...)</span></div>
+        <p><strong>CSRF</strong> (CWE-352): situs jahat memicu browser korban mengirim POST ke aplikasi kita dengan cookie sesi korban. Token acak per sesi yang diverifikasi server mematahkannya. Laravel (Mg 9) melakukannya otomatis.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S11 – JSON ═══════════════════════════════ -->
+<div class="slide" id="s11" data-title="5. JSON: Sintaks & Validator">
+  <div class="slide-header"><div class="h-ico">🧾</div><div><div class="h-num">Bagian 5 · JSON · Interaktif</div><h2>JSON (JavaScript Object Notation): Aturan Sintaks</h2><p>Format pertukaran data berbasis teks: RFC 8259 / ECMA-404, media type <code style="background:rgba(255,255,255,.15);color:white">application/json</code></p></div></div>
+  <div class="slide-body">
+    <div class="js-wrap">
+      <div class="anim" style="--d:0">
+        <div class="pg-bar"><span class="lbl">Contoh:</span><span id="jsPresets"></span></div>
+        <textarea class="js-ta" id="jsIn" spellcheck="false" oninput="jsCheck()" aria-label="Teks JSON"></textarea>
+        <div class="two-col" style="gap:10px;margin-top:8px">
+          <div><div class="rule"><span class="ok">✓</span><span>Kunci <b>wajib</b> string berpetik dua <code>"…"</code></span></div><div class="rule"><span class="ok">✓</span><span>Tipe: object, array, string, number, <code>true</code>/<code>false</code>, <code>null</code></span></div><div class="rule"><span class="ok">✓</span><span>Encoding UTF-8</span></div></div>
+          <div><div class="rule"><span class="no">✕</span><span>Petik satu, koma di akhir, komentar</span></div><div class="rule"><span class="no">✕</span><span><code>undefined</code>, <code>NaN</code>, fungsi, tanggal sebagai objek</span></div><div class="rule"><span class="no">✕</span><span>Kunci tanpa petik</span></div></div>
+        </div>
+      </div>
+      <div class="anim" style="--d:1">
+        <div class="js-st" id="jsSt"></div>
+        <div class="js-tree" id="jsTree"></div>
+        <div class="info-box"><p>JSON berasal dari sintaks objek JavaScript dan dipopulerkan Douglas Crockford (json.org, awal 2000-an). Kini JSON adalah format default REST API (Mg 9 &amp; 13), lebih ringkas daripada XML. <strong>JSON ≠ objek JS</strong>: JSON selalu berupa teks.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S12 – JSON DI PHP ═══════════════════════════════ -->
+<div class="slide" id="s12" data-title="5b. JSON di PHP: encode & decode">
+  <div class="slide-header"><div class="h-ico">🔁</div><div><div class="h-num">Bagian 5 · JSON</div><h2>JSON di PHP: <code style="background:rgba(255,255,255,.15);color:white">json_encode()</code> dan <code style="background:rgba(255,255,255,.15);color:white">json_decode()</code></h2><p>Ekstensi JSON sudah bawaan di PHP 8</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+<div class="code-block anim" style="--d:0"><span class="cm">// PHP → JSON</span>
+<span class="vr">$lap</span> = [<span class="st">'id'</span> =&gt; <span class="st">7</span>, <span class="st">'judul'</span> =&gt; <span class="st">'Email phishing "BKN"'</span>,
+        <span class="st">'tag'</span> =&gt; [<span class="st">'email'</span>, <span class="st">'ASN'</span>], <span class="st">'selesai'</span> =&gt; <span class="kw">false</span>];
+<span class="kw">echo</span> json_encode(<span class="vr">$lap</span>, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+<span class="cm">// {"id":7,"judul":"Email phishing \"BKN\"","tag":["email","ASN"],"selesai":false}</span>
+
+<span class="cm">// JSON → PHP</span>
+<span class="vr">$teks</span> = <span class="st">'{"nim":"2401001","nilai":[85,90]}'</span>;
+<span class="kw">try</span> {
+    <span class="vr">$d</span> = json_decode(<span class="vr">$teks</span>, <span class="kw">true</span>, <span class="st">512</span>, JSON_THROW_ON_ERROR); <span class="cm">// true = array</span>
+    <span class="kw">echo</span> <span class="vr">$d</span>[<span class="st">'nilai'</span>][<span class="st">1</span>];   <span class="cm">// 90</span>
+} <span class="kw">catch</span> (JsonException <span class="vr">$e</span>) {
+    http_response_code(<span class="st">400</span>);  <span class="cm">// JSON rusak dari klien</span>
+}
+<span class="cm">// PHP ≥ 8.3: json_validate($teks) → bool</span></div>
+        <div class="tag-row anim" style="--d:1"><span class="tag">JSON_PRETTY_PRINT</span><span class="tag teal">JSON_UNESCAPED_UNICODE</span><span class="tag gold">JSON_UNESCAPED_SLASHES</span><span class="tag red">JSON_THROW_ON_ERROR</span></div>
+      </div>
+      <div>
+        <table class="data-table anim" style="--d:2">
+          <thead><tr><th>PHP</th><th>JSON</th><th>Catatan</th></tr></thead>
+          <tbody>
+            <tr><td><code>['a','b']</code></td><td data-label="JSON"><code>["a","b"]</code></td><td data-label="Catatan">indeks 0,1,2… berurutan → array</td></tr>
+            <tr><td><code>['nim'=&gt;'1']</code></td><td data-label="JSON"><code>{"nim":"1"}</code></td><td data-label="Catatan">kunci string → object</td></tr>
+            <tr><td><code>[1=&gt;'a', 2=&gt;'b']</code></td><td data-label="JSON"><code>{"1":"a","2":"b"}</code></td><td data-label="Catatan">⚠️ indeks tidak mulai 0 → object (gunakan <code>array_values()</code>)</td></tr>
+            <tr><td><code>[]</code></td><td data-label="JSON"><code>[]</code></td><td data-label="Catatan">⚠️ object kosong: <code>new stdClass</code> atau <code>JSON_FORCE_OBJECT</code></td></tr>
+            <tr><td><code>null</code>, <code>true</code>, <code>3.5</code></td><td data-label="JSON"><code>null</code>, <code>true</code>, <code>3.5</code></td><td data-label="Catatan">langsung</td></tr>
+            <tr><td><code>json_decode($s)</code></td><td data-label="JSON">—</td><td data-label="Catatan">tanpa <code>true</code> → objek <code>stdClass</code> (<code>$d-&gt;nim</code>)</td></tr>
+          </tbody>
+        </table>
+        <div class="warn-box anim" style="--d:3"><div class="warn-label">⚠️ Jangan pakai unserialize() untuk data dari klien</div><p><code>unserialize()</code> pada input tak tepercaya dapat memicu <em>object injection</em> hingga eksekusi kode (CWE-502, OWASP A08:2025). Untuk bertukar data, gunakan JSON. Kegagalan <code>json_decode</code> tanpa flag mengembalikan <code>null</code> diam-diam, jadi pakai <code>JSON_THROW_ON_ERROR</code>.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S13 – API & FETCH ═══════════════════════════════ -->
+<div class="slide" id="s13" data-title="5c. Endpoint JSON & fetch()">
+  <div class="slide-header"><div class="h-ico">🔌</div><div><div class="h-num">Bagian 5 · Simulasi</div><h2>Endpoint JSON di PHP dan Konsumsinya dengan <code style="background:rgba(255,255,255,.15);color:white">fetch()</code></h2><p>Pilih permintaan di kiri untuk melihat respons "server". Aktifkan mode debug untuk melihat kebocoran informasi</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+<div class="code-block anim" style="--d:0;font-size:11.5px"><span class="cm">// public/api/laporan.php</span>
+<span class="kw">&lt;?php</span>
+<span class="kw">declare</span>(strict_types=<span class="st">1</span>);
+<span class="kw">require</span> __DIR__ . <span class="st">'/../../config/koneksi.php'</span>;
+header(<span class="st">'Content-Type: application/json; charset=utf-8'</span>);
+<span class="kw">function</span> <span class="fn">kirim</span>(<span class="kw">int</span> <span class="vr">$kode</span>, <span class="kw">array</span> <span class="vr">$isi</span>): <span class="kw">never</span> {
+    http_response_code(<span class="vr">$kode</span>);
+    <span class="kw">echo</span> json_encode(<span class="vr">$isi</span>, JSON_UNESCAPED_UNICODE); <span class="kw">exit</span>;
+}
+<span class="kw">try</span> {
+  <span class="kw">if</span> (<span class="vr">$_SERVER</span>[<span class="st">'REQUEST_METHOD'</span>] === <span class="st">'POST'</span>) {
+    <span class="vr">$in</span> = json_decode(file_get_contents(<span class="st">'php://input'</span>), <span class="kw">true</span>, <span class="st">512</span>, JSON_THROW_ON_ERROR);
+    <span class="cm">// …validasi $in['judul'], $in['kategori'] seperti simpan.php…</span>
+    <span class="cm">// …INSERT dengan prepared statement…</span>
+    kirim(<span class="st">201</span>, [<span class="st">'status'</span>=&gt;<span class="st">'success'</span>, <span class="st">'data'</span>=&gt;[<span class="st">'id'</span>=&gt;(<span class="kw">int</span>)<span class="vr">$pdo</span>-&gt;lastInsertId()]]);
+  }
+  <span class="vr">$id</span> = filter_input(INPUT_GET, <span class="st">'id'</span>, FILTER_VALIDATE_INT, [<span class="st">'options'</span>=&gt;[<span class="st">'min_range'</span>=&gt;<span class="st">1</span>]]);
+  <span class="kw">if</span> (<span class="vr">$id</span> === <span class="kw">false</span>) kirim(<span class="st">400</span>, [<span class="st">'status'</span>=&gt;<span class="st">'error'</span>, <span class="st">'message'</span>=&gt;<span class="st">'id harus bilangan bulat ≥ 1'</span>]);
+  <span class="kw">if</span> (<span class="vr">$id</span>) {
+    <span class="vr">$st</span> = <span class="vr">$pdo</span>-&gt;prepare(<span class="st">'SELECT id, judul, kategori, status FROM laporan WHERE id = ? AND publik = 1'</span>);
+    <span class="vr">$st</span>-&gt;execute([<span class="vr">$id</span>]);
+    <span class="vr">$row</span> = <span class="vr">$st</span>-&gt;fetch() ?: kirim(<span class="st">404</span>, [<span class="st">'status'</span>=&gt;<span class="st">'error'</span>, <span class="st">'message'</span>=&gt;<span class="st">'Laporan tidak ditemukan'</span>]);
+    kirim(<span class="st">200</span>, [<span class="st">'status'</span>=&gt;<span class="st">'success'</span>, <span class="st">'data'</span>=&gt;<span class="vr">$row</span>]);
+  }
+  <span class="vr">$rows</span> = <span class="vr">$pdo</span>-&gt;query(<span class="st">'SELECT id, judul, kategori, status FROM laporan WHERE publik = 1 ORDER BY id DESC LIMIT 50'</span>)-&gt;fetchAll();
+  kirim(<span class="st">200</span>, [<span class="st">'status'</span>=&gt;<span class="st">'success'</span>, <span class="st">'data'</span>=&gt;<span class="vr">$rows</span>]);
+} <span class="kw">catch</span> (JsonException) {
+  kirim(<span class="st">400</span>, [<span class="st">'status'</span>=&gt;<span class="st">'error'</span>, <span class="st">'message'</span>=&gt;<span class="st">'Body bukan JSON yang valid'</span>]);
+} <span class="kw">catch</span> (Throwable <span class="vr">$e</span>) {
+  error_log((<span class="kw">string</span>)<span class="vr">$e</span>);
+  kirim(<span class="st">500</span>, [<span class="st">'status'</span>=&gt;<span class="st">'error'</span>, <span class="st">'message'</span>=&gt;<span class="st">'Terjadi kesalahan server'</span>]);
+}</div>
+      </div>
+      <div class="anim" style="--d:1">
+        <div class="api-req" id="apiReqs"></div>
+        <label class="tog" style="margin-top:8px"><input type="checkbox" id="apiDbg" onchange="apiRun(apiCur)"> Mode debug: <code>display_errors=On</code> + <code>echo $e</code> (salah!)</label>
+        <div class="resp" id="apiResp" style="min-height:150px"></div>
+<div class="code-block" style="margin-top:8px"><span class="cm">// public/js/daftar.js</span>
+<span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="st">'/api/laporan.php'</span>);
+<span class="kw">if</span> (!res.ok) <span class="kw">throw new</span> Error(<span class="st">'HTTP '</span> + res.status);
+<span class="kw">const</span> { data } = <span class="kw">await</span> res.<span class="fn">json</span>();
+<span class="kw">for</span> (<span class="kw">const</span> l <span class="kw">of</span> data) {
+  <span class="kw">const</span> li = document.<span class="fn">createElement</span>(<span class="st">'li'</span>);
+  li.textContent = l.judul;   <span class="cm">// bukan innerHTML (Mg 6)</span>
+  daftar.<span class="fn">append</span>(li);
+}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S14 – KONTRAK API ═══════════════════════════════ -->
+<div class="slide" id="s14" data-title="5d. Kontrak API JSON Proyek">
+  <div class="slide-header"><div class="h-ico">📑</div><div><div class="h-num">Bagian 5 · Proyek</div><h2>Kontrak API JSON untuk Proyek Akhir</h2><p>Mitigasi risiko R6 dari Mg 3: web dan aplikasi Android (Mg 13) harus sepakat format data sejak sekarang</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <div>
+        <table class="data-table anim" style="--d:0">
+          <thead><tr><th style="width:12%">Metode</th><th style="width:30%">Endpoint</th><th>Request</th><th style="width:22%">Respons sukses / gagal</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge-ok">GET</span></td><td data-label="Endpoint"><code>/api/laporan.php</code></td><td data-label="Request">—</td><td data-label="Respons">200 · 500</td></tr>
+            <tr><td><span class="badge-ok">GET</span></td><td data-label="Endpoint"><code>/api/laporan.php?id={id}</code></td><td data-label="Request"><code>id</code>: int ≥ 1</td><td data-label="Respons">200 · 400 · 404</td></tr>
+            <tr><td><span class="badge-warn">POST</span></td><td data-label="Endpoint"><code>/api/laporan.php</code></td><td data-label="Request"><code>{"judul": string ≤150, "kategori": "phishing"|"malware"|"ddos"|"lainnya"}</code></td><td data-label="Respons">201 · 400 · 401 · 422</td></tr>
+          </tbody>
+        </table>
+        <div class="card anim" style="--d:1;margin-top:12px"><h3>🧾 Kode status yang dipakai</h3><div class="tag-row" style="margin-top:0"><span class="tag green">200 OK</span><span class="tag green">201 Created</span><span class="tag gold">400 Bad Request</span><span class="tag gold">401 Unauthorized</span><span class="tag gold">403 Forbidden</span><span class="tag gold">404 Not Found</span><span class="tag gold">405 Method Not Allowed</span><span class="tag gold">422 Unprocessable Content</span><span class="tag red">500 Internal Server Error</span></div><p style="margin-top:8px">Jangan mengirim <code>200</code> untuk kesalahan. Klien (JS, Android) memutuskan alur berdasarkan kode status.</p></div>
+      </div>
+      <div>
+<div class="code-block anim" style="--d:2"><span class="cm">// Amplop respons yang disepakati</span>
+{
+  <span class="st">"status"</span>: <span class="st">"success"</span>,        <span class="cm">// atau "error"</span>
+  <span class="st">"data"</span>: { <span class="st">"id"</span>: <span class="st">7</span>, <span class="st">"judul"</span>: <span class="st">"…"</span> },
+  <span class="st">"message"</span>: <span class="kw">null</span>
+}
+
+<span class="cm">// Contoh error validasi (422)</span>
+{
+  <span class="st">"status"</span>: <span class="st">"error"</span>,
+  <span class="st">"message"</span>: <span class="st">"Validasi gagal"</span>,
+  <span class="st">"errors"</span>: { <span class="st">"kategori"</span>: [<span class="st">"Kategori tidak valid"</span>] }
+}</div>
+        <div class="warn-box anim" style="--d:3"><div class="warn-label">Jangan bocorkan detail error</div><p>Stack trace, query SQL, dan path file di respons membantu penyerang (A02 Security Misconfiguration &amp; A10:2025 Mishandling of Exceptional Conditions). Catat detail ke log, kirim pesan generik ke klien.</p></div>
+        <div class="tip-box anim" style="--d:4"><div class="tip-label">Dokumentasikan</div><p>Tulis kontrak di <code>README</code>/<code>docs/api.md</code> atau OpenAPI, lalu buat koleksi uji di Postman/Bruno atau perintah <code>curl</code>.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S15 – PRAKTIKUM ═══════════════════════════════ -->
+<div class="slide" id="s15" data-title="6. Praktikum Terpandu: LaporSiber Mini">
+  <div class="slide-header"><div class="h-ico">🛠️</div><div><div class="h-num">Bagian 6 · Praktikum</div><h2>Praktikum Terpandu: Aplikasi "LaporSiber Mini"</h2><p>Form → validasi → database → daftar → API JSON → fetch(). Tunjukkan langkah 8 kepada dosen/asisten</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <div class="steps" style="grid-template-columns:1fr 1fr">
+        <div class="step anim" style="--d:0"><h5>Struktur folder</h5><p><code>public/</code> (form.php, simpan.php, daftar.php, api/, js/) · <code>config/koneksi.php</code> · <code>.env</code> di luar public</p></div>
+        <div class="step anim" style="--d:1"><h5>Tabel laporan</h5><p><code>id</code> PK AI, <code>judul</code> VARCHAR(150), <code>kategori</code> ENUM, <code>status</code> DEFAULT 'baru', <code>publik</code> TINYINT, <code>dibuat</code> TIMESTAMP</p></div>
+        <div class="step anim" style="--d:2"><h5>Koneksi PDO</h5><p>Uji dengan <code>SELECT 1</code>; matikan MariaDB sebentar dan pastikan pesan error tetap generik</p></div>
+        <div class="step anim" style="--d:3"><h5>form.php</h5><p>Pakai HTML Mg 6, tambah token CSRF dan tampilkan <code>$_SESSION['err']</code> dengan <code>e()</code></p></div>
+        <div class="step anim" style="--d:4"><h5>simpan.php</h5><p>Validasi allow-list, INSERT prepared, PRG 303</p></div>
+        <div class="step anim" style="--d:5"><h5>daftar.php</h5><p>SELECT + tabel HTML; setiap nilai lewat <code>e()</code>; uji dengan judul <code>&lt;img src=x onerror=alert(1)&gt;</code></p></div>
+        <div class="step anim" style="--d:6"><h5>api/laporan.php</h5><p>GET daftar, GET per id, POST JSON sesuai kontrak</p></div>
+        <div class="step anim" style="--d:7"><h5>Uji &amp; tunjukkan</h5><p><code>fetch()</code> di <code>js/daftar.js</code> + uji curl di kanan + tab Network DevTools</p></div>
+      </div>
+      <div class="anim" style="--d:8">
+<div class="code-block">$ curl -i http://proyek.test/api/laporan.php
+<span class="good">HTTP/1.1 200 OK</span>
+Content-Type: application/json; charset=utf-8
+{"status":"success","data":[…]}
+
+$ curl -i "http://proyek.test/api/laporan.php?id=abc"
+<span class="bad">HTTP/1.1 400 Bad Request</span>
+
+$ curl -i -X POST http://proyek.test/api/laporan.php \
+    -H "Content-Type: application/json" \
+    -d '{"judul":"SMS hadiah palsu","kategori":"phishing"}'
+<span class="good">HTTP/1.1 201 Created</span>
+
+$ curl -i -X POST http://proyek.test/api/laporan.php \
+    -H "Content-Type: application/json" -d '{judul:x}'
+<span class="bad">HTTP/1.1 400 Bad Request</span></div>
+        <div class="info-box"><p>Endpoint POST pada praktikum ini <strong>belum</strong> berautentikasi. Untuk proyek, endpoint yang mengubah data wajib memeriksa sesi/token (401) dan hak akses (403), sesuai A01:2025 Broken Access Control. Laravel Sanctum dibahas di Mg 9.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S16 – CHECKLIST ═══════════════════════════════ -->
+<div class="slide" id="s16" data-title="6b. Checklist Keamanan PHP">
+  <div class="slide-header"><div class="h-ico">✅</div><div><div class="h-num">Bagian 6 · Keamanan</div><h2>Checklist Keamanan Aplikasi PHP Dasar</h2><p>Klik setiap butir untuk melihat cara dan alasannya. Gunakan sebagai daftar periksa sebelum mengumpulkan tugas</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="anim" style="--d:0">
+        <details class="ts"><summary>🧹 Validasi SEMUA input di server (allow-list)</summary><div class="ts-b">Tipe (<code>filter_var</code>/<code>FILTER_VALIDATE_INT</code>), panjang (<code>mb_strlen</code>), format, dan daftar nilai yang diizinkan (<code>in_array(..., true)</code>). Tolak, jangan "perbaiki", input yang tidak valid.</div></details>
+        <details class="ts"><summary>🖨️ Encode saat output: htmlspecialchars()</summary><div class="ts-b">Setiap data dinamis di HTML → <code>e($x)</code>. Di JSON → <code>json_encode</code>. Encoding mengikuti konteks (HTML, atribut, URL, JS). Mencegah XSS (A05:2025).</div></details>
+        <details class="ts"><summary>💉 Prepared statement untuk setiap query berparameter</summary><div class="ts-b">Tidak ada <code>"... WHERE id = $id"</code>. Nama kolom/arah sort dari input → gunakan allow-list, karena tidak bisa di-bind.</div></details>
+        <details class="ts"><summary>🔒 password_hash / password_verify</summary><div class="ts-b">Kolom <code>VARCHAR(255)</code>, tidak ada md5/sha1, tidak ada password plaintext. Pesan login generik: "username atau password salah".</div></details>
+        <details class="ts"><summary>🎫 Token CSRF pada setiap form POST</summary><div class="ts-b"><code>random_bytes(32)</code> di sesi, dibandingkan dengan <code>hash_equals</code>. Cookie sesi <code>SameSite=Lax</code>, <code>HttpOnly</code>, <code>Secure</code>.</div></details>
+      </div>
+      <div class="anim" style="--d:1">
+        <details class="ts"><summary>🙈 Error generik ke pengguna, detail ke log</summary><div class="ts-b"><code>display_errors=Off</code> di produksi (Mg 5), <code>log_errors=On</code>, <code>try/catch</code> dengan <code>error_log</code>. Sistem harus gagal secara tertutup (fail-safe), A10:2025.</div></details>
+        <details class="ts"><summary>📁 Rahasia &amp; config di luar public/</summary><div class="ts-b"><code>.env</code>, <code>config/</code>, dan backup <code>.sql</code> tidak boleh dapat diakses lewat URL; masukkan <code>.env</code> ke <code>.gitignore</code>.</div></details>
+        <details class="ts"><summary>🧾 Header JSON &amp; kode status yang benar</summary><div class="ts-b"><code>Content-Type: application/json; charset=utf-8</code> mencegah browser menafsirkan JSON sebagai HTML. Gunakan 4xx/5xx yang tepat.</div></details>
+        <details class="ts"><summary>📦 JSON, bukan unserialize(), untuk data klien</summary><div class="ts-b"><code>json_decode(..., JSON_THROW_ON_ERROR)</code>. <code>unserialize</code> pada input pengguna = risiko object injection (CWE-502, A08:2025).</div></details>
+        <details class="ts"><summary>🚫 Jangan include/require path dari input</summary><div class="ts-b"><code>include $_GET['hal'] . '.php'</code> membuka Local/Remote File Inclusion. Petakan halaman dengan allow-list: <code>match($hal) { 'beranda' =&gt; …, default =&gt; 404 }</code>.</div></details>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S17 – TUGAS ═══════════════════════════════ -->
+<div class="slide" id="s17" data-title="Tugas & Latihan">
+  <div class="slide-header"><div class="h-ico">📝</div><div><div class="h-num">Penugasan</div><h2>Tugas &amp; Latihan Pertemuan 7</h2><p>Sub-CPMK 192.3 · individu (1) dan kelompok (2) · dinilai dengan uji fungsi kode &amp; unjuk kerja</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="task-card anim" style="--d:0;border-color:#777bb3">
+        <h4>🐘 1. Pengolah Data JSON (individu)</h4>
+        <ul>
+          <li>Buat <code>data/mahasiswa.json</code> (≥ 5 data dummy: nim, nama, prodi, nilai[]) di luar <code>public/</code>.</li>
+          <li><code>public/mahasiswa.php</code>: baca dengan <code>json_decode(..., true, 512, JSON_THROW_ON_ERROR)</code>, tampilkan tabel (semua nilai lewat <code>htmlspecialchars</code>), hitung rata-rata dengan fungsi bertipe.</li>
+          <li>Form tambah data: validasi server, simpan kembali dengan <code>json_encode(JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)</code> + <code>file_put_contents(..., LOCK_EX)</code>, lalu PRG.</li>
+          <li><code>public/api/mahasiswa.php</code>: kembalikan data sebagai JSON dengan header &amp; kode status benar.</li>
+        </ul>
+      </div>
+      <div class="task-card anim" style="--d:1;border-color:var(--pssn-gold)">
+        <h4>🚀 2. Proyek Akhir: Web Dinamis Pertama (kelompok)</h4>
+        <ul>
+          <li>Formulir prototipe Mg 6 diproses PHP: validasi server, <strong>CSRF token</strong>, INSERT dengan <strong>PDO prepared statement</strong>, PRG.</li>
+          <li>Halaman daftar dari database dengan output encoding.</li>
+          <li><strong>Endpoint JSON pertama</strong> + <code>fetch()</code> di front-end.</li>
+          <li><strong>Kontrak API</strong> di <code>docs/api.md</code> (endpoint, metode, request, respons, kode status), bahan integrasi Android Mg 13.</li>
+          <li>Bukti uji: 4 perintah <code>curl</code> (sukses, 400, 404, 201) + tangkapan layar tab Network.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="task-meta anim" style="--d:2"><span class="task-chip"><strong>Format:</strong> tautan repo + PDF laporan singkat</span><span class="task-chip"><strong>Deadline:</strong> sebelum UTS (Pertemuan 8)</span><span class="task-chip"><strong>Unggah:</strong> LMS</span><span class="task-chip"><strong>Catatan:</strong> data dummy saja; jangan commit <code>.env</code></span></div>
+    <table class="data-table anim" style="--d:3;margin-top:14px">
+      <thead><tr><th style="width:5%">#</th><th>Uji fungsi kode &amp; unjuk kerja (indikator RPS: ketepatan koneksi server-side &amp; manipulasi data JSON)</th><th style="width:12%">Skor</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td data-label="Aspek">Koneksi database PDO aman: config di luar <code>public/</code>, user least privilege, semua query berparameter memakai prepared statement</td><td data-label="Skor">25</td></tr>
+        <tr><td>2</td><td data-label="Aspek">Pemrosesan form benar: validasi server allow-list, token CSRF, PRG, output encoding (uji payload XSS tidak tereksekusi)</td><td data-label="Skor">25</td></tr>
+        <tr><td>3</td><td data-label="Aspek">Endpoint JSON: <code>Content-Type</code> benar, kode status tepat (200/201/400/404), JSON valid, error generik tanpa stack trace</td><td data-label="Skor">25</td></tr>
+        <tr><td>4</td><td data-label="Aspek">Manipulasi JSON di klien: <code>fetch()</code> + <code>textContent</code>; kontrak API terdokumentasi</td><td data-label="Skor">15</td></tr>
+        <tr><td>5</td><td data-label="Aspek">Unjuk kerja: menjelaskan siklus request PHP dan mendemonstrasikan pengujian dengan curl/DevTools</td><td data-label="Skor">10</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S18 – RANGKUMAN ═══════════════════════════════ -->
+<div class="slide" id="s18" data-title="Rangkuman">
+  <div class="slide-header"><div class="h-ico">📚</div><div><div class="h-num">Penutup</div><h2>Rangkuman</h2><p>Poin kunci Pertemuan 7</p></div></div>
+  <div class="slide-body">
+    <div class="four-col">
+      <div class="sum-card anim-pop" style="--d:0;border-color:#777bb3"><div class="sum-ico">🐘</div><h5>PHP</h5><p>Dijalankan di server; klien hanya melihat hasilnya</p></div>
+      <div class="sum-card anim-pop" style="--d:1;border-color:var(--c-plan)"><div class="sum-ico">📮</div><h5>Form</h5><p>Validasi server · CSRF · PRG · <code>e()</code></p></div>
+      <div class="sum-card anim-pop" style="--d:2;border-color:var(--c-v)"><div class="sum-ico">🗄️</div><h5>PDO</h5><p>Prepared statement, error generik</p></div>
+      <div class="sum-card anim-pop" style="--d:3;border-color:#e67e22"><div class="sum-ico">🧾</div><h5>JSON</h5><p>encode/decode, header, kode status, fetch()</p></div>
+    </div>
+    <div class="key-points anim" style="--d:4">
+      <h4>🔑 Poin Kunci</h4>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Web dinamis = server <strong>membuat respons per permintaan</strong>: Apache → PHP → MariaDB → HTML/JSON. Semua input dari klien tidak tepercaya.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Tiga kontrol inti: <strong>validasi input</strong> di server, <strong>prepared statement</strong> untuk query, dan <strong>output encoding</strong> (<code>htmlspecialchars</code>) saat menampilkan. Ditambah <code>password_hash</code> dan token CSRF.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text"><strong>JSON</strong> adalah teks dengan aturan ketat (petik dua, tanpa koma akhir/komentar). Di PHP gunakan <code>json_encode</code>/<code>json_decode</code> dengan <code>JSON_THROW_ON_ERROR</code>; hindari <code>unserialize</code>.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Endpoint API mengirim <code>Content-Type: application/json</code>, kode status yang tepat, dan amplop respons sesuai <strong>kontrak</strong>. Klien memakai <code>fetch()</code> + <code>textContent</code>.</div></div>
+    </div>
+    <div class="tip-box anim" style="--d:5"><div class="tip-label">➡️ Pertemuan berikutnya (Minggu 8): UTS</div><p><strong>Ujian Tengah Semester</strong>: tes tertulis dan unjuk kerja (praktikum), 4×50 menit, bobot 15%. Cakupan Sub-CPMK 191.1–192.3: kebutuhan aplikasi web/mobile, SDLC, arsitektur web, lingkungan pengembangan, HTML/CSS/JS, PHP &amp; JSON. Pastikan XAMPP Anda berjalan.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S19 – KUIS ═══════════════════════════════ -->
+<div class="slide" id="s19" data-title="Kuis Interaktif">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Evaluasi</div><h2>Kuis Interaktif — Pertemuan 7</h2><p>5 soal pilihan ganda · Sub-CPMK 192.3</p></div></div>
+  <div class="slide-body">
+    <div class="quiz-container anim" style="--d:0">
+      <div class="q-block" id="q1-block">
+        <div class="q-num">Soal 1 dari 5</div>
+        <div class="q-text"><code>$nama = 'Ani'; echo 'Halo $nama';</code> menghasilkan…</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(1,'A')">A. <code>Halo Ani</code></div>
+          <div class="q-option" onclick="answer(1,'B')">B. Error: variabel tidak dikenal</div>
+          <div class="q-option" onclick="answer(1,'C')">C. <code>Halo $nama</code></div>
+          <div class="q-option" onclick="answer(1,'D')">D. <code>Halo</code></div>
+        </div>
+        <div id="f1" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q2-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 2 dari 5</div>
+        <div class="q-text">Cara yang benar menampilkan komentar pengguna di halaman HTML adalah…</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(2,'A')">A. <code>echo $_POST['komentar'];</code></div>
+          <div class="q-option" onclick="answer(2,'B')">B. <code>echo htmlspecialchars($komentar, ENT_QUOTES, 'UTF-8');</code></div>
+          <div class="q-option" onclick="answer(2,'C')">C. <code>echo addslashes($komentar);</code></div>
+          <div class="q-option" onclick="answer(2,'D')">D. <code>echo md5($komentar);</code></div>
+        </div>
+        <div id="f2" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q3-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 3 dari 5</div>
+        <div class="q-text">Kode yang <strong>mencegah</strong> SQL injection adalah…</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(3,'A')">A. <code>$st = $pdo-&gt;prepare('SELECT * FROM laporan WHERE id = ?'); $st-&gt;execute([$id]);</code></div>
+          <div class="q-option" onclick="answer(3,'B')">B. <code>$pdo-&gt;query("SELECT * FROM laporan WHERE id = '$id'");</code></div>
+          <div class="q-option" onclick="answer(3,'C')">C. <code>$pdo-&gt;query('SELECT * FROM laporan WHERE id = ' . str_replace("'", '', $id));</code></div>
+          <div class="q-option" onclick="answer(3,'D')">D. Validasi <code>pattern</code> di form HTML</div>
+        </div>
+        <div id="f3" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q4-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 4 dari 5</div>
+        <div class="q-text"><code>echo json_encode(['nim' =&gt; '01', 'nilai' =&gt; [85, 90]]);</code> menghasilkan…</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(4,'A')">A. <code>['nim' =&gt; '01', 'nilai' =&gt; [85, 90]]</code></div>
+          <div class="q-option" onclick="answer(4,'B')">B. <code>{'nim':'01','nilai':[85,90]}</code></div>
+          <div class="q-option" onclick="answer(4,'C')">C. <code>["01",[85,90]]</code></div>
+          <div class="q-option" onclick="answer(4,'D')">D. <code>{"nim":"01","nilai":[85,90]}</code></div>
+        </div>
+        <div id="f4" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q5-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 5 dari 5</div>
+        <div class="q-text">Endpoint <code>GET /api/laporan.php?id=99</code> tidak menemukan data. Respons yang paling tepat adalah…</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(5,'A')">A. Status 200 dengan teks HTML "Data tidak ada"</div>
+          <div class="q-option" onclick="answer(5,'B')">B. Status 500 dengan stack trace agar mudah di-debug</div>
+          <div class="q-option" onclick="answer(5,'C')">C. Status 404, <code>Content-Type: application/json</code>, body <code>{"status":"error","message":"Laporan tidak ditemukan"}</code></div>
+          <div class="q-option" onclick="answer(5,'D')">D. Redirect ke halaman beranda</div>
+        </div>
+        <div id="f5" class="q-feedback"></div>
+      </div>
+      <div class="quiz-score" id="quiz-score"><h3 id="score-text"></h3><p id="score-sub"></p></div>
+      <div class="quiz-nav"><button class="quiz-btn" onclick="resetQuiz()">🔄 Ulangi Kuis</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S20 – REFERENSI ═══════════════════════════════ -->
+<div class="slide" id="s20" data-title="Referensi">
+  <div class="slide-header"><div class="h-ico">📖</div><div><div class="h-num">Pustaka</div><h2>Referensi</h2><p>Sumber materi Pertemuan 7 — Sub-CPMK 192.3</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="section-label anim" style="--d:0">Buku</div>
+        <ul class="ref-list anim" style="--d:1">
+          <li><span>[1]</span> Welling, L., &amp; Thomson, L. (2022). <em>PHP and MySQL Web Development</em>. Addison-Wesley. <em>(pustaka utama RPS, Bab 4–6)</em></li>
+          <li><span>[2]</span> Ruvalcaba, Z., Boehm, A., &amp; Delamater, M. (2024). <em>Murach's HTML and CSS</em> (6th ed.). Mike Murach &amp; Associates. <em>(form &amp; integrasi front-end)</em></li>
+        </ul>
+        <div class="section-label">Dokumentasi Resmi &amp; Standar</div>
+        <ul class="ref-list anim" style="--d:2">
+          <li><span>[3]</span> PHP Group. <em>PHP Manual: Language Reference; PDO; JSON; Sessions; Password Hashing</em>. <a href="https://www.php.net/manual/en/" target="_blank" rel="noopener noreferrer">php.net/manual</a></li>
+          <li><span>[4]</span> PHP Group. <em>json_validate</em> (PHP ≥ 8.3). <a href="https://www.php.net/manual/en/function.json-validate.php" target="_blank" rel="noopener noreferrer">php.net</a></li>
+          <li><span>[5]</span> PHP Group. <em>Supported Versions</em>. <a href="https://www.php.net/supported-versions.php" target="_blank" rel="noopener noreferrer">php.net/supported-versions</a></li>
+          <li><span>[6]</span> Bray, T. (Ed.). (2017). <em>RFC 8259: The JavaScript Object Notation (JSON) Data Interchange Format</em>. IETF. <a href="https://www.rfc-editor.org/rfc/rfc8259" target="_blank" rel="noopener noreferrer">rfc-editor.org</a></li>
+          <li><span>[7]</span> Ecma International. (2017). <em>ECMA-404: The JSON Data Interchange Syntax</em> (2nd ed.). · <a href="https://www.json.org/json-en.html" target="_blank" rel="noopener noreferrer">json.org</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="section-label">Keamanan &amp; Web API</div>
+        <ul class="ref-list anim" style="--d:1">
+          <li><span>[8]</span> OWASP. (2025). <em>Top 10:2025, A01, A05 Injection, A08, A10</em>. <a href="https://owasp.org/Top10/2025/" target="_blank" rel="noopener noreferrer">owasp.org/Top10/2025</a></li>
+          <li><span>[9]</span> OWASP Cheat Sheet Series: <em>SQL Injection Prevention; Query Parameterization; Cross Site Scripting Prevention; CSRF Prevention; Session Management; Password Storage; Deserialization</em>. <a href="https://cheatsheetseries.owasp.org" target="_blank" rel="noopener noreferrer">cheatsheetseries.owasp.org</a></li>
+          <li><span>[10]</span> MDN Web Docs. <em>Using the Fetch API; HTTP response status codes</em>. <a href="https://developer.mozilla.org/" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a></li>
+          <li><span>[11]</span> Fielding, R., Nottingham, M., &amp; Reschke, J. (Eds.). (2022). <em>RFC 9110: HTTP Semantics</em>. IETF. (kode status, termasuk 422)</li>
+          <li><span>[12]</span> Apache Friends. (2026). <em>XAMPP 8.4.28</em>. <a href="https://www.apachefriends.org/download.html" target="_blank" rel="noopener noreferrer">apachefriends.org</a></li>
+          <li><span>[13]</span> UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (gunakan data dummy).</li>
+        </ul>
+        <div class="info-box"><p><strong>Catatan sumber:</strong> materi pptx "week 6-7" hanya memuat HTML, CSS, dan JavaScript. Materi Pertemuan 7 ini disusun dari RPS (Sub-CPMK 192.3, Welling Bab 4–6) dan dokumentasi resmi di atas.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end slideshow -->
+
+<div id="navbar">
+  <button class="nav-btn" id="btn-prev" onclick="changeSlide(-1)" disabled>◀ Prev</button>
+  <span id="slide-title-bar"></span>
+  <div id="progress-bar"><div id="progress-fill"></div></div>
+  <span id="slide-counter"></span>
+  <button class="nav-btn" id="btn-next" onclick="changeSlide(1)">Next ▶</button>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+let current = 0;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+
+/* ═══ Siklus request PHP ═══ */
+const LC = [
+  ['Request', [0, 1], 'Browser mengirim <code>POST /simpan.php</code> berisi data form (<code>judul=…&amp;kategori=…&amp;csrf=…</code>) dan cookie sesi <code>PHPSESSID</code>.'],
+  ['Routing', [1, 2], 'Apache menemukan file di document root (<code>public/simpan.php</code>). Karena berekstensi <code>.php</code>, Apache menyerahkannya ke PHP engine (modul atau PHP-FPM), bukan mengirim kodenya.'],
+  ['Eksekusi', [2], 'PHP mengisi superglobal (<code>$_POST</code>, <code>$_SERVER</code>, <code>$_SESSION</code>), lalu menjalankan skrip baris per baris: cek metode, cek token CSRF, <strong>validasi input</strong>.'],
+  ['Query', [2, 3], 'PHP membuka koneksi PDO dengan user aplikasi, lalu mengirim <strong>prepared statement</strong>: <code>INSERT INTO laporan (judul, kategori) VALUES (?, ?)</code> dengan nilai terpisah.'],
+  ['Output', [2, 1], 'Hasil eksekusi (HTML via <code>echo</code>, JSON via <code>json_encode</code>, atau header <code>Location</code>) dikirim ke Apache. Variabel dan koneksi dibersihkan; PHP tidak menyimpan state antar request kecuali lewat sesi/DB.'],
+  ['Response', [1, 0], 'Browser menerima <code>HTTP/1.1 303 See Other</code> → membuka <code>daftar.php</code> (PRG). Pengguna <strong>tidak pernah melihat kode PHP</strong>, hanya hasilnya.']
+];
+function lcShow(i) {
+  document.querySelectorAll('.lc-step').forEach((b, k) => b.classList.toggle('on', k === i));
+  for (let n = 0; n < 4; n++) document.getElementById('lcN' + n).classList.toggle('dim', !LC[i][1].includes(n));
+  document.getElementById('lcDetail').innerHTML = `<b style="color:#ffd166">${i + 1}. ${LC[i][0]}</b> · ${LC[i][2]}`;
+}
+document.getElementById('lcSteps').innerHTML = LC.map((s, i) => `<button class="lc-step" onclick="lcShow(${i})"><b>LANGKAH ${i + 1}</b><span>${s[0]}</span></button>`).join('');
+lcShow(0);
+
+/* ═══ Tebak output PHP ═══ */
+const TO = [
+  ["$a = '5';\n$b = '5';\necho $a + $b;", ['55', '10', "'5''5'", 'Error'], 1, '+ selalu operasi aritmetika di PHP; string numerik diubah menjadi angka → 10.'],
+  ["$a = '5';\n$b = '5';\necho $a . $b;", ['10', '55', '5.5', '5 5'], 1, 'Titik (.) adalah operator penggabung string → "55".'],
+  ["$nama = 'Ani';\necho \"Halo {$nama}!\";", ['Halo {$nama}!', 'Halo Ani!', 'Halo !', 'Error'], 1, 'Petik dua menyisipkan variabel; kurung kurawal memperjelas batas nama variabel.'],
+  ["var_dump(0 == 'abc');", ['bool(true)', 'bool(false)', 'int(0)', 'Error'], 1, 'Sejak PHP 8, angka dibandingkan dengan string non-numerik sebagai string → false. (PHP 7: true.)'],
+  ["$mhs = ['nama' => 'Ani'];\necho $mhs['email'] ?? 'tidak ada';", ['Warning', 'null', 'tidak ada', "''"], 2, '?? (null coalescing) memberi nilai default tanpa warning jika kunci tidak ada atau bernilai null.'],
+  ["echo count([1, 2, [3, 4]]);", ['4', '3', '2', '1'], 1, 'count() menghitung elemen tingkat atas saja: 1, 2, dan array [3,4] → 3.'],
+  ["echo json_encode([1 => 'a', 2 => 'b']);", ['["a","b"]', '{"1":"a","2":"b"}', "[1=>'a',2=>'b']", '{1:"a",2:"b"}'], 1, 'Indeks tidak dimulai dari 0 → menjadi objek JSON dengan kunci string. Gunakan array_values() bila ingin array.'],
+  ["$n = 85;\necho match(true) {\n  $n >= 80 => 'A',\n  $n >= 70 => 'B',\n  default  => 'C',\n};", ['A', 'B', 'AB', 'C'], 0, 'match mengembalikan cabang pertama yang cocok (perbandingan ketat ===) → A.']
+];
+let toI = 0, toS = 0, toDone = false;
+function toShow() {
+  toDone = false;
+  const q = TO[toI];
+  document.getElementById('toNum').textContent = `Soal ${toI + 1} dari ${TO.length}`;
+  document.getElementById('toScore').textContent = `Skor: ${toS}`;
+  document.getElementById('toQ').textContent = '<?php\n' + q[0];
+  document.getElementById('toOpts').innerHTML = q[1].map((o, i) => `<button class="tp-opt" onclick="toAns(${i})">${esc(o)}</button>`).join('');
+  document.getElementById('toFb').textContent = '';
+  document.getElementById('toNext').disabled = true;
+}
+function toAns(i) {
+  if (toDone) return; toDone = true;
+  const q = TO[toI], ok = i === q[2]; if (ok) toS++;
+  document.querySelectorAll('#toOpts .tp-opt').forEach((b, k) => { b.disabled = true; if (k === q[2]) b.classList.add('correct'); else if (k === i) b.classList.add('wrong'); });
+  const fb = document.getElementById('toFb');
+  fb.style.color = ok ? '#2e7d32' : '#c62828';
+  fb.textContent = (ok ? '✅ Benar! ' : '❌ Kurang tepat. ') + q[3];
+  document.getElementById('toScore').textContent = `Skor: ${toS}`;
+  if (toI < TO.length - 1) document.getElementById('toNext').disabled = false;
+  else fb.textContent += `  Selesai, skor akhir ${toS}/${TO.length}.`;
+}
+function toNext() { if (toI < TO.length - 1) { toI++; toShow(); } }
+function toReset() { toI = 0; toS = 0; toShow(); }
+toShow();
+
+/* ═══ Simulasi server: validasi & htmlspecialchars ═══ */
+const RX = [
+  ['Budi', 'Materinya jelas, terima kasih!'],
+  ['Budi', `<img src=x onerror="parent.postMessage('rx-fired','*');document.body.style.background='#ffcdd2'">Mantap`],
+  ['', 'Komentar tanpa nama'],
+  ['"><b>Budi</b>', 'Coba tutup atribut value'],
+];
+function rxSet(i) { document.getElementById('rxNama').value = RX[i][0]; document.getElementById('rxKom').value = RX[i][1]; rxRun(); }
+function rxRun() {
+  const nama = document.getElementById('rxNama').value, kom = document.getElementById('rxKom').value;
+  const val = document.getElementById('rxVal').checked, enc = document.getElementById('rxEnc').checked;
+  const o = enc ? esc : (s => s);
+  document.getElementById('rxCode').innerHTML =
+    '<span class="kw">&lt;?php</span>\n<span class="vr">$nama</span> = trim(<span class="vr">$_POST</span>[<span class="st">\'nama\'</span>] ?? <span class="st">\'\'</span>);\n' +
+    (val ? '<span class="good">if ($nama === \'\' || mb_strlen($nama) &gt; 50) {\n    http_response_code(422); exit(\'Nama wajib, maks. 50 karakter\');\n}</span>\n' : '<span class="cm">// (tanpa validasi server)</span>\n') +
+    (enc ? '<span class="good">echo \'&lt;p&gt;Terima kasih, \' . e($nama) . \'!&lt;/p&gt;\';\necho \'&lt;input value="\' . e($nama) . \'"&gt;\';\necho \'&lt;blockquote&gt;\' . e($_POST[\'komentar\']) . \'&lt;/blockquote&gt;\';</span>'
+         : '<span class="bad">echo "&lt;p&gt;Terima kasih, $nama!&lt;/p&gt;";\necho "&lt;input value=\\"$nama\\"&gt;";\necho "&lt;blockquote&gt;{$_POST[\'komentar\']}&lt;/blockquote&gt;";</span>');
+  const n = nama.trim();
+  let status, body;
+  if (val && (n === '' || [...n].length > 50)) { status = '422 Unprocessable Content'; body = 'Nama wajib, maks. 50 karakter'; }
+  else { status = '200 OK'; body = `<p>Terima kasih, ${o(n)}!</p>\n<input value="${o(n)}">\n<blockquote>${o(kom)}</blockquote>`; }
+  document.getElementById('rxResp').innerHTML = `<span class="${status.startsWith('2') ? 'st-ok' : 'st-bad'}">HTTP/1.1 ${status}</span>\n<span class="hd">Content-Type: text/html; charset=UTF-8</span>\n\n${esc(body)}`;
+  document.getElementById('rxOut').srcdoc = '<!DOCTYPE html><meta charset="UTF-8"><body style="font-family:system-ui;font-size:14px;margin:10px">' + body + '</body>';
+  const note = document.getElementById('rxNote');
+  if (status.startsWith('4')) note.innerHTML = '✅ Server menolak input yang tidak valid dengan <b>422</b>, meskipun formulir HTML tidak dipakai (mis. dikirim via curl).';
+  else if (enc) note.innerHTML = '✅ <b>Aman.</b> <code>&lt;</code>, <code>&gt;</code>, <code>"</code>, <code>\'</code>, dan <code>&amp;</code> diubah menjadi entitas HTML, sehingga browser menampilkannya sebagai teks.';
+  else if (/[<>"]/.test(nama + kom)) note.innerHTML = '❌ <b>Rentan reflected/stored XSS.</b> Input pengguna masuk mentah ke HTML; perhatikan atribut <code>value</code> yang "jebol" atau skrip yang berjalan.';
+  else if (!val && n === '') note.innerHTML = '⚠️ Tanpa validasi server, data kosong tetap diterima dan disimpan.';
+  else note.textContent = 'Input biasa tampil normal. Coba payload lain.';
+}
+window.addEventListener('message', e => {
+  if (e.data === 'rx-fired' && e.source === document.getElementById('rxOut').contentWindow)
+    document.getElementById('rxNote').innerHTML = '💀 <b style="color:#c62828">Skrip penyerang BERJALAN</b> di browser korban (reflected XSS). Jika komentar ini disimpan ke database lalu ditampilkan ke semua pengunjung, jadilah <b>stored XSS</b>. Nyalakan <code>htmlspecialchars()</code>.';
+});
+document.getElementById('rxVal').checked = false; document.getElementById('rxEnc').checked = false;
+rxSet(1);
+
+/* ═══ Simulasi SQL injection ═══ */
+const SQ_LAP = [
+  [1, 'Email phishing berkedok BKN', 'phishing', 1],
+  [2, 'Ransomware di lab komputer', 'malware', 1],
+  [3, 'SMS phishing hadiah undian', 'phishing', 1],
+  [4, 'Kredensial VPN bocor (INTERNAL)', 'insiden', 0],
+  [5, 'Celah IDOR SIAKAD belum ditambal (RAHASIA)', 'kerentanan', 0]
+];
+const SQ_USERS = [[1, 'admin', '$2y$10$Jk3…Qe'], [2, 'ani', '$2y$10$h7T…9a'], [3, 'budi', '$2y$10$Zp1…Lm']];
+const SQ_PRE = ['phishing', "phishing' OR 1=1 -- ", "x' UNION SELECT id, username, password FROM users -- ", "O'Brien"];
+let sqM = 'concat';
+function sqMode(m) { sqM = m; document.getElementById('sqM1').classList.toggle('on', m === 'concat'); document.getElementById('sqM2').classList.toggle('on', m === 'prep'); sqRun(); }
+function sqTable(head, rows, cls) {
+  return `<table class="users"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` +
+    (rows.length ? rows.map(r => `<tr class="${cls(r)}">${r.slice(0, head.length).map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${head.length}" style="color:#888">(0 baris)</td></tr>`) + '</tbody></table>';
+}
+function sqRun() {
+  const v = document.getElementById('sqIn').value;
+  const res = document.getElementById('sqRes'), note = document.getElementById('sqNote'), sql = document.getElementById('sqSql');
+  const head = ['id', 'judul', 'kategori'];
+  if (sqM === 'concat') {
+    document.getElementById('sqCode').innerHTML = '<span class="bad">$sql = "SELECT id, judul, kategori FROM laporan\n        WHERE kategori = \'$k\' AND publik = 1";\n$rows = $pdo-&gt;query($sql)-&gt;fetchAll();</span>';
+    const q = v.indexOf("'");
+    sql.innerHTML = "SELECT id, judul, kategori FROM laporan WHERE kategori = '" + (q < 0 ? esc(v) : esc(v.slice(0, q)) + '<span class="inj">' + esc(v.slice(q)) + '</span>') + "' AND publik = 1";
+    const low = v.toLowerCase(), comment = /--\s|#/.test(v);
+    const quotes = (v.match(/'/g) || []).length;
+    if (q < 0) { const rows = SQ_LAP.filter(r => r[2] === v && r[3] === 1); res.innerHTML = sqTable(head, rows, () => 'ok'); note.innerHTML = 'Query normal: hanya laporan publik dengan kategori tersebut.'; }
+    else if (/union\s+select/.test(low) && comment) { res.innerHTML = sqTable(['id', 'judul', 'kategori'], SQ_USERS, () => 'hit'); note.innerHTML = '💀 <b>UNION-based injection:</b> isi tabel <code>users</code> (username + hash password) ikut tampil di kolom laporan. Penyerang membaca tabel mana pun yang bisa dibaca user database.'; }
+    else if (/'\s*or\s+(1\s*=\s*1|'1'\s*=\s*'1|true)/.test(low) && (comment || /'1'\s*=\s*'1$/.test(low.trim()))) { res.innerHTML = sqTable(head, SQ_LAP, r => r[3] ? '' : 'hit'); note.innerHTML = '💀 <b>Boolean injection:</b> <code>OR 1=1</code> membuat kondisi selalu benar, dan <code>-- </code> mengomentari <code>AND publik = 1</code>. Laporan internal/rahasia (merah) bocor.'; }
+    else if (quotes % 2 === 1 && !comment) { res.innerHTML = '<div class="resp"><span class="st-bad">SQLSTATE[42000]: Syntax error or access violation: 1064</span>\nYou have an error in your SQL syntax… near \'' + esc(v.slice(q + 1)) + "' AND publik = 1'</div>"; note.innerHTML = '⚠️ Tanda petik tunggal saja sudah merusak query. Pesan error seperti ini juga menjadi petunjuk bagi penyerang bahwa input masuk langsung ke SQL. Nama sah seperti <em>O\'Brien</em> pun gagal.'; }
+    else { res.innerHTML = sqTable(head, [], () => ''); note.innerHTML = 'Query berubah strukturnya; hasilnya sulit diprediksi. Apa pun hasilnya, struktur query sudah dikendalikan input pengguna.'; }
+  } else {
+    document.getElementById('sqCode').innerHTML = '<span class="good">$st = $pdo-&gt;prepare(\'SELECT id, judul, kategori FROM laporan\n                      WHERE kategori = ? AND publik = 1\');\n$st-&gt;execute([$k]);\n$rows = $st-&gt;fetchAll();</span>';
+    sql.innerHTML = 'PREPARE: SELECT id, judul, kategori FROM laporan WHERE kategori = <span class="ph">?</span> AND publik = 1\nEXECUTE: ? = <span class="ph">' + esc(JSON.stringify(v)) + '</span>  (dikirim sebagai DATA)';
+    const rows = SQ_LAP.filter(r => r[2] === v && r[3] === 1);
+    res.innerHTML = sqTable(head, rows, () => 'ok');
+    note.innerHTML = v.includes("'") ? '✅ Seluruh string, termasuk tanda petik dan <code>OR</code>/<code>UNION</code>, dicari sebagai <b>nilai kategori</b>. Tidak ada yang cocok → 0 baris. Nama seperti <em>O\'Brien</em> juga aman disimpan.' : '✅ Hasil sama dengan query normal, tetapi kini aman untuk input apa pun.';
+  }
+}
+document.getElementById('sqPresets').innerHTML = SQ_PRE.map((p, i) => `<button class="chip-btn" onclick="document.getElementById('sqIn').value=SQ_PRE[${i}];sqRun()">${esc(p.length > 22 ? p.slice(0, 20) + '…' : p)}</button>`).join(' ');
+document.getElementById('sqIn').value = SQ_PRE[1]; sqRun();
+
+/* ═══ Validator JSON ═══ */
+const JS_PRE = {
+  'valid': '{\n  "id": 7,\n  "judul": "Email phishing berkedok BKN",\n  "kategori": "phishing",\n  "publik": true,\n  "tag": ["email", "ASN"],\n  "pelapor": { "nim": "2401001", "kelas": null }\n}',
+  'petik satu': "{\n  'id': 7,\n  'judul': 'Email phishing'\n}",
+  'koma akhir': '{\n  "id": 7,\n  "tag": ["email", "ASN",],\n}',
+  'komentar': '{\n  // laporan pertama\n  "id": 7\n}',
+  'kunci tanpa petik': '{\n  id: 7,\n  judul: "Email phishing"\n}',
+  'undefined/NaN': '{\n  "id": NaN,\n  "kelas": undefined\n}'
+};
+const JT_COL = { object: '#6a1b9a', array: '#1565c0', string: '#27ae60', number: '#e67e22', boolean: '#c0392b', null: '#78909c' };
+function jsType(v) { return v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v; }
+function jsTreeHtml(v, k) {
+  const t = jsType(v), lab = (k !== undefined ? `<span class="k">${esc(k)}</span>: ` : '') ;
+  const badge = `<span class="t" style="background:${JT_COL[t]}">${t}</span>`;
+  if (t === 'object' || t === 'array') {
+    const ent = t === 'array' ? v.map((x, i) => [i, x]) : Object.entries(v);
+    return `<li>${lab}${badge} <span style="color:#999">(${ent.length})</span><ul>${ent.map(([kk, vv]) => jsTreeHtml(vv, kk)).join('')}</ul></li>`;
+  }
+  return `<li>${lab}${esc(JSON.stringify(v))} ${badge}</li>`;
+}
+function jsCheck() {
+  const s = document.getElementById('jsIn').value, st = document.getElementById('jsSt'), tr = document.getElementById('jsTree');
+  try {
+    const v = JSON.parse(s);
+    st.className = 'js-st ok'; st.textContent = '✅ JSON valid · json_decode() di PHP juga akan berhasil';
+    tr.innerHTML = `<ul style="padding-left:0;border:none;margin:0">${jsTreeHtml(v)}</ul>`;
+  } catch (e) {
+    st.className = 'js-st bad'; st.textContent = '❌ JSON tidak valid: ' + e.message;
+    tr.innerHTML = '<span style="color:#c62828">PHP: json_decode() → null (tanpa flag), atau JsonException "Syntax error" dengan JSON_THROW_ON_ERROR → kirim 400 Bad Request.</span>';
+  }
+}
+document.getElementById('jsPresets').innerHTML = Object.keys(JS_PRE).map(k => `<button class="chip-btn" onclick="document.getElementById('jsIn').value=JS_PRE[this.textContent];jsCheck()">${esc(k)}</button>`).join(' ');
+document.getElementById('jsIn').value = JS_PRE.valid; jsCheck();
+
+/* ═══ Simulasi API ═══ */
+const API = [
+  ['GET', '/api/laporan.php', 200, { status: 'success', data: [{ id: 3, judul: 'SMS phishing hadiah undian', kategori: 'phishing', status: 'baru' }, { id: 2, judul: 'Ransomware di lab komputer', kategori: 'malware', status: 'diproses' }, { id: 1, judul: 'Email phishing berkedok BKN', kategori: 'phishing', status: 'selesai' }] }],
+  ['GET', '/api/laporan.php?id=2', 200, { status: 'success', data: { id: 2, judul: 'Ransomware di lab komputer', kategori: 'malware', status: 'diproses' } }],
+  ['GET', '/api/laporan.php?id=99', 404, { status: 'error', message: 'Laporan tidak ditemukan' }],
+  ['GET', '/api/laporan.php?id=abc', 400, { status: 'error', message: 'id harus bilangan bulat ≥ 1' }],
+  ['GET', '/api/laporan.php?id=4', 404, { status: 'error', message: 'Laporan tidak ditemukan' }, 'Laporan id 4 ada, tetapi publik = 0. Endpoint publik tidak boleh membocorkannya.'],
+  ['POST', '/api/laporan.php', 201, { status: 'success', data: { id: 6 } }, '', '{"judul":"SMS hadiah palsu","kategori":"phishing"}'],
+  ['POST', '/api/laporan.php', 400, { status: 'error', message: 'Body bukan JSON yang valid' }, '', "{judul:'x'}", true],
+  ['POST', '/api/laporan.php', 422, { status: 'error', message: 'Validasi gagal', errors: { kategori: ['Kategori tidak valid'] } }, '', '{"judul":"Tes","kategori":"hack"}']
+];
+const STXT = { 200: 'OK', 201: 'Created', 400: 'Bad Request', 404: 'Not Found', 422: 'Unprocessable Content', 500: 'Internal Server Error' };
+let apiCur = 0;
+function apiRun(i) {
+  apiCur = i;
+  document.querySelectorAll('.api-btn').forEach((b, k) => b.classList.toggle('on', k === i));
+  const a = API[i], dbg = document.getElementById('apiDbg').checked;
+  let code = a[2], body = a[3], extra = '';
+  if (dbg && a[6]) {
+    code = 500;
+    body = null;
+    extra = '<br />\n<b>Fatal error</b>: Uncaught JsonException: Syntax error in C:\\xampp\\htdocs\\laporsiber\\public\\api\\laporan.php:12\nStack trace:\n#0 C:\\xampp\\htdocs\\laporsiber\\public\\api\\laporan.php(12): json_decode(\'{judul:\\\'x\\\'}\', true, 512, 4194304)\n#1 {main}\n  thrown in C:\\xampp\\htdocs\\laporsiber\\public\\api\\laporan.php on line 12';
+  }
+  const req = `<span class="dim">${a[0]} ${a[1]} HTTP/1.1\nHost: proyek.test${a[5] ? '\nContent-Type: application/json\n\n' + esc(a[5]) : ''}</span>\n\n`;
+  const hdr = `<span class="${code < 300 ? 'st-ok' : 'st-bad'}">HTTP/1.1 ${code} ${STXT[code]}</span>\n<span class="hd">Content-Type: ${body ? 'application/json; charset=utf-8' : 'text/html; charset=UTF-8'}</span>\n\n`;
+  const out = body ? esc(JSON.stringify(body, null, 2)) : `<span class="st-bad">${esc(extra)}</span>\n\n<span class="dim">⚠️ Path server, nama file, nomor baris, dan isi input bocor ke klien. Klien juga tidak menerima JSON.</span>`;
+  document.getElementById('apiResp').innerHTML = req + hdr + out + (a[4] ? `\n\n<span class="dim">// ${esc(a[4])}</span>` : '');
+}
+document.getElementById('apiReqs').innerHTML = API.map((a, i) => `<button class="api-btn" onclick="apiRun(${i})"><span class="m ${a[0].toLowerCase()}">${a[0]}</span>${esc(a[1])}${a[5] ? ` <span style="color:#888">${esc(a[5].length > 34 ? a[5].slice(0, 32) + '…' : a[5])}</span>` : ''}</button>`).join('');
+apiRun(0);
+
+/* ═══ Kuis ═══ */
+const TOTAL_Q = 5;
+const correct = { 1:'C', 2:'B', 3:'A', 4:'D', 5:'C' };
+const explanations = {
+  1: '✅ Benar! String berpetik satu tidak menyisipkan variabel; $nama dicetak apa adanya.',
+  2: '✅ Benar! htmlspecialchars mengubah < > " \' & menjadi entitas sehingga input tampil sebagai teks (mencegah XSS).',
+  3: '✅ Benar! Prepared statement memisahkan struktur query dari data, sehingga input tidak bisa mengubah SQL.',
+  4: '✅ Benar! Array asosiatif → objek JSON; kunci dan string berpetik dua; array berindeks → array JSON.',
+  5: '✅ Benar! Kode status 404 + Content-Type JSON + pesan sesuai kontrak; klien bisa menangani error dengan tepat.'
+};
+const wrongExp = {
+  1: '❌ Kurang tepat. Interpolasi hanya terjadi pada petik dua ("Halo $nama"). Petik satu mencetak teks literal: Halo $nama.',
+  2: '❌ Kurang tepat. echo mentah rentan XSS; addslashes untuk konteks lain dan tidak mencegah XSS; md5 bukan encoding. Gunakan htmlspecialchars.',
+  3: '❌ Kurang tepat. Menggabungkan string (dengan atau tanpa menghapus petik) tetap rentan, dan validasi HTML bisa dilewati. Gunakan prepare + execute.',
+  4: '❌ Kurang tepat. JSON memakai titik dua dan petik DUA: {"nim":"01","nilai":[85,90]}. Kunci asosiatif tidak hilang.',
+  5: '❌ Kurang tepat. 200 untuk error menyesatkan klien, stack trace membocorkan informasi (A10/A02), dan redirect tidak cocok untuk API JSON.'
+};
+let answered = {};
+function answer(q, opt) {
+  if (answered[q]) return;
+  answered[q] = opt;
+  const block = document.getElementById('q'+q+'-block');
+  block.querySelectorAll('.q-option').forEach((el, i) => {
+    const ltr = String.fromCharCode(65 + i);
+    if (ltr === correct[q]) el.classList.add('correct'); else if (ltr === opt) el.classList.add('wrong');
+    el.style.pointerEvents = 'none';
+  });
+  const ok = opt === correct[q], fb = document.getElementById('f'+q);
+  fb.className = 'q-feedback show ' + (ok ? 'ok' : 'ko');
+  fb.textContent = ok ? explanations[q] : wrongExp[q];
+  setTimeout(() => {
+    if (q < TOTAL_Q) { const nb = document.getElementById('q'+(q+1)+'-block'); nb.style.display = 'block'; nb.scrollIntoView({behavior:'smooth', block:'nearest'}); }
+    else showScore();
+  }, 1200);
+}
+/* msgs harus berisi TOTAL_Q + 1 entri (skor 0..TOTAL_Q) */
+const msgs = ['Pelajari lagi materi PHP & JSON 🔁','Masih perlu review, baca ulang slide terkait 📖','Lumayan, review poin yang salah 📖','Cukup baik, sedikit lagi 💪','Bagus! Hampir sempurna 👍','Sempurna! Siap UTS 🎉'];
+function showScore() {
+  let score = 0; for (let q = 1; q <= TOTAL_Q; q++) if (answered[q] === correct[q]) score++;
+  const el = document.getElementById('quiz-score'); el.style.display = 'block';
+  document.getElementById('score-text').textContent = score + ' / ' + TOTAL_Q + ' benar';
+  document.getElementById('score-sub').textContent = msgs[score];
+  el.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function resetQuiz() {
+  answered = {};
+  for (let q = 1; q <= TOTAL_Q; q++) {
+    const block = document.getElementById('q'+q+'-block');
+    block.style.display = q === 1 ? 'block' : 'none';
+    block.querySelectorAll('.q-option').forEach(el => { el.className = 'q-option'; el.style.pointerEvents = ''; });
+    const f = document.getElementById('f'+q); f.className = 'q-feedback'; f.textContent = '';
+  }
+  document.getElementById('quiz-score').style.display = 'none';
+}
+
+
+/* ═══ Navigasi ═══ */
+function goTo(idx) {
+  slides[current].classList.remove('active');
+  current = Math.max(0, Math.min(idx, slides.length - 1));
+  const s = slides[current];
+  s.classList.add('active');
+  s.scrollTop = 0;
+  history.replaceState(null, '', '#slide-' + (current + 1));
+  updateNav();
+}
+function changeSlide(dir) { goTo(current + dir); }
+function updateNav() {
+  const total = slides.length;
+  document.getElementById('btn-prev').disabled = current === 0;
+  document.getElementById('btn-next').disabled = current === total - 1;
+  document.getElementById('slide-counter').textContent = (current + 1) + ' / ' + total;
+  document.getElementById('progress-fill').style.width = ((current + 1) / total * 100) + '%';
+  document.getElementById('slide-title-bar').textContent = slides[current].dataset.title || '';
+}
+document.addEventListener('keydown', e => {
+  /* jangan pindah slide saat mengetik di formulir */
+  if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+  if (e.target.closest && e.target.closest('button, summary, label')) { if (e.key === ' ' || e.key === 'Enter') return; }
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') changeSlide(1);
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') changeSlide(-1);
+  if (e.key === 'Home') goTo(0);
+  if (e.key === 'End') goTo(slides.length - 1);
+});
+const m = location.hash.match(/^#slide-(\d+)$/);
+if (m) goTo(parseInt(m[1], 10) - 1); else updateNav();
+</script>
+</body>
+</html>

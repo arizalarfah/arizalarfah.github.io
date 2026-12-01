@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pertemuan 6 – Web Statis: HTML, CSS &amp; JavaScript | RKS213 PSSN</title>
+<style>
+:root {
+  --pssn-blue: #0d2b6b; --pssn-darkblue: #081a45; --pssn-gold: #e8a020; --pssn-lightgold: #ffd166;
+  --bg-light: #f0f4f8; --text-dark: #1a1a2e;
+  --c-plan: #1565c0; --c-agile: #27ae60; --c-ops: #6a1b9a; --c-sec: #c0392b; --c-v: #00695c; --c-iter: #e67e22;
+  --c-red: #c0392b; --c-green: #27ae60;
+  --shadow: 0 4px 20px rgba(0,0,0,.12); --radius: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg-light); color: var(--text-dark); overflow: hidden; height: 100vh; width: 100vw; }
+code { font-family: Consolas, 'Courier New', monospace; background: #eef1f8; padding: 1px 5px; border-radius: 4px; font-size: .92em; }
+
+/* ═══ SLIDESHOW SHELL ═══ */
+#slideshow { width: 100%; height: 100vh; position: relative; }
+.slide { position: absolute; inset: 0; display: flex; flex-direction: column; opacity: 0; pointer-events: none; transition: opacity .45s ease; overflow-y: auto; }
+.slide.active { opacity: 1; pointer-events: all; }
+#navbar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 999; background: var(--pssn-darkblue); display: flex; align-items: center; justify-content: space-between; padding: 10px 24px; gap: 12px; box-shadow: 0 -2px 12px rgba(0,0,0,.3); }
+.nav-btn { background: var(--pssn-gold); color: var(--pssn-darkblue); border: none; border-radius: 8px; padding: 8px 22px; font-weight: 700; font-size: 14px; cursor: pointer; transition: background .2s, transform .1s; }
+.nav-btn:hover { background: var(--pssn-lightgold); transform: translateY(-1px); }
+.nav-btn:disabled { background: #555; color: #aaa; cursor: not-allowed; transform: none; }
+#slide-counter { color: #aaa; font-size: 13px; min-width: 70px; text-align: center; }
+#progress-bar { flex: 1; height: 6px; background: #333; border-radius: 3px; overflow: hidden; }
+#progress-fill { height: 100%; background: var(--pssn-gold); border-radius: 3px; transition: width .4s ease; }
+#slide-title-bar { color: #ccc; font-size: 12px; flex: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.slide-header { flex-shrink: 0; background: linear-gradient(120deg, var(--pssn-darkblue), var(--pssn-blue) 60%, #1a3a8f); padding: 24px 48px 20px; color: white; display: flex; align-items: center; gap: 18px; position: relative; overflow: hidden; }
+.slide-header::after { content: ''; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(232,160,32,.25), transparent 70%); }
+.slide-header .h-ico { width: 54px; height: 54px; border-radius: 14px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0; }
+.slide-header .h-num { font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--pssn-lightgold); margin-bottom: 2px; }
+.slide-header h2 { font-size: 22px; font-weight: 800; margin-bottom: 2px; }
+.slide-header p { font-size: 13.5px; color: rgba(255,255,255,.72); }
+.slide-body { padding: 24px 48px 100px; flex: 1 0 auto; max-width: 1280px; width: 100%; margin: 0 auto; }
+
+/* ═══ ANIMASI — hanya berjalan saat slide aktif ═══ */
+.anim { opacity: 0; }
+.slide.active .anim { animation: rise .6s cubic-bezier(.2,.7,.3,1) both; animation-delay: calc(var(--d, 0) * 110ms + 150ms); }
+.slide.active .anim-pop { animation: pop .55s cubic-bezier(.3,1.5,.5,1) both; animation-delay: calc(var(--d, 0) * 110ms + 150ms); }
+.slide.active .anim-left { animation: fromLeft .6s ease both; animation-delay: calc(var(--d, 0) * 110ms + 150ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes fromLeft { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: none; } }
+@keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes dash { to { stroke-dashoffset: -24; } }
+@keyframes spinSlow { to { transform: rotate(360deg); } }
+.float { animation: floaty 4s ease-in-out infinite; }
+.flow-line { stroke-dasharray: 6 6; animation: dash 1s linear infinite; }
+.draw { stroke-dasharray: 1200; stroke-dashoffset: 1200; }
+.slide.active .draw { animation: drawIn 2.2s ease forwards .3s; }
+@keyframes drawIn { to { stroke-dashoffset: 0; } }
+
+/* ═══ KOMPONEN UMUM ═══ */
+.section-label { display: inline-block; background: var(--pssn-gold); color: var(--pssn-darkblue); font-weight: 800; font-size: 11px; letter-spacing: 1.5px; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; margin-bottom: 12px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.two-col.wide-l { grid-template-columns: 1.25fr 1fr; }
+.three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.four-col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.card { background: white; border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+.card h3 { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.card p, .card li { font-size: 13.5px; line-height: 1.7; color: #444; }
+.card ul, .card ol { padding-left: 18px; }
+.card ul li, .card ol li { margin-bottom: 4px; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.tag { background: #e8eaf6; color: #3949ab; font-size: 11.5px; font-weight: 600; border-radius: 6px; padding: 4px 10px; }
+.tag.green { background: #e8f5e9; color: #2e7d32; } .tag.red { background: #ffebee; color: #c62828; }
+.tag.gold { background: #fff8e1; color: #e65100; } .tag.teal { background: #e0f7fa; color: #00695c; } .tag.purple { background: #f3e5f5; color: #6a1b9a; }
+.tip-box { background: linear-gradient(135deg, #fff8e1, #fffde7); border-left: 4px solid var(--pssn-gold); border-radius: 8px; padding: 12px 16px; margin-top: 14px; }
+.tip-box .tip-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #e67e22; margin-bottom: 4px; }
+.tip-box p, .tip-box li { font-size: 12.5px; color: #555; line-height: 1.6; }
+.info-box { background: #e3f2fd; border-left: 4px solid var(--pssn-blue); border-radius: 8px; padding: 12px 16px; margin-top: 14px; }
+.info-box p { font-size: 12.5px; color: #333; line-height: 1.6; }
+.warn-box { background: #ffebee; border-left: 4px solid var(--c-red); border-radius: 8px; padding: 12px 16px; margin-top: 12px; }
+.warn-box .warn-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--c-red); margin-bottom: 4px; }
+.warn-box p { font-size: 12.5px; color: #555; line-height: 1.6; }
+.quote-box { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 20px; border-left: 5px solid var(--pssn-gold); }
+.quote-box p { font-size: 14px; line-height: 1.65; color: #333; font-style: italic; }
+.quote-box .q-src { font-size: 11.5px; color: #888; font-style: normal; margin-top: 6px; }
+.src { font-size: 11.5px; color: #888; margin-top: 12px; }
+.src a { color: #16a085; text-decoration: none; }
+.svg-wrap svg { width: 100%; height: auto; display: block; }
+
+/* ═══ COVER ═══ */
+#s0 { background: radial-gradient(ellipse at 20% 70%, rgba(232,160,32,.15), transparent 55%), linear-gradient(135deg, #081a45 0%, #0d2b6b 45%, #3b0d74 100%); justify-content: center; align-items: center; text-align: center; padding: 40px 24px 90px; }
+#s0::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 56px 56px; }
+.cover-badge { background: rgba(232,160,32,.2); border: 1px solid var(--pssn-gold); color: var(--pssn-gold); border-radius: 20px; padding: 6px 18px; font-size: 13px; font-weight: 600; letter-spacing: 1px; margin-bottom: 18px; display: inline-block; }
+.cover-title { color: white; font-size: 40px; font-weight: 800; line-height: 1.15; margin-bottom: 10px; text-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.cover-title span { color: var(--pssn-lightgold); }
+.cover-subtitle { color: rgba(255,255,255,.8); font-size: 17px; margin-bottom: 8px; }
+.cover-art { max-width: 640px; margin: 14px auto 12px; }
+.cover-pills { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.cover-pill { background: rgba(255,255,255,.1); color: white; border: 1px solid rgba(255,255,255,.2); border-radius: 8px; padding: 7px 14px; font-size: 13px; }
+.cover-pill strong { color: var(--pssn-gold); }
+.cover-inst { color: rgba(255,255,255,.5); font-size: 12.5px; margin-top: 22px; }
+.spin-g { transform-origin: 320px 95px; animation: spinSlow 40s linear infinite; }
+
+/* ═══ TUJUAN ═══ */
+.cp-box { background: white; border-radius: var(--radius); padding: 16px 20px; box-shadow: var(--shadow); margin-bottom: 16px; border-left: 5px solid var(--pssn-blue); display: flex; gap: 16px; align-items: center; }
+.cp-box .cp-code { background: var(--pssn-blue); color: white; font-weight: 800; font-size: 12px; padding: 6px 12px; border-radius: 8px; white-space: nowrap; }
+.cp-box p { font-size: 14px; font-weight: 600; color: var(--pssn-blue); line-height: 1.5; }
+.goal-card { background: white; border-radius: var(--radius); padding: 18px 16px; box-shadow: var(--shadow); text-align: center; border-top: 4px solid; position: relative; }
+.goal-card .g-ico { width: 64px; height: 64px; margin: 0 auto 10px; display: block; }
+.goal-card .g-ltr { position: absolute; top: 10px; left: 12px; font-weight: 900; font-size: 12px; color: white; width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.goal-card h4 { font-size: 13.5px; font-weight: 800; margin-bottom: 4px; }
+.goal-card p { font-size: 12.5px; color: #555; line-height: 1.5; }
+.goal-card .bloom { display: inline-block; margin-top: 8px; font-size: 10.5px; font-weight: 700; background: #f3f4f8; color: #666; padding: 2px 8px; border-radius: 10px; }
+.rps-strip { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 16px; background: white; border-radius: 10px; padding: 12px 16px; box-shadow: var(--shadow); }
+.rps-strip b { font-size: 12px; color: var(--pssn-blue); margin-right: 4px; }
+
+/* ═══ STAT ═══ */
+.stat-card { background: white; border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); text-align: center; }
+.stat-card .big { font-size: 34px; font-weight: 900; line-height: 1.1; }
+.stat-card .lbl { font-size: 12.5px; color: #555; margin-top: 4px; line-height: 1.45; }
+.stat-card .who { font-size: 10.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #999; margin-top: 8px; }
+.donut-bg { stroke: #e8ecf4; }
+.donut-fg { stroke-dasharray: 0 400; transition: stroke-dasharray 1.6s cubic-bezier(.3,.7,.3,1) .3s; }
+
+/* ═══ STEPPER TAHAPAN SDLC ═══ */
+.ph-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; position: relative; margin-bottom: 16px; }
+.ph-row::before { content: ''; position: absolute; top: 30px; left: 7%; right: 7%; height: 4px; background: #dfe5f0; border-radius: 2px; }
+.ph-btn { position: relative; z-index: 1; background: none; border: none; cursor: pointer; text-align: center; font-family: inherit; padding: 0 2px; }
+.ph-btn .ph-dot { width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; font-size: 25px; background: white; border: 4px solid #cfd8e6; box-shadow: var(--shadow); transition: transform .2s, border-color .2s, background .2s; }
+.ph-btn .ph-n { font-size: 10px; font-weight: 800; letter-spacing: 1px; color: #999; }
+.ph-btn .ph-name { font-size: 12.5px; font-weight: 800; color: var(--pssn-blue); line-height: 1.25; }
+.ph-btn:hover .ph-dot { transform: translateY(-3px); }
+.ph-btn.on .ph-dot { border-color: var(--pssn-gold); background: #fff8e1; transform: scale(1.1); }
+.ph-btn:focus-visible { outline: 3px solid var(--pssn-gold); outline-offset: 4px; border-radius: 8px; }
+.ph-detail { background: white; border-radius: var(--radius); box-shadow: var(--shadow); display: grid; grid-template-columns: 1.1fr 1fr 1fr; overflow: hidden; }
+.ph-detail > div { padding: 14px 18px; border-right: 1px solid #edf0f6; }
+.ph-detail > div:last-child { border-right: none; background: #fff6f5; }
+.ph-detail h5 { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 6px; }
+.ph-detail ul { padding-left: 18px; } .ph-detail li, .ph-detail p { font-size: 13px; color: #333; line-height: 1.6; }
+.ph-detail .ph-title { font-size: 16px; font-weight: 800; color: var(--pssn-blue); margin-bottom: 4px; }
+.ph-anim { animation: fromLeft .35s ease both; }
+
+/* ═══ TIMELINE EVOLUSI ═══ */
+.tl { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin: 6px 0 16px; }
+.tl::before { content: ''; position: absolute; top: 44px; left: 4%; right: 4%; height: 4px; background: linear-gradient(90deg, var(--c-plan), var(--c-v), var(--c-iter), var(--c-agile), var(--c-ops), var(--c-sec)); border-radius: 2px; }
+.tl-item { text-align: center; position: relative; z-index: 1; }
+.tl-year { font-size: 13px; font-weight: 900; color: var(--pssn-blue); margin-bottom: 4px; }
+.tl-dot { width: 26px; height: 26px; border-radius: 50%; margin: 0 auto 8px; border: 4px solid white; box-shadow: 0 0 0 3px currentColor; background: currentColor; }
+.tl-item h5 { font-size: 12px; font-weight: 800; color: #222; margin-bottom: 2px; line-height: 1.3; }
+.tl-item p { font-size: 11px; color: #666; line-height: 1.4; }
+.spectrum { display: flex; align-items: center; gap: 12px; background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 18px; }
+.spectrum .bar { flex: 1; height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--c-plan), var(--c-v), var(--c-iter), var(--c-agile), var(--c-ops)); position: relative; }
+.spectrum b { font-size: 12.5px; color: var(--pssn-blue); white-space: nowrap; }
+.spectrum .sp-lbl { font-size: 11px; color: #777; }
+
+/* ═══ MODEL CARD ═══ */
+.model-hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: start; }
+.pc-list { list-style: none; padding: 0 !important; }
+.pc-list li { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; font-size: 13px; color: #333; line-height: 1.5; }
+.pc-list .pi { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: white; margin-top: 1px; }
+.pi.plus { background: var(--c-green); } .pi.minus { background: var(--c-red); } .pi.case { background: var(--pssn-gold); color: var(--pssn-darkblue); }
+.pat-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 14px 16px; border-top: 4px solid; transition: transform .2s; }
+.pat-card:hover { transform: translateY(-4px); }
+.pat-card .pat-art { height: 96px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+.pat-card .pat-art svg { height: 100%; width: auto; max-width: 100%; }
+.pat-card h4 { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+.pat-card p { font-size: 12.5px; color: #555; line-height: 1.5; }
+.pat-card .ex { font-size: 11.5px; color: #333; background: #f5f7fb; border-radius: 6px; padding: 5px 8px; margin-top: 8px; }
+.value-card { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 14px; display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.value-card .v-l { font-weight: 800; color: var(--c-agile); font-size: 13px; flex: 1; }
+.value-card .v-o { font-size: 11px; color: #999; font-weight: 700; }
+.value-card .v-r { color: #888; font-size: 12.5px; flex: 1; text-align: right; }
+.metric { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 12px; border-left: 5px solid; }
+.metric h5 { font-size: 12.5px; font-weight: 800; color: #222; }
+.metric p { font-size: 11.5px; color: #666; line-height: 1.4; margin-top: 2px; }
+.metric .grp { font-size: 9.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+
+/* ═══ TABEL ═══ */
+.data-table { width: 100%; border-collapse: collapse; table-layout: fixed; background: white; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); font-size: 12.5px; }
+.data-table th { background: var(--pssn-blue); color: white; text-align: left; padding: 10px 12px; font-size: 12px; }
+.data-table td { padding: 8px 12px; border-bottom: 1px solid #e6eaf2; vertical-align: top; line-height: 1.5; color: #333; overflow-wrap: anywhere; }
+.data-table tr:nth-child(even) td { background: #f7f9fc; }
+.data-table td.code { font-weight: 800; color: var(--pssn-blue); }
+.slide.active .data-table tbody tr { animation: fromLeft .45s ease both; }
+.slide.active .data-table tbody tr:nth-child(1) { animation-delay: .15s; } .slide.active .data-table tbody tr:nth-child(2) { animation-delay: .22s; }
+.slide.active .data-table tbody tr:nth-child(3) { animation-delay: .29s; } .slide.active .data-table tbody tr:nth-child(4) { animation-delay: .36s; }
+.slide.active .data-table tbody tr:nth-child(5) { animation-delay: .43s; } .slide.active .data-table tbody tr:nth-child(6) { animation-delay: .50s; }
+.slide.active .data-table tbody tr:nth-child(7) { animation-delay: .57s; } .slide.active .data-table tbody tr:nth-child(8) { animation-delay: .64s; }
+.dot3 { display: inline-flex; gap: 3px; vertical-align: middle; }
+.dot3 i { width: 9px; height: 9px; border-radius: 50%; background: #dfe5f0; display: inline-block; }
+.dot3 i.f { background: var(--pssn-gold); }
+
+/* ═══ PEMILIH MODEL ═══ */
+.pk-wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; }
+.pk-q { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 14px; margin-bottom: 8px; }
+.pk-q h5 { font-size: 12.5px; font-weight: 800; color: var(--pssn-blue); margin-bottom: 6px; }
+.pk-opts { display: flex; gap: 6px; flex-wrap: wrap; }
+.pk-opt { border: 2px solid #dfe5f0; background: #f7f9fc; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; color: #444; font-family: inherit; transition: all .15s; }
+.pk-opt:hover { border-color: var(--pssn-blue); }
+.pk-opt.on { border-color: var(--pssn-gold); background: #fff8e1; color: var(--pssn-darkblue); font-weight: 800; }
+.pk-presets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.pk-preset { border: none; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; color: white; font-family: inherit; }
+.pk-preset:hover { filter: brightness(1.1); }
+.pk-result { background: #0f1b3d; border-radius: var(--radius); padding: 16px 18px; color: #cdd6f4; box-shadow: var(--shadow); }
+.pk-result h4 { color: var(--pssn-lightgold); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+.pk-bar { display: grid; grid-template-columns: 112px 1fr 38px; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12.5px; }
+.pk-bar .trk { height: 16px; background: #1e2b52; border-radius: 8px; overflow: hidden; }
+.pk-bar .trk i { display: block; height: 100%; width: 0; border-radius: 8px; transition: width .6s cubic-bezier(.3,.7,.3,1); }
+.pk-bar.top b { color: var(--pssn-lightgold); }
+.pk-rec { margin-top: 12px; background: #0a1330; border-radius: 8px; padding: 10px 14px; font-size: 12.5px; line-height: 1.6; min-height: 92px; }
+.pk-rec strong { color: #a6e3a1; }
+.pk-rec em { color: #f9e2af; font-style: normal; }
+
+/* ═══ SECURE SDLC ═══ */
+.shift { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 16px; }
+.fw-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; border-top: 4px solid; }
+.fw-card h4 { font-size: 14px; font-weight: 800; margin-bottom: 2px; }
+.fw-card .fw-org { font-size: 11px; color: #888; font-weight: 700; margin-bottom: 8px; }
+.fw-card p, .fw-card li { font-size: 12.5px; color: #444; line-height: 1.55; }
+.fw-card ul { padding-left: 16px; }
+.fw-chip { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 6px; padding: 2px 8px; margin: 2px 2px 2px 0; color: white; }
+.req-card { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 12px; border-left: 5px solid; }
+.req-card h5 { font-size: 12.5px; font-weight: 800; color: #222; margin-bottom: 2px; }
+.req-card p { font-size: 11.5px; color: #555; line-height: 1.45; }
+.law { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 18px; border-left: 5px solid var(--c-sec); }
+.law h4 { font-size: 14px; font-weight: 800; color: var(--c-sec); margin-bottom: 6px; }
+.law p { font-size: 12.5px; color: #444; line-height: 1.6; }
+.law-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.law-grid span { font-size: 11px; background: #fff3f2; color: #8e2a20; border-radius: 6px; padding: 4px 6px; font-weight: 600; text-align: center; }
+
+/* ═══ DISKUSI / RUBRIK / RANGKUMAN / TUGAS / KUIS / REF ═══ */
+.disc-card { background: white; border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); display: flex; gap: 14px; align-items: flex-start; border-top: 3px solid var(--pssn-gold); }
+.disc-num { width: 40px; height: 40px; border-radius: 50%; background: var(--pssn-blue); color: var(--pssn-gold); font-size: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.disc-card p { font-size: 13.5px; color: #333; line-height: 1.6; font-weight: 500; }
+.disc-card ol { padding-left: 18px; margin-top: 4px; } .disc-card li { font-size: 13px; color: #333; line-height: 1.6; }
+.disc-card .hint { font-size: 11.5px; color: #888; margin-top: 4px; font-weight: 400; }
+.sum-card { background: white; border-radius: 12px; padding: 16px 12px; box-shadow: var(--shadow); text-align: center; border-top: 4px solid; }
+.sum-card .sum-ico { font-size: 30px; margin-bottom: 6px; }
+.sum-card h5 { font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+.sum-card p { font-size: 11.5px; color: #666; line-height: 1.4; }
+.key-points { background: white; border-radius: var(--radius); padding: 18px 22px; box-shadow: var(--shadow); margin-top: 16px; }
+.key-points h4 { font-size: 14px; font-weight: 800; color: var(--pssn-blue); margin-bottom: 12px; }
+.kp-item { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+.kp-check { width: 22px; height: 22px; background: var(--c-green); border-radius: 50%; color: white; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.kp-text { font-size: 13px; color: #333; line-height: 1.5; }
+.task-card { background: white; border-radius: var(--radius); padding: 20px 24px; box-shadow: var(--shadow); margin-bottom: 14px; border-left: 5px solid; }
+.task-card h4 { font-size: 15px; font-weight: 800; margin-bottom: 8px; }
+.task-card p, .task-card li { font-size: 13.5px; color: #444; line-height: 1.7; }
+.task-card ol, .task-card ul { padding-left: 18px; margin-top: 6px; }
+.task-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.task-chip { background: #f5f5f5; border: 1px solid #e0e0e0; border-radius: 6px; padding: 4px 10px; font-size: 11.5px; color: #555; }
+.task-chip strong { color: var(--pssn-blue); }
+.deliv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 4px; }
+.deliv .d-item { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 14px; text-align: center; }
+.deliv .d-item .d-ico { font-size: 30px; }
+.deliv .d-item h5 { font-size: 12.5px; color: var(--pssn-blue); margin: 4px 0 2px; }
+.deliv .d-item p { font-size: 11.5px; color: #666; line-height: 1.4; }
+.quiz-container { max-width: 760px; margin: 0 auto; }
+.q-num { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--pssn-gold); margin-bottom: 6px; }
+.q-text { font-size: 15px; font-weight: 600; color: var(--pssn-blue); margin-bottom: 14px; line-height: 1.5; }
+.q-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+.q-option { background: white; border: 2px solid #e0e0e0; border-radius: 10px; padding: 12px 16px; cursor: pointer; transition: all .2s; font-size: 13.5px; color: #333; font-weight: 500; }
+.q-option:hover { border-color: var(--pssn-blue); background: #f0f4ff; }
+.q-option.correct { border-color: #4caf50; background: #e8f5e9; color: #2e7d32; font-weight: 700; }
+.q-option.wrong { border-color: #ef5350; background: #ffebee; color: #c62828; }
+.q-feedback { font-size: 13px; padding: 10px 14px; border-radius: 8px; margin-top: 8px; display: none; line-height: 1.6; }
+.q-feedback.show { display: block; }
+.q-feedback.ok { background: #e8f5e9; color: #2e7d32; border-left: 3px solid #4caf50; }
+.q-feedback.ko { background: #ffebee; color: #c62828; border-left: 3px solid #ef5350; }
+.quiz-score { text-align: center; background: var(--pssn-blue); color: white; border-radius: var(--radius); padding: 16px; margin-top: 16px; display: none; }
+.quiz-score h3 { font-size: 22px; font-weight: 900; color: var(--pssn-gold); }
+.quiz-score p { font-size: 14px; color: rgba(255,255,255,.8); margin-top: 4px; }
+.quiz-nav { display: flex; gap: 10px; margin-top: 12px; justify-content: center; }
+.quiz-btn { background: #666; color: white; border: none; border-radius: 8px; padding: 10px 24px; font-weight: 700; font-size: 13px; cursor: pointer; }
+.ref-list { list-style: none; padding: 0; }
+.ref-list li { background: white; border-radius: 8px; padding: 9px 14px; margin-bottom: 7px; box-shadow: 0 2px 8px rgba(0,0,0,.07); font-size: 12.5px; color: #444; line-height: 1.5; border-left: 3px solid var(--pssn-blue); }
+.ref-list li span { font-weight: 700; color: var(--pssn-blue); }
+.ref-list li a { color: #16a085; text-decoration: none; }
+.ref-list li .new { display: inline-block; font-size: 10px; font-weight: 800; background: var(--pssn-gold); color: var(--pssn-darkblue); border-radius: 4px; padding: 0 6px; margin-left: 4px; }
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 900px) {
+  .four-col, .law-grid { grid-template-columns: 1fr 1fr; }
+  .ph-row { grid-template-columns: repeat(4, 1fr); row-gap: 14px; }
+  .ph-row::before, .tl::before { display: none; }
+  .tl { grid-template-columns: repeat(4, 1fr); row-gap: 14px; }
+  .ph-detail { grid-template-columns: 1fr; }
+  .ph-detail > div { border-right: none; border-bottom: 1px solid #edf0f6; }
+  .model-hero, .pk-wrap, .two-col.wide-l { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .slide-header { padding: 18px 16px 14px; gap: 12px; }
+  .slide-header .h-ico { width: 42px; height: 42px; font-size: 22px; }
+  .slide-header h2 { font-size: 17px; }
+  .slide-body { padding: 16px 16px 100px; }
+  .two-col, .three-col, .q-options, .deliv { grid-template-columns: 1fr; }
+  .ph-row, .tl { grid-template-columns: repeat(2, 1fr); }
+  .pipe-wrap { overflow-x: auto; } .pipe-wrap svg { min-width: 760px; }
+  .cover-title { font-size: 27px; }
+  .cp-box { flex-direction: column; align-items: flex-start; }
+  .value-card { flex-wrap: wrap; } .value-card .v-r { text-align: left; }
+  .spectrum { flex-wrap: wrap; }
+  #navbar { padding: 8px 10px; gap: 8px; }
+  #slide-title-bar { display: none; }
+  .nav-btn { padding: 8px 14px; }
+  .data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; }
+  .data-table thead { display: none; }
+  .data-table tr { border-bottom: 3px solid #e6eaf2; padding: 6px 0; }
+  .data-table td { border: none; padding: 3px 12px; }
+  .data-table td[data-label]::before { content: attr(data-label); display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; color: #888; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim, .slide.active .anim, .slide.active .anim-pop, .slide.active .anim-left { animation: none !important; opacity: 1 !important; }
+  .float, .flow-line, .spin-g, .ph-anim, .slide.active .data-table tbody tr { animation: none !important; }
+  .draw, .slide.active .draw { animation: none !important; stroke-dashoffset: 0 !important; }
+  .donut-fg, .pk-bar .trk i { transition: none !important; }
+}
+
+
+/* dipinjam dari Pertemuan 5 */
+.code-block { background: #1e1e2e; color: #cdd6f4; border-radius: 8px; padding: 12px 14px; font-family: Consolas, 'Courier New', monospace; font-size: 12px; line-height: 1.6; margin: 8px 0; overflow-x: auto; white-space: pre; }
+.code-block .bad { color: #f38ba8; } .code-block .good { color: #a6e3a1; } .code-block .cm { color: #7f849c; font-style: italic; }
+.code-block .kw { color: #cba6f7; font-weight: 700; } .code-block .st { color: #f9e2af; } .code-block .fn { color: #89b4fa; }
+.code-title { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; margin-top: 6px; }
+.code-title .pill { font-size: 10.5px; border-radius: 6px; padding: 2px 8px; color: white; }
+/* accordion troubleshooting */
+details.ts { background: white; border-radius: 10px; box-shadow: var(--shadow); margin-bottom: 8px; border-left: 5px solid var(--c-red); overflow: hidden; }
+details.ts summary { cursor: pointer; padding: 10px 14px; font-size: 13px; font-weight: 700; color: #333; list-style: none; display: flex; gap: 8px; align-items: center; }
+details.ts summary::-webkit-details-marker { display: none; }
+details.ts summary::after { content: '▸'; margin-left: auto; color: #999; } details.ts[open] summary::after { content: '▾'; }
+details.ts .ts-b { padding: 0 14px 12px; font-size: 12.5px; color: #444; line-height: 1.6; }
+details.ts .ts-b code { font-size: 11.5px; }
+.seg { display: inline-flex; border-radius: 8px; overflow: hidden; border: 2px solid var(--pssn-blue); }
+.seg button { border: none; background: white; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--pssn-blue); font-family: inherit; }
+.seg button.on { background: var(--pssn-blue); color: white; }
+.chip-btn { border: 1.5px solid #cfd8e6; background: white; border-radius: 14px; padding: 3px 10px; font-size: 11.5px; font-family: Consolas, monospace; cursor: pointer; }
+.chip-btn:hover { border-color: var(--pssn-gold); }
+.sql-game { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 18px; }
+.sql-stmt { background: #1e1e2e; color: #f9e2af; font-family: Consolas, monospace; font-size: 15px; border-radius: 8px; padding: 14px 16px; margin: 8px 0 12px; min-height: 52px; }
+.sql-opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sql-opt { border: none; border-radius: 8px; padding: 10px; color: white; font-weight: 800; cursor: pointer; font-size: 13px; font-family: inherit; }
+.sql-opt small { display: block; font-weight: 600; font-size: 10.5px; opacity: .9; }
+.sql-opt:disabled { opacity: .45; cursor: default; }
+.sql-fb { font-size: 13px; margin-top: 10px; min-height: 40px; line-height: 1.55; }
+/* dipinjam dari Pertemuan 3 */
+details.fix { background: white; border-radius: 10px; box-shadow: var(--shadow); margin-bottom: 10px; overflow: hidden; }
+details.fix summary { cursor: pointer; padding: 12px 16px; font-size: 13.5px; color: #c62828; list-style: none; display: flex; gap: 10px; align-items: center; }
+details.fix summary::-webkit-details-marker { display: none; }
+details.fix summary::after { content: 'Perbaiki ▸'; margin-left: auto; font-size: 11px; font-weight: 800; color: white; background: var(--pssn-blue); border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
+details.fix[open] summary::after { content: 'Tutup ▾'; background: #888; }
+details.fix .fix-body { padding: 0 16px 12px; font-size: 13px; color: #2e7d32; line-height: 1.6; animation: fromLeft .35s ease both; }
+.fix-body .why { color: #666; font-size: 12px; margin-top: 4px; }
+.pb-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.pb-btn { border: none; border-radius: 8px; padding: 8px 14px; font-weight: 700; font-size: 12.5px; cursor: pointer; color: white; font-family: inherit; }
+.pb-btn:hover { filter: brightness(1.1); }
+
+.badge-ok, .badge-warn, .badge-bad { display: inline-block; font-size: 10.5px; font-weight: 800; border-radius: 8px; padding: 1px 8px; color: white; white-space: nowrap; }
+.badge-ok { background: #27ae60; } .badge-warn { background: #e67e22; } .badge-bad { background: #c0392b; }
+
+/* ═══ KHUSUS PERTEMUAN 6 ═══ */
+.two-col > *, .three-col > *, .four-col > * { min-width: 0; }
+.code-block .tg { color: #89b4fa; } .code-block .at { color: #fab387; } .code-block .vl { color: #a6e3a1; }
+.layer { border-radius: var(--radius); padding: 14px 16px; color: white; box-shadow: var(--shadow); position: relative; }
+.layer h4 { font-size: 17px; font-weight: 900; } .layer .q { font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; opacity: .85; }
+.layer p { font-size: 12.5px; line-height: 1.5; opacity: .95; margin-top: 4px; }
+.layer code { background: rgba(255,255,255,.2); color: white; }
+/* glosarium */
+.gl-wrap { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+.gl-grp { margin-bottom: 10px; }
+.gl-grp h5 { font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #888; margin-bottom: 5px; }
+.gl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.gl-chip { border: 2px solid #dfe5f0; background: white; border-radius: 16px; padding: 4px 11px; font-size: 12px; font-weight: 700; cursor: pointer; color: #333; font-family: inherit; transition: all .15s; }
+.gl-chip:hover { border-color: var(--pssn-blue); }
+.gl-chip.on { border-color: var(--pssn-gold); background: #fff8e1; color: var(--pssn-darkblue); }
+.gl-chip.seen { border-color: #a5d6a7; }
+.gl-def { background: #0f1b3d; color: #cdd6f4; border-radius: var(--radius); padding: 16px 18px; min-height: 210px; box-shadow: var(--shadow); }
+.gl-def h4 { color: var(--pssn-lightgold); font-size: 17px; margin-bottom: 6px; }
+.gl-def p { font-size: 13px; line-height: 1.65; }
+.gl-def .ex { margin-top: 10px; background: #0a1330; border-radius: 8px; padding: 8px 12px; font-size: 12px; font-family: Consolas, monospace; color: #a6e3a1; }
+.gl-def .sec { margin-top: 10px; font-size: 12px; color: #f9e2af; }
+/* koreksi */
+.fix-note { background: #fff3e0; border-left: 4px solid #e67e22; border-radius: 8px; padding: 10px 14px; margin-top: 12px; font-size: 12.5px; color: #5d4037; line-height: 1.6; }
+.fix-note b.lbl { display: block; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #e65100; margin-bottom: 2px; }
+.fix-note s { color: #b71c1c; }
+/* playground */
+.pg { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pg-tabs { display: flex; gap: 4px; }
+.pg-tab { border: none; background: #2a2b3d; color: #a6adc8; padding: 6px 14px; border-radius: 8px 8px 0 0; font-weight: 800; font-size: 12px; cursor: pointer; font-family: inherit; }
+.pg-tab.on { background: #1e1e2e; color: var(--pssn-lightgold); }
+.pg textarea { width: 100%; height: 250px; background: #1e1e2e; color: #cdd6f4; border: none; border-radius: 0 8px 8px 8px; padding: 10px 12px; font-family: Consolas, monospace; font-size: 12.5px; line-height: 1.55; resize: vertical; tab-size: 2; }
+.pg textarea:focus { outline: 2px solid var(--pssn-gold); }
+.pg iframe, .frame { width: 100%; height: 285px; border: 1px solid #cfd8e6; border-radius: 8px; background: white; box-shadow: var(--shadow); }
+.pg-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+.pg-bar .lbl { font-size: 11.5px; font-weight: 800; color: #777; }
+.run-btn { border: none; background: var(--c-green); color: white; font-weight: 800; border-radius: 8px; padding: 6px 14px; cursor: pointer; font-family: inherit; font-size: 12.5px; }
+.run-btn:hover { filter: brightness(1.1); }
+.run-btn.red { background: var(--c-red); } .run-btn.blue { background: var(--c-plan); } .run-btn.grey { background: #78909c; }
+/* specificity */
+.sp-out { display: flex; gap: 8px; margin: 10px 0; }
+.sp-box { flex: 1; background: white; border-radius: 10px; box-shadow: var(--shadow); text-align: center; padding: 10px 6px; border-top: 4px solid; }
+.sp-box .n { font-size: 30px; font-weight: 900; line-height: 1; }
+.sp-box .l { font-size: 11px; color: #666; margin-top: 4px; line-height: 1.35; }
+.sp-in { width: 100%; border: 2px solid #dfe5f0; border-radius: 8px; padding: 8px 10px; font-family: Consolas, monospace; font-size: 13.5px; }
+.sp-in:focus { outline: none; border-color: var(--pssn-gold); }
+.sp-parts { font-size: 12.5px; line-height: 1.7; min-height: 44px; }
+.sp-parts span { display: inline-block; border-radius: 6px; padding: 0 7px; margin: 2px 3px 2px 0; font-family: Consolas, monospace; font-size: 12px; color: white; }
+/* box model */
+.bm-wrap { display: grid; grid-template-columns: 1fr 1.2fr; gap: 16px; align-items: start; }
+.bm-ctl label { display: grid; grid-template-columns: 80px 1fr 46px; gap: 8px; align-items: center; font-size: 12.5px; font-weight: 700; margin-bottom: 8px; }
+.bm-ctl input[type=range] { width: 100%; accent-color: var(--pssn-blue); }
+.bm-stage { background: repeating-linear-gradient(45deg, #f7f9fc, #f7f9fc 8px, #eef1f8 8px, #eef1f8 16px); border-radius: 10px; padding: 14px; box-shadow: var(--shadow); min-height: 250px; }
+.bm-m { background: #ffe0b2; display: inline-block; position: relative; }
+.bm-b { background: #263238; }
+.bm-p { background: #c8e6c9; }
+.bm-c { background: #90caf9; color: #0d2b6b; font-weight: 800; font-size: 12px; width: 140px; height: 50px; display: flex; align-items: center; justify-content: center; }
+.bm-legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11.5px; margin-top: 8px; }
+.bm-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+/* tag picker game & console */
+.tp-opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.tp-opt { border: 2px solid #dfe5f0; background: #f7f9fc; border-radius: 8px; padding: 9px; font-family: Consolas, monospace; font-weight: 700; font-size: 13.5px; cursor: pointer; color: var(--pssn-blue); }
+.tp-opt:hover { border-color: var(--pssn-blue); }
+.tp-opt.correct { border-color: #4caf50; background: #e8f5e9; color: #2e7d32; }
+.tp-opt.wrong { border-color: #ef5350; background: #ffebee; color: #c62828; }
+.tp-opt:disabled { cursor: default; }
+.con { background: #1e1e2e; border-radius: 10px; padding: 10px 12px; font-family: Consolas, monospace; font-size: 12px; line-height: 1.6; min-height: 150px; max-height: 230px; overflow-y: auto; color: #cdd6f4; }
+.con .lg { color: #cdd6f4; } .con .er { color: #f38ba8; } .con .sy { color: #7f849c; font-style: italic; }
+.con .lg::before { content: '› '; color: #7f849c; } .con .er::before { content: '✖ '; }
+/* form demo */
+.fd { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; }
+.fd .row { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: center; margin-bottom: 7px; font-size: 12.5px; }
+.fd .row label { font-weight: 700; color: #444; }
+.fd input:not([type=radio]):not([type=checkbox]), .fd select, .fd textarea { width: 100%; border: 1.5px solid #cfd8e6; border-radius: 6px; padding: 5px 8px; font-family: inherit; font-size: 12.5px; }
+.fd input:invalid:not(:placeholder-shown) { border-color: #ef5350; background: #fff5f5; }
+.fd .opts { display: flex; gap: 12px; font-size: 12.5px; }
+.req-raw { background: #1e1e2e; color: #cdd6f4; border-radius: 8px; padding: 10px 12px; font-family: Consolas, monospace; font-size: 11.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-all; min-height: 120px; }
+.req-raw .bad { color: #f38ba8; font-weight: 700; }
+@media (max-width: 900px) {
+  .gl-wrap, .pg, .bm-wrap { grid-template-columns: 1fr; }
+  .tp-opts { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<div id="slideshow">
+
+<!-- ═══════════════════════════════ S0 – COVER ═══════════════════════════════ -->
+<div class="slide active" id="s0" data-title="Cover">
+  <div style="position:relative;z-index:1;width:100%;max-width:880px;margin:0 auto;">
+    <div class="cover-badge anim" style="--d:0">RKS213 · Pertemuan 6 · Praktikum · Bobot 5%</div>
+    <div class="cover-title anim" style="--d:1">Pengembangan Halaman Web Statis:<br><span>HTML, CSS &amp; JavaScript</span></div>
+    <div class="cover-subtitle anim" style="--d:2">Struktur · Tampilan · Perilaku · Keamanan Sisi Klien</div>
+    <div class="cover-art svg-wrap anim" style="--d:3">
+      <svg viewBox="0 0 640 170" role="img" aria-label="Ilustrasi tiga lapisan halaman web: HTML sebagai struktur, CSS sebagai tampilan, dan JavaScript sebagai perilaku">
+        <g class="float">
+          <rect x="180" y="12" width="280" height="146" rx="12" fill="#1e1e2e" stroke="rgba(255,255,255,.3)" stroke-width="2"/>
+          <rect x="180" y="12" width="280" height="22" rx="12" fill="rgba(255,255,255,.12)"/>
+          <circle cx="196" cy="23" r="4" fill="#f38ba8"/><circle cx="210" cy="23" r="4" fill="#f9e2af"/><circle cx="224" cy="23" r="4" fill="#a6e3a1"/>
+          <g font-family="Consolas,monospace" font-size="11">
+            <text x="196" y="54" fill="#89b4fa">&lt;h1&gt;<tspan fill="#cdd6f4">Halo, Web!</tspan>&lt;/h1&gt;</text>
+            <text x="196" y="74" fill="#f9e2af">h1 <tspan fill="#cdd6f4">{ color:</tspan> <tspan fill="#fab387">#e8a020</tspan><tspan fill="#cdd6f4">; }</tspan></text>
+            <text x="196" y="94" fill="#cba6f7">btn<tspan fill="#cdd6f4">.addEventListener(</tspan><tspan fill="#a6e3a1">'click'</tspan><tspan fill="#cdd6f4">, …)</tspan></text>
+          </g>
+          <rect x="196" y="108" width="248" height="38" rx="6" fill="white"/>
+          <text x="208" y="132" font-size="14" font-weight="800" fill="#e8a020">Halo, Web!</text>
+          <rect x="370" y="116" width="64" height="22" rx="5" fill="#0d2b6b"/><text x="402" y="131" font-size="10" fill="white" text-anchor="middle" font-weight="700">Klik</text>
+        </g>
+        <g class="float" style="animation-delay:-1.2s"><rect x="40" y="40" width="110" height="34" rx="8" fill="#e44d26"/><text x="95" y="62" font-size="13" fill="white" text-anchor="middle" font-weight="900">HTML · struktur</text></g>
+        <g class="float" style="animation-delay:-2.2s"><rect x="40" y="96" width="110" height="34" rx="8" fill="#264de4"/><text x="95" y="118" font-size="13" fill="white" text-anchor="middle" font-weight="900">CSS · tampilan</text></g>
+        <g class="float" style="animation-delay:-.6s"><rect x="490" y="66" width="120" height="34" rx="8" fill="#f0db4f"/><text x="550" y="88" font-size="13" fill="#323330" text-anchor="middle" font-weight="900">JS · perilaku</text></g>
+      </svg>
+    </div>
+    <div class="cover-pills anim" style="--d:4">
+      <div class="cover-pill"><strong>Sub-CPMK</strong> 192.2</div>
+      <div class="cover-pill"><strong>Metode:</strong> Praktikum Pembuatan Web</div>
+      <div class="cover-pill"><strong>Acuan:</strong> HTML Living Standard · ES2026 · OWASP A05:2025</div>
+    </div>
+    <div class="cover-inst anim" style="--d:5">Gunakan tombol ▶ atau tombol panah ← → untuk berpindah slide</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S1 – TUJUAN ═══════════════════════════════ -->
+<div class="slide" id="s1" data-title="Tujuan Pembelajaran">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Pembuka</div><h2>Tujuan Pembelajaran</h2><p>Sub-CPMK 192.2 · Indikator: ketepatan pembuatan struktur dan tampilan web</p></div></div>
+  <div class="slide-body">
+    <div class="cp-box anim" style="--d:0"><div class="cp-code">Sub-CPMK 192.2</div><p>Mahasiswa mampu mengembangkan halaman web statis menggunakan HTML, CSS, dan JavaScript secara benar, rapi, dan aman.</p></div>
+    <div class="four-col">
+      <div class="goal-card anim" style="--d:1;border-color:#e44d26"><div class="g-ltr" style="background:#e44d26">a</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><path d="M10 6h44l-4 46-18 6-18-6z" fill="#e44d26"/><text x="32" y="40" font-size="16" fill="white" text-anchor="middle" font-weight="900">&lt;/&gt;</text></svg>
+        <h4>Menyusun</h4><p>Struktur dokumen <strong>HTML semantik</strong>: elemen, tag, atribut, tabel, dan formulir</p><span class="bloom">P3 · Presisi</span></div>
+      <div class="goal-card anim" style="--d:2;border-color:#264de4"><div class="g-ltr" style="background:#264de4">b</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><path d="M10 6h44l-4 46-18 6-18-6z" fill="#264de4"/><text x="32" y="40" font-size="16" fill="white" text-anchor="middle" font-weight="900">{ }</text></svg>
+        <h4>Menata</h4><p>Tampilan dengan <strong>CSS</strong>: selector, box model, layout Flexbox/Grid, responsif</p><span class="bloom">P3 · Presisi</span></div>
+      <div class="goal-card anim" style="--d:3;border-color:#c9a800"><div class="g-ltr" style="background:#c9a800">c</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><rect x="8" y="8" width="48" height="48" rx="6" fill="#f0db4f"/><text x="44" y="50" font-size="17" fill="#323330" text-anchor="end" font-weight="900">JS</text></svg>
+        <h4>Memprogram</h4><p>Interaksi dengan <strong>JavaScript</strong>: variabel, operator, kontrol, DOM, event, debugging</p><span class="bloom">P3 · Presisi</span></div>
+      <div class="goal-card anim" style="--d:4;border-color:var(--c-sec)"><div class="g-ltr" style="background:var(--c-sec)">d</div>
+        <svg class="g-ico" viewBox="0 0 64 64"><path d="M32 4 L56 13 V32 C56 48 46 57 32 61 C18 57 8 48 8 32 V13 Z" fill="#c0392b"/><path d="M21 33 l8 8 l14 -15" stroke="white" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h4>Mengamankan</h4><p>Menghindari <strong>DOM XSS</strong> dan kesalahan umum keamanan sisi klien</p><span class="bloom">C4 · Menganalisis</span></div>
+    </div>
+    <div class="rps-strip anim" style="--d:5"><b>RPS Mg 6:</b><span class="tag">Praktikum pembuatan web [TM 3×50′]</span><span class="tag teal">E-learning tutorial HTML-CSS [PT+BM (1+1)×3×60′]</span><span class="tag gold">Teknik: observasi &amp; penilaian file praktik</span><span class="tag purple">Pustaka: Murach, HTML &amp; CSS, Bab 2–4</span></div>
+    <div class="tip-box anim" style="--d:6"><div class="tip-label">🧰 Persiapan</div><p>Editor kode (VS Code + ekstensi <em>Live Server</em> atau folder <code>public/</code> di XAMPP dari Mg 5), dua browser berbeda (mis. Edge + Firefox) untuk uji lintas browser, dan DevTools (<b>F12</b>).</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S2 – WEBSITE & ISTILAH ═══════════════════════════════ -->
+<div class="slide" id="s2" data-title="1. Website & Istilah Web">
+  <div class="slide-header"><div class="h-ico">🌐</div><div><div class="h-num">Bagian 1 · Interaktif</div><h2>Apa itu Website? dan Istilah yang Wajib Dikenal</h2><p>Klik setiap istilah untuk melihat artinya, contohnya, dan kaitannya dengan keamanan</p></div></div>
+  <div class="slide-body">
+    <div class="quote-box anim" style="--d:0;margin-bottom:14px"><p><strong style="font-style:normal">Website (situs web)</strong> adalah kumpulan halaman web yang saling terhubung dalam satu domain dan dapat diakses secara daring oleh perorangan, perusahaan, institusi pendidikan, pemerintahan, dan organisasi. Manfaatnya: sumber informasi, sarana promosi, citra profesional, pengembangan bisnis, dan wadah menuangkan ide.</p></div>
+    <div class="gl-wrap">
+      <div class="anim" style="--d:1" id="glChips"></div>
+      <div class="gl-def anim" style="--d:2" id="glDef"><h4>Pilih istilah di kiri</h4><p>Ada 29 istilah dari materi, dikelompokkan menurut fungsinya. Istilah yang sudah dibuka diberi tanda hijau.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S3 – TIGA LAPIS ═══════════════════════════════ -->
+<div class="slide" id="s3" data-title="1b. HTML, CSS, JS & Cara Browser Merender">
+  <div class="slide-header"><div class="h-ico">🧱</div><div><div class="h-num">Bagian 1</div><h2>Tiga Lapisan Halaman Web dan Cara Browser Merendernya</h2><p>Pisahkan struktur, tampilan, dan perilaku agar kode mudah dirawat dan diamankan</p></div></div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="layer anim" style="--d:0;background:#e44d26"><div class="q">Struktur · "apa isinya?"</div><h4>HTML</h4><p>Bahasa <em>markup</em> (bukan bahasa pemrograman) yang menandai isi: judul, paragraf, tautan, gambar, tabel, formulir. File <code>.html</code>.</p></div>
+      <div class="layer anim" style="--d:1;background:#264de4"><div class="q">Tampilan · "seperti apa?"</div><h4>CSS</h4><p>Bahasa <em>style sheet</em> untuk warna, huruf, jarak, tata letak, dan responsif. File <code>.css</code>.</p></div>
+      <div class="layer anim" style="--d:2;background:#c9a800"><div class="q">Perilaku · "apa yang terjadi?"</div><h4>JavaScript</h4><p>Bahasa pemrograman untuk interaksi: merespons klik, memvalidasi isian, mengubah halaman, memanggil API. File <code>.js</code>.</p></div>
+    </div>
+    <div class="card anim" style="--d:3;margin-top:16px">
+      <h3>⚙️ Alur render di browser (disederhanakan)</h3>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 1000 150" role="img" aria-label="HTML diurai menjadi DOM, CSS menjadi CSSOM, keduanya digabung menjadi render tree, lalu layout dan paint; JavaScript dapat mengubah DOM dan CSSOM">
+          <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0d2b6b"/></marker></defs>
+          <g font-size="13" font-weight="800" text-anchor="middle">
+            <rect x="10" y="12" width="120" height="40" rx="8" fill="#e44d26"/><text x="70" y="37" fill="white">HTML</text>
+            <rect x="10" y="96" width="120" height="40" rx="8" fill="#264de4"/><text x="70" y="121" fill="white">CSS</text>
+            <rect x="200" y="12" width="140" height="40" rx="8" fill="#fde0d9" stroke="#e44d26" stroke-width="2"/><text x="270" y="37" fill="#b23a1c">DOM (pohon)</text>
+            <rect x="200" y="96" width="140" height="40" rx="8" fill="#dde4fd" stroke="#264de4" stroke-width="2"/><text x="270" y="121" fill="#1a3ab0">CSSOM</text>
+            <rect x="420" y="54" width="150" height="40" rx="8" fill="#0d2b6b"/><text x="495" y="79" fill="white">Render Tree</text>
+            <rect x="640" y="54" width="120" height="40" rx="8" fill="#00695c"/><text x="700" y="79" fill="white">Layout</text>
+            <rect x="830" y="54" width="150" height="40" rx="8" fill="#27ae60"/><text x="905" y="79" fill="white">Paint → layar</text>
+            <rect x="420" y="0" width="150" height="34" rx="8" fill="#f0db4f"/><text x="495" y="22" fill="#323330">JavaScript</text>
+          </g>
+          <g stroke="#0d2b6b" stroke-width="2.5" fill="none" marker-end="url(#ar3)">
+            <path d="M130 32 H196"/><path d="M130 116 H196"/><path d="M340 32 C380 32 380 66 416 70"/><path d="M340 116 C380 116 380 84 416 80"/><path d="M570 74 H636"/><path d="M760 74 H826"/>
+          </g>
+          <g stroke="#c9a800" stroke-width="2.5" fill="none" marker-end="url(#ar3)" class="flow-line"><path d="M420 18 C370 6 350 14 342 24"/><path d="M430 34 C400 120 380 116 344 116"/></g>
+          <text x="995" y="122" font-size="12" fill="#555" text-anchor="end">"Inspect Element" (F12) menampilkan DOM hasil akhir,</text>
+          <text x="995" y="140" font-size="12" fill="#555" text-anchor="end">bukan kode sumber asli (View Source / Ctrl+U)</text>
+        </svg>
+      </div>
+    </div>
+    <div class="info-box anim" style="--d:4"><p><strong>Statis vs dinamis (pengingat Mg 4):</strong> halaman statis dikirim server <em>apa adanya</em>, sehingga semua pengunjung menerima file yang sama. Interaksi di halaman statis berjalan di browser lewat JavaScript. Halaman dinamis dibuat server per permintaan (PHP, Mg 7).</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S4 – SEJARAH HTML ═══════════════════════════════ -->
+<div class="slide" id="s4" data-title="2. Sejarah & Perkembangan HTML">
+  <div class="slide-header"><div class="h-ico">📜</div><div><div class="h-num">Bagian 2 · HTML</div><h2>HTML: Pengertian, Sejarah, dan Perkembangannya</h2><p><b>H</b>yper<b>T</b>ext <b>M</b>arkup <b>L</b>anguage: kode untuk menandai struktur dan isi halaman web</p></div></div>
+  <div class="slide-body">
+    <div class="tl" style="grid-template-columns:repeat(8,1fr)">
+      <div class="tl-item anim" style="--d:0;color:#e44d26"><div class="tl-year">1989–91</div><div class="tl-dot"></div><h5>WWW &amp; "HTML Tags"</h5><p>Tim Berners-Lee (CERN) mengusulkan WWW (1989) dan mendokumentasikan 18 tag pertama (1991)</p></div>
+      <div class="tl-item anim" style="--d:1;color:#e67e22"><div class="tl-year">1993</div><div class="tl-dot"></div><h5>Draf IETF</h5><p>Draf spesifikasi HTML di IETF; belum ada standar resmi "HTML 1"</p></div>
+      <div class="tl-item anim" style="--d:2;color:#c9a800"><div class="tl-year">1995</div><div class="tl-dot"></div><h5>HTML 2.0</h5><p>Standar pertama: RFC 1866 (IETF, Nov 1995)</p></div>
+      <div class="tl-item anim" style="--d:3;color:#27ae60"><div class="tl-year">1997</div><div class="tl-dot"></div><h5>HTML 3.2 &amp; 4.0</h5><p>Rekomendasi W3C (Jan &amp; Des 1997); 4.01 pada 1999</p></div>
+      <div class="tl-item anim" style="--d:4;color:#00695c"><div class="tl-year">1998</div><div class="tl-dot"></div><h5>XML 1.0</h5><p>Bahasa markup umum yang ketat (W3C)</p></div>
+      <div class="tl-item anim" style="--d:5;color:#1565c0"><div class="tl-year">2000</div><div class="tl-dot"></div><h5>XHTML 1.0</h5><p>HTML 4 ditulis ulang dengan aturan XML</p></div>
+      <div class="tl-item anim" style="--d:6;color:#6a1b9a"><div class="tl-year">2014</div><div class="tl-dot"></div><h5>HTML5</h5><p>Rekomendasi W3C (Okt 2014): elemen semantik, audio/video, canvas</p></div>
+      <div class="tl-item anim" style="--d:7;color:#c0392b"><div class="tl-year">2019 →</div><div class="tl-dot"></div><h5>HTML Living Standard</h5><p>W3C &amp; WHATWG sepakat: satu standar yang terus diperbarui</p></div>
+    </div>
+    <div class="two-col">
+      <div class="card anim" style="--d:8"><h3>💡 Mengapa "markup"?</h3><p>HTML tidak punya variabel, percabangan, atau perulangan; HTML hanya <strong>menandai</strong> bagian dokumen (<em>ini judul, ini tautan</em>). <em>HyperText</em> berarti teks yang memuat tautan ke dokumen lain, ide inti WWW.</p><p style="margin-top:6px">Saat ini tidak ada lagi "HTML6": yang berlaku adalah <strong>HTML Living Standard</strong> di <code>html.spec.whatwg.org</code>. Istilah "HTML5" masih umum dipakai untuk menyebut HTML modern.</p></div>
+      <div class="fix-note anim" style="--d:9;margin-top:0"><b class="lbl">✏️ Koreksi materi pptx</b>
+        • Penemu HTML: <s>Sir timoty john barner-lee</s> → <strong>Sir Tim Berners-Lee</strong>.<br>
+        • <s>Tahun 1993 HTML 1 release</s>: tidak pernah ada standar resmi bernama HTML 1; yang ada draf IETF 1993.<br>
+        • <s>HTML 3.3</s> → <strong>HTML 3.2</strong> (Jan 1997), lalu HTML 4.0 (Des 1997).<br>
+        • HTML5 (2014) kini digantikan <strong>HTML Living Standard</strong> (sejak 2019).<br>
+        • Ejaan: <s>HMTL</s> → HTML.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S5 – ANATOMI ELEMEN ═══════════════════════════════ -->
+<div class="slide" id="s5" data-title="2b. Elemen, Tag & Atribut">
+  <div class="slide-header"><div class="h-ico">🔬</div><div><div class="h-num">Bagian 2 · HTML</div><h2>Bagian-Bagian Dokumen HTML: Elemen, Tag, dan Atribut</h2><p>Elemen = tag pembuka + isi + tag penutup. Atribut memberi informasi tambahan pada tag pembuka</p></div></div>
+  <div class="slide-body">
+    <div class="card anim" style="--d:0">
+      <div class="svg-wrap">
+        <svg viewBox="0 0 1000 190" role="img" aria-label="Anatomi elemen a: tag pembuka berisi nama tag dan atribut href dengan nilai, isi elemen, dan tag penutup">
+          <g font-family="Consolas,monospace" font-size="30" font-weight="700">
+            <text x="40" y="100"><tspan fill="#1565c0">&lt;a</tspan> <tspan fill="#e67e22">href</tspan><tspan fill="#333">=</tspan><tspan fill="#27ae60">"https://pssn.ac.id"</tspan> <tspan fill="#e67e22">target</tspan><tspan fill="#333">=</tspan><tspan fill="#27ae60">"_blank"</tspan><tspan fill="#1565c0">&gt;</tspan><tspan fill="#333">PSSN</tspan><tspan fill="#1565c0">&lt;/a&gt;</tspan></text>
+          </g>
+          <g stroke-width="3" fill="none">
+            <path d="M40 115 v12 h738 v-12" stroke="#1565c0" class="draw"/>
+            <path d="M88 70 v-12 h357 v12" stroke="#e67e22" class="draw"/>
+            <path d="M796 115 v12 h70 v-12" stroke="#333"/>
+            <path d="M880 115 v12 h80 v-12" stroke="#1565c0"/>
+            <path d="M40 150 v14 h920 v-14" stroke="#c0392b" class="draw"/>
+          </g>
+          <g font-size="14" font-weight="800" text-anchor="middle">
+            <text x="409" y="146" fill="#1565c0">tag pembuka</text>
+            <text x="266" y="50" fill="#e67e22">atribut href (nama = nilai)</text>
+            <text x="560" y="50" fill="#e67e22">atribut target</text>
+            <text x="831" y="146" fill="#333">isi</text>
+            <text x="920" y="146" fill="#1565c0">penutup</text>
+            <text x="500" y="184" fill="#c0392b">ELEMEN &lt;a&gt; (hyperlink)</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="three-col" style="margin-top:14px">
+      <div class="card anim" style="--d:1"><h3>🪆 Elemen bersarang</h3><p>Elemen di dalam elemen lain. Tutup dengan urutan terbalik (yang dibuka terakhir ditutup pertama).</p><div class="code-block"><span class="tg">&lt;p&gt;</span>Ini <span class="tg">&lt;strong&gt;</span>penting<span class="tg">&lt;/strong&gt;</span>.<span class="tg">&lt;/p&gt;</span>
+<span class="bad">&lt;p&gt;&lt;strong&gt;salah&lt;/p&gt;&lt;/strong&gt;</span></div></div>
+      <div class="card anim" style="--d:2"><h3>⭕ Elemen kosong (void)</h3><p>Tidak punya isi dan tidak punya tag penutup: <code>&lt;br&gt;</code>, <code>&lt;img&gt;</code>, <code>&lt;input&gt;</code>, <code>&lt;meta&gt;</code>, <code>&lt;hr&gt;</code>, <code>&lt;link&gt;</code>.</p><div class="code-block"><span class="tg">&lt;img</span> <span class="at">src</span>=<span class="vl">"logo.png"</span> <span class="at">alt</span>=<span class="vl">"Logo PSSN"</span><span class="tg">&gt;</span></div></div>
+      <div class="card anim" style="--d:3"><h3>🏷️ Atribut penting</h3><ul><li><code>id</code> (unik per halaman), <code>class</code> (boleh berulang)</li><li><code>href</code>, <code>src</code>, <code>alt</code> (teks alternatif gambar, wajib untuk aksesibilitas)</li><li><code>name</code> &amp; <code>type</code> pada <code>&lt;input&gt;</code></li><li><code>lang</code> pada <code>&lt;html&gt;</code></li></ul></div>
+    </div>
+    <div class="tip-box anim" style="--d:4"><div class="tip-label">🛡️ Catatan keamanan</div><p>Tautan dengan <code>target="_blank"</code> sebaiknya diberi <code>rel="noopener noreferrer"</code> agar halaman tujuan tidak dapat mengakses <code>window.opener</code> (serangan <em>reverse tabnabbing</em>). Browser modern sudah menerapkan <code>noopener</code> secara bawaan untuk <code>_blank</code>, tetapi menuliskannya tetap praktik yang baik.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S6 – STRUKTUR DOKUMEN ═══════════════════════════════ -->
+<div class="slide" id="s6" data-title="2c. Struktur Dokumen HTML">
+  <div class="slide-header"><div class="h-ico">🗂️</div><div><div class="h-num">Bagian 2 · HTML</div><h2>Struktur Dasar Dokumen HTML</h2><p>Kerangka minimal yang benar untuk setiap halaman</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <div class="anim" style="--d:0">
+<div class="code-block"><span class="tg">&lt;!DOCTYPE html&gt;</span>                 <span class="cm">&lt;!-- mode standar HTML modern --&gt;</span>
+<span class="tg">&lt;html</span> <span class="at">lang</span>=<span class="vl">"id"</span><span class="tg">&gt;</span>                <span class="cm">&lt;!-- akar dokumen + bahasa --&gt;</span>
+<span class="tg">&lt;head&gt;</span>                          <span class="cm">&lt;!-- metadata, tidak tampil --&gt;</span>
+  <span class="tg">&lt;meta</span> <span class="at">charset</span>=<span class="vl">"UTF-8"</span><span class="tg">&gt;</span>
+  <span class="tg">&lt;meta</span> <span class="at">name</span>=<span class="vl">"viewport"</span> <span class="at">content</span>=<span class="vl">"width=device-width, initial-scale=1"</span><span class="tg">&gt;</span>
+  <span class="tg">&lt;title&gt;</span>Website-ku<span class="tg">&lt;/title&gt;</span>     <span class="cm">&lt;!-- judul di tab browser --&gt;</span>
+  <span class="tg">&lt;link</span> <span class="at">rel</span>=<span class="vl">"stylesheet"</span> <span class="at">href</span>=<span class="vl">"css/style.css"</span><span class="tg">&gt;</span>
+  <span class="tg">&lt;script</span> <span class="at">src</span>=<span class="vl">"js/app.js"</span> <span class="at">defer</span><span class="tg">&gt;&lt;/script&gt;</span>
+<span class="tg">&lt;/head&gt;</span>
+<span class="tg">&lt;body&gt;</span>                          <span class="cm">&lt;!-- semua yang tampil --&gt;</span>
+  <span class="tg">&lt;header&gt;&lt;nav&gt;</span>…<span class="tg">&lt;/nav&gt;&lt;/header&gt;</span>
+  <span class="tg">&lt;main&gt;</span>
+    <span class="tg">&lt;h1&gt;</span>Hello World<span class="tg">&lt;/h1&gt;</span>
+  <span class="tg">&lt;/main&gt;</span>
+  <span class="tg">&lt;footer&gt;</span>…<span class="tg">&lt;/footer&gt;</span>
+<span class="tg">&lt;/body&gt;</span>
+<span class="tg">&lt;/html&gt;</span></div>
+      </div>
+      <div>
+        <div class="card anim" style="--d:1">
+          <h3>🧭 Elemen tata letak semantik</h3>
+          <div class="svg-wrap"><svg viewBox="0 0 320 210" role="img" aria-label="Kerangka halaman: header berisi nav di atas, main berisi section dan article, aside di samping, footer di bawah">
+            <g font-size="13" font-weight="800" text-anchor="middle" font-family="Consolas,monospace">
+              <rect x="4" y="4" width="312" height="34" rx="6" fill="#1565c0"/><text x="160" y="26" fill="white">&lt;header&gt; + &lt;nav&gt;</text>
+              <rect x="4" y="44" width="222" height="122" rx="6" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/><text x="115" y="62" fill="#1565c0">&lt;main&gt;</text>
+              <rect x="16" y="70" width="198" height="36" rx="5" fill="#90caf9"/><text x="115" y="93" fill="#0d2b6b">&lt;section&gt;</text>
+              <rect x="16" y="114" width="198" height="42" rx="5" fill="#bbdefb"/><text x="115" y="140" fill="#0d2b6b">&lt;article&gt;</text>
+              <rect x="232" y="44" width="84" height="122" rx="6" fill="#fff3e0" stroke="#e67e22" stroke-width="2"/><text x="274" y="110" fill="#e65100">&lt;aside&gt;</text>
+              <rect x="4" y="172" width="312" height="34" rx="6" fill="#0d2b6b"/><text x="160" y="194" fill="white">&lt;footer&gt;</text>
+            </g></svg></div>
+          <p style="margin-top:6px">Gunakan elemen semantik, bukan <code>&lt;div&gt;</code> untuk semuanya. Pembaca layar, mesin pencari, dan rekan tim lebih mudah memahami halaman.</p>
+        </div>
+        <div class="fix-note anim" style="--d:2"><b class="lbl">✏️ Koreksi materi pptx</b>Daftar struktur di pptx tidak memuat <code>&lt;html&gt;</code> dan menulis <s><code>&lt;title</code></s> tanpa kurung tutup. Contoh di pptx juga tidak memiliki tag pembuka <code>&lt;html&gt;</code>. Browser tetap menampilkannya karena toleran terhadap kesalahan, tetapi kode harus ditulis lengkap.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S7 – ELEMEN HTML ═══════════════════════════════ -->
+<div class="slide" id="s7" data-title="2d. Elemen-Elemen HTML">
+  <div class="slide-header"><div class="h-ico">🧩</div><div><div class="h-num">Bagian 2 · HTML</div><h2>Elemen-Elemen HTML yang Sering Dipakai</h2><p>Pilih elemen berdasarkan <em>makna</em> isinya, bukan berdasarkan tampilannya</p></div></div>
+  <div class="slide-body">
+    <table class="data-table anim" style="--d:0">
+      <thead><tr><th style="width:15%">Kelompok</th><th style="width:30%">Elemen</th><th>Fungsi &amp; catatan</th></tr></thead>
+      <tbody>
+        <tr><td class="code">Teks</td><td data-label="Elemen"><code>&lt;h1&gt;</code>…<code>&lt;h6&gt;</code>, <code>&lt;p&gt;</code>, <code>&lt;br&gt;</code></td><td data-label="Fungsi">Judul bertingkat (satu <code>h1</code> per halaman, jangan lompat tingkat), paragraf, pindah baris.</td></tr>
+        <tr><td class="code">Penekanan</td><td data-label="Elemen"><code>&lt;strong&gt;</code> vs <code>&lt;b&gt;</code>; <code>&lt;em&gt;</code> vs <code>&lt;i&gt;</code>; <code>&lt;u&gt;</code></td><td data-label="Fungsi"><code>strong</code> = <em>penting</em>, <code>em</code> = <em>penekanan</em> (dibaca berbeda oleh pembaca layar). <code>b</code>/<code>i</code> hanya gaya visual (istilah asing, nama). <code>u</code> untuk anotasi, bukan hiasan karena mirip tautan.</td></tr>
+        <tr><td class="code">Indeks</td><td data-label="Elemen"><code>&lt;sub&gt;</code>, <code>&lt;sup&gt;</code></td><td data-label="Fungsi">Subskrip (H<sub>2</sub>O) dan superskrip (2<sup>10</sup>).</td></tr>
+        <tr><td class="code">Tautan &amp; media</td><td data-label="Elemen"><code>&lt;a href&gt;</code>, <code>&lt;img src alt&gt;</code>, <code>&lt;video&gt;</code></td><td data-label="Fungsi"><code>&lt;a&gt;</code> membuat <em>hyperlink</em> (URL-nya ada di atribut <code>href</code>). <code>alt</code> wajib pada gambar bermakna.</td></tr>
+        <tr><td class="code">Daftar</td><td data-label="Elemen"><code>&lt;ol&gt;</code>, <code>&lt;ul&gt;</code>, <code>&lt;li&gt;</code></td><td data-label="Fungsi">Daftar bernomor, daftar berpoin, dan butir daftar.</td></tr>
+        <tr><td class="code">Tabel</td><td data-label="Elemen"><code>&lt;table&gt;</code>, <code>&lt;tr&gt;</code>, <code>&lt;th&gt;</code>, <code>&lt;td&gt;</code></td><td data-label="Fungsi"><code>tr</code> = baris; <code>td</code> = <strong>sel</strong> data (bukan kolom); <code>th</code> = sel judul. Hanya untuk data tabular, bukan untuk tata letak.</td></tr>
+        <tr><td class="code">Indikator</td><td data-label="Elemen"><code>&lt;meter&gt;</code>, <code>&lt;progress&gt;</code></td><td data-label="Fungsi"><code>meter</code> = nilai dalam rentang (kapasitas disk <meter value="0.7"></meter>); <code>progress</code> = kemajuan tugas.</td></tr>
+        <tr><td class="code">Formulir</td><td data-label="Elemen"><code>&lt;form&gt;</code>, <code>&lt;label&gt;</code>, <code>&lt;input&gt;</code>, <code>&lt;select&gt;</code>/<code>&lt;option&gt;</code>, <code>&lt;textarea&gt;</code>, <code>&lt;button&gt;</code></td><td data-label="Fungsi">Mengambil masukan pengguna. Atribut <code>name</code> (kunci data yang dikirim) dan <code>type</code> (jenis input) sangat penting. Lihat slide berikut.</td></tr>
+      </tbody>
+    </table>
+    <div class="fix-note anim" style="--d:1"><b class="lbl">✏️ Koreksi materi pptx</b><code>&lt;a&gt;</code> → <s>URL</s> <strong>hyperlink</strong> (URL-nya ditulis di <code>href</code>); <code>&lt;td&gt;</code> → <s>column</s> <strong>sel data</strong>; <code>&lt;b&gt;</code> dan <code>&lt;strong&gt;</code> sama-sama tebal tetapi maknanya berbeda.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S8 – FORMULIR ═══════════════════════════════ -->
+<div class="slide" id="s8" data-title="2e. Formulir & Validasi Sisi Klien">
+  <div class="slide-header"><div class="h-ico">📝</div><div><div class="h-num">Bagian 2 · Interaktif</div><h2>Formulir HTML dan Batas Validasi Sisi Klien</h2><p>Isi formulir di kiri, lalu bandingkan dengan permintaan yang bisa dikirim penyerang tanpa melewati browser</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <form class="fd anim" style="--d:0" id="fdForm" novalidate onsubmit="fdSubmit(event)">
+        <div class="row"><label for="fdNama">Nama</label><input id="fdNama" name="nama" required maxlength="50" placeholder=" " autocomplete="name"></div>
+        <div class="row"><label for="fdEmail">Email</label><input id="fdEmail" name="email" type="email" required placeholder=" " autocomplete="email"></div>
+        <div class="row"><label for="fdNim">NIM</label><input id="fdNim" name="nim" required pattern="[0-9]{10}" placeholder=" " title="10 digit angka" inputmode="numeric"></div>
+        <div class="row"><label for="fdSmt">Semester</label><input id="fdSmt" name="semester" type="number" min="1" max="8" value="3"></div>
+        <div class="row"><label for="fdTgl">Tanggal</label><input id="fdTgl" name="tanggal" type="date"></div>
+        <div class="row"><label>Kelas</label><div class="opts"><label><input type="radio" name="kelas" value="A" checked> A</label><label><input type="radio" name="kelas" value="B"> B</label></div></div>
+        <div class="row"><label for="fdProdi">Prodi</label><select id="fdProdi" name="prodi"><option>RKS</option><option>RPK</option><option>RK</option></select></div>
+        <div class="row"><label for="fdPesan">Pesan</label><textarea id="fdPesan" name="pesan" rows="2" maxlength="200"></textarea></div>
+        <div class="row"><span></span><label style="font-weight:500"><input type="checkbox" name="setuju" required> Saya menyetujui pemrosesan data</label></div>
+        <div class="pg-bar" style="margin:6px 0 0"><button class="run-btn" type="submit">Kirim (lewat browser)</button><button class="run-btn red" type="button" onclick="fdBypass()">Kirim seperti penyerang (curl)</button></div>
+      </form>
+      <div class="anim" style="--d:1">
+        <div class="section-label" id="fdLbl">Permintaan HTTP</div>
+        <div class="req-raw" id="fdRaw">Klik salah satu tombol kirim.</div>
+        <div class="warn-box"><div class="warn-label">⚠️ Validasi sisi klien BUKAN kontrol keamanan</div><p>Atribut <code>required</code>, <code>type="email"</code>, <code>pattern</code>, dan <code>maxlength</code> hanya membantu pengguna yang jujur. Penyerang dapat mengubah DOM di DevTools, mematikan JavaScript, atau mengirim permintaan langsung dengan <code>curl</code>/Burp. <strong>Server wajib memvalidasi ulang semua masukan</strong>; itulah topik Mg 7 (PHP).</p></div>
+        <div class="tip-box"><div class="tip-label">Praktik baik formulir</div><p>Setiap input diberi <code>&lt;label for&gt;</code>; gunakan <code>method="post"</code> untuk data sensitif; kirim hanya lewat HTTPS; gunakan <code>autocomplete</code> yang tepat (mis. <code>new-password</code>).</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S9 – GAME ELEMEN ═══════════════════════════════ -->
+<div class="slide" id="s9" data-title="2f. Latihan: Pilih Elemen yang Tepat">
+  <div class="slide-header"><div class="h-ico">🎮</div><div><div class="h-num">Bagian 2 · Latihan</div><h2>Latihan: Elemen Mana yang Paling Tepat?</h2><p>Baca kebutuhan, lalu pilih elemen HTML yang maknanya paling sesuai</p></div></div>
+  <div class="slide-body">
+    <div class="sql-game anim" style="--d:0;max-width:860px;margin:0 auto">
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#888"><span id="tpNum"></span><span id="tpScore"></span></div>
+      <div class="sql-stmt" id="tpQ" style="color:#cdd6f4;font-family:'Segoe UI',sans-serif"></div>
+      <div class="tp-opts" id="tpOpts"></div>
+      <div class="sql-fb" id="tpFb"></div>
+      <div class="pg-bar"><button class="run-btn blue" id="tpNext" onclick="tpNext()">Berikutnya ▶</button><button class="run-btn grey" onclick="tpReset()">🔄 Ulangi</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S10 – CSS ═══════════════════════════════ -->
+<div class="slide" id="s10" data-title="3. CSS: Pengertian & Sejarah">
+  <div class="slide-header"><div class="h-ico">🎨</div><div><div class="h-num">Bagian 3 · CSS</div><h2>CSS (Cascading Style Sheets): Pengertian dan Sejarah</h2><p>Bahasa untuk mengatur tata letak dan memperindah tampilan dokumen HTML di layar maupun cetak</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="card anim" style="--d:0"><h3>🌊 Arti "Cascading"</h3><p>Satu elemen bisa terkena banyak aturan. Browser memilih pemenangnya secara bertingkat (<em>cascade</em>):</p><ol><li><strong>Asal &amp; kepentingan</strong>: style browser &lt; style penulis &lt; <code>!important</code></li><li><strong>Spesifisitas</strong> selector (id &gt; class &gt; tag), dicoba di Bagian 3c</li><li><strong>Urutan</strong>: aturan yang ditulis terakhir menang</li></ol><p style="margin-top:6px">Ditambah <strong>pewarisan</strong> (<em>inheritance</em>): sebagian properti seperti <code>color</code> dan <code>font-family</code> menurun ke elemen anak.</p></div>
+      </div>
+      <div>
+        <div class="tl" style="grid-template-columns:repeat(4,1fr);margin-top:0">
+          <div class="tl-item anim" style="--d:1;color:#264de4"><div class="tl-year">1994</div><div class="tl-dot"></div><h5>Usulan CSS</h5><p>Håkon Wium Lie (CERN) mengusulkan "Cascading HTML Style Sheets"</p></div>
+          <div class="tl-item anim" style="--d:2;color:#1565c0"><div class="tl-year">1996</div><div class="tl-dot"></div><h5>CSS Level 1</h5><p>Rekomendasi W3C (Des 1996), bersama Bert Bos</p></div>
+          <div class="tl-item anim" style="--d:3;color:#6a1b9a"><div class="tl-year">1998–2011</div><div class="tl-dot"></div><h5>CSS 2 → 2.1</h5><p>Positioning, media types; 2.1 menjadi rekomendasi 2011</p></div>
+          <div class="tl-item anim" style="--d:4;color:#27ae60"><div class="tl-year">2011 →</div><div class="tl-dot"></div><h5>"CSS3" modular</h5><p>Modul terpisah: Flexbox, Grid, Selectors, Media Queries, dst.</p></div>
+        </div>
+        <div class="info-box anim" style="--d:5"><p>Tidak ada "CSS4" tunggal. Setiap modul punya level sendiri (mis. <em>Selectors Level 4</em>), dan fitur baru seperti <code>:has()</code>, nesting, dan container queries kini sudah didukung browser utama.</p></div>
+        <div class="fix-note anim" style="--d:6"><b class="lbl">✏️ Koreksi materi pptx</b><s>Hakon Wium Lee</s> → <strong>Håkon Wium Lie</strong>. Sumber pptx: BMP STSI4209 Modul 2 hlm. 2.4 (Universitas Terbuka).</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S11 – CARA PENULISAN CSS ═══════════════════════════════ -->
+<div class="slide" id="s11" data-title="3b. Tiga Cara Penulisan CSS">
+  <div class="slide-header"><div class="h-ico">✍️</div><div><div class="h-num">Bagian 3 · CSS</div><h2>Tiga Cara Penulisan CSS: Inline, Internal, Eksternal</h2><p>Gunakan CSS eksternal sebagai default; dua cara lain hanya untuk kasus khusus</p></div></div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="card anim" style="--d:0;border-top:4px solid #c0392b"><h3>1️⃣ Inline <span class="badge-bad">hindari</span></h3><p>Atribut <code>style</code> langsung pada tag.</p>
+<div class="code-block"><span class="tg">&lt;p</span> <span class="at">style</span>=<span class="vl">"color:red;"</span><span class="tg">&gt;</span>Teks<span class="tg">&lt;/p&gt;</span></div>
+        <ul><li>Tidak bisa dipakai ulang; sulit dirawat</li><li>Spesifisitas tertinggi, sehingga sulit ditimpa</li><li>Butuh <code>'unsafe-inline'</code> jika memakai CSP ketat</li></ul></div>
+      <div class="card anim" style="--d:1;border-top:4px solid #e67e22"><h3>2️⃣ Internal <span class="badge-warn">terbatas</span></h3><p>Blok <code>&lt;style&gt;</code> di dalam <code>&lt;head&gt;</code>.</p>
+<div class="code-block"><span class="tg">&lt;style&gt;</span>
+  <span class="kw">#warna1</span> { <span class="fn">background-color</span>: aqua; }
+  <span class="kw">#warna2</span> { <span class="fn">background-color</span>: <span class="st">#FF5733</span>; }
+<span class="tg">&lt;/style&gt;</span></div>
+        <ul><li>Cocok untuk satu halaman / prototipe</li><li>Tidak di-cache terpisah oleh browser</li></ul></div>
+      <div class="card anim" style="--d:2;border-top:4px solid #27ae60"><h3>3️⃣ Eksternal <span class="badge-ok">disarankan</span></h3><p>File <code>.css</code> terpisah, ditautkan dengan <code>&lt;link&gt;</code>.</p>
+<div class="code-block"><span class="tg">&lt;link</span> <span class="at">rel</span>=<span class="vl">"stylesheet"</span>
+      <span class="at">href</span>=<span class="vl">"css/style.css"</span><span class="tg">&gt;</span></div>
+        <ul><li>Satu file untuk banyak halaman</li><li>Di-cache browser, sehingga halaman lebih cepat</li><li>Memisahkan peran desainer dan programmer</li></ul></div>
+    </div>
+    <div class="info-box anim" style="--d:3"><p><strong>Konvensi:</strong> nama properti CSS ditulis huruf kecil (<code>background-color</code>). Contoh pptx menulis <code>Background-color</code>; tetap berfungsi karena nama properti tidak peka huruf besar, tetapi tidak lazim. Nilai <code>id</code> dan <code>class</code> di HTML <strong>peka</strong> huruf besar–kecil.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S12 – ANATOMI & SPESIFISITAS ═══════════════════════════════ -->
+<div class="slide" id="s12" data-title="3c. Anatomi Aturan CSS & Spesifisitas">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Bagian 3 · Interaktif</div><h2>Bagian-Bagian CSS dan Kalkulator Spesifisitas</h2><p>Selector memilih elemen; deklarasi (properti: nilai) menentukan gayanya</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="card anim" style="--d:0">
+          <div class="svg-wrap"><svg viewBox="0 0 480 170" role="img" aria-label="Anatomi aturan CSS: selector h1, lalu blok deklarasi berisi properti color dengan nilai navy dan properti font-size dengan nilai 24px">
+            <g font-family="Consolas,monospace" font-size="24" font-weight="700">
+              <text x="20" y="62"><tspan fill="#c0392b">h1</tspan><tspan fill="#333"> {</tspan></text>
+              <text x="60" y="98"><tspan fill="#1565c0">color</tspan><tspan fill="#333">: </tspan><tspan fill="#27ae60">navy</tspan><tspan fill="#333">;</tspan></text>
+              <text x="60" y="132"><tspan fill="#1565c0">font-size</tspan><tspan fill="#333">: </tspan><tspan fill="#27ae60">24px</tspan><tspan fill="#333">;</tspan></text>
+              <text x="20" y="162" fill="#333">}</text>
+            </g>
+            <g font-size="13" font-weight="800">
+              <path d="M30 34 v-14 h0" stroke="#c0392b" stroke-width="2.5"/><text x="12" y="16" fill="#c0392b">SELECTOR</text>
+              <rect x="52" y="76" width="240" height="66" rx="6" fill="none" stroke="#e8a020" stroke-width="2.5" stroke-dasharray="5 4"/>
+              <text x="304" y="96" fill="#e8a020">← DEKLARASI</text>
+              <text x="304" y="116" fill="#1565c0">PROPERTI : </text><text x="390" y="116" fill="#27ae60">NILAI</text>
+              <text x="304" y="136" fill="#888">diakhiri ;</text>
+            </g></svg></div>
+        </div>
+        <table class="data-table anim" style="--d:1;margin-top:12px">
+          <thead><tr><th style="width:34%">Selector</th><th>Memilih…</th></tr></thead>
+          <tbody>
+            <tr><td><code>p</code></td><td data-label="Memilih">semua elemen <code>&lt;p&gt;</code> (tipe)</td></tr>
+            <tr><td><code>.kartu</code></td><td data-label="Memilih">elemen ber-<code>class="kartu"</code></td></tr>
+            <tr><td><code>#warna1</code></td><td data-label="Memilih">satu elemen ber-<code>id="warna1"</code></td></tr>
+            <tr><td><code>nav a:hover</code></td><td data-label="Memilih">tautan di dalam nav saat disorot (descendant + pseudo-class)</td></tr>
+            <tr><td><code>input[type="email"]</code></td><td data-label="Memilih">elemen dengan atribut tertentu</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="anim" style="--d:2">
+        <div class="section-label">Kalkulator spesifisitas</div>
+        <input class="sp-in" id="spIn" value="nav ul li a.aktif:hover" oninput="spCalc()" aria-label="Selector CSS">
+        <div class="pg-bar" style="margin-top:8px" id="spPresets"></div>
+        <div class="sp-out">
+          <div class="sp-box" style="border-color:#c0392b"><div class="n" id="spA" style="color:#c0392b">0</div><div class="l">ID<br><code>#id</code></div></div>
+          <div class="sp-box" style="border-color:#e67e22"><div class="n" id="spB" style="color:#e67e22">0</div><div class="l">Class, atribut,<br>pseudo-class</div></div>
+          <div class="sp-box" style="border-color:#1565c0"><div class="n" id="spC" style="color:#1565c0">0</div><div class="l">Tipe (tag) &amp;<br>pseudo-element</div></div>
+        </div>
+        <div class="sp-parts" id="spParts"></div>
+        <div class="tip-box"><div class="tip-label">Cara membaca</div><p>Bandingkan dari kiri: (1,0,0) selalu mengalahkan (0,9,9). Jika sama persis, aturan yang ditulis <strong>terakhir</strong> menang. Atribut <code>style=""</code> inline mengalahkan semua selector; <code>!important</code> mengalahkan semuanya, jadi gunakan sesedikit mungkin.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S13 – BOX MODEL & LAYOUT ═══════════════════════════════ -->
+<div class="slide" id="s13" data-title="3d. Box Model, Layout & Responsif">
+  <div class="slide-header"><div class="h-ico">📦</div><div><div class="h-num">Bagian 3 · Interaktif</div><h2>Box Model, Layout Flexbox/Grid, dan Desain Responsif</h2><p>Setiap elemen adalah kotak: content → padding → border → margin</p></div></div>
+  <div class="slide-body">
+    <div class="bm-wrap">
+      <div class="anim" style="--d:0">
+        <div class="card bm-ctl">
+          <h3>🎚️ Atur kotak</h3>
+          <label>margin <input type="range" min="0" max="40" value="16" id="bmM" oninput="bmUpd()"><span id="bmMv"></span></label>
+          <label>border <input type="range" min="0" max="20" value="4" id="bmB" oninput="bmUpd()"><span id="bmBv"></span></label>
+          <label>padding <input type="range" min="0" max="40" value="14" id="bmP" oninput="bmUpd()"><span id="bmPv"></span></label>
+          <label style="display:flex;gap:10px"><span>box-sizing</span><span class="seg"><button id="bmCB" class="on" onclick="bmSz('content-box')">content-box</button><button id="bmBB" onclick="bmSz('border-box')">border-box</button></span></label>
+          <div class="code-block" id="bmCode" style="margin-top:4px"></div>
+        </div>
+      </div>
+      <div class="anim" style="--d:1">
+        <div class="bm-stage"><div class="bm-m" id="bmMb"><div class="bm-b" id="bmBb"><div class="bm-p" id="bmPb"><div class="bm-c" id="bmCb">content</div></div></div></div></div>
+        <div class="bm-legend"><span><i style="background:#ffe0b2"></i>margin</span><span><i style="background:#263238"></i>border</span><span><i style="background:#c8e6c9"></i>padding</span><span><i style="background:#90caf9"></i>content</span><span id="bmTotal" style="font-weight:800;color:var(--pssn-blue)"></span></div>
+        <div class="two-col" style="margin-top:12px;gap:12px">
+          <div class="card" style="padding:12px 14px"><h3 style="font-size:13.5px">↔️ Flexbox (1 dimensi)</h3><div class="code-block" style="margin:0">.nav { <span class="fn">display</span>: flex;
+  <span class="fn">gap</span>: 1rem;
+  <span class="fn">justify-content</span>: space-between; }</div></div>
+          <div class="card" style="padding:12px 14px"><h3 style="font-size:13.5px">▦ Grid (2 dimensi) + responsif</h3><div class="code-block" style="margin:0">.galeri { <span class="fn">display</span>: grid;
+  <span class="fn">grid-template-columns</span>: repeat(3,1fr); }
+<span class="kw">@media</span> (max-width: 600px) {
+  .galeri { <span class="fn">grid-template-columns</span>: 1fr; } }</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S14 – PLAYGROUND ═══════════════════════════════ -->
+<div class="slide" id="s14" data-title="3e. Eksplorasi: Playground HTML·CSS·JS">
+  <div class="slide-header"><div class="h-ico">🧪</div><div><div class="h-num">Bagian 3 · Praktikum 1</div><h2>Eksplorasi CSS: Playground HTML · CSS · JS</h2><p>Ubah kode di kiri, lalu tekan Jalankan. Hasil dirender di iframe <em>sandbox</em> yang terisolasi dari halaman ini</p></div></div>
+  <div class="slide-body">
+    <div class="pg-bar anim" style="--d:0"><span class="lbl">Contoh:</span><span id="pgPresets"></span></div>
+    <div class="pg anim" style="--d:1">
+      <div>
+        <div class="pg-tabs"><button class="pg-tab on" id="pgT-html" onclick="pgTab('html')">HTML</button><button class="pg-tab" id="pgT-css" onclick="pgTab('css')">CSS</button><button class="pg-tab" id="pgT-js" onclick="pgTab('js')">JS</button><span style="flex:1"></span><button class="run-btn" onclick="pgRun()">▶ Jalankan</button></div>
+        <textarea id="pgEd" spellcheck="false" oninput="pgSave()" aria-label="Editor kode"></textarea>
+      </div>
+      <div><iframe id="pgOut" sandbox="allow-scripts" title="Hasil playground"></iframe></div>
+    </div>
+    <div class="tip-box anim" style="--d:2"><div class="tip-label">🧭 Tugas eksplorasi (10 menit)</div><p>(1) Pada contoh <em>pptx #warna</em>, ubah warna dan tambahkan <code>padding</code>/<code>border-radius</code>. (2) Pada contoh <em>Kartu profil</em>, ubah tata letak menjadi dua kolom dengan Grid. (3) Buka DevTools (F12) → <em>Elements</em> → coret dan ubah properti secara langsung, lalu salin hasil yang Anda sukai ke file CSS.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S15 – JAVASCRIPT ═══════════════════════════════ -->
+<div class="slide" id="s15" data-title="4. JavaScript: Pengertian & Sejarah">
+  <div class="slide-header"><div class="h-ico">⚡</div><div><div class="h-num">Bagian 4 · JavaScript</div><h2>JavaScript: Pengertian dan Sejarah</h2><p>Bahasa pemrograman yang membuat halaman web interaktif, dan kini juga berjalan di server</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="card anim" style="--d:0"><h3>📌 Pengertian</h3><p>JavaScript adalah bahasa pemrograman tingkat tinggi, bertipe dinamis, yang dieksekusi oleh <em>engine</em> (V8 di Chrome/Edge, SpiderMonkey di Firefox). Di browser, JavaScript berjalan di <strong>sisi klien</strong> (front-end): kode diunduh lalu dijalankan di perangkat pengguna.</p><p style="margin-top:6px">Dengan <strong>Node.js</strong> (2009), JavaScript juga berjalan di <strong>server</strong>; contoh resmi Microsoft Learn yang ditautkan di materi justru memakai Node.js.</p></div>
+        <div class="warn-box anim" style="--d:1"><div class="warn-label">Konsekuensi keamanan "sisi klien"</div><p>Semua kode JS di browser <strong>dapat dibaca dan diubah pengguna</strong>. Jangan pernah menaruh API key rahasia, password, atau logika otorisasi di JavaScript front-end.</p></div>
+      </div>
+      <div>
+        <div class="tl" style="grid-template-columns:repeat(4,1fr);margin-top:0">
+          <div class="tl-item anim" style="--d:2;color:#c9a800"><div class="tl-year">1995</div><div class="tl-dot"></div><h5>Lahir di Netscape</h5><p>Brendan Eich: Mocha → LiveScript → JavaScript</p></div>
+          <div class="tl-item anim" style="--d:3;color:#e67e22"><div class="tl-year">1997</div><div class="tl-dot"></div><h5>ECMAScript 1</h5><p>Distandarkan Ecma International sebagai ECMA-262</p></div>
+          <div class="tl-item anim" style="--d:4;color:#1565c0"><div class="tl-year">2015</div><div class="tl-dot"></div><h5>ES2015 (ES6)</h5><p><code>let</code>/<code>const</code>, arrow function, class, module; rilis tahunan sejak itu</p></div>
+          <div class="tl-item anim" style="--d:5;color:#27ae60"><div class="tl-year">2026</div><div class="tl-dot"></div><h5>ES2026</h5><p>Edisi ke-17 ECMA-262, disetujui 30 Juni 2026</p></div>
+        </div>
+        <div class="info-box anim" style="--d:6"><p><strong>JavaScript ≠ Java.</strong> Namanya hanya strategi pemasaran tahun 1995. Nama resmi standarnya <em>ECMAScript</em>; "JavaScript" adalah merek dagang.</p></div>
+        <div class="fix-note anim" style="--d:7"><b class="lbl">✏️ Koreksi materi pptx</b>"Javascript merupakan bahasa pemrograman berbasis <em>client side</em>": benar untuk konteks browser, tetapi JS juga berjalan di server (Node.js, Deno, Bun). Penciptanya, Brendan Eich, adalah warga Amerika yang saat itu bekerja di <strong>Netscape</strong>.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S16 – CARA PENULISAN JS ═══════════════════════════════ -->
+<div class="slide" id="s16" data-title="4b. Cara Penulisan JavaScript">
+  <div class="slide-header"><div class="h-ico">✍️</div><div><div class="h-num">Bagian 4 · JavaScript</div><h2>Cara Penulisan JavaScript: Inline, Internal, Eksternal</h2><p>Sama seperti CSS: file eksternal adalah pilihan terbaik</p></div></div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="card anim" style="--d:0;border-top:4px solid #c0392b"><h3>1️⃣ Inline handler <span class="badge-bad">hindari</span></h3>
+<div class="code-block"><span class="tg">&lt;button</span> <span class="at">onclick</span>=<span class="vl">"alert('Hai')"</span><span class="tg">&gt;</span>
+  Klik<span class="tg">&lt;/button&gt;</span></div>
+        <ul><li>Mencampur struktur dan perilaku</li><li>Diblokir oleh <strong>Content Security Policy</strong> ketat (tanpa <code>'unsafe-inline'</code>)</li></ul></div>
+      <div class="card anim" style="--d:1;border-top:4px solid #e67e22"><h3>2️⃣ Internal ("on-page") <span class="badge-warn">terbatas</span></h3>
+<div class="code-block"><span class="tg">&lt;script&gt;</span>
+  <span class="kw">const</span> nama = <span class="st">'PSSN'</span>;
+  console.<span class="fn">log</span>(nama);
+<span class="tg">&lt;/script&gt;</span></div>
+        <ul><li>Untuk latihan / satu halaman</li><li>Letakkan di akhir <code>&lt;body&gt;</code> atau gunakan <code>defer</code> pada file eksternal</li></ul></div>
+      <div class="card anim" style="--d:2;border-top:4px solid #27ae60"><h3>3️⃣ Eksternal <span class="badge-ok">disarankan</span></h3>
+<div class="code-block"><span class="tg">&lt;script</span> <span class="at">src</span>=<span class="vl">"js/app.js"</span> <span class="at">defer</span><span class="tg">&gt;&lt;/script&gt;</span>
+<span class="cm">// app.js</span>
+btn.<span class="fn">addEventListener</span>(<span class="st">'click'</span>, sapa);</div>
+        <ul><li>Dapat di-cache dan dipakai ulang</li><li>Kompatibel dengan CSP <code>script-src 'self'</code></li></ul></div>
+    </div>
+    <div class="two-col" style="margin-top:4px">
+      <div class="fix-note anim" style="--d:3"><b class="lbl">✏️ Koreksi materi pptx</b>Slide "Cara penulisan Javascript" berisi <s>Internal CSS, Eksternal CSS, Inline CSS</s> (salin-tempel dari slide CSS). Yang benar: <strong>inline handler, internal <code>&lt;script&gt;</code>, dan file eksternal <code>.js</code></strong>.</div>
+      <div class="info-box anim" style="--d:4"><p><strong>Content Security Policy (CSP)</strong> adalah header HTTP yang membatasi sumber skrip, misalnya <code>Content-Security-Policy: script-src 'self'</code>. Jika penyerang berhasil menyisipkan <code>&lt;script&gt;</code> atau <code>onerror=</code>, browser menolak menjalankannya. CSP adalah lapisan pertahanan tambahan, bukan pengganti <em>output encoding</em>.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S17 – SINTAKS ═══════════════════════════════ -->
+<div class="slide" id="s17" data-title="4c. Sintaks Dasar JavaScript">
+  <div class="slide-header"><div class="h-ico">🔤</div><div><div class="h-num">Bagian 4 · JavaScript</div><h2>Sintaks Dasar: Variabel, Tipe Data, Operator, Kontrol Alur</h2><p>Ringkasan materi; lihat juga cheat sheet di htmlcheatsheet.com/js</p></div></div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="card anim" style="--d:0"><h3>📦 Variabel &amp; tipe data</h3>
+<div class="code-block"><span class="cm">// komentar satu baris</span>
+<span class="kw">const</span> kampus = <span class="st">'PSSN'</span>;  <span class="cm">// string</span>
+<span class="kw">let</span> sks = <span class="st">4</span>;           <span class="cm">// number</span>
+<span class="kw">let</span> lulus = <span class="kw">true</span>;     <span class="cm">// boolean</span>
+<span class="kw">let</span> x;  <span class="cm">// undefined</span>   <span class="kw">let</span> y = <span class="kw">null</span>;
+<span class="kw">const</span> mk = [<span class="st">'PL'</span>, <span class="st">'KPL'</span>];      <span class="cm">// array</span>
+<span class="kw">const</span> mhs = { nama: <span class="st">'Ani'</span>, smt: <span class="st">3</span> }; <span class="cm">// object</span>
+console.<span class="fn">log</span>(mhs.nama, mk.length);
+console.<span class="fn">log</span>(<span class="kw">typeof</span> sks);  <span class="cm">// "number"</span></div>
+        <p>Gunakan <code>const</code> (default) dan <code>let</code>; hindari <code>var</code> karena cakupannya fungsi, bukan blok.</p></div>
+      <div class="card anim" style="--d:1"><h3>➕ Operator</h3>
+        <table class="data-table" style="font-size:12px;box-shadow:none">
+          <tbody>
+            <tr><td style="width:36%"><b>Aritmetika</b></td><td><code>+ - * / % **</code> (pangkat), <code>++ --</code></td></tr>
+            <tr><td><b>Penugasan</b></td><td><code>= += -= *=</code></td></tr>
+            <tr><td><b>Perbandingan</b></td><td><code>=== !== &lt; &gt; &lt;= &gt;=</code></td></tr>
+            <tr><td><b>Logika</b></td><td><code>&amp;&amp; || !</code>, <code>??</code></td></tr>
+            <tr><td><b>Bitwise</b></td><td><code>&amp; | ^ ~ &lt;&lt; &gt;&gt;</code></td></tr>
+          </tbody>
+        </table>
+        <div class="warn-box" style="margin-top:8px"><p><code>'5' == 5</code> → <b>true</b> (konversi tipe otomatis), <code>'5' === 5</code> → <b>false</b>. Selalu pakai <code>===</code>. Perhatikan juga <code>'5' + 1</code> → <code>'51'</code> (string).</p></div></div>
+      <div class="card anim" style="--d:2"><h3>🔁 Kontrol alur &amp; fungsi</h3>
+<div class="code-block"><span class="kw">function</span> <span class="fn">nilaiHuruf</span>(n) {
+  <span class="kw">if</span> (n &gt;= <span class="st">80</span>) <span class="kw">return</span> <span class="st">'A'</span>;
+  <span class="kw">else if</span> (n &gt;= <span class="st">70</span>) <span class="kw">return</span> <span class="st">'B'</span>;
+  <span class="kw">return</span> <span class="st">'C'</span>;
+}
+<span class="kw">for</span> (<span class="kw">let</span> i = <span class="st">0</span>; i &lt; <span class="st">5</span>; i++) {
+  <span class="kw">if</span> (i === <span class="st">1</span>) <span class="kw">continue</span>; <span class="cm">// lewati</span>
+  <span class="kw">if</span> (i === <span class="st">4</span>) <span class="kw">break</span>;    <span class="cm">// berhenti</span>
+}
+<span class="kw">let</span> k = <span class="st">0</span>;
+<span class="kw">while</span> (k &lt; <span class="st">3</span>) k++;
+<span class="kw">do</span> { k--; } <span class="kw">while</span> (k &gt; <span class="st">0</span>);
+<span class="kw">const</span> kuadrat = x =&gt; x ** <span class="st">2</span>; <span class="cm">// arrow</span></div></div>
+    </div>
+    <div class="tip-box anim" style="--d:3"><div class="tip-label">Aturan sintaks yang sering memicu bug</div><p>JavaScript <strong>case-sensitive</strong> (<code>nama ≠ Nama</code>). Spasi ekstra diabaikan. Titik koma <code>;</code> <strong>disarankan</strong> di akhir pernyataan; tidak wajib karena ada <em>Automatic Semicolon Insertion</em>, tetapi ASI dapat menimbulkan bug (mis. <code>return</code> diikuti baris baru).</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S18 – DOM & EVENT ═══════════════════════════════ -->
+<div class="slide" id="s18" data-title="4d. DOM & Event Handling">
+  <div class="slide-header"><div class="h-ico">🌳</div><div><div class="h-num">Bagian 4 · Interaktif</div><h2>DOM dan Event: Menghubungkan JavaScript dengan HTML</h2><p>DOM (Document Object Model) adalah representasi pohon objek dari halaman yang bisa dibaca dan diubah JavaScript</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+<div class="code-block anim" style="--d:0"><span class="cm">&lt;!-- HTML --&gt;</span>
+<span class="tg">&lt;input</span> <span class="at">id</span>=<span class="vl">"nama"</span> <span class="at">placeholder</span>=<span class="vl">"Nama Anda"</span><span class="tg">&gt;</span>
+<span class="tg">&lt;button</span> <span class="at">id</span>=<span class="vl">"btn"</span><span class="tg">&gt;</span>Sapa<span class="tg">&lt;/button&gt;</span>
+<span class="tg">&lt;p</span> <span class="at">id</span>=<span class="vl">"out"</span><span class="tg">&gt;&lt;/p&gt;</span>
+
+<span class="cm">// JavaScript</span>
+<span class="kw">const</span> input = document.<span class="fn">querySelector</span>(<span class="st">'#nama'</span>);
+<span class="kw">const</span> out   = document.<span class="fn">getElementById</span>(<span class="st">'out'</span>);
+<span class="kw">let</span> jumlah = <span class="st">0</span>;
+document.<span class="fn">getElementById</span>(<span class="st">'btn'</span>)
+  .<span class="fn">addEventListener</span>(<span class="st">'click'</span>, () =&gt; {
+    jumlah++;
+    out.<span class="fn">textContent</span> = <span class="st">`Halo, ${input.value}! (${jumlah}×)`</span>;
+    out.classList.<span class="fn">add</span>(<span class="st">'aktif'</span>);
+  });</div>
+        <div class="tag-row anim" style="--d:1"><span class="tag">querySelector / getElementById</span><span class="tag teal">addEventListener</span><span class="tag gold">textContent</span><span class="tag purple">classList</span><span class="tag green">event: click, input, submit, keydown</span></div>
+      </div>
+      <div class="anim" style="--d:2">
+        <div class="section-label">Coba langsung</div>
+        <div class="card">
+          <div class="pg-bar"><input id="domIn" class="sp-in" style="flex:1" placeholder="Nama Anda" aria-label="Nama"><button class="run-btn blue" id="domBtn">Sapa</button></div>
+          <p id="domOut" style="font-size:17px;font-weight:800;color:var(--pssn-blue);min-height:28px"></p>
+          <p style="font-size:12px;color:#777;margin-top:6px">Ketik juga <code>&lt;b&gt;tebal&lt;/b&gt;</code>: karena memakai <code>textContent</code>, teks ditampilkan apa adanya dan tidak ditafsirkan sebagai HTML.</p>
+        </div>
+        <div class="info-box"><p><strong>Kapan DOM siap?</strong> Skrip di <code>&lt;head&gt;</code> tanpa <code>defer</code> berjalan sebelum <code>&lt;body&gt;</code> terbaca, sehingga <code>getElementById</code> mengembalikan <code>null</code>. Solusinya: <code>&lt;script defer&gt;</code>, letakkan skrip di akhir body, atau gunakan event <code>DOMContentLoaded</code>.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S19 – DEBUGGING ═══════════════════════════════ -->
+<div class="slide" id="s19" data-title="4e. Debugging JavaScript">
+  <div class="slide-header"><div class="h-ico">🐞</div><div><div class="h-num">Bagian 4 · Interaktif</div><h2>Debugging JavaScript: Praktik Baik (adaptasi NTU Singapore)</h2><p>Jalankan contoh di kanan dan amati bedanya error sintaks dengan error saat program berjalan</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="card anim" style="--d:0"><h3>🧰 Langkah debugging</h3><ol>
+          <li>Buka <strong>DevTools</strong>: F12 atau Ctrl+Shift+I → tab <em>Console</em> (pesan error + nomor baris) dan <em>Sources</em> (breakpoint).</li>
+          <li><strong>Hard refresh</strong> agar browser tidak memakai JS lama dari cache: Ctrl+F5 / Ctrl+Shift+R (Windows/Linux), Cmd+Shift+R (Mac). Atau centang <em>Disable cache</em> di tab Network.</li>
+          <li>Cetak nilai dengan <code>console.log()</code>, setara <code>System.out.println()</code> di Java dan <code>printf()</code> di C. Hindari <code>alert()</code> karena memblokir interaksi, dan <strong>jangan</strong> memakai <code>document.write()</code> karena sudah tidak disarankan (dapat menghapus seluruh halaman).</li>
+          <li>Gunakan <code>debugger;</code> atau breakpoint untuk menghentikan eksekusi dan memeriksa variabel.</li>
+          <li>Uji di <strong>2–3 browser</strong>, dan pakai editor dengan syntax highlighting, autocomplete, dan linter (ESLint).</li>
+        </ol></div>
+        <div class="fix-note anim" style="--d:1"><b class="lbl">✏️ Koreksi materi pptx</b>Nama institusi: <s>Nanyang Technologies University</s> → <strong>Nanyang Technological University</strong>. Pernyataan "JavaScript itu interpreter, baris sebelumnya sudah tereksekusi" hanya berlaku untuk <em>runtime error</em>. Jika ada <em>SyntaxError</em>, seluruh blok skrip tidak dijalankan sama sekali. Engine modern juga memakai kompilasi JIT, bukan interpretasi murni.</div>
+      </div>
+      <div class="anim" style="--d:2">
+        <div class="section-label">Simulasi console</div>
+        <div class="pg-bar"><button class="run-btn" onclick="dbgRun('ok')">✅ Normal</button><button class="run-btn red" onclick="dbgRun('runtime')">💥 Runtime error</button><button class="run-btn red" onclick="dbgRun('syntax')">🧨 Syntax error</button><button class="run-btn blue" onclick="dbgRun('case')">🔠 Salah huruf</button></div>
+        <div class="code-block" id="dbgCode" style="min-height:96px"></div>
+        <div class="con" id="dbgCon"><div class="sy">Pilih skenario di atas…</div></div>
+        <p id="dbgNote" style="font-size:12.5px;color:#444;line-height:1.55;margin-top:8px"></p>
+        <iframe id="dbgFrame" sandbox="allow-scripts" title="Runner debugging" style="display:none"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S20 – DOM XSS ═══════════════════════════════ -->
+<div class="slide" id="s20" data-title="5. Keamanan: DOM-based XSS">
+  <div class="slide-header"><div class="h-ico">🛡️</div><div><div class="h-num">Bagian 5 · Keamanan · Simulasi</div><h2>DOM-based XSS: <code style="background:rgba(255,255,255,.15);color:white">innerHTML</code> vs <code style="background:rgba(255,255,255,.15);color:white">textContent</code></h2><p>OWASP Top 10:2025 · A05 Injection (CWE-79 Cross-site Scripting)</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="card anim" style="--d:0"><h3>🧪 Halaman "Buku Tamu" (simulasi di sandbox)</h3>
+          <div class="pg-bar"><input id="xssIn" class="sp-in" style="flex:1" aria-label="Isi komentar"></div>
+          <div class="pg-bar"><span class="lbl">Payload:</span><button class="chip-btn" onclick="xssSet(0)">Teks biasa</button><button class="chip-btn" onclick="xssSet(1)">&lt;b&gt; HTML</button><button class="chip-btn" onclick="xssSet(2)">&lt;img onerror&gt;</button><button class="chip-btn" onclick="xssSet(3)">&lt;script&gt;</button></div>
+          <div class="pg-bar"><button class="run-btn red" onclick="xssRun('inner')">Tampilkan dengan innerHTML ❌</button><button class="run-btn" onclick="xssRun('text')">Tampilkan dengan textContent ✅</button></div>
+          <iframe class="frame" id="xssOut" sandbox="allow-scripts" title="Hasil simulasi XSS" style="height:150px"></iframe>
+          <p id="xssNote" style="font-size:12.5px;color:#444;line-height:1.55;margin-top:8px"></p>
+        </div>
+      </div>
+      <div>
+<div class="code-block anim" style="--d:1"><span class="cm">// ❌ RENTAN: string pengguna ditafsirkan sebagai HTML</span>
+<span class="bad">daftar.innerHTML += '&lt;li&gt;' + komentar + '&lt;/li&gt;';</span>
+
+<span class="cm">// ✅ AMAN: string diperlakukan sebagai teks</span>
+<span class="kw">const</span> li = document.<span class="fn">createElement</span>(<span class="st">'li'</span>);
+<span class="good">li.textContent = komentar;</span>
+daftar.<span class="fn">append</span>(li);</div>
+        <div class="card anim" style="--d:2"><h3>📌 Mengapa berbahaya?</h3><p>Skrip penyerang berjalan dengan hak penuh halaman korban: membaca isi halaman, mencuri token di <code>localStorage</code>, mengirim permintaan atas nama korban, atau memalsukan form login. <code>&lt;script&gt;</code> yang disisipkan lewat <code>innerHTML</code> memang tidak dieksekusi, tetapi <code>&lt;img onerror&gt;</code>, <code>&lt;svg onload&gt;</code>, dan sejenisnya tetap berjalan.</p></div>
+        <div class="tip-box anim" style="--d:3"><div class="tip-label">Sink berbahaya di DOM</div><p><code>innerHTML</code>, <code>outerHTML</code>, <code>insertAdjacentHTML</code>, <code>document.write</code>, <code>eval()</code>, <code>setTimeout("string")</code>, dan <code>location = userInput</code> (URL <code>javascript:</code>). Gunakan <code>textContent</code>/<code>createElement</code>; bila memang perlu HTML dari pengguna, saring dengan pustaka seperti DOMPurify.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S21 – CHECKLIST FRONT-END ═══════════════════════════════ -->
+<div class="slide" id="s21" data-title="5b. Checklist Keamanan Front-End">
+  <div class="slide-header"><div class="h-ico">✅</div><div><div class="h-num">Bagian 5 · Keamanan</div><h2>Checklist Keamanan Halaman Statis</h2><p>Halaman statis pun punya permukaan serangan. Klik setiap butir untuk penjelasannya</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="anim" style="--d:0">
+        <details class="ts"><summary>🔑 Tidak ada rahasia di HTML/JS/komentar</summary><div class="ts-b">API key, password, URL admin, dan komentar <code>&lt;!-- TODO: password db … --&gt;</code> dapat dibaca siapa pun lewat View Source. Rahasia hanya boleh ada di server (Mg 7: <code>.env</code> di luar <code>public/</code>).</div></details>
+        <details class="ts"><summary>🧱 Validasi klien ≠ keamanan</summary><div class="ts-b">Validasi HTML/JS hanya untuk kenyamanan pengguna. Server tetap harus memvalidasi tipe, panjang, format, dan otorisasi (A06:2025 Insecure Design jika lupa).</div></details>
+        <details class="ts"><summary>💉 Tulis data dengan textContent, bukan innerHTML</summary><div class="ts-b">Mencegah DOM XSS (A05:2025, CWE-79). Hindari juga <code>eval</code> dan event handler inline.</div></details>
+        <details class="ts"><summary>📦 Skrip CDN diberi Subresource Integrity (SRI)</summary><div class="ts-b"><code>&lt;script src="https://cdn…/lib.min.js" integrity="sha384-…" crossorigin="anonymous"&gt;</code>. Jika file di CDN diubah pihak lain, hash tidak cocok dan browser menolak menjalankannya. Terkait A08:2025 Software or Data Integrity Failures (CWE-829) dan risiko rantai pasok A03:2025.</div></details>
+      </div>
+      <div class="anim" style="--d:1">
+        <details class="ts"><summary>🧾 Pasang header keamanan di server</summary><div class="ts-b"><code>Content-Security-Policy</code> (batasi sumber skrip), <code>X-Content-Type-Options: nosniff</code>, dan <code>frame-ancestors</code>/<code>X-Frame-Options</code> untuk mencegah clickjacking. Dikonfigurasi di Apache (Mg 5) atau di aplikasi.</div></details>
+        <details class="ts"><summary>🔗 target="_blank" + rel="noopener noreferrer"</summary><div class="ts-b">Mencegah halaman tujuan mengubah tab asal (reverse tabnabbing) dan membocorkan URL asal lewat header Referer.</div></details>
+        <details class="ts"><summary>🔒 Formulir hanya dikirim lewat HTTPS dengan POST</summary><div class="ts-b">GET menaruh data di URL sehingga tercatat di riwayat browser, log server, dan header Referer. Password harus POST lewat HTTPS.</div></details>
+        <details class="ts"><summary>🗑️ Bersihkan sebelum rilis</summary><div class="ts-b">Hapus <code>console.log</code> berisi data, file contoh/backup, dan source map produksi yang membocorkan kode asli jika tidak diperlukan.</div></details>
+      </div>
+    </div>
+    <div class="info-box anim" style="--d:2"><p><strong>Hubungan dengan Mg 7:</strong> keamanan sebenarnya ditegakkan di server. Pertemuan berikutnya membahas validasi server, <em>output encoding</em> <code>htmlspecialchars()</code>, dan prepared statement di PHP.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S22 – PRAKTIKUM & TUGAS ═══════════════════════════════ -->
+<div class="slide" id="s22" data-title="Praktikum & Tugas">
+  <div class="slide-header"><div class="h-ico">📝</div><div><div class="h-num">Penugasan</div><h2>Praktikum Mandiri &amp; Tugas Pertemuan 6</h2><p>Sub-CPMK 192.2 · Microsoft Learn + latihan GeeksforGeeks (individu) + prototipe UI proyek (kelompok)</p></div></div>
+  <div class="slide-body">
+    <div class="three-col">
+      <div class="task-card anim" style="--d:0;border-color:var(--c-plan)">
+        <h4>🎓 1. Microsoft Learn (individu)</h4>
+        <ul>
+          <li><a href="https://learn.microsoft.com/id-id/training/modules/build-first-html-webpage/" target="_blank" rel="noopener noreferrer">Membangun halaman web HTML pertama</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/use-css-styles/" target="_blank" rel="noopener noreferrer">Use CSS styles</a></li>
+          <li><a href="https://learn.microsoft.com/id-id/training/modules/get-started-with-web-development/" target="_blank" rel="noopener noreferrer">Memulai pengembangan web</a></li>
+          <li><a href="https://learn.microsoft.com/id-id/shows/beginners-series-to-javascript/" target="_blank" rel="noopener noreferrer">Seri JavaScript untuk pemula</a> (+ <a href="https://github.com/microsoft/beginners-intro-javascript-node" target="_blank" rel="noopener noreferrer">kode sumber</a>)</li>
+        </ul>
+        <p style="font-size:12px;color:#777">Bukti: tangkapan layar halaman "modul selesai".</p>
+      </div>
+      <div class="task-card anim" style="--d:1;border-color:#2f8d46">
+        <h4>🛠️ 2. Latihan membuat halaman (individu, pilih 2)</h4>
+        <ul>
+          <li><a href="https://www.geeksforgeeks.org/html/simple-portfolio-website-design-using-html/" target="_blank" rel="noopener noreferrer">Portofolio sederhana (HTML)</a></li>
+          <li><a href="https://www.geeksforgeeks.org/web-templates/how-to-create-a-portfolio-gallery-using-html-and-css/" target="_blank" rel="noopener noreferrer">Galeri portofolio (HTML+CSS)</a></li>
+          <li><a href="https://www.geeksforgeeks.org/web-templates/design-a-tribute-page-using-html-css/" target="_blank" rel="noopener noreferrer">Tribute / profile page</a></li>
+          <li><a href="https://www.geeksforgeeks.org/web-templates/design-a-webpage-like-technical-documentation-using-html-css/" target="_blank" rel="noopener noreferrer">Halaman dokumentasi teknis</a></li>
+          <li><a href="https://www.geeksforgeeks.org/web-templates/build-a-survey-form-using-html-and-css/" target="_blank" rel="noopener noreferrer">Formulir survei</a></li>
+        </ul>
+        <p style="font-size:12px;color:#777">Wajib modifikasi: CSS eksternal, elemen semantik, responsif ≤ 600px, satu interaksi JS dengan <code>addEventListener</code>.</p>
+      </div>
+      <div class="task-card anim" style="--d:2;border-color:var(--pssn-gold)">
+        <h4>🚀 3. Prototipe UI Proyek Akhir (kelompok)</h4>
+        <ul>
+          <li>Ubah sketsa/wireframe Mg 3 menjadi <strong>3–5 halaman statis</strong> di folder <code>public/</code> (lingkungan Mg 5)</li>
+          <li>Minimal: beranda, satu halaman daftar (tabel), satu <strong>formulir</strong> dengan validasi HTML5</li>
+          <li>Struktur <code>public/css/</code>, <code>public/js/</code>; tanpa inline style/handler</li>
+          <li>Commit ke repo Git kelompok; formulir ini akan diproses dengan PHP di Mg 7</li>
+        </ul>
+      </div>
+    </div>
+    <div class="task-meta anim" style="--d:3"><span class="task-chip"><strong>Format:</strong> ZIP/tautan repo + PDF tangkapan layar</span><span class="task-chip"><strong>Deadline:</strong> sebelum Pertemuan 7</span><span class="task-chip"><strong>Unggah:</strong> LMS</span><span class="task-chip"><strong>Validasi:</strong> validator.w3.org tanpa error</span></div>
+    <table class="data-table anim" style="--d:4;margin-top:14px">
+      <thead><tr><th style="width:5%">#</th><th>Penilaian file praktik &amp; observasi (indikator RPS: ketepatan struktur dan tampilan web)</th><th style="width:12%">Skor</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td data-label="Aspek">Struktur HTML benar &amp; semantik (doctype, lang, meta viewport, heading berurutan, label pada input, alt pada gambar); lolos W3C validator</td><td data-label="Skor">30</td></tr>
+        <tr><td>2</td><td data-label="Aspek">Tampilan CSS eksternal rapi, konsisten, dan responsif (Flexbox/Grid + media query)</td><td data-label="Skor">30</td></tr>
+        <tr><td>3</td><td data-label="Aspek">Interaksi JavaScript berfungsi, memakai <code>addEventListener</code> dan <code>textContent</code>, tanpa error di console</td><td data-label="Skor">25</td></tr>
+        <tr><td>4</td><td data-label="Aspek">Kebersihan keamanan front-end: tanpa rahasia di kode, tanpa inline handler, tautan eksternal ber-<code>rel="noopener"</code></td><td data-label="Skor">15</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S23 – RANGKUMAN ═══════════════════════════════ -->
+<div class="slide" id="s23" data-title="Rangkuman">
+  <div class="slide-header"><div class="h-ico">📚</div><div><div class="h-num">Penutup</div><h2>Rangkuman</h2><p>Poin kunci Pertemuan 6</p></div></div>
+  <div class="slide-body">
+    <div class="four-col">
+      <div class="sum-card anim-pop" style="--d:0;border-color:#e44d26"><div class="sum-ico">🧱</div><h5>HTML</h5><p>Struktur semantik; HTML Living Standard</p></div>
+      <div class="sum-card anim-pop" style="--d:1;border-color:#264de4"><div class="sum-ico">🎨</div><h5>CSS</h5><p>Cascade, spesifisitas, box model, Flex/Grid</p></div>
+      <div class="sum-card anim-pop" style="--d:2;border-color:#c9a800"><div class="sum-ico">⚡</div><h5>JavaScript</h5><p>DOM + event; <code>const</code>/<code>let</code>, <code>===</code></p></div>
+      <div class="sum-card anim-pop" style="--d:3;border-color:var(--c-sec)"><div class="sum-ico">🛡️</div><h5>Keamanan klien</h5><p><code>textContent</code>, tanpa rahasia, validasi server</p></div>
+    </div>
+    <div class="key-points anim" style="--d:4">
+      <h4>🔑 Poin Kunci</h4>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Pisahkan <strong>struktur (HTML), tampilan (CSS), dan perilaku (JS)</strong> ke file berbeda; gunakan cara eksternal untuk CSS dan JS.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Pilih elemen berdasarkan <strong>makna</strong>: <code>strong</code> bukan sekadar tebal, <code>td</code> adalah sel, <code>a</code> adalah hyperlink. Setiap input punya <code>label</code> dan <code>name</code>.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">CSS menentukan pemenang lewat <strong>cascade</strong>: asal/kepentingan → spesifisitas → urutan. Tata letak modern memakai <strong>Flexbox/Grid</strong> dan media query.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Debug dengan <strong>DevTools + console.log</strong>, hard refresh, dan uji lintas browser. <em>SyntaxError</em> menghentikan seluruh skrip; <em>runtime error</em> menghentikan dari baris tersebut.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Semua kode klien dapat dilihat dan diubah pengguna: <strong>validasi klien bukan keamanan</strong>, dan data pengguna ditulis dengan <code>textContent</code> untuk mencegah DOM XSS (A05:2025).</div></div>
+    </div>
+    <div class="tip-box anim" style="--d:5"><div class="tip-label">➡️ Pertemuan berikutnya (Minggu 7)</div><p><strong>Web dinamis: PHP &amp; JSON.</strong> Formulir prototipe Anda akan diproses di server: validasi, simpan ke database, lalu disajikan sebagai JSON untuk diambil JavaScript dengan <code>fetch()</code>.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S24 – KUIS ═══════════════════════════════ -->
+<div class="slide" id="s24" data-title="Kuis Interaktif">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Evaluasi</div><h2>Kuis Interaktif — Pertemuan 6</h2><p>5 soal pilihan ganda · Sub-CPMK 192.2</p></div></div>
+  <div class="slide-body">
+    <div class="quiz-container anim" style="--d:0">
+      <div class="q-block" id="q1-block">
+        <div class="q-num">Soal 1 dari 5</div>
+        <div class="q-text">Elemen yang tepat untuk menandai teks yang <em>sangat penting</em> (misalnya peringatan) adalah…</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(1,'A')">A. <code>&lt;b&gt;</code></div>
+          <div class="q-option" onclick="answer(1,'B')">B. <code>&lt;strong&gt;</code></div>
+          <div class="q-option" onclick="answer(1,'C')">C. <code>&lt;u&gt;</code></div>
+          <div class="q-option" onclick="answer(1,'D')">D. <code>&lt;span style="font-weight:bold"&gt;</code></div>
+        </div>
+        <div id="f1" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q2-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 2 dari 5</div>
+        <div class="q-text">Aturan <code>#menu a</code> dan <code>nav ul li a.aktif</code> sama-sama mengatur warna tautan yang sama. Mana yang menang?</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(2,'A')">A. <code>#menu a</code>, karena spesifisitas (1,0,1) &gt; (0,1,4)</div>
+          <div class="q-option" onclick="answer(2,'B')">B. <code>nav ul li a.aktif</code>, karena selectornya lebih panjang</div>
+          <div class="q-option" onclick="answer(2,'C')">C. Yang ditulis terakhir, apa pun selectornya</div>
+          <div class="q-option" onclick="answer(2,'D')">D. Keduanya diabaikan</div>
+        </div>
+        <div id="f2" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q3-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 3 dari 5</div>
+        <div class="q-text">Ekspresi JavaScript <code>'5' === 5</code> menghasilkan…</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(3,'A')">A. <code>true</code></div>
+          <div class="q-option" onclick="answer(3,'B')">B. <code>'55'</code></div>
+          <div class="q-option" onclick="answer(3,'C')">C. <code>false</code></div>
+          <div class="q-option" onclick="answer(3,'D')">D. SyntaxError</div>
+        </div>
+        <div id="f3" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q4-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 4 dari 5</div>
+        <div class="q-text">Komentar pengguna ditampilkan dengan <code>el.innerHTML = komentar</code>. Risiko utamanya adalah…</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(4,'A')">A. Halaman menjadi lambat</div>
+          <div class="q-option" onclick="answer(4,'B')">B. SQL injection</div>
+          <div class="q-option" onclick="answer(4,'C')">C. Tidak ada risiko karena <code>&lt;script&gt;</code> lewat innerHTML tidak dijalankan</div>
+          <div class="q-option" onclick="answer(4,'D')">D. DOM-based XSS, misalnya lewat <code>&lt;img src=x onerror=…&gt;</code></div>
+        </div>
+        <div id="f4" class="q-feedback"></div>
+      </div>
+      <div class="q-block" id="q5-block" style="display:none;margin-top:20px">
+        <div class="q-num">Soal 5 dari 5</div>
+        <div class="q-text">Formulir sudah memakai <code>required</code>, <code>type="email"</code>, dan <code>pattern</code>. Pernyataan yang benar adalah…</div>
+        <div class="q-options">
+          <div class="q-option" onclick="answer(5,'A')">A. Server tidak perlu memvalidasi lagi</div>
+          <div class="q-option" onclick="answer(5,'B')">B. Validasi ini membantu pengguna, tetapi dapat dilewati; server tetap wajib memvalidasi</div>
+          <div class="q-option" onclick="answer(5,'C')">C. Validasi HTML5 mencegah SQL injection</div>
+          <div class="q-option" onclick="answer(5,'D')">D. Penyerang tidak dapat mengubah atribut HTML</div>
+        </div>
+        <div id="f5" class="q-feedback"></div>
+      </div>
+      <div class="quiz-score" id="quiz-score"><h3 id="score-text"></h3><p id="score-sub"></p></div>
+      <div class="quiz-nav"><button class="quiz-btn" onclick="resetQuiz()">🔄 Ulangi Kuis</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ S25 – REFERENSI ═══════════════════════════════ -->
+<div class="slide" id="s25" data-title="Referensi">
+  <div class="slide-header"><div class="h-ico">📖</div><div><div class="h-num">Pustaka</div><h2>Referensi</h2><p>Sumber materi Pertemuan 6 — Sub-CPMK 192.2</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="section-label anim" style="--d:0">Buku &amp; Modul</div>
+        <ul class="ref-list anim" style="--d:1">
+          <li><span>[1]</span> Ruvalcaba, Z., Boehm, A., &amp; Delamater, M. (2024). <em>Murach's HTML and CSS</em> (6th ed.). Mike Murach &amp; Associates. <em>(pustaka RPS "Murach (2023) Bab 2–4"; edisi terbaru)</em></li>
+          <li><span>[2]</span> BMP STSI4209 <em>Pemrograman Berbasis Web</em>, Modul 2. Universitas Terbuka. <em>(sumber pptx)</em></li>
+          <li><span>[3]</span> Chua Hock Chuan. <em>JavaScript Introduction</em>. Nanyang Technological University. <a href="https://www3.ntu.edu.sg/home/ehchua/programming/webprogramming/JavaScript_Introduction.html" target="_blank" rel="noopener noreferrer">ntu.edu.sg</a></li>
+        </ul>
+        <div class="section-label">Standar</div>
+        <ul class="ref-list anim" style="--d:2">
+          <li><span>[4]</span> WHATWG. <em>HTML Living Standard</em>. <a href="https://html.spec.whatwg.org/" target="_blank" rel="noopener noreferrer">html.spec.whatwg.org</a></li>
+          <li><span>[5]</span> Berners-Lee, T., &amp; Connolly, D. (1995). <em>RFC 1866: Hypertext Markup Language – 2.0</em>. IETF.</li>
+          <li><span>[6]</span> Lie, H. W., &amp; Bos, B. (1996). <em>Cascading Style Sheets, level 1</em>. W3C Recommendation. <a href="https://www.w3.org/TR/CSS1/" target="_blank" rel="noopener noreferrer">w3.org/TR/CSS1</a></li>
+          <li><span>[7]</span> Ecma International. (2026). <em>ECMA-262, 17th edition: ECMAScript 2026 Language Specification</em>. <b class="new">BARU</b></li>
+        </ul>
+      </div>
+      <div>
+        <div class="section-label">Tutorial &amp; Keamanan</div>
+        <ul class="ref-list anim" style="--d:1">
+          <li><span>[8]</span> Microsoft Learn. <em>Build your first HTML webpage; Use CSS styles; Get started with web development; Beginner's Series to JavaScript</em>. <a href="https://learn.microsoft.com/id-id/training/" target="_blank" rel="noopener noreferrer">learn.microsoft.com</a></li>
+          <li><span>[9]</span> MDN Web Docs. <em>HTML elements reference; CSS Specificity; Box model; DOM</em>. <a href="https://developer.mozilla.org/" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a></li>
+          <li><span>[10]</span> htmlcheatsheet.com. <em>JavaScript Cheat Sheet</em>. <a href="https://htmlcheatsheet.com/js/" target="_blank" rel="noopener noreferrer">htmlcheatsheet.com/js</a></li>
+          <li><span>[11]</span> OWASP. (2025). <em>Top 10:2025, A05 Injection; A08 Software or Data Integrity Failures</em>. <a href="https://owasp.org/Top10/2025/" target="_blank" rel="noopener noreferrer">owasp.org/Top10/2025</a></li>
+          <li><span>[12]</span> OWASP Cheat Sheet Series: <em>Cross Site Scripting Prevention; DOM based XSS Prevention; Content Security Policy</em>. <a href="https://cheatsheetseries.owasp.org" target="_blank" rel="noopener noreferrer">cheatsheetseries.owasp.org</a></li>
+          <li><span>[13]</span> MDN. <em>Subresource Integrity</em>. <a href="https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity" target="_blank" rel="noopener noreferrer">developer.mozilla.org</a></li>
+          <li><span>[14]</span> GeeksforGeeks. <em>Web Templates</em> (latihan portofolio, tribute page, dokumentasi teknis, formulir survei).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end slideshow -->
+
+<div id="navbar">
+  <button class="nav-btn" id="btn-prev" onclick="changeSlide(-1)" disabled>◀ Prev</button>
+  <span id="slide-title-bar"></span>
+  <div id="progress-bar"><div id="progress-fill"></div></div>
+  <span id="slide-counter"></span>
+  <button class="nav-btn" id="btn-next" onclick="changeSlide(1)">Next ▶</button>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+let current = 0;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+
+/* ═══ Glosarium istilah web ═══ */
+const GL = [
+  ['Akses & navigasi', [
+    ['Web Browser', 'Aplikasi perambah untuk meminta, menerima, dan menampilkan halaman web (Edge, Chrome, Firefox, Safari). Browser mengurai HTML, menerapkan CSS, dan menjalankan JavaScript.', 'Edge 1xx, Firefox 1xx', 'Selalu perbarui browser; banyak eksploit menyasar engine browser usang.'],
+    ['WWW', 'World Wide Web: sistem dokumen hiperteks yang saling tertaut dan diakses lewat internet memakai HTTP. Diusulkan Tim Berners-Lee di CERN tahun 1989. Web ≠ internet; web adalah salah satu layanan di atas internet.', 'www.pssn.ac.id'],
+    ['URL', 'Uniform Resource Locator: alamat lengkap sebuah sumber daya, terdiri atas skema, host, port, path, query, dan fragment.', 'https://pssn.ac.id:443/berita?id=7#atas', 'Parameter query sering menjadi titik masuk serangan (SQLi, XSS); jangan menaruh data sensitif di URL.'],
+    ['Web Address', 'Sebutan sehari-hari untuk URL atau nama domain yang diketik di address bar browser.', 'pssn.ac.id'],
+    ['Webpage', 'Satu dokumen (biasanya HTML) yang ditampilkan browser. Sebuah website terdiri atas banyak webpage.', '/matkul_PL/week_6.html'],
+    ['Homepage', 'Halaman utama/beranda sebuah website, biasanya index.html atau index.php di root.', 'https://pssn.ac.id/'],
+    ['Landing Page', 'Halaman tujuan khusus kampanye (pendaftaran, promosi) yang fokus pada satu ajakan tindakan.', 'pmb.contoh.ac.id/daftar', 'Landing page palsu adalah alat utama phishing; periksa domainnya.'],
+    ['Hyperlink', 'Tautan yang menghubungkan satu dokumen ke dokumen lain; dibuat dengan elemen <a href>.', '<a href="kontak.html">Kontak</a>', 'Teks tautan bisa menipu; arahkan kursor untuk melihat URL sebenarnya.'],
+    ['Browsing', 'Aktivitas menjelajahi web dengan berpindah dari satu halaman ke halaman lain melalui tautan atau pencarian.', '—'],
+    ['Search Engine', 'Layanan yang merayapi (crawl), mengindeks, dan memeringkat halaman web untuk pencarian.', 'Google, Bing, DuckDuckGo', 'Google dorking dapat menemukan file sensitif yang tidak sengaja terindeks.'],
+    ['SEO', 'Search Engine Optimization: upaya agar halaman mudah ditemukan mesin pencari (HTML semantik, judul, meta description, kecepatan, konten).', '<title> dan <meta name="description">']
+  ]],
+  ['Jaringan & protokol', [
+    ['HTTP', 'HyperText Transfer Protocol: protokol permintaan–respons antara browser dan server (GET, POST, kode status 200/404/500). Tanpa enkripsi.', 'GET /index.html HTTP/1.1', 'Data HTTP dapat disadap dan diubah di jaringan yang sama (MITM).'],
+    ['HTTPS', 'HTTP yang dibungkus TLS: terenkripsi, menjaga integritas, dan memverifikasi identitas server lewat sertifikat.', 'https:// + ikon gembok', 'Gembok hanya berarti koneksi terenkripsi, bukan bahwa situsnya terpercaya.'],
+    ['FTP', 'File Transfer Protocol: protokol lama untuk mengunggah/mengunduh file ke server; mengirim kredensial tanpa enkripsi.', 'ftp://server:21', 'Gunakan SFTP/FTPS sebagai gantinya.'],
+    ['DNS', 'Domain Name System: menerjemahkan nama domain menjadi alamat IP, seperti buku telepon internet.', 'contoh.ac.id → 203.0.113.10', 'DNS spoofing dapat mengarahkan pengguna ke server palsu.'],
+    ['IP Address', 'Alamat numerik unik perangkat di jaringan: IPv4 (32 bit) atau IPv6 (128 bit).', '192.168.1.10 · 2001:db8::1'],
+    ['Email', 'Layanan surat elektronik (SMTP untuk kirim, IMAP/POP3 untuk ambil). Formulir web sering mengirim notifikasi lewat email.', 'nama@domain.ac.id', 'Vektor phishing nomor satu; validasi alamat email di server.']
+  ]],
+  ['Infrastruktur', [
+    ['Web Server', 'Perangkat lunak (dan mesin) yang melayani permintaan HTTP dan mengirim file/halaman: Apache, Nginx, IIS (lihat Mg 5).', 'Apache 2.4 di XAMPP', 'Konfigurasi default sering membocorkan versi dan directory listing.'],
+    ['Web Hosting', 'Layanan penyewaan ruang server agar website dapat diakses publik: shared, VPS, dedicated, atau static hosting.', 'GitHub Pages, cPanel hosting'],
+    ['Cloud', 'Sumber daya komputasi (server, penyimpanan, basis data) yang disewa sesuai pemakaian melalui internet: IaaS, PaaS, SaaS.', 'AWS, Azure, GCP', 'Salah konfigurasi bucket penyimpanan adalah penyebab umum kebocoran data.'],
+    ['Upload', 'Mengirim file dari perangkat pengguna ke server.', 'Unggah foto profil', 'Fitur upload wajib membatasi tipe, ukuran, dan lokasi file agar tidak menjadi web shell.'],
+    ['Download', 'Mengambil file dari server ke perangkat pengguna.', 'Unduh modul PDF']
+  ]],
+  ['Pengembangan', [
+    ['Web Programming', 'Kegiatan membangun aplikasi/website dengan bahasa web: HTML, CSS, JavaScript di klien; PHP, Python, Node.js di server.', 'Mata kuliah ini 😉'],
+    ['Web Application', 'Aplikasi yang berjalan di browser dan berinteraksi dengan server/basis data, bukan sekadar halaman informasi.', 'SIAKAD, e-banking, LMS'],
+    ['HTML', 'HyperText Markup Language: bahasa markup untuk struktur dan isi halaman.', '<h1>Judul</h1>'],
+    ['CSS', 'Cascading Style Sheets: bahasa untuk tampilan dan tata letak.', 'h1 { color: navy; }'],
+    ['JavaScript', 'Bahasa pemrograman untuk interaksi di browser (dan server lewat Node.js).', "alert('Hai')"],
+    ['Client-side Scripting', 'Kode yang dijalankan di perangkat pengguna (browser), terutama JavaScript. Pengguna bisa melihat dan mengubahnya.', 'Validasi form di browser', 'Jangan menaruh rahasia atau logika otorisasi di sini.'],
+    ['Server-side Scripting', 'Kode yang dijalankan di server sebelum respons dikirim (PHP, Python, Node.js). Pengguna hanya menerima hasilnya.', 'PHP membaca database (Mg 7)', 'Tempat yang benar untuk validasi dan otorisasi.']
+  ]]
+];
+let glSeen = new Set();
+function glRender() {
+  document.getElementById('glChips').innerHTML = GL.map((g, gi) =>
+    `<div class="gl-grp"><h5>${g[0]} (${g[1].length})</h5><div class="gl-chips">${g[1].map((t, ti) => `<button class="gl-chip" id="gl${gi}_${ti}" onclick="glShow(${gi},${ti})">${esc(t[0])}</button>`).join('')}</div></div>`).join('');
+}
+function glShow(gi, ti) {
+  const t = GL[gi][1][ti];
+  document.querySelectorAll('.gl-chip').forEach(c => c.classList.remove('on'));
+  const b = document.getElementById(`gl${gi}_${ti}`); b.classList.add('on', 'seen'); glSeen.add(b.id);
+  const total = GL.reduce((a, g) => a + g[1].length, 0);
+  document.getElementById('glDef').innerHTML = `<h4>${esc(t[0])}</h4><p>${esc(t[1])}</p><div class="ex">${esc(t[2])}</div>` +
+    (t[3] ? `<div class="sec">🛡️ ${esc(t[3])}</div>` : '') + `<p style="margin-top:10px;font-size:11.5px;color:#7f849c">Dibuka: ${glSeen.size}/${total} istilah</p>`;
+}
+glRender();
+
+/* ═══ Formulir: validasi klien vs bypass ═══ */
+function fdSubmit(e) {
+  e.preventDefault();
+  const f = document.getElementById('fdForm'), raw = document.getElementById('fdRaw');
+  document.getElementById('fdLbl').textContent = 'Permintaan HTTP · lewat browser';
+  if (!f.checkValidity()) {
+    f.reportValidity();
+    const bad = [...f.elements].filter(el => el.willValidate && !el.validity.valid).map(el => `${el.name}: ${el.validationMessage}`);
+    raw.innerHTML = '<span class="bad">Browser MENOLAK mengirim formulir.</span>\n' + esc(bad.join('\n'));
+    return;
+  }
+  const body = new URLSearchParams(new FormData(f)).toString();
+  raw.textContent = `POST /daftar.php HTTP/1.1\nHost: proyek.test\nContent-Type: application/x-www-form-urlencoded\n\n${body}\n\n✅ Lolos validasi browser.`;
+}
+function fdBypass() {
+  document.getElementById('fdLbl').textContent = 'Permintaan HTTP · langsung dari penyerang';
+  document.getElementById('fdRaw').innerHTML =
+    '$ curl -X POST http://proyek.test/daftar.php \\\n  -d "nama=' + '<span class="bad">' + esc('<script>alert(1)<\/script>') + '</span>' +
+    '" \\\n  -d "email=<span class="bad">bukan-email</span>" -d "nim=<span class="bad">' + esc("' OR 1=1 -- ") + '</span>" \\\n  -d "semester=<span class="bad">99</span>"   <span class="bad"># setuju tidak dikirim</span>\n\n' +
+    'Server tetap MENERIMA permintaan ini: required, type=email, pattern, min/max\ntidak berlaku karena tidak ada browser yang memeriksa.';
+}
+
+/* ═══ Game: pilih elemen ═══ */
+const TP = [
+  ['Menu navigasi utama situs yang berisi tautan ke halaman lain', ['<div>', '<nav>', '<menu-bar>', '<header>'], 1, '<nav> menandai blok tautan navigasi utama. <menu-bar> bukan elemen HTML.'],
+  ['Teks peringatan yang sangat penting: "Jangan bagikan OTP Anda!"', ['<b>', '<strong>', '<i>', '<big>'], 1, '<strong> bermakna "sangat penting"; <b> hanya gaya tebal, <big> sudah usang.'],
+  ['Kolom isian alamat email pengguna', ['<input type="text">', '<input type="email">', '<textarea>', '<email>'], 1, 'type="email" memberi keyboard yang sesuai di ponsel dan validasi format dasar.'],
+  ['Satu sel data berisi nilai "85" di dalam tabel nilai', ['<tr>', '<th>', '<td>', '<col>'], 2, '<td> adalah sel data. <tr> = baris, <th> = sel judul.'],
+  ['Judul utama halaman (hanya satu per halaman)', ['<title>', '<h1>', '<header>', '<head>'], 1, '<h1> judul utama di body; <title> tampil di tab browser; <head> berisi metadata.'],
+  ['Pilihan prodi dari daftar tetap (RKS, RPK, RK)', ['<select>', '<input type="list">', '<ol>', '<datalist> saja'], 0, '<select> dengan <option> membatasi pilihan. Tetap validasi di server karena nilainya bisa diubah.'],
+  ['Gambar logo dengan deskripsi untuk pembaca layar', ['<img src="logo.png">', '<img src="logo.png" alt="Logo PSSN">', '<picture-logo>', '<image>'], 1, 'Atribut alt wajib untuk gambar bermakna (aksesibilitas) dan muncul bila gambar gagal dimuat.'],
+  ['Konten utama halaman yang unik (bukan header/footer)', ['<section>', '<body>', '<main>', '<article>'], 2, '<main> menandai isi utama, hanya satu per halaman, dan membantu pembaca layar melompat ke konten.']
+];
+let tpI = 0, tpS = 0, tpDone = false;
+function tpShow() {
+  tpDone = false;
+  const q = TP[tpI];
+  document.getElementById('tpNum').textContent = `Soal ${tpI + 1} dari ${TP.length}`;
+  document.getElementById('tpScore').textContent = `Skor: ${tpS}`;
+  document.getElementById('tpQ').textContent = q[0];
+  document.getElementById('tpOpts').innerHTML = q[1].map((o, i) => `<button class="tp-opt" onclick="tpAns(${i})">${esc(o)}</button>`).join('');
+  document.getElementById('tpFb').textContent = '';
+  document.getElementById('tpNext').disabled = true;
+}
+function tpAns(i) {
+  if (tpDone) return; tpDone = true;
+  const q = TP[tpI], ok = i === q[2]; if (ok) tpS++;
+  document.querySelectorAll('.tp-opt').forEach((b, k) => { b.disabled = true; if (k === q[2]) b.classList.add('correct'); else if (k === i) b.classList.add('wrong'); });
+  const fb = document.getElementById('tpFb');
+  fb.style.color = ok ? '#2e7d32' : '#c62828';
+  fb.textContent = (ok ? '✅ Benar! ' : '❌ Kurang tepat. ') + q[3];
+  document.getElementById('tpScore').textContent = `Skor: ${tpS}`;
+  if (tpI < TP.length - 1) document.getElementById('tpNext').disabled = false;
+  else fb.textContent += `  Selesai, skor akhir ${tpS}/${TP.length}.`;
+}
+function tpNext() { if (tpI < TP.length - 1) { tpI++; tpShow(); } }
+function tpReset() { tpI = 0; tpS = 0; tpShow(); }
+tpShow();
+
+/* ═══ Kalkulator spesifisitas ═══ */
+const SP_PRESETS = ['p', '.kartu', '#warna1', 'nav ul li a.aktif:hover', '#menu a', 'input[type="email"]:focus', 'ul li:nth-child(2n+1)', 'p::first-line', 'a:not(.luar)', ':where(nav) a'];
+function spSpec(sel) {
+  let s = sel.replace(/:where\((?:[^()]|\([^()]*\))*\)/g, ' ');
+  s = s.replace(/(:nth-[\w-]+)\([^)]*\)/g, '$1');
+  s = s.replace(/:(not|is|has)\(/g, ' ').replace(/[()]/g, ' ');
+  const re = /(#[\w-]+)|(\.[\w-]+)|(\[[^\]]*\])|(::[\w-]+)|(:(?:before|after|first-line|first-letter)\b)|(:[\w-]+)|([a-zA-Z][\w-]*)|(\*)/g;
+  const out = { a: 0, b: 0, c: 0, parts: [] }; let m;
+  while ((m = re.exec(s))) {
+    if (m[1]) { out.a++; out.parts.push([m[0], 'a']); }
+    else if (m[2] || m[3] || m[6]) { out.b++; out.parts.push([m[0], 'b']); }
+    else if (m[4] || m[5] || m[7]) { out.c++; out.parts.push([m[0], 'c']); }
+  }
+  return out;
+}
+function spCalc() {
+  const r = spSpec(document.getElementById('spIn').value);
+  document.getElementById('spA').textContent = r.a; document.getElementById('spB').textContent = r.b; document.getElementById('spC').textContent = r.c;
+  const col = { a: '#c0392b', b: '#e67e22', c: '#1565c0' };
+  document.getElementById('spParts').innerHTML = r.parts.length ? 'Bagian yang dihitung: ' + r.parts.map(p => `<span style="background:${col[p[1]]}">${esc(p[0])}</span>`).join('') + `<br><b>Spesifisitas = (${r.a}, ${r.b}, ${r.c})</b>` : '<em>Ketik selector…</em>';
+}
+document.getElementById('spPresets').innerHTML = SP_PRESETS.map(p => `<button class="chip-btn" onclick="document.getElementById('spIn').value=this.textContent;spCalc()">${esc(p)}</button>`).join('');
+spCalc();
+
+/* ═══ Box model ═══ */
+let bmSizing = 'content-box';
+function bmSz(v) { bmSizing = v; document.getElementById('bmCB').classList.toggle('on', v === 'content-box'); document.getElementById('bmBB').classList.toggle('on', v === 'border-box'); bmUpd(); }
+function bmUpd() {
+  const m = +document.getElementById('bmM').value, b = +document.getElementById('bmB').value, p = +document.getElementById('bmP').value, W = 140;
+  document.getElementById('bmMv').textContent = m + 'px'; document.getElementById('bmBv').textContent = b + 'px'; document.getElementById('bmPv').textContent = p + 'px';
+  const content = bmSizing === 'content-box' ? W : Math.max(0, W - 2 * p - 2 * b);
+  const total = content + 2 * p + 2 * b;
+  document.getElementById('bmMb').style.padding = m + 'px';
+  document.getElementById('bmBb').style.padding = b + 'px';
+  document.getElementById('bmPb').style.padding = p + 'px';
+  const c = document.getElementById('bmCb'); c.style.width = content + 'px'; c.textContent = content > 50 ? `content ${content}px` : content;
+  document.getElementById('bmTotal').textContent = `Lebar tampak = ${total}px (+ margin ${2 * m}px)`;
+  document.getElementById('bmCode').innerHTML = `.kotak {\n  <span class="fn">box-sizing</span>: ${bmSizing};\n  <span class="fn">width</span>: ${W}px;\n  <span class="fn">padding</span>: ${p}px;\n  <span class="fn">border</span>: ${b}px solid #263238;\n  <span class="fn">margin</span>: ${m}px;\n}\n<span class="cm">/* ${bmSizing === 'content-box' ? `lebar = ${W} + 2×${p} + 2×${b} = ${total}px` : `lebar tetap ${W}px; content menyusut ke ${content}px`} */</span>`;
+}
+bmUpd();
+
+/* ═══ Playground ═══ */
+const PG = {
+  'pptx #warna': {
+    html: '<p id="warna1">Lorem ipsum dolor sit amet consectetur adipisicing elit. Dolor itaque magni repudiandae!</p>\n<p id="warna2">Praesentium sint nam voluptatibus debitis aut natus molestias ipsam officiis.</p>',
+    css: '#warna1 {\n  /* warna biru aqua */\n  background-color: aqua;\n}\n#warna2 {\n  /* warna oranye tua */\n  background-color: #FF5733;\n}\n/* Coba tambahkan: padding: 12px; border-radius: 8px; */',
+    js: '' },
+  'Kartu profil': {
+    html: '<article class="kartu">\n  <div class="foto">AR</div>\n  <div>\n    <h2>Nama Mahasiswa</h2>\n    <p>RKS · Semester III</p>\n    <a href="#" class="btn">Lihat portofolio</a>\n  </div>\n</article>',
+    css: 'body { font-family: system-ui, sans-serif; background: #f0f4f8; padding: 20px; }\n.kartu { display: flex; gap: 16px; align-items: center;\n  background: white; border-radius: 14px; padding: 18px;\n  box-shadow: 0 4px 16px rgba(0,0,0,.12); max-width: 380px; }\n.foto { width: 72px; height: 72px; border-radius: 50%;\n  background: #0d2b6b; color: #ffd166; font: 800 24px system-ui;\n  display: flex; align-items: center; justify-content: center; }\nh2 { margin: 0; font-size: 18px; color: #0d2b6b; }\np { margin: 4px 0 10px; color: #666; }\n.btn { background: #e8a020; color: #081a45; padding: 6px 12px;\n  border-radius: 8px; text-decoration: none; font-weight: 700; }\n.btn:hover { background: #ffd166; }',
+    js: '' },
+  'Tombol + JS': {
+    html: '<h3>Penghitung klik</h3>\n<button id="tambah">+1</button>\n<button id="reset">Reset</button>\n<p id="hasil">0 klik</p>',
+    css: 'body { font-family: system-ui, sans-serif; padding: 16px; }\nbutton { font-size: 16px; padding: 6px 16px; border-radius: 8px;\n  border: none; background: #0d2b6b; color: white; cursor: pointer; }\n#reset { background: #c0392b; }\n#hasil { font-size: 28px; font-weight: 800; color: #0d2b6b; }',
+    js: "let n = 0;\nconst hasil = document.getElementById('hasil');\ndocument.getElementById('tambah').addEventListener('click', () => {\n  n++;\n  hasil.textContent = n + ' klik';\n  hasil.style.color = n >= 10 ? '#27ae60' : '#0d2b6b';\n});\ndocument.getElementById('reset').addEventListener('click', () => {\n  n = 0; hasil.textContent = '0 klik';\n});" },
+  'Galeri Grid': {
+    html: '<h3>Galeri responsif</h3>\n<div class="galeri">\n  <div>1</div><div>2</div><div>3</div>\n  <div>4</div><div>5</div><div>6</div>\n</div>',
+    css: 'body { font-family: system-ui, sans-serif; padding: 12px; }\n.galeri { display: grid; gap: 10px;\n  grid-template-columns: repeat(3, 1fr); }\n.galeri div { background: #264de4; color: white; height: 70px;\n  border-radius: 10px; display: grid; place-items: center;\n  font-size: 22px; font-weight: 800; }\n@media (max-width: 400px) {\n  .galeri { grid-template-columns: 1fr 1fr; }\n}',
+    js: '' }
+};
+let pgCur = 'pptx #warna', pgTabCur = 'html', pgState = JSON.parse(JSON.stringify(PG));
+function pgTab(t) { pgTabCur = t; ['html', 'css', 'js'].forEach(k => document.getElementById('pgT-' + k).classList.toggle('on', k === t)); document.getElementById('pgEd').value = pgState[pgCur][t]; }
+function pgSave() { pgState[pgCur][pgTabCur] = document.getElementById('pgEd').value; }
+function pgLoad(name) { pgCur = name; pgState[name] = JSON.parse(JSON.stringify(PG[name])); document.querySelectorAll('#pgPresets .chip-btn').forEach(b => b.style.borderColor = b.textContent === name ? '#e8a020' : ''); pgTab('html'); pgRun(); }
+function pgRun() {
+  const s = pgState[pgCur];
+  document.getElementById('pgOut').srcdoc = '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><style>' + s.css + '</style></head><body>' + s.html + '<script>' + s.js + '<\/script></body></html>';
+}
+document.getElementById('pgPresets').innerHTML = Object.keys(PG).map(k => `<button class="chip-btn" onclick="pgLoad(this.textContent)">${esc(k)}</button>`).join(' ');
+document.getElementById('pgEd').addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); const t = e.target, p = t.selectionStart; t.setRangeText('  ', p, t.selectionEnd, 'end'); pgSave(); } });
+pgLoad('pptx #warna');
+
+/* ═══ DOM demo ═══ */
+let domN = 0;
+document.getElementById('domBtn').addEventListener('click', () => {
+  domN++;
+  document.getElementById('domOut').textContent = `Halo, ${document.getElementById('domIn').value || 'tanpa nama'}! (${domN}×)`;
+});
+
+/* ═══ Simulasi console debugging ═══ */
+const DBG = {
+  ok: ["const a = 2;\nconsole.log('a =', a);\nconsole.log('a * 3 =', a * 3);", 'Semua baris berjalan berurutan.'],
+  runtime: ["console.log('baris 1 jalan');\nconst mhs = null;\nconsole.log(mhs.nama);   // TypeError\nconsole.log('baris 4 tidak pernah jalan');", '<b>Runtime error:</b> baris 1–2 sudah dieksekusi, program berhenti di baris 3. Baris 4 tidak dijalankan. Skrip lain di halaman tetap berjalan.'],
+  syntax: ["console.log('baris 1');\nconst x = ;    // nilai hilang\nconsole.log('baris 3');", '<b>SyntaxError:</b> engine mengurai seluruh blok dulu. Karena ada kesalahan sintaks, <em>tidak satu baris pun</em> dijalankan, termasuk baris 1.'],
+  case: ["const namaMhs = 'Ani';\nconsole.log('mulai');\nconsole.log(NamaMhs);   // N besar", '<b>ReferenceError:</b> JavaScript case-sensitive; <code>NamaMhs</code> berbeda dengan <code>namaMhs</code>. Pesan error menunjukkan nomor barisnya.']
+};
+let dbgId = 0;
+function dbgRun(k) {
+  const [code, note] = DBG[k], id = ++dbgId;
+  document.getElementById('dbgCode').textContent = code.split('\n').map((l, i) => `${i + 1}  ${l}`).join('\n');
+  document.getElementById('dbgCon').innerHTML = '';
+  document.getElementById('dbgNote').innerHTML = note;
+  const hook = `<script>const P=(t,m)=>parent.postMessage({dbg:${id},t:t,m:m},'*');console.log=(...a)=>P('lg',a.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join(' '));window.onerror=(m,s,l)=>{P('er',m+'  (baris '+(l-2)+')');return true;};<\/script>`;
+  document.getElementById('dbgFrame').srcdoc = hook + '\n<script>\n' + code + '\n<\/script><script>P("sy","— halaman selesai dimuat —")<\/script>';
+}
+window.addEventListener('message', e => {
+  const d = e.data;
+  if (d && d.dbg && e.source === document.getElementById('dbgFrame').contentWindow && d.dbg === dbgId) {
+    const div = document.createElement('div'); div.className = d.t; div.textContent = d.m;
+    const con = document.getElementById('dbgCon'); con.appendChild(div); con.scrollTop = con.scrollHeight;
+  }
+  if (d === 'xss-fired' && e.source === document.getElementById('xssOut').contentWindow) {
+    document.getElementById('xssNote').innerHTML = '💀 <b style="color:#c62828">Skrip penyerang BERJALAN.</b> Atribut <code>onerror</code> dieksekusi karena string ditafsirkan sebagai HTML. Di aplikasi nyata, skrip ini dapat mencuri token sesi atau menampilkan form login palsu.';
+  }
+});
+
+/* ═══ Simulasi DOM XSS ═══ */
+const XSS = [
+  'Materinya bagus, terima kasih!',
+  'Saya <b>sangat</b> terbantu',
+  `<img src=x onerror="parent.postMessage('xss-fired','*');document.body.style.background='#ffcdd2';document.body.insertAdjacentText('beforeend','💀 Skrip penyerang berjalan!')">`,
+  "<script>alert('XSS')<\/script>"
+];
+function xssSet(i) { document.getElementById('xssIn').value = XSS[i]; }
+function xssRun(mode) {
+  const v = document.getElementById('xssIn').value;
+  const data = JSON.stringify(v).replace(/</g, '\\u003c');
+  const render = mode === 'inner'
+    ? "d.innerHTML += '<li>' + c + '</li>';"
+    : "const li = document.createElement('li'); li.textContent = c; d.append(li);";
+  document.getElementById('xssOut').srcdoc = '<!DOCTYPE html><meta charset="UTF-8"><body style="font-family:system-ui;font-size:14px;margin:10px"><b>Buku tamu</b><ul id="d"><li>Komentar sebelumnya: mantap 👍</li></ul><script>const d=document.getElementById("d");const c=' + data + ';' + render + '<\/script></body>';
+  const note = document.getElementById('xssNote');
+  if (mode === 'text') note.innerHTML = '✅ <b style="color:#2e7d32">Aman.</b> <code>textContent</code> menampilkan string apa adanya, termasuk tanda <code>&lt;</code> dan <code>&gt;</code>; tidak ada HTML atau skrip yang ditafsirkan.';
+  else if (/<script/i.test(v)) note.innerHTML = '⚠️ <code>&lt;script&gt;</code> yang disisipkan lewat <code>innerHTML</code> <b>tidak</b> dieksekusi browser. Namun jangan merasa aman: coba payload <code>&lt;img onerror&gt;</code>.';
+  else note.innerHTML = /</.test(v) ? 'HTML ditafsirkan oleh browser. Perhatikan apakah ada skrip yang ikut berjalan…' : 'Teks biasa tampil normal. Masalah baru muncul saat masukan berisi HTML.';
+}
+xssSet(2);
+dbgRun('runtime');
+
+/* ═══ Kuis ═══ */
+const TOTAL_Q = 5;
+const correct = { 1:'B', 2:'A', 3:'C', 4:'D', 5:'B' };
+const explanations = {
+  1: '✅ Benar! <strong> bermakna "sangat penting" dan dikenali pembaca layar; <b> hanya gaya visual.',
+  2: '✅ Benar! Satu ID (1,0,1) selalu mengalahkan selector tanpa ID, sepanjang apa pun selector itu (0,1,4).',
+  3: '✅ Benar! === membandingkan nilai DAN tipe; string "5" berbeda tipe dengan number 5.',
+  4: '✅ Benar! innerHTML menafsirkan string sebagai HTML, sehingga atribut event seperti onerror dieksekusi (DOM XSS, A05:2025). Gunakan textContent.',
+  5: '✅ Benar! Validasi klien hanya untuk kenyamanan; permintaan bisa dikirim langsung dengan curl/Burp tanpa browser.'
+};
+const wrongExp = {
+  1: '❌ Kurang tepat. <b>/<span> hanya mengubah tampilan, <u> untuk anotasi. Untuk makna "penting" gunakan <strong>.',
+  2: '❌ Kurang tepat. Spesifisitas dibandingkan dari kolom ID dulu: (1,0,1) > (0,1,4). Urutan penulisan hanya menentukan jika spesifisitasnya sama.',
+  3: '❌ Kurang tepat. === tidak melakukan konversi tipe; "5" (string) vs 5 (number) menghasilkan false. (\'5\' == 5 yang menghasilkan true.)',
+  4: '❌ Kurang tepat. Benar bahwa <script> lewat innerHTML tidak dijalankan, tetapi <img src=x onerror=…> tetap dieksekusi. Itulah DOM-based XSS.',
+  5: '❌ Kurang tepat. Atribut HTML dapat diubah lewat DevTools atau dilewati sepenuhnya; validasi HTML5 juga tidak ada hubungannya dengan SQL injection. Server wajib memvalidasi.'
+};
+let answered = {};
+function answer(q, opt) {
+  if (answered[q]) return;
+  answered[q] = opt;
+  const block = document.getElementById('q'+q+'-block');
+  block.querySelectorAll('.q-option').forEach((el, i) => {
+    const ltr = String.fromCharCode(65 + i);
+    if (ltr === correct[q]) el.classList.add('correct'); else if (ltr === opt) el.classList.add('wrong');
+    el.style.pointerEvents = 'none';
+  });
+  const ok = opt === correct[q], fb = document.getElementById('f'+q);
+  fb.className = 'q-feedback show ' + (ok ? 'ok' : 'ko');
+  fb.textContent = ok ? explanations[q] : wrongExp[q];
+  setTimeout(() => {
+    if (q < TOTAL_Q) { const nb = document.getElementById('q'+(q+1)+'-block'); nb.style.display = 'block'; nb.scrollIntoView({behavior:'smooth', block:'nearest'}); }
+    else showScore();
+  }, 1200);
+}
+/* msgs harus berisi TOTAL_Q + 1 entri (skor 0..TOTAL_Q) */
+const msgs = ['Pelajari lagi materi HTML, CSS, dan JS 🔁','Masih perlu review, baca ulang slide terkait 📖','Lumayan, review poin yang salah 📖','Cukup baik, sedikit lagi 💪','Bagus! Hampir sempurna 👍','Sempurna! Semua benar 🎉'];
+function showScore() {
+  let score = 0; for (let q = 1; q <= TOTAL_Q; q++) if (answered[q] === correct[q]) score++;
+  const el = document.getElementById('quiz-score'); el.style.display = 'block';
+  document.getElementById('score-text').textContent = score + ' / ' + TOTAL_Q + ' benar';
+  document.getElementById('score-sub').textContent = msgs[score];
+  el.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function resetQuiz() {
+  answered = {};
+  for (let q = 1; q <= TOTAL_Q; q++) {
+    const block = document.getElementById('q'+q+'-block');
+    block.style.display = q === 1 ? 'block' : 'none';
+    block.querySelectorAll('.q-option').forEach(el => { el.className = 'q-option'; el.style.pointerEvents = ''; });
+    const f = document.getElementById('f'+q); f.className = 'q-feedback'; f.textContent = '';
+  }
+  document.getElementById('quiz-score').style.display = 'none';
+}
+
+
+/* ═══ Navigasi ═══ */
+function goTo(idx) {
+  slides[current].classList.remove('active');
+  current = Math.max(0, Math.min(idx, slides.length - 1));
+  const s = slides[current];
+  s.classList.add('active');
+  s.scrollTop = 0;
+  history.replaceState(null, '', '#slide-' + (current + 1));
+  updateNav();
+}
+function changeSlide(dir) { goTo(current + dir); }
+function updateNav() {
+  const total = slides.length;
+  document.getElementById('btn-prev').disabled = current === 0;
+  document.getElementById('btn-next').disabled = current === total - 1;
+  document.getElementById('slide-counter').textContent = (current + 1) + ' / ' + total;
+  document.getElementById('progress-fill').style.width = ((current + 1) / total * 100) + '%';
+  document.getElementById('slide-title-bar').textContent = slides[current].dataset.title || '';
+}
+document.addEventListener('keydown', e => {
+  /* jangan pindah slide saat mengetik di formulir */
+  if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+  if (e.target.closest && e.target.closest('button, summary, label')) { if (e.key === ' ' || e.key === 'Enter') return; }
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') changeSlide(1);
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') changeSlide(-1);
+  if (e.key === 'Home') goTo(0);
+  if (e.key === 'End') goTo(slides.length - 1);
+});
+const m = location.hash.match(/^#slide-(\d+)$/);
+if (m) goTo(parseInt(m[1], 10) - 1); else updateNav();
+</script>
+</body>
+</html>

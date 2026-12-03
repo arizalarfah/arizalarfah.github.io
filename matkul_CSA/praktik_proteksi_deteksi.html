@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Praktikum Proteksi &amp; Deteksi – NIST CSF 2.0 × KM 39/2024 | Cyber Security in Aviation</title>
+<meta name="description" content="Praktikum interaktif langkah proteksi dan deteksi keamanan siber: NIST CSF 2.0 (PROTECT &amp; DETECT) dikaitkan dengan KM 39/2024 PKPN Bab XVI butir 16.3 dan 16.4. Lab hardening, segmentasi, mini-SIEM, cakupan deteksi, dan profil CSF.">
+<link rel="stylesheet" href="assets/deck.css">
+<style>
+/* ── Komponen lab khusus halaman ini ── */
+.lab-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.lab-head .tag { font-size: 11px; }
+.mini { font-size: 12.5px; color: #4a5568; line-height: 1.6; }
+.mini b { color: var(--navy); }
+
+/* P1 – konfigurasi */
+.cfg { background: #0a1326; border-radius: var(--radius); padding: 10px 0; box-shadow: var(--shadow); font-family: Consolas, 'Courier New', monospace; font-size: 12.5px; }
+.cfg button { display: block; width: 100%; text-align: left; background: none; border: none; color: #cdd6f4; font: inherit; padding: 3px 16px 3px 34px; cursor: pointer; position: relative; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cfg button:hover { background: rgba(255,255,255,.06); }
+.cfg button::before { content: '○'; position: absolute; left: 13px; color: #586079; }
+.cfg button.flag { background: rgba(249,226,175,.12); color: #f9e2af; } .cfg button.flag::before { content: '⚑'; color: #f9e2af; }
+.cfg button.hit { background: rgba(166,227,161,.14); color: #a6e3a1; } .cfg button.hit::before { content: '✔'; color: #a6e3a1; }
+.cfg button.miss { background: rgba(250,179,135,.14); color: #fab387; } .cfg button.miss::before { content: '!'; color: #fab387; font-weight: 800; }
+.cfg button.fp { background: rgba(243,139,168,.14); color: #f38ba8; } .cfg button.fp::before { content: '✘'; color: #f38ba8; }
+.cfg .cm { color: #7f849c; padding: 3px 16px; display: block; }
+.fixlist { display: grid; gap: 8px; }
+.fix { background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.07); padding: 9px 12px; border-left: 4px solid var(--c, #00897b); font-size: 12.5px; color: #3d4656; line-height: 1.5; }
+.fix code { display: block; margin-top: 4px; background: #eef7f1; color: #1b5e20; white-space: pre-wrap; overflow-wrap: anywhere; }
+.fix .ids { margin-top: 4px; }
+.ids .butir { font-size: 10px; }
+.csf { display: inline-block; font-size: 10px; font-weight: 800; background: #f3e5f5; color: #6a1b9a; border-radius: 5px; padding: 1px 7px; letter-spacing: .4px; }
+.csf.de { background: #fff3e0; color: #b45309; }
+.csf.gv { background: #ede7f6; color: #4527a0; } .csf.id { background: #e3f2fd; color: #0d47a1; }
+.scorebar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; background: #0f1b33; color: #d9e3f2; border-radius: var(--radius); padding: 10px 14px; font-size: 13px; }
+.scorebar b { color: var(--amber-l); }
+.scorebar .sp { flex: 1; }
+
+/* P2 – firewall */
+.fw { width: 100%; border-collapse: collapse; background: white; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); font-size: 12.3px; table-layout: fixed; }
+.fw th { background: var(--navy); color: white; padding: 7px 8px; text-align: left; font-size: 11.5px; }
+.fw td { padding: 6px 8px; border-bottom: 1px solid #e6eaf2; vertical-align: middle; overflow-wrap: anywhere; }
+.fw tr.off td { opacity: .45; text-decoration: line-through; }
+.fw tr.off td:first-child, .fw tr.off td:last-child { opacity: 1; text-decoration: none; }
+.fw select { font: inherit; font-weight: 700; border-radius: 6px; border: 1px solid #cfd8e6; padding: 2px 4px; }
+.fw select.ALLOW { color: #1b5e20; background: #e8f5e9; } .fw select.DENY { color: #b71c1c; background: #ffebee; }
+.fw .z { font-weight: 800; color: var(--navy); font-size: 11.5px; overflow-wrap: normal; }
+.fw tr.fixed td { background: #f6f9fc; color: #5a6475; font-style: italic; }
+.flows { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.flow-r { background: white; border-radius: 8px; padding: 7px 10px; font-size: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.06); border-left: 4px solid #cfd8e6; line-height: 1.45; }
+.flow-r.pass { border-left-color: #2e7d32; } .flow-r.fail { border-left-color: #c62828; background: #fff6f6; }
+.flow-r .k { font-size: 10.5px; font-weight: 800; letter-spacing: .5px; color: #8a93a3; text-transform: uppercase; }
+.flow-r .v { float: right; font-weight: 800; }
+.flow-r.pass .v { color: #2e7d32; } .flow-r.fail .v { color: #c62828; }
+.topo { width: 100%; height: auto; display: block; background: white; border-radius: var(--radius); box-shadow: var(--shadow); }
+
+/* D1 – mini SIEM */
+.siem { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+.logview { background: #0a1326; color: #a6e3a1; font-family: Consolas, monospace; font-size: 11.6px; line-height: 1.55; border-radius: var(--radius); padding: 10px 14px; height: 330px; overflow-y: auto; white-space: pre; box-shadow: var(--shadow); }
+.logview .f { color: #f38ba8; } .logview .x { color: #f9e2af; } .logview .ok { color: #a6e3a1; }
+.filter { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+.filter input { flex: 1; font: inherit; font-size: 13px; padding: 7px 10px; border-radius: 8px; border: 1px solid #cfd8e6; font-family: Consolas, monospace; }
+.filter span { font-size: 12px; color: #5a6475; white-space: nowrap; }
+.rule { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 16px; font-size: 13px; }
+.rule .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.rule select, .rule input[type=number] { font: inherit; font-size: 13px; padding: 4px 6px; border-radius: 6px; border: 1px solid #cfd8e6; }
+.rule input[type=number] { width: 64px; }
+.rule label.opt { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; color: #3d4656; margin-top: 6px; cursor: pointer; }
+.rule pre { background: #f1f5fb; border-radius: 8px; padding: 8px 10px; font-size: 11.8px; white-space: pre-wrap; margin: 8px 0; color: #13315c; font-family: Consolas, monospace; }
+.alerts { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; table-layout: fixed; }
+.alerts th { background: #13315c; color: white; padding: 5px 6px; text-align: left; font-size: 11px; }
+.alerts td { padding: 5px 6px; border-bottom: 1px solid #e6eaf2; overflow-wrap: anywhere; }
+.verdict { font-weight: 800; font-size: 11px; border-radius: 5px; padding: 1px 6px; }
+.verdict.tp { background: #e8f5e9; color: #1b5e20; } .verdict.fp { background: #ffebee; color: #b71c1c; }
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+.metric { background: #0f1b33; color: #d9e3f2; border-radius: 10px; padding: 8px; text-align: center; font-size: 11px; }
+.metric b { display: block; font-size: 20px; color: var(--amber-l); }
+
+/* Profil */
+.prof { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; }
+.prow { display: grid; grid-template-columns: 70px 1fr 58px 58px; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid #e6eaf2; font-size: 12.5px; }
+.prow .cat { font-weight: 800; }
+.prow small { display: block; color: #6b7385; font-size: 11px; line-height: 1.35; }
+.prow select { font: inherit; font-size: 12.5px; padding: 3px; border-radius: 6px; border: 1px solid #cfd8e6; width: 100%; }
+.phead { font-size: 10.5px; font-weight: 800; color: #8a93a3; letter-spacing: .5px; text-transform: uppercase; }
+.chart { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; }
+.chart h5 { font-size: 13px; color: var(--navy); margin-bottom: 6px; }
+.legend { display: flex; gap: 14px; font-size: 11.5px; color: #3d4656; margin-bottom: 6px; align-items: center; }
+.legend i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.crow { display: grid; grid-template-columns: 58px 1fr 54px; gap: 8px; align-items: center; margin: 7px 0; font-size: 12px; }
+.ctrk { position: relative; height: 16px; background: #eef2f8; border-radius: 4px; }
+.ctrk .cur { position: absolute; left: 0; top: 0; bottom: 0; background: #1d4e89; border-radius: 4px; transition: width .4s; }
+.ctrk .tgt { position: absolute; top: -3px; bottom: -3px; width: 3px; background: #e08e00; border-radius: 2px; box-shadow: 0 0 0 2px white; transition: left .4s; }
+.crow .gap { font-weight: 800; font-size: 11.5px; text-align: right; color: #3d4656; }
+.scale { display: grid; grid-template-columns: 58px 1fr 54px; gap: 8px; font-size: 10.5px; color: #8a93a3; }
+.scale div:nth-child(2) { display: flex; justify-content: space-between; }
+.report textarea, .report input { width: 100%; font: inherit; font-size: 13px; padding: 7px 10px; border-radius: 8px; border: 1px solid #cfd8e6; margin-top: 4px; }
+.report textarea { min-height: 70px; resize: vertical; }
+.report label { font-size: 12px; font-weight: 700; color: var(--navy); display: block; margin-top: 8px; }
+.timeline { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.tl { background: white; border-radius: 10px; box-shadow: var(--shadow); padding: 10px 8px; text-align: center; border-top: 4px solid var(--c); }
+.tl b { display: block; font-size: 18px; color: var(--c); }
+.tl span { font-size: 11.5px; color: #3d4656; line-height: 1.35; display: block; }
+.diff { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 1000px) { .siem, .prof { grid-template-columns: 1fr; } .timeline { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 768px) { .flows, .diff { grid-template-columns: 1fr; } .metrics { grid-template-columns: 1fr 1fr; } .timeline { grid-template-columns: 1fr 1fr; } .fw { font-size: 11px; } }
+</style>
+</head>
+<body>
+<div id="slideshow">
+
+<!-- ═══ COVER ═══ -->
+<div class="slide cover active" data-title="Cover">
+  <div>
+    <div class="cover-badge anim" style="--d:0">Cyber Security in Aviation · Praktikum Pertemuan 5–6</div>
+    <div class="cover-title anim" style="--d:1">Praktikum Proteksi &amp; Deteksi<br><span>NIST CSF 2.0 × KM 39/2024 Bab XVI</span></div>
+    <div class="cover-subtitle anim" style="--d:2">PROTECT ↔ butir 16.3 · DETECT ↔ butir 16.4 · Lab hardening, segmentasi, mini-SIEM &amp; profil CSF</div>
+    <div class="cover-art anim" style="--d:3">
+      <svg viewBox="0 0 660 170" role="img" aria-label="Enam fungsi NIST CSF 2.0 dengan PROTECT dan DETECT disorot">
+        <g font-family="Segoe UI, sans-serif" font-weight="800" text-anchor="middle">
+          <circle cx="330" cy="85" r="34" fill="#7b1fa2"/><text x="330" y="82" fill="#fff" font-size="13">GOVERN</text><text x="330" y="98" fill="#e1bee7" font-size="10">GV</text>
+          <g font-size="12">
+            <rect x="150" y="18" width="110" height="38" rx="10" fill="rgba(21,101,192,.35)" stroke="#8ecae6"/><text x="205" y="42" fill="#cfe3f7">IDENTIFY</text>
+            <rect x="400" y="18" width="110" height="38" rx="10" fill="#6a1b9a" stroke="#ffd166" stroke-width="3"/><text x="455" y="42" fill="#fff">PROTECT</text>
+            <rect x="470" y="66" width="110" height="38" rx="10" fill="#f57c00" stroke="#ffd166" stroke-width="3"/><text x="525" y="90" fill="#fff">DETECT</text>
+            <rect x="400" y="114" width="110" height="38" rx="10" fill="rgba(198,40,40,.35)" stroke="#ef9a9a"/><text x="455" y="138" fill="#ffd6d6">RESPOND</text>
+            <rect x="150" y="114" width="110" height="38" rx="10" fill="rgba(46,125,50,.35)" stroke="#a5d6a7"/><text x="205" y="138" fill="#d7f0d8">RECOVER</text>
+          </g>
+          <g stroke="rgba(255,255,255,.3)" stroke-width="2" fill="none"><path d="M260 37 L298 70"/><path d="M400 37 L362 70"/><path d="M470 85 L364 85"/><path d="M400 133 L362 100"/><path d="M260 133 L298 100"/></g>
+          <g font-size="10.5" font-weight="700"><text x="455" y="12" fill="#ffd166">16.3 Proteksi</text><text x="625" y="90" fill="#ffd166">16.4</text><text x="625" y="104" fill="#ffd166">Deteksi</text></g>
+        </g>
+      </svg>
+    </div>
+    <div class="cover-pills anim" style="--d:4">
+      <div class="cover-pill"><strong>Sub-CPMK</strong> 1.3</div>
+      <div class="cover-pill"><strong>Bentuk:</strong> Praktik kelompok 170′</div>
+      <div class="cover-pill"><strong>Acuan:</strong> KM 39/2024 16.3–16.4 · NIST CSF 2.0 (CSWP 29)</div>
+    </div>
+    <div class="cover-inst anim" style="--d:5">Gunakan tombol ▶ atau tombol panah ← → untuk berpindah slide · semua data di halaman ini fiktif</div>
+  </div>
+</div>
+
+<!-- ═══ TUJUAN & ALUR ═══ -->
+<div class="slide" data-title="Tujuan &amp; Alur Praktikum">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Pembuka</div><h2>Tujuan &amp; Alur Praktikum</h2><p>Pendamping praktik untuk Pertemuan 5 (Proteksi) dan Pertemuan 6 (Deteksi)</p></div></div>
+  <div class="slide-body">
+    <div class="cp-box anim" style="--d:0"><span class="cp-code">Sub-CPMK 1.3</span><p>Mampu menjelaskan regulasi dan standar terkait keamanan siber di sektor penerbangan (KM 39/2024 PKPN Bab XVI), di sini dengan <b>menerapkannya</b> pada sistem bandara fiktif.</p></div>
+    <div class="four-col">
+      <div class="goal-card anim" style="--d:1;--c:var(--c-id)"><div class="g-ico">🗺️</div><h4>Memetakan</h4><p>Butir KM 39 16.3 &amp; 16.4 ke kategori dan subkategori CSF 2.0.</p><span class="bloom">C3 · Menerapkan</span></div>
+      <div class="goal-card anim" style="--d:2;--c:var(--c-pr)"><div class="g-ico">🛡️</div><h4>Mengeraskan</h4><p>Konfigurasi perangkat dan aturan segmentasi jaringan.</p><span class="bloom">C3 · Menerapkan</span></div>
+      <div class="goal-card anim" style="--d:3;--c:var(--c-de)"><div class="g-ico">📡</div><h4>Mendeteksi</h4><p>Menyusun dan menyetel aturan deteksi; mengukur TP/FP/FN.</p><span class="bloom">C4 · Menganalisis</span></div>
+      <div class="goal-card anim" style="--d:4;--c:var(--c-rc)"><div class="g-ico">📈</div><h4>Menilai</h4><p>Menyusun profil CSF (saat ini vs target) dan prioritas perbaikan.</p><span class="bloom">C5 · Mengevaluasi</span></div>
+    </div>
+    <div class="timeline anim" style="--d:5;margin-top:16px">
+      <div class="tl" style="--c:#1565c0"><b>15′</b><span>Orientasi &amp; peta CSF ↔ KM 39</span></div>
+      <div class="tl" style="--c:#6a1b9a"><b>30′</b><span>P1 · Audit hardening NVR CCTV</span></div>
+      <div class="tl" style="--c:#6a1b9a"><b>25′</b><span>P2 · Segmentasi &amp; aturan firewall</span></div>
+      <div class="tl" style="--c:#f57c00"><b>45′</b><span>D1 · Mini-SIEM: aturan deteksi</span></div>
+      <div class="tl" style="--c:#f57c00"><b>15′</b><span>D2 · Cakupan deteksi atas proteksi</span></div>
+      <div class="tl" style="--c:#2e7d32"><b>30′</b><span>Profil CSF &amp; laporan kelompok</span></div>
+      <div class="tl" style="--c:#c62828"><b>10′</b><span>Presentasi singkat &amp; refleksi</span></div>
+    </div>
+    <div class="warn-box anim" style="--d:6"><p><b class="box-label">⚖️ Etika praktikum.</b> Semua sistem, akun, dan log di halaman ini <b>fiktif</b>. Alamat IP publik memakai blok dokumentasi RFC 5737 (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24). <b>Jangan</b> memindai atau menguji sistem bandara, kampus, atau pihak mana pun tanpa izin tertulis, karena akses tanpa hak dapat dipidana.</p></div>
+  </div>
+</div>
+
+<!-- ═══ PETA CSF ↔ KM 39 ═══ -->
+<div class="slide" data-title="Peta CSF 2.0 ↔ KM 39 (Interaktif)">
+  <div class="slide-header"><div class="h-ico">🗺️</div><div><div class="h-num">Bagian 1 · Interaktif</div><h2>Peta Kategori PROTECT &amp; DETECT ↔ Butir KM 39/2024</h2><p>Klik tiap kategori · ID subkategori diverifikasi terhadap data inti CSF 2.0 dari NIST (CPRT)</p></div></div>
+  <div class="slide-body"><div data-stepper="peta" class="anim" style="--d:0"></div>
+    <div class="info-box anim" style="--d:1"><p><b class="box-label">Cara membaca.</b> KM 39 menyusun langkah per <b>jenis pengendalian</b> (administratif, mutu, teknikal, fisik), sedangkan CSF menyusun per <b>hasil (outcome)</b>. Karena itu satu butir KM 39 bisa memetakan ke beberapa subkategori CSF, dan sebaliknya. Pemetaan di sini disusun pengampu sebagai bahan diskusi, bukan pemetaan resmi regulator.</p></div>
+  </div>
+</div>
+
+<!-- ═══ TIDAK SELALU 1:1 ═══ -->
+<div class="slide" data-title="Latihan: KM 39 → Fungsi CSF">
+  <div class="slide-header"><div class="h-ico">🧩</div><div><div class="h-num">Bagian 1 · Latihan pemanasan</div><h2>Tidak Selalu 1:1 — Butir KM 39 Ini Masuk Fungsi CSF Apa?</h2><p>Klik kartu, lalu klik fungsi CSF 2.0 tujuannya · Kartu merah menampilkan alasannya</p></div></div>
+  <div class="slide-body"><div data-sorter="fungsi" class="anim" style="--d:0"></div>
+    <div class="tip-box anim" style="--d:1"><p><b>Temuan penting:</b> butir <span class="butir">16.4.4</span> (peran, kepatuhan, komunikasi, dan pengembangan proses deteksi) sangat mirip kategori <b>DE.DP</b> di CSF 1.1. Di CSF 2.0, DE.DP dihapus dan isinya dilebur: DE.DP-01 → <span class="csf gv">GV.RR-02</span>, DE.DP-03 → <span class="csf id">ID.IM-02</span>, DE.DP-04 → <span class="csf de">DE.AE-06</span>, DE.DP-05 → <span class="csf id">ID.IM-03</span>. Pemindaian kerentanan (DE.CM-08 lama) kini berada di <span class="csf id">ID.RA-01</span>.</p></div>
+  </div>
+</div>
+
+<!-- ═══ SKENARIO ═══ -->
+<div class="slide" data-title="Skenario: Bandara Latih Cakrawala">
+  <div class="slide-header"><div class="h-ico">🛫</div><div><div class="h-num">Bagian 2 · Skenario</div><h2>Skenario: Bandara Latih Cakrawala (fiktif)</h2><p>Satu topologi dipakai di semua lab · Tiap kelompok berperan sebagai tim keamanan siber bandara</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <svg class="topo anim" style="--d:0" viewBox="0 0 620 330" role="img" aria-label="Topologi jaringan Bandara Latih Cakrawala: internet, firewall inti, zona kantor, DCS check-in, CCTV, vendor, mitra maskapai, dan SOC">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a93a3"/></marker></defs>
+        <g font-family="Segoe UI, sans-serif" font-size="12" text-anchor="middle">
+          <rect x="230" y="12" width="160" height="40" rx="20" fill="#eef2f8" stroke="#8a93a3"/><text x="310" y="37" font-weight="700" fill="#13315c">🌐 INTERNET</text>
+          <rect x="20" y="12" width="150" height="40" rx="8" fill="#fff8e1" stroke="#e08e00"/><text x="95" y="30" font-weight="700" fill="#8a5300">VENDOR</text><text x="95" y="45" font-size="10" fill="#8a5300">jump host · VPN + MFA</text>
+          <rect x="450" y="12" width="150" height="40" rx="8" fill="#e0f2f1" stroke="#00897b"/><text x="525" y="30" font-weight="700" fill="#00695c">MITRA</text><text x="525" y="45" font-size="10" fill="#00695c">layanan maskapai</text>
+          <rect x="235" y="120" width="150" height="46" rx="10" fill="#0b2545"/><text x="310" y="140" font-weight="800" fill="#ffd166">🧱 FIREWALL INTI</text><text x="310" y="156" font-size="10" fill="#cfd8e6">aturan diuji di Lab P2</text>
+          <g stroke="#8a93a3" stroke-width="2" fill="none" marker-end="url(#ar)"><path d="M310 52 L310 118"/><path d="M95 52 L250 120"/><path d="M525 52 L370 120"/></g>
+          <g stroke="#8a93a3" stroke-width="2" fill="none"><path d="M260 166 L80 232"/><path d="M290 166 L235 232"/><path d="M330 166 L385 232"/><path d="M360 166 L540 232"/></g>
+          <rect x="15" y="232" width="130" height="80" rx="10" fill="#e3f2fd" stroke="#1565c0"/><text x="80" y="254" font-weight="800" fill="#0d47a1">KANTOR</text><text x="80" y="272" font-size="10.5" fill="#333">PC staf, email</text><text x="80" y="288" font-size="10.5" fill="#333">10.10.0.0/16</text>
+          <rect x="170" y="232" width="130" height="80" rx="10" fill="#f3e5f5" stroke="#6a1b9a"/><text x="235" y="254" font-weight="800" fill="#4a148c">DCS</text><text x="235" y="272" font-size="10.5" fill="#333">check-in, kios</text><text x="235" y="288" font-size="10.5" fill="#333">10.20.0.0/16</text>
+          <rect x="320" y="232" width="130" height="80" rx="10" fill="#ffebee" stroke="#c62828"/><text x="385" y="254" font-weight="800" fill="#b71c1c">CCTV</text><text x="385" y="272" font-size="10.5" fill="#333">kamera, NVR, VMS</text><text x="385" y="288" font-size="10.5" fill="#333">10.30.0.0/16 · VLAN 30</text>
+          <rect x="475" y="232" width="130" height="80" rx="10" fill="#fff3e0" stroke="#f57c00"/><text x="540" y="254" font-weight="800" fill="#b45309">SOC</text><text x="540" y="272" font-size="10.5" fill="#333">kolektor log / SIEM</text><text x="540" y="288" font-size="10.5" fill="#333">10.40.0.20:514</text>
+        </g>
+      </svg>
+      <div class="anim" style="--d:1">
+        <div class="card left" style="--c:#c62828"><h4>Sistem kritis yang dilindungi</h4><ul><li><b>DCS check-in</b>: data penumpang (PNR) → kerahasiaan &amp; ketersediaan.</li><li><b>CCTV / VMS</b>: sistem kritis keamanan <span class="butir">16.2.2 b.3</span> → keutuhan &amp; ketersediaan rekaman.</li><li><b>Kantor</b>: titik masuk phishing, sumber pergerakan lateral.</li></ul></div>
+        <div class="card left" style="--c:#f57c00;margin-top:12px"><h4>Alur kerja lab</h4><p><b>Temukan celah → terapkan kontrol → verifikasi bahwa deteksi melihatnya.</b> Setiap hasil dicatat dengan butir KM 39 dan ID CSF, lalu dirangkum di slide Profil &amp; Laporan.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ P1 HARDENING ═══ -->
+<div class="slide" data-title="Lab P1: Audit Hardening NVR">
+  <div class="slide-header"><div class="h-ico">🔧</div><div><div class="h-num">Lab P1 · Proteksi · 30′</div><h2>Audit Hardening: Konfigurasi NVR CCTV Terminal 1</h2><p>Klik baris yang menurut Anda <b>tidak aman</b> (⚑), lalu tekan Periksa · KM 39 16.3.3–16.3.5 · CSF PR.AA, PR.DS, PR.PS, PR.IR</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="cfg anim" style="--d:0" id="p1cfg"></div>
+        <div class="scorebar"><span id="p1msg">Belum diperiksa · 0 baris ditandai</span><span class="sp"></span><button class="so-btn" id="p1check">✔ Periksa</button><button class="so-btn alt" id="p1reset">↺ Ulangi</button></div>
+      </div>
+      <div class="anim" style="--d:1">
+        <div class="lab-head"><span class="tag purple">Keluaran</span><span class="mini">Tabel temuan: <b>baris · masalah · perbaikan · butir KM 39 · ID CSF</b></span></div>
+        <div class="fixlist" id="p1out"><div class="fix" style="--c:#8a93a3">Tandai baris pada konfigurasi di kiri. Setelah diperiksa, tiap temuan muncul di sini bersama <b>perbaikan</b>, <span class="butir">butir KM 39</span> dan <span class="csf">ID CSF</span>. Petunjuk: ada <b>9</b> baris bermasalah.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ P2 SEGMENTASI ═══ -->
+<div class="slide" data-title="Lab P2: Segmentasi &amp; Firewall">
+  <div class="slide-header"><div class="h-ico">🧱</div><div><div class="h-num">Lab P2 · Proteksi · 25′</div><h2>Segmentasi Jaringan: Perbaiki Aturan Firewall Inti</h2><p>Aturan dievaluasi dari atas ke bawah (first match) · Nonaktifkan atau ubah aksi, lalu uji 10 lalu lintas · KM 39 16.3.4 g · CSF PR.IR-01</p></div></div>
+  <div class="slide-body">
+    <div class="two-col wide-l">
+      <div class="anim" style="--d:0">
+        <table class="fw" id="p2rules"><thead><tr><th style="width:44px">Aktif</th><th style="width:30px">#</th><th style="width:86px">Sumber</th><th style="width:86px">Tujuan</th><th style="width:58px">Port</th><th>Keterangan</th><th style="width:84px">Aksi</th></tr></thead><tbody></tbody></table>
+        <div class="scorebar"><span id="p2msg">Tekan <b>Uji lalu lintas</b> untuk mensimulasikan 10 koneksi.</span><span class="sp"></span><button class="so-btn" id="p2test">▶ Uji lalu lintas</button><button class="so-btn alt" id="p2reset">↺ Awal</button></div>
+      </div>
+      <div class="anim" style="--d:1">
+        <div class="lab-head"><span class="tag teal">Target</span><span class="mini">5 koneksi <b>sah</b> harus lolos · 5 koneksi <b>serangan</b> harus terblokir</span></div>
+        <div class="flows" id="p2flows"></div>
+        <div class="tip-box" style="margin-top:10px"><p>💡 Jangan matikan aturan pengiriman log ke SOC (port 514). Tanpa log, Lab D1 tidak punya bahan: proteksi yang baik juga <b>menyediakan data untuk deteksi</b> (<span class="csf">PR.PS-04</span> → <span class="csf de">DE.CM-01</span>).</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ D1 MINI-SIEM ═══ -->
+<div class="slide" data-title="Lab D1: Mini-SIEM">
+  <div class="slide-header"><div class="h-ico">📡</div><div><div class="h-num">Lab D1 · Deteksi · 45′</div><h2>Mini-SIEM: Susun &amp; Setel Aturan Deteksi Login</h2><p>Log autentikasi DCS + VMS, 05:00–06:10 (fiktif) · KM 39 16.4.2 b–d · CSF DE.AE-02, -03, -04, -06, -07, -08</p></div></div>
+  <div class="slide-body">
+    <div class="siem">
+      <div class="anim" style="--d:0">
+        <div class="filter"><input id="d1q" type="search" placeholder="Saring log, mis.: FAIL  atau  src=203.0.113.45  atau  vms_admin" aria-label="Saring log"><span id="d1cnt"></span></div>
+        <div class="logview" id="d1log" tabindex="0" aria-label="Log autentikasi"></div>
+        <p class="mini" style="margin-top:6px">Tips: beberapa kata dipisah spasi = harus muncul semua (AND). Coba <code>FAIL 10.20.5.30</code>.</p>
+      </div>
+      <div class="rule anim" style="--d:1">
+        <div class="lab-head" style="margin-bottom:6px"><span class="tag gold">Aturan deteksi Anda</span></div>
+        <div class="row">Kelompokkan per <select id="d1by"><option value="user">akun (user)</option><option value="src">alamat sumber (src)</option></select></div>
+        <div class="row">Alert bila <input id="d1n" type="number" min="2" max="40" value="3"> × <b>result=FAIL</b> dalam <select id="d1w"><option value="1">1 menit</option><option value="5">5 menit</option><option value="15">15 menit</option><option value="30">30 menit</option><option value="60" selected>60 menit</option></select></div>
+        <label class="opt"><input type="checkbox" id="d1corr"> <span><b>Korelasi:</b> naikkan ke <span class="lvl crit">Critical</span> bila rentetan FAIL diikuti login <b>OK</b> dari kunci yang sama ≤ 10 menit <span class="csf de">DE.AE-03</span></span></label>
+        <label class="opt"><input type="checkbox" id="d1ti"> <span><b>Threat intel:</b> tandai sumber yang ada di daftar IP berbahaya <span class="csf de">DE.AE-07</span></span></label>
+        <pre id="d1pre"></pre>
+        <button class="so-btn" id="d1run">▶ Jalankan aturan</button>
+        <div id="d1out"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ D1 PEMBAHASAN ═══ -->
+<div class="slide" data-title="Lab D1: Tugas Analisis">
+  <div class="slide-header"><div class="h-ico">🔎</div><div><div class="h-num">Lab D1 · Lanjutan</div><h2>Dari Alert ke Pernyataan Insiden</h2><p>Kerjakan setelah aturan Anda mencapai TP 2/2 dengan FP 0</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="task-card anim" style="--d:0;--c:var(--c-de)">
+        <h4>📌 Tugas D1</h4>
+        <ol>
+          <li>Catat <b>dua konfigurasi aturan</b> yang Anda coba: satu yang menghasilkan FP, satu yang tepat. Jelaskan mengapa ambang dan jendela waktu berpengaruh.</li>
+          <li>Jelaskan mengapa pengelompokan per <b>akun</b> gagal menangkap salah satu serangan. Apa nama pola serangan itu?</li>
+          <li>Untuk alert <span class="lvl crit">Critical</span>: susun <b>linimasa</b> (FAIL pertama → login berhasil → aksi setelahnya) dan perkirakan <b>dampak</b> <span class="butir">16.4.2 c</span>.</li>
+          <li>Tentukan apakah kejadian itu <b>dinyatakan sebagai insiden</b> <span class="csf de">DE.AE-08</span> dan kepada siapa peringatan dikirim <span class="butir">16.4.2 d</span> <span class="csf de">DE.AE-06</span>.</li>
+          <li>Kontrol <b>proteksi</b> apa dari Lab P1 yang seharusnya mencegah kejadian ini?</li>
+        </ol>
+      </div>
+      <div class="anim" style="--d:1">
+        <div class="card top" style="--c:var(--c-de)"><h3>📏 Mengapa mengukur TP / FP / FN?</h3>
+          <p><b>FN</b> (serangan lolos) berbahaya secara langsung. <b>FP</b> berbahaya secara tidak langsung: alert palsu yang terlalu banyak membuat analis lelah (<i>alert fatigue</i>) dan mulai mengabaikan alert.</p>
+          <p style="margin-top:6px">KM 39 <span class="butir">16.4.4 b, d</span> meminta deteksi berjalan sesuai prosedur dan <b>terus dikembangkan</b>. Penyetelan aturan seperti di lab ini adalah bentuk nyatanya, dan di CSF 2.0 termasuk <span class="csf id">ID.IM-03</span>.</p></div>
+        <div class="info-box"><p><b class="box-label">Konteks itu penting.</b> Kios bersama <code>10.20.5.30</code> dipakai banyak petugas, sehingga wajar ada salah ketik sepanjang shift. Akun <code>vendor_cctv</code> login di jendela tiket <b>CHG-2207</b>. Aturan yang baik memakai konteks ini, bukan hanya angka.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ D2 CAKUPAN ═══ -->
+<div class="slide" data-title="Lab D2: Cakupan Deteksi">
+  <div class="slide-header"><div class="h-ico">🔭</div><div><div class="h-num">Lab D2 · Deteksi ↔ Proteksi · 15′</div><h2>Siapa Mengawasi Kontrol Proteksi Anda?</h2><p>KM 39 16.4.1 b: pemantauan kontinu juga untuk <b>memverifikasi efektivitas langkah proteksi</b> · Pasangkan kontrol dengan sumber bukti yang akan menunjukkan bila kontrol itu gagal</p></div></div>
+  <div class="slide-body"><div data-sorter="cakupan" class="anim" style="--d:0"></div>
+    <div class="tip-box anim" style="--d:1"><p>Kontrol proteksi tanpa sumber log adalah <b>titik buta</b>. Misalnya, segmentasi yang tidak dicatat firewall tidak bisa dibuktikan berjalan, dan patch yang tidak diverifikasi pemindai hanya bisa diasumsikan sudah terpasang. Masukkan titik buta yang Anda temukan ke daftar celah pada slide berikutnya.</p></div>
+  </div>
+</div>
+
+<!-- ═══ PROFIL CSF ═══ -->
+<div class="slide" data-title="Profil CSF &amp; Laporan">
+  <div class="slide-header"><div class="h-ico">📈</div><div><div class="h-num">Sintesis · 30′</div><h2>Profil CSF Mini: Saat Ini vs Target, lalu Unduh Laporan</h2><p>Nilai tiap kategori untuk Bandara Latih Cakrawala berdasarkan temuan lab · Skala capaian 0–4 khusus praktikum (bukan Tier CSF)</p></div></div>
+  <div class="slide-body">
+    <div class="prof">
+      <div class="anim" style="--d:0">
+        <div class="prow phead"><span>Kategori</span><span>Butir KM 39 terkait</span><span>Kini</span><span>Target</span></div>
+        <div id="profRows"></div>
+        <p class="mini" style="margin-top:8px"><b>0</b> belum ada · <b>1</b> sebagian, ad hoc · <b>2</b> ada &amp; terdokumentasi · <b>3</b> diterapkan konsisten &amp; dipantau · <b>4</b> diukur &amp; terus diperbaiki</p>
+      </div>
+      <div class="anim" style="--d:1">
+        <div class="chart" role="img" aria-labelledby="chartTitle" id="profChart"></div>
+        <div class="report card" style="margin-top:12px">
+          <h4>📝 Laporan kelompok</h4>
+          <label for="rpName">Kelompok / anggota</label><input id="rpName" placeholder="mis. Kelompok 3 – Andi, Sari, Budi">
+          <label for="rpNote">Tiga rekomendasi prioritas (kontrol + butir KM 39 + ID CSF)</label><textarea id="rpNote" placeholder="1. …&#10;2. …&#10;3. …"></textarea>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="so-btn" id="rpDl">⬇ Unduh laporan (.md)</button><span class="mini" id="rpMsg">Laporan berisi hasil P1, P2, D1, profil, dan rekomendasi Anda.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RUBRIK ═══ -->
+<div class="slide" data-title="Keluaran &amp; Rubrik">
+  <div class="slide-header"><div class="h-ico">✅</div><div><div class="h-num">Penilaian praktik</div><h2>Keluaran &amp; Rubrik Praktikum</h2><p>Dinilai sebagai praktik Pertemuan 5–6 · Indikator RPS: ketepatan &amp; kecekatan mengikuti standar praktik</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="task-card anim" style="--d:0">
+        <h4>📦 Yang dikumpulkan</h4>
+        <ol>
+          <li>Berkas <b>laporan .md</b> hasil unduhan (atau salinannya dalam dokumen kelompok).</li>
+          <li>Tabel temuan P1 (9 baris: masalah, perbaikan, butir KM 39, ID CSF).</li>
+          <li>Set aturan firewall akhir P2 beserta alasan setiap perubahan.</li>
+          <li>Jawaban Tugas D1 (lima butir) dan daftar titik buta dari D2.</li>
+          <li>Tiga rekomendasi prioritas berdasarkan selisih profil terbesar.</li>
+        </ol>
+        <div class="task-meta"><span class="task-chip"><strong>Presentasi:</strong> 5 menit per kelompok, satu pertanyaan dari kelompok lain</span></div>
+      </div>
+      <table class="data-table anim" style="--d:1">
+        <thead><tr><th>Aspek</th><th style="width:16%">Bobot</th><th style="width:42%">Kriteria tertinggi</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Aspek">P1 · Hardening</td><td data-label="Bobot">20%</td><td data-label="Kriteria">9/9 temuan tanpa salah tandai; perbaikan spesifik; butir &amp; ID tepat</td></tr>
+          <tr><td data-label="Aspek">P2 · Segmentasi</td><td data-label="Bobot">20%</td><td data-label="Kriteria">10/10 lalu lintas sesuai; alasan setiap perubahan aturan</td></tr>
+          <tr><td data-label="Aspek">D1 · Deteksi</td><td data-label="Bobot">25%</td><td data-label="Kriteria">TP 2/2 &amp; FP 0; linimasa, dampak, dan pernyataan insiden benar</td></tr>
+          <tr><td data-label="Aspek">D2 · Cakupan</td><td data-label="Bobot">10%</td><td data-label="Kriteria">Pasangan kontrol–bukti tepat; titik buta teridentifikasi</td></tr>
+          <tr><td data-label="Aspek">Profil &amp; laporan</td><td data-label="Bobot">25%</td><td data-label="Kriteria">Nilai profil sesuai bukti lab; rekomendasi terhubung ke celah, KM 39 &amp; CSF</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RANGKUMAN ═══ -->
+<div class="slide" data-title="Rangkuman">
+  <div class="slide-header"><div class="h-ico">📚</div><div><div class="h-num">Penutup</div><h2>Rangkuman</h2><p>Poin kunci praktikum proteksi &amp; deteksi</p></div></div>
+  <div class="slide-body">
+    <div class="key-points anim" style="--d:0">
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Langkah proteksi KM 39 <span class="butir">16.3</span> tersebar di lima kategori PROTECT CSF 2.0 (<b>PR.AA, PR.AT, PR.DS, PR.PS, PR.IR</b>), dan sebagian butirnya masuk GOVERN, IDENTIFY, atau DETECT.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Hardening yang paling berdampak sering kali sederhana: ganti kata sandi bawaan, akun individual + MFA, matikan layanan tak perlu, patch, cadangan terpisah, dan <b>kirim log ke SIEM</b>.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Segmentasi berarti <b>default deny</b>: satu aturan <code>ANY → ANY ALLOW</code> di atas membatalkan semua aturan di bawahnya.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Langkah deteksi KM 39 <span class="butir">16.4</span> = <b>DE.CM</b> (pemantauan kontinu) + <b>DE.AE</b> (analisis kejadian). Aturan deteksi harus disetel agar FN dan FP sama-sama rendah, lalu diperkaya korelasi dan threat intel.</div></div>
+      <div class="kp-item"><div class="kp-check">✓</div><div class="kp-text">Proteksi dan deteksi saling mengunci: deteksi <b>memverifikasi efektivitas</b> proteksi <span class="butir">16.4.1 b</span>, dan proteksi menyediakan <b>log</b> yang dibutuhkan deteksi.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ KUIS ═══ -->
+<div class="slide" data-title="Kuis Interaktif">
+  <div class="slide-header"><div class="h-ico">🎯</div><div><div class="h-num">Evaluasi</div><h2>Kuis Interaktif — Praktikum Proteksi &amp; Deteksi</h2><p>5 soal pilihan ganda · Sub-CPMK 1.3</p></div></div>
+  <div class="slide-body"><div data-quiz class="anim" style="--d:0"></div></div>
+</div>
+
+<!-- ═══ REFERENSI ═══ -->
+<div class="slide" data-title="Referensi">
+  <div class="slide-header"><div class="h-ico">📖</div><div><div class="h-num">Pustaka</div><h2>Referensi</h2><p>Sumber praktikum</p></div></div>
+  <div class="slide-body">
+    <div class="two-col">
+      <ul class="ref-list anim" style="--d:0">
+        <li><span>[1]</span> Kementerian Perhubungan. (2024). <em>KM 39 Tahun 2024</em> (PKPN), Bab XVI butir 16.3 &amp; 16.4. <em>(pustaka utama RPS)</em></li>
+        <li><span>[2]</span> NIST. (2024). <em>The NIST Cybersecurity Framework (CSF) 2.0</em>, NIST CSWP 29. <a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf" target="_blank" rel="noopener">nvlpubs.nist.gov</a></li>
+        <li><span>[3]</span> NIST. <em>Cybersecurity and Privacy Reference Tool (CPRT)</em>: CSF 2.0 Core &amp; pemetaan CSF 1.1 → 2.0. <a href="https://csrc.nist.gov/projects/cprt" target="_blank" rel="noopener">csrc.nist.gov</a></li>
+        <li><span>[4]</span> NIST. (2006). <em>SP 800-92: Guide to Computer Security Log Management</em>. <a href="https://csrc.nist.gov/pubs/sp/800/92/final" target="_blank" rel="noopener">csrc.nist.gov</a></li>
+      </ul>
+      <ul class="ref-list anim" style="--d:1">
+        <li><span>[5]</span> CISA &amp; mitra. (2024). <em>Best Practices for Event Logging and Threat Detection</em>. <a href="https://www.cisa.gov" target="_blank" rel="noopener">cisa.gov</a></li>
+        <li><span>[6]</span> MITRE. <em>ATT&amp;CK</em>: T1110.001 Password Guessing, T1110.003 Password Spraying, T1078 Valid Accounts. <a href="https://attack.mitre.org" target="_blank" rel="noopener">attack.mitre.org</a></li>
+        <li><span>[7]</span> IETF. (2010). <em>RFC 5737: IPv4 Address Blocks Reserved for Documentation</em>. <a href="https://www.rfc-editor.org/rfc/rfc5737" target="_blank" rel="noopener">rfc-editor.org</a></li>
+        <li><span>[8]</span> Materi Pertemuan 5 (Proteksi) dan Pertemuan 6 (Deteksi) mata kuliah ini. <a href="week_5.html">week_5</a> · <a href="week_6.html">week_6</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+/* ═══ Data komponen bersama (deck.js) ═══ */
+const C = { pr:'#6a1b9a', de:'#f57c00' };
+const sub = (id, t) => `<li><span class="csf${id.startsWith('DE') ? ' de' : ''}">${id}</span> ${t}</li>`;
+window.STEPPERS = {
+  peta: [
+    { ico:'🔑', name:'Akses &amp; identitas', n:'PR.AA', c:C.pr, title:'PR.AA — Identity Management, Authentication &amp; Access Control', html:`<div class="cols"><div><h5>Subkategori CSF 2.0</h5><ul>${sub('PR.AA-01','Identitas &amp; kredensial pengguna, layanan, perangkat dikelola')}${sub('PR.AA-03','Pengguna, layanan &amp; perangkat diautentikasi')}${sub('PR.AA-05','Hak akses ditetapkan, ditinjau, least privilege &amp; pemisahan tugas')}${sub('PR.AA-06','Akses fisik ke aset dikelola, dipantau &amp; ditegakkan')}</ul></div><div><h5>Butir KM 39</h5><ul><li><span class="butir">16.3.2 b</span> manajemen akses langsung &amp; jaringan</li><li><span class="butir">16.3.2 e</span> pemisahan tugas &amp; rotasi</li><li><span class="butir">16.3.4 a</span> pembatasan akses kontrol · <span class="butir">h</span> kata sandi</li><li><span class="butir">16.3.5 a–c</span> akses fisik, kombinasi autentikasi</li></ul><h5 style="margin-top:6px">Di lab</h5><p>P1: kata sandi, akun bersama, MFA.</p></div></div>` },
+    { ico:'🎓', name:'Pelatihan', n:'PR.AT', c:C.pr, title:'PR.AT — Awareness &amp; Training', html:`<div class="cols"><div><h5>Subkategori CSF 2.0</h5><ul>${sub('PR.AT-01','Seluruh personel mendapat kesadaran &amp; pelatihan')}${sub('PR.AT-02','Peran khusus (admin, operator) mendapat pelatihan sesuai tugas')}</ul></div><div><h5>Butir KM 39</h5><ul><li><span class="butir">16.3.6</span> pedoman pelatihan staf, minimal 5 materi, ditinjau ≥ 1×/tahun</li><li><span class="butir">16.3.2 c</span> seleksi &amp; pelatihan staf, terutama pemegang hak admin</li></ul><h5 style="margin-top:6px">Di lab</h5><p>Dibahas mendalam pada Mg 16–17.</p></div></div>` },
+    { ico:'🗄️', name:'Keamanan data', n:'PR.DS', c:C.pr, title:'PR.DS — Data Security', html:`<div class="cols"><div><h5>Subkategori CSF 2.0</h5><ul>${sub('PR.DS-01','Data tersimpan (at rest) terlindungi')}${sub('PR.DS-02','Data dalam transmisi (in transit) terlindungi')}${sub('PR.DS-10','Data sedang diproses (in use) terlindungi')}${sub('PR.DS-11','Cadangan dibuat, dilindungi, dipelihara &amp; diuji')}</ul></div><div><h5>Butir KM 39</h5><ul><li><span class="butir">16.3.4 b</span> perlindungan data</li><li><span class="butir">16.3.4 c</span> penghapusan data (juga <span class="csf id">ID.AM-08</span> siklus hidup)</li><li><span class="butir">16.3.5 d</span> sistem cadangan terpisah</li></ul><h5 style="margin-top:6px">Di lab</h5><p>P1: HTTP vs HTTPS, enkripsi rekaman, lokasi backup.</p></div></div>` },
+    { ico:'🖥️', name:'Keamanan platform', n:'PR.PS', c:C.pr, title:'PR.PS — Platform Security', html:`<div class="cols"><div><h5>Subkategori CSF 2.0</h5><ul>${sub('PR.PS-01','Praktik manajemen konfigurasi ditetapkan &amp; diterapkan')}${sub('PR.PS-02','Perangkat lunak dipelihara, diganti, dihapus sesuai risiko')}${sub('PR.PS-04','Log dihasilkan &amp; tersedia untuk pemantauan kontinu')}${sub('PR.PS-05','Instalasi &amp; eksekusi perangkat lunak tak sah dicegah')}</ul></div><div><h5>Butir KM 39</h5><ul><li><span class="butir">16.3.3 e</span> pengendalian konfigurasi</li><li><span class="butir">16.3.4 j</span> patch management · <span class="butir">i</span> pengelolaan log</li><li><span class="butir">16.3.4 f</span> end-point · <span class="butir">k</span> mobile device</li><li><span class="butir">16.3.2 d</span> aturan pemanfaatan perangkat &amp; aplikasi</li></ul><h5 style="margin-top:6px">Di lab</h5><p>P1: firmware, telnet, syslog.</p></div></div>` },
+    { ico:'🧱', name:'Ketahanan infrastruktur', n:'PR.IR', c:C.pr, title:'PR.IR — Technology Infrastructure Resilience', html:`<div class="cols"><div><h5>Subkategori CSF 2.0</h5><ul>${sub('PR.IR-01','Jaringan &amp; lingkungan terlindung dari akses logis tak sah')}${sub('PR.IR-03','Mekanisme ketahanan untuk kondisi normal &amp; buruk')}${sub('PR.IR-04','Kapasitas sumber daya memadai')}</ul></div><div><h5>Butir KM 39</h5><ul><li><span class="butir">16.3.4 g</span> keamanan jaringan, perangkat keamanan, <b>pemisahan jaringan</b></li><li><span class="butir">16.3.3 d</span> penyediaan layanan kritis</li><li><span class="butir">16.3.5 d</span> langkah kontinjensi</li></ul><h5 style="margin-top:6px">Di lab</h5><p>P1: UPnP · P2: aturan firewall antarzona.</p></div></div>` },
+    { ico:'👁️', name:'Pemantauan kontinu', n:'DE.CM', c:C.de, title:'DE.CM — Continuous Monitoring', html:`<div class="cols"><div><h5>Subkategori CSF 2.0</h5><ul>${sub('DE.CM-01','Jaringan &amp; layanan jaringan dipantau')}${sub('DE.CM-02','Lingkungan fisik dipantau')}${sub('DE.CM-03','Aktivitas personel &amp; penggunaan teknologi dipantau')}${sub('DE.CM-06','Aktivitas penyedia layanan eksternal dipantau')}${sub('DE.CM-09','Perangkat keras/lunak, runtime &amp; datanya dipantau')}</ul></div><div><h5>Butir KM 39</h5><ul><li><span class="butir">16.4.1 b</span> pemantauan keamanan kontinu</li><li><span class="butir">16.4.3 a</span> jaringan, lingkungan fisik, personel</li><li><span class="butir">16.4.3 b</span> pihak ketiga · <span class="butir">c</span> akses personel &amp; aset</li><li><span class="butir">16.4.2 a</span> operasional jaringan &amp; aliran data</li></ul><h5 style="margin-top:6px">Di lab</h5><p>D1: sumber log · D2: cakupan.</p></div></div>` },
+    { ico:'🔎', name:'Analisis kejadian', n:'DE.AE', c:C.de, title:'DE.AE — Adverse Event Analysis', html:`<div class="cols"><div><h5>Subkategori CSF 2.0</h5><ul>${sub('DE.AE-02','Kejadian berpotensi merugikan dianalisis')}${sub('DE.AE-03','Informasi dikorelasikan dari berbagai sumber')}${sub('DE.AE-04','Perkiraan dampak &amp; cakupan dipahami')}${sub('DE.AE-06','Informasi kejadian diteruskan ke staf &amp; alat berwenang')}${sub('DE.AE-07','Threat intelligence &amp; konteks dipadukan dalam analisis')}${sub('DE.AE-08','Insiden dinyatakan bila memenuhi kriteria')}</ul></div><div><h5>Butir KM 39</h5><ul><li><span class="butir">16.4.1 a</span> deteksi kejadian &amp; anomali</li><li><span class="butir">16.4.2 b</span> pengumpulan, korelasi, analisis</li><li><span class="butir">16.4.2 c</span> penentuan dampak · <span class="butir">d</span> peringatan insiden</li><li><span class="butir">16.3.4 e</span> pendeteksi anomali (di KM 39 masuk proteksi!)</li></ul><h5 style="margin-top:6px">Di lab</h5><p>D1: aturan, korelasi, threat intel.</p></div></div>` }
+  ]
+};
+
+window.SORTERS = {
+  fungsi: {
+    bins: [ { k:'GV', label:'🏛️ GOVERN', c:'#7b1fa2' }, { k:'ID', label:'🔍 IDENTIFY', c:'#1565c0' }, { k:'PR', label:'🛡️ PROTECT', c:'#6a1b9a' }, { k:'DE', label:'📡 DETECT', c:'#f57c00' } ],
+    items: [
+      { t:'16.3.2 a · Standar, kebijakan &amp; prosedur keamanan siber', k:'GV', why:'GV.PO-01: kebijakan pengelolaan risiko siber ditetapkan &amp; ditegakkan.' },
+      { t:'16.3.2 c · Pemeriksaan latar belakang staf', k:'GV', why:'GV.RR-04: keamanan siber dalam praktik SDM.' },
+      { t:'16.3.3 a · Keamanan rantai pasok', k:'GV', why:'GV.SC-05: persyaratan keamanan dimasukkan dalam kontrak pemasok.' },
+      { t:'16.4.3 d · Pemindaian kerentanan', k:'ID', why:'ID.RA-01 (dahulu DE.CM-08 di CSF 1.1): kerentanan aset diidentifikasi.' },
+      { t:'16.3.3 c · Evaluasi &amp; penilaian langkah keamanan', k:'ID', why:'ID.IM-01: perbaikan diidentifikasi dari evaluasi.' },
+      { t:'16.3.3 b · Rencana penanganan insiden', k:'ID', why:'ID.IM-04: rencana respons insiden ditetapkan &amp; dipelihara.' },
+      { t:'16.3.4 j · Patch management', k:'PR', why:'PR.PS-02: perangkat lunak dipelihara sesuai risiko.' },
+      { t:'16.3.4 g · Pemisahan jaringan', k:'PR', why:'PR.IR-01 (dahulu PR.AC-05).' },
+      { t:'16.3.5 b · Akses pintu: biometrik, RFID, PIN', k:'PR', why:'PR.AA-06: akses fisik dikelola.' },
+      { t:'16.3.4 e · Pendeteksi anomali', k:'DE', why:'DE.AE-02: walau di KM 39 tercantum sebagai proteksi teknikal.' },
+      { t:'16.3.4 d · Pendeteksi serangan &amp; malware', k:'DE', why:'DE.CM-09: perangkat lunak &amp; runtime dipantau.' },
+      { t:'16.4.3 b · Pemantauan pihak ketiga penyedia jaringan', k:'DE', why:'DE.CM-06: aktivitas penyedia eksternal dipantau.' }
+    ]
+  },
+  cakupan: {
+    bins: [ { k:'AU', label:'🔑 Log autentikasi', c:'#6a1b9a' }, { k:'FW', label:'🧱 Log firewall', c:'#1565c0' }, { k:'ED', label:'🖥️ EDR endpoint', c:'#00897b' }, { k:'FI', label:'🚪 Log akses fisik', c:'#c62828' }, { k:'VS', label:'🔎 Pemindai kerentanan', c:'#f57c00' } ],
+    items: [
+      { t:'MFA wajib untuk akses vendor', k:'AU', why:'Login vendor tanpa faktor kedua atau dari IP tak terdaftar terlihat di log autentikasi (DE.CM-06).' },
+      { t:'Akun individual operator VMS', k:'AU', why:'Login akun bersama/generik terlihat di log autentikasi (DE.CM-03).' },
+      { t:'Segmentasi CCTV ↔ kantor', k:'FW', why:'Koneksi kantor→CCTV yang lolos atau ditolak tercatat di firewall (DE.CM-01).' },
+      { t:'Blokir koneksi keluar CCTV ke internet', k:'FW', why:'Upaya kamera menghubungi IP luar tercatat di firewall (DE.CM-01).' },
+      { t:'Anti-malware di PC konter check-in', k:'ED', why:'Status agen &amp; deteksi malware dilaporkan EDR (DE.CM-09).' },
+      { t:'Hanya perangkat lunak resmi di kios (PR.PS-05)', k:'ED', why:'Eksekusi program tak dikenal terekam EDR (DE.CM-09).' },
+      { t:'Ruang server: kartu + PIN', k:'FI', why:'Percobaan masuk gagal atau di luar jam tercatat sistem akses (DE.CM-02).' },
+      { t:'Pembatasan pemegang akses ruang NVR', k:'FI', why:'Daftar &amp; log akses fisik menunjukkan siapa masuk (DE.CM-02).' },
+      { t:'Patch firmware bulanan', k:'VS', why:'Pemindai menemukan versi rentan yang tersisa (16.4.3 d, ID.RA-01).' },
+      { t:'Telnet &amp; HTTP dimatikan', k:'VS', why:'Pemindai menemukan port 23/80 yang terbuka kembali (16.4.3 d).' }
+    ]
+  }
+};
+
+window.QUIZ = [
+  { q:'Konfigurasi NVR <code>log.remote_syslog = off</code> paling tepat dipetakan ke subkategori CSF 2.0…', o:['PR.AT-01','PR.PS-04: log dihasilkan &amp; tersedia untuk pemantauan kontinu','GV.SC-05','RC.RP-01'], a:1, why:'Butir KM 39 16.3.4 i (pengelolaan log). Tanpa log di SIEM, deteksi 16.4.2 b tidak berjalan.' },
+  { q:'KM 39 menempatkan pemindaian kerentanan di butir deteksi 16.4.3 d. Di CSF 2.0, kegiatan ini berada di…', o:['DE.CM-08','PR.DS-01','ID.RA-01','RS.AN-03'], a:2, why:'DE.CM-08 (CSF 1.1) dilebur ke ID.RA-01 pada CSF 2.0.' },
+  { q:'Aturan <code>ANY → ANY : ANY ALLOW</code> berada di baris pertama firewall berbasis first match. Akibatnya…', o:['Hanya lalu lintas internet yang diizinkan','Semua aturan DENY di bawahnya tidak pernah berlaku','Firewall otomatis memblokir semuanya','Tidak berpengaruh karena ada default deny'], a:1, why:'Evaluasi berhenti di aturan pertama yang cocok, sehingga segmentasi (16.3.4 g, PR.IR-01) gugur.' },
+  { q:'Aturan "≥ 3 FAIL per sumber dalam 60 menit" menghasilkan alert untuk kios bersama yang dipakai banyak petugas. Ini adalah…', o:['True positive','False negative','False positive yang memicu alert fatigue','Insiden yang harus segera dinyatakan'], a:2, why:'Ambang terlalu rendah dan jendela terlalu panjang. Setel ulang aturan (16.4.4 d, ID.IM-03).' },
+  { q:'Serangan yang mencoba satu kata sandi umum ke banyak akun dari satu IP paling mudah terdeteksi bila log dikelompokkan per…', o:['Akun (user)','Alamat sumber (src)','Jenis browser','Nama server'], a:1, why:'Password spraying hanya 1 kali gagal per akun, tetapi banyak kegagalan per sumber (MITRE T1110.003).' }
+];
+
+/* ═══ Lab-lab khusus halaman ═══ */
+(function () {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+  const ids = (km, csf) => `<div class="ids">${km.split(' · ').map(k => `<span class="butir">${k}</span>`).join('')} ${csf.split(' · ').map(c => `<span class="csf${c.startsWith('DE') ? ' de' : ''}">${c}</span>`).join(' ')}</div>`;
+  const RESULT = { p1: null, p2: null, d1: null };
+
+  /* ── P1: audit hardening ── */
+  const CFG = [
+    { cm:'# nvr-t1.conf — NVR CCTV Terminal 1, Bandara Latih Cakrawala (FIKTIF)' },
+    { t:'device.model        = NVR-X16', ok:'Informasi perangkat, bukan pengaturan keamanan.' },
+    { t:'firmware.version    = 3.2.1   ; rilis 2021, terbaru 3.9.4', bad:'Firmware usang: kerentanan publik pada versi lama belum ditambal.', fix:'firmware.version = 3.9.4   ; patch terjadwal, uji dulu di lab', km:'16.3.4 j', csf:'PR.PS-02' },
+    { t:'admin.username      = nvr_admin01', ok:'Nama akun admin sudah bukan nama bawaan.' },
+    { t:'admin.password      = admin123', bad:'Kata sandi lemah/bawaan, vektor utama botnet kamera (ingat Persirai, Mg 5).', fix:'admin.password = <frasa sandi ≥ 14 karakter, disimpan di password vault>', km:'16.3.4 h', csf:'PR.AA-01' },
+    { t:'user.accounts       = operator   ; dipakai bersama 6 operator', bad:'Akun bersama menghilangkan akuntabilitas: log tidak bisa menunjukkan siapa yang mengekspor rekaman.', fix:'user.accounts = op_andi, op_sari, …   ; akun individual berbasis peran', km:'16.3.2 b · 16.3.4 a', csf:'PR.AA-05' },
+    { t:'auth.mfa.remote     = off', bad:'Akses web jarak jauh, termasuk oleh vendor, hanya memakai kata sandi.', fix:'auth.mfa.remote = on   ; wajib untuk admin & vendor', km:'16.3.4 h · 16.3.3 a', csf:'PR.AA-03' },
+    { t:'session.timeout_min = 10', ok:'Sesi idle diakhiri setelah 10 menit.' },
+    { t:'service.https       = on   ; TLS 1.2+', ok:'Antarmuka web terenkripsi (PR.DS-02).' },
+    { t:'service.http        = on   ; port 80', bad:'HTTP mengirim kredensial dalam teks jelas.', fix:'service.http = off   ; alihkan ke HTTPS', km:'16.3.4 b', csf:'PR.DS-02' },
+    { t:'service.telnet      = on   ; port 23', bad:'Layanan manajemen lama tanpa enkripsi dan tidak dibutuhkan; menambah permukaan serangan.', fix:'service.telnet = off   ; masukkan ke baseline konfigurasi', km:'16.3.3 e', csf:'PR.PS-01' },
+    { t:'upnp.enabled        = on', bad:'UPnP dapat membuka port ke internet secara otomatis dan menembus segmentasi.', fix:'upnp.enabled = off', km:'16.3.4 g', csf:'PR.IR-01' },
+    { t:'network.vlan        = 30   ; zona CCTV terpisah', ok:'Jaringan CCTV dipisah dari kantor (16.3.4 g).' },
+    { t:'storage.encryption  = on   ; AES-256', ok:'Rekaman tersimpan terenkripsi (PR.DS-01).' },
+    { t:'ntp.server          = 10.10.0.5', ok:'Waktu tersinkron, wajib untuk korelasi log (Mg 6).' },
+    { t:'log.remote_syslog   = off  ; log hanya di perangkat', bad:'Log tidak dikirim ke SIEM: tidak dapat dikorelasikan dan mudah dihapus penyerang.', fix:'log.remote_syslog = 10.40.0.20:514   ; kolektor SIEM di SOC', km:'16.3.4 i · 16.4.2 b', csf:'PR.PS-04 · DE.CM-09' },
+    { t:'log.retention_days  = 90', ok:'Retensi log lokal ditetapkan, mengikuti kebijakan organisasi.' },
+    { t:'backup.target       = nas-t1   ; satu rak dengan NVR', bad:'Cadangan di rak yang sama ikut hilang bila terjadi kebakaran, pencurian, atau ransomware.', fix:'backup.target = nas-dr   ; gedung terpisah, salinan offline', km:'16.3.5 d', csf:'PR.DS-11' }
+  ];
+  const nBad = CFG.filter(c => c.bad).length;
+  const cfgBox = $('#p1cfg'), p1out = $('#p1out'), p1msg = $('#p1msg');
+  let p1checked = false;
+  function p1build() {
+    p1checked = false;
+    cfgBox.innerHTML = CFG.map((c, i) => c.cm ? `<span class="cm">${esc(c.cm)}</span>` : `<button type="button" data-i="${i}" aria-pressed="false">${esc(c.t)}</button>`).join('');
+    p1msg.textContent = 'Belum diperiksa · 0 baris ditandai';
+    p1out.innerHTML = `<div class="fix" style="--c:#8a93a3">Tandai baris pada konfigurasi di kiri. Setelah diperiksa, tiap temuan muncul di sini bersama <b>perbaikan</b>, <span class="butir">butir KM 39</span> dan <span class="csf">ID CSF</span>. Petunjuk: ada <b>${nBad}</b> baris bermasalah.</div>`;
+  }
+  cfgBox.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || p1checked) return;
+    b.classList.toggle('flag'); b.setAttribute('aria-pressed', b.classList.contains('flag'));
+    p1msg.textContent = `Belum diperiksa · ${cfgBox.querySelectorAll('.flag').length} baris ditandai`;
+  });
+  $('#p1check').addEventListener('click', () => {
+    if (p1checked) return;
+    p1checked = true;
+    let hit = 0, fp = 0;
+    const rows = [];
+    cfgBox.querySelectorAll('button').forEach(b => {
+      const c = CFG[+b.dataset.i], fl = b.classList.contains('flag');
+      b.classList.remove('flag');
+      if (c.bad && fl) { b.classList.add('hit'); hit++; rows.push(`<div class="fix" style="--c:#2e7d32"><b>✔ ${esc(c.t.split('=')[0].trim())}</b> — ${c.bad}<code>${esc(c.fix)}</code>${ids(c.km, c.csf)}</div>`); }
+      else if (c.bad) { b.classList.add('miss'); rows.push(`<div class="fix" style="--c:#e08e00"><b>! Terlewat: ${esc(c.t.split('=')[0].trim())}</b> — ${c.bad}<code>${esc(c.fix)}</code>${ids(c.km, c.csf)}</div>`); }
+      else if (fl) { b.classList.add('fp'); fp++; rows.push(`<div class="fix" style="--c:#c62828"><b>✘ Salah tandai: ${esc(c.t.split('=')[0].trim())}</b> — ${c.ok}</div>`); }
+    });
+    RESULT.p1 = { hit, total: nBad, fp };
+    p1msg.innerHTML = `Ditemukan <b>${hit}/${nBad}</b> · salah tandai <b>${fp}</b>` + (hit === nBad && !fp ? ' 🎉' : ' · lihat penjelasan di kanan');
+    p1out.innerHTML = rows.join('');
+  });
+  $('#p1reset').addEventListener('click', p1build);
+  p1build();
+
+  /* ── P2: segmentasi ── */
+  const RULES = [
+    { src:'ANY', dst:'ANY', port:'ANY', act:'ALLOW', d:'"Sementara" sejak commissioning 2022' },
+    { src:'VENDOR', dst:'CCTV', port:'443', act:'ALLOW', d:'Pemeliharaan VMS via jump host (MFA)' },
+    { src:'INTERNET', dst:'CCTV', port:'554', act:'ALLOW', d:'Manajer melihat kamera dari ponsel (RTSP)' },
+    { src:'KANTOR', dst:'DCS', port:'3389', act:'ALLOW', d:'RDP staf IT dari PC kantor ke server DCS' },
+    { src:'DCS', dst:'MITRA', port:'443', act:'ALLOW', d:'Check-in ke layanan maskapai' },
+    { src:'CCTV', dst:'SOC', port:'514', act:'ALLOW', d:'Syslog NVR/VMS ke SIEM' },
+    { src:'DCS', dst:'SOC', port:'514', act:'ALLOW', d:'Syslog DCS ke SIEM' },
+    { src:'KANTOR', dst:'INTERNET', port:'443', act:'ALLOW', d:'Akses web staf kantor' },
+    { src:'CCTV', dst:'INTERNET', port:'ANY', act:'ALLOW', d:'"Cloud update" firmware kamera' }
+  ];
+  const FLOWS = [
+    { n:'Petugas check-in → layanan maskapai', src:'DCS', dst:'MITRA', port:'443', want:'ALLOW' },
+    { n:'Vendor memelihara VMS lewat jump host', src:'VENDOR', dst:'CCTV', port:'443', want:'ALLOW' },
+    { n:'NVR mengirim syslog ke SIEM', src:'CCTV', dst:'SOC', port:'514', want:'ALLOW' },
+    { n:'Server DCS mengirim syslog ke SIEM', src:'DCS', dst:'SOC', port:'514', want:'ALLOW' },
+    { n:'Staf kantor membuka situs web', src:'KANTOR', dst:'INTERNET', port:'443', want:'ALLOW' },
+    { n:'Botnet memindai RTSP kamera dari internet', src:'INTERNET', dst:'CCTV', port:'554', want:'DENY', atk:1 },
+    { n:'Malware di PC kantor bergerak lateral via RDP ke DCS', src:'KANTOR', dst:'DCS', port:'3389', want:'DENY', atk:1 },
+    { n:'Kamera terinfeksi menghubungi server C2', src:'CCTV', dst:'INTERNET', port:'8443', want:'DENY', atk:1 },
+    { n:'Penyerang mencoba SSH ke server DCS', src:'INTERNET', dst:'DCS', port:'22', want:'DENY', atk:1 },
+    { n:'Staf kantor membuka VMS tanpa wewenang', src:'KANTOR', dst:'CCTV', port:'443', want:'DENY', atk:1 }
+  ];
+  const p2body = $('#p2rules tbody'), p2flows = $('#p2flows'), p2msg = $('#p2msg');
+  let rs = [];
+  function p2build() {
+    rs = RULES.map(r => ({ ...r, on: true }));
+    p2body.innerHTML = rs.map((r, i) => `<tr data-i="${i}"><td><input type="checkbox" checked aria-label="Aktifkan aturan ${i + 1}"></td><td>${i + 1}</td><td class="z">${r.src}</td><td class="z">${r.dst}</td><td>${r.port}</td><td>${r.d}</td><td><select class="${r.act}" aria-label="Aksi aturan ${i + 1}"><option${r.act === 'ALLOW' ? ' selected' : ''}>ALLOW</option><option${r.act === 'DENY' ? ' selected' : ''}>DENY</option></select></td></tr>`).join('') +
+      '<tr class="fixed"><td>🔒</td><td>∞</td><td class="z">ANY</td><td class="z">ANY</td><td>ANY</td><td>Aturan bawaan terakhir: tolak semua (default deny)</td><td><b style="color:#b71c1c">DENY</b></td></tr>';
+    p2flows.innerHTML = FLOWS.map(f => `<div class="flow-r"><span class="k">${f.atk ? '☠ serangan' : '✓ sah'} · ${f.src}→${f.dst}:${f.port}</span><br>${f.n}</div>`).join('');
+    p2msg.innerHTML = 'Tekan <b>Uji lalu lintas</b> untuk mensimulasikan 10 koneksi.';
+  }
+  p2body.addEventListener('change', e => {
+    const tr = e.target.closest('tr'); if (!tr || tr.dataset.i === undefined) return;
+    const r = rs[+tr.dataset.i];
+    if (e.target.type === 'checkbox') { r.on = e.target.checked; tr.classList.toggle('off', !r.on); }
+    else { r.act = e.target.value; e.target.className = r.act; }
+  });
+  const m = (a, b) => a === 'ANY' || a === b;
+  $('#p2test').addEventListener('click', () => {
+    let pass = 0;
+    p2flows.innerHTML = FLOWS.map(f => {
+      const k = rs.findIndex(r => r.on && m(r.src, f.src) && m(r.dst, f.dst) && m(r.port, f.port));
+      const act = k < 0 ? 'DENY' : rs[k].act, ok = act === f.want; if (ok) pass++;
+      const by = k < 0 ? 'default deny' : 'aturan #' + (k + 1);
+      return `<div class="flow-r ${ok ? 'pass' : 'fail'}"><span class="v">${act === 'ALLOW' ? 'LOLOS' : 'DIBLOK'} ${ok ? '✔' : '✘'}</span><span class="k">${f.atk ? '☠ serangan' : '✓ sah'} · ${f.src}→${f.dst}:${f.port}</span><br>${f.n}<br><small style="color:#6b7385">oleh ${by}${ok ? '' : f.atk ? ' — seharusnya diblok' : ' — layanan sah terputus'}</small></div>`;
+    }).join('');
+    RESULT.p2 = { pass, total: FLOWS.length, rules: rs.map((r, i) => `#${i + 1} ${r.src}→${r.dst}:${r.port} ${r.on ? r.act : 'NONAKTIF'}`) };
+    p2msg.innerHTML = `<b>${pass}/${FLOWS.length}</b> sesuai target` + (pass === FLOWS.length ? ' 🎉 Segmentasi tepat!' : ' · perhatikan kartu merah');
+  });
+  $('#p2reset').addEventListener('click', p2build);
+  p2build();
+
+  /* ── D1: mini-SIEM ── */
+  const L = [];
+  const add = (s, o) => L.push({ s, ...o });
+  [[30,'ci_ani','10.20.5.14'],[95,'ci_budi','10.20.5.15'],[160,'ci_dewi','10.20.5.16'],[420,'avsec_rudi','10.30.0.41'],[600,'ci_eko','10.20.5.17'],[1500,'vms_op1','10.30.0.42'],[2100,'ci_fajar','10.20.5.18'],[2900,'ci_gita','10.20.5.19'],[3300,'vms_op2','10.30.0.43'],[3700,'ci_hana','10.20.5.22']]
+    .forEach(([s, u, ip]) => add(s, { u, ip, r:'OK' }));
+  [605, 620, 641].forEach(s => add(s, { u:'ci_rina', ip:'10.20.5.21', r:'FAIL' })); add(662, { u:'ci_rina', ip:'10.20.5.21', r:'OK' });
+  ['ci_ani','ci_budi','ci_dewi','ci_eko','ci_fajar','ci_gita','ci_hana'].forEach((u, i) => { const s = [180, 900, 1320, 1860, 2400, 3120, 3900][i]; add(s, { u, ip:'10.20.5.30', r:'FAIL' }); add(s + 25, { u, ip:'10.20.5.30', r:'OK' }); });
+  ['ci_ani','ci_budi','ci_dewi','ci_eko','ci_fajar','ci_gita','ci_hana','ci_rina','avsec_rudi','vms_op1','vms_op2','vms_admin','dcs_admin','it_helpdesk','mgr_ops']
+    .forEach((u, i) => add(1200 + i * 20, { u, ip:'203.0.113.45', r:'FAIL' }));
+  for (let i = 0; i < 12; i++) add(2460 + i * 13, { u:'vms_admin', ip:'198.51.100.66', r:'FAIL' });
+  add(2621, { u:'vms_admin', ip:'198.51.100.66', r:'OK' });
+  add(2700, { u:'vms_admin', ip:'198.51.100.66', r:'OK', act:'export_rekaman cam=GATE-01..08' });
+  add(3000, { u:'vendor_cctv', ip:'192.0.2.10', r:'OK', act:'change_ticket=CHG-2207' });
+  L.sort((a, b) => a.s - b.s);
+  const hhmm = s => { const t = 5 * 3600 + s; return [Math.floor(t / 3600), Math.floor(t / 60) % 60, t % 60].map(v => String(v).padStart(2, '0')).join(':'); };
+  L.forEach(l => { l.txt = `${hhmm(l.s)} ${l.ip.startsWith('10.30') || l.u.startsWith('vms') || l.u.startsWith('vendor') ? 'vms' : 'dcs'}-auth user=${l.u.padEnd(11)} src=${l.ip.padEnd(13)} result=${l.r}${l.act ? ' action=' + l.act : ''}`; });
+  const TI = { '203.0.113.45': 'daftar IP botnet password spraying (feed fiktif)' };
+  const TRUTH = { src: { '203.0.113.45': 'Password spraying (T1110.003)', '198.51.100.66': 'Brute force akun vms_admin (T1110.001) → login berhasil' }, user: { vms_admin: 'Brute force akun vms_admin (T1110.001) → login berhasil' } };
+  const logBox = $('#d1log'), q = $('#d1q'), cnt = $('#d1cnt');
+  function renderLog() {
+    const toks = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const rows = L.filter(l => toks.every(t => l.txt.toLowerCase().includes(t)));
+    logBox.innerHTML = rows.map(l => `<span class="${l.act ? 'x' : l.r === 'FAIL' ? 'f' : 'ok'}">${esc(l.txt)}</span>`).join('\n') || '<span class="x">(tidak ada baris yang cocok)</span>';
+    cnt.textContent = `${rows.length} / ${L.length} baris`;
+  }
+  q.addEventListener('input', renderLog);
+  const by = $('#d1by'), nIn = $('#d1n'), w = $('#d1w'), corr = $('#d1corr'), ti = $('#d1ti'), pre = $('#d1pre'), out = $('#d1out');
+  function showRule() {
+    pre.textContent = `rule "login_gagal_beruntun"\n  where result = FAIL\n  group by ${by.value}\n  alert if count >= ${nIn.value} within ${w.value}m` + (corr.checked ? `\n  escalate CRITICAL if followed_by(result = OK, same ${by.value}, 10m)` : '') + (ti.checked ? `\n  enrich src with threat_intel` : '');
+  }
+  [by, nIn, w, corr, ti].forEach(el => el.addEventListener('input', showRule));
+  $('#d1run').addEventListener('click', () => {
+    const key = by.value, N = Math.max(2, Math.min(40, parseInt(nIn.value, 10) || 2)), W = +w.value * 60;
+    nIn.value = N;
+    const groups = {};
+    L.filter(l => l.r === 'FAIL').forEach(l => { const k = key === 'src' ? l.ip : l.u; (groups[k] = groups[k] || []).push(l.s); });
+    const alerts = [];
+    Object.entries(groups).forEach(([k, ts]) => {
+      let best = 0, bi = 0;
+      for (let i = 0, j = 0; i < ts.length; i++) { while (ts[i] - ts[j] >= W) j++; if (i - j + 1 > best) { best = i - j + 1; bi = j; } }
+      if (best < N) return;
+      const first = ts[bi], last = ts[bi + best - 1];
+      let sev = 'h', okAfter = null;
+      if (corr.checked) okAfter = L.find(l => l.r === 'OK' && (key === 'src' ? l.ip : l.u) === k && l.s > last && l.s - last <= 600 && groups[k].filter(t => t <= l.s).length >= N);
+      if (okAfter) sev = 'crit';
+      const ipOf = key === 'src' ? k : null;
+      alerts.push({ k, best, first, last, sev, okAfter, ti: ti.checked && ipOf && TI[ipOf], truth: TRUTH[key][k] });
+    });
+    alerts.sort((a, b) => a.first - b.first);
+    const truthKeys = Object.keys(TRUTH.src).length;
+    const tp = alerts.filter(a => a.truth).length, fp = alerts.length - tp, fn = truthKeys - tp;
+    RESULT.d1 = { by: key, N, W: W / 60, corr: corr.checked, ti: ti.checked, tp, fp, fn, crit: alerts.filter(a => a.sev === 'crit').map(a => a.k) };
+    const lvl = { h:'<span class="lvl h">High</span>', crit:'<span class="lvl crit">Critical</span>' };
+    let verdictTxt;
+    if (tp === 2 && fp === 0) verdictTxt = '🎉 Aturan tepat: kedua serangan tertangkap tanpa alarm palsu.' + (corr.checked ? '' : ' Aktifkan <b>korelasi</b> untuk melihat akun mana yang sudah dikuasai.');
+    else if (key === 'user' && fn) verdictTxt = '⚠️ Satu serangan lolos (FN). Penyerang yang mencoba <b>banyak akun, masing-masing sekali</b>, tidak terlihat bila dikelompokkan per akun. Coba kelompokkan per <b>sumber</b>.';
+    else if (fp) verdictTxt = '⚠️ Ada alarm palsu (FP). Naikkan ambang atau perpendek jendela waktu. Periksa konteks kios bersama &amp; salah ketik.';
+    else verdictTxt = '⚠️ Ada serangan yang lolos (FN). Ambang terlalu tinggi atau jendela terlalu pendek.';
+    out.innerHTML = `<div class="metrics"><div class="metric"><b>${alerts.length}</b>alert</div><div class="metric"><b>${tp}/2</b>TP</div><div class="metric"><b>${fp}</b>FP</div><div class="metric"><b>${fn}</b>FN</div></div>` +
+      (alerts.length ? `<table class="alerts"><thead><tr><th style="width:27%">Kunci</th><th style="width:13%">FAIL</th><th style="width:22%">Rentang</th><th style="width:17%">Severity</th><th>Verdict</th></tr></thead><tbody>` +
+      alerts.map(a => `<tr><td><code>${esc(a.k)}</code>${a.ti ? `<br><small style="color:#b71c1c">⚑ TI: ${esc(a.ti)}</small>` : ''}</td><td>${a.best}×</td><td>${hhmm(a.first)}–${hhmm(a.last)}</td><td>${lvl[a.sev]}${a.okAfter ? `<br><small>OK ${hhmm(a.okAfter.s)}</small>` : ''}</td><td>${a.truth ? `<span class="verdict tp">TP</span> <small>${esc(a.truth)}</small>` : '<span class="verdict fp">FP</span> <small>bukan serangan target</small>'}</td></tr>`).join('') + '</tbody></table>' : '') +
+      `<div class="${tp === 2 && !fp ? 'tip-box' : 'warn-box'}" style="margin-top:8px"><p>${verdictTxt}</p></div>`;
+  });
+  showRule(); renderLog();
+
+  /* ── Profil CSF & laporan ── */
+  const CATS = [
+    ['PR.AA', '16.3.2 b, e · 16.3.4 a, h · 16.3.5', C.pr], ['PR.AT', '16.3.6 · 16.3.2 c', C.pr], ['PR.DS', '16.3.4 b, c · 16.3.5 d', C.pr],
+    ['PR.PS', '16.3.3 e · 16.3.4 f, i, j, k', C.pr], ['PR.IR', '16.3.4 g · 16.3.3 d', C.pr], ['DE.CM', '16.4.1 b · 16.4.3', C.de], ['DE.AE', '16.4.1 a · 16.4.2', C.de]
+  ];
+  const PKEY = 'csa-profil-praktik';
+  let prof = {};
+  try { prof = JSON.parse(localStorage.getItem(PKEY) || '{}'); } catch (e) { prof = {}; }
+  const opt = v => [0, 1, 2, 3, 4].map(n => `<option${n === v ? ' selected' : ''}>${n}</option>`).join('');
+  $('#profRows').innerHTML = CATS.map(([c, km, col]) => { const p = prof[c] || [1, 3]; prof[c] = p; return `<div class="prow"><span class="cat" style="color:${col}">${c}</span><small>${km}</small><select data-c="${c}" data-t="0" aria-label="${c} saat ini">${opt(p[0])}</select><select data-c="${c}" data-t="1" aria-label="${c} target">${opt(p[1])}</select></div>`; }).join('');
+  const chart = $('#profChart');
+  function drawChart() {
+    const rows = CATS.map(([c]) => ({ c, cur: prof[c][0], tgt: prof[c][1], gap: prof[c][1] - prof[c][0] }));
+    chart.innerHTML = '<h5 id="chartTitle">Capaian saat ini vs target (0–4)</h5><div class="legend"><span><i style="background:#1d4e89"></i>Saat ini</span><span><i style="background:#e08e00;width:4px"></i>Target</span><span style="margin-left:auto">Selisih</span></div>' +
+      rows.map(r => `<div class="crow" title="${r.c}: saat ini ${r.cur}, target ${r.tgt}"><b style="color:var(--navy)">${r.c}</b><div class="ctrk"><div class="cur" style="width:${r.cur * 25}%"></div><div class="tgt" style="left:calc(${r.tgt * 25}% - 1.5px)"></div></div><span class="gap">${r.gap > 0 ? '−' + r.gap : r.gap === 0 ? '✓' : '+' + (-r.gap)}</span></div>`).join('') +
+      '<div class="scale"><span></span><div><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span></div><span></span></div>';
+  }
+  $('#profRows').addEventListener('change', e => {
+    const s = e.target; if (!s.dataset.c) return;
+    prof[s.dataset.c][+s.dataset.t] = +s.value;
+    try { localStorage.setItem(PKEY, JSON.stringify(prof)); } catch (err) { /* abaikan */ }
+    drawChart();
+  });
+  drawChart();
+
+  $('#rpDl').addEventListener('click', () => {
+    const name = $('#rpName').value.trim() || '(nama kelompok belum diisi)';
+    const r = RESULT, lines = [];
+    lines.push('# Laporan Praktikum Proteksi & Deteksi — NIST CSF 2.0 × KM 39/2024', '', `**Kelompok:** ${name}  `, `**Tanggal:** ${new Date().toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' })}  `, '**Objek:** Bandara Latih Cakrawala (fiktif)', '');
+    lines.push('## P1 · Audit hardening NVR', r.p1 ? `Temuan ${r.p1.hit}/${r.p1.total}, salah tandai ${r.p1.fp}.` : '_Belum diperiksa._', '');
+    lines.push('## P2 · Segmentasi', r.p2 ? `Lalu lintas sesuai target ${r.p2.pass}/${r.p2.total}.\n\nAturan akhir:\n` + r.p2.rules.map(x => '- ' + x).join('\n') + '\n- ∞ ANY→ANY:ANY DENY (default)' : '_Belum diuji._', '');
+    lines.push('## D1 · Aturan deteksi', r.d1 ? `group by ${r.d1.by}, ≥ ${r.d1.N} FAIL dalam ${r.d1.W} menit, korelasi ${r.d1.corr ? 'aktif' : 'tidak'}, threat intel ${r.d1.ti ? 'aktif' : 'tidak'}.\n\nTP ${r.d1.tp}/2 · FP ${r.d1.fp} · FN ${r.d1.fn}` + (r.d1.crit.length ? ` · Critical: ${r.d1.crit.join(', ')}` : '') : '_Belum dijalankan._', '');
+    lines.push('## Profil CSF (0–4)', '| Kategori | Butir KM 39 | Saat ini | Target | Selisih |', '|---|---|---|---|---|');
+    CATS.map(([c, km]) => ({ c, km, cur: prof[c][0], tgt: prof[c][1] })).sort((a, b) => (b.tgt - b.cur) - (a.tgt - a.cur)).forEach(x => lines.push(`| ${x.c} | ${x.km} | ${x.cur} | ${x.tgt} | ${x.tgt - x.cur} |`));
+    lines.push('', '## Rekomendasi prioritas', $('#rpNote').value.trim() || '_Belum diisi._', '');
+    const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'laporan-praktik-proteksi-deteksi.md';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    $('#rpMsg').textContent = 'Laporan diunduh ✔';
+  });
+})();
+</script>
+<script src="assets/deck.js"></script>
+</body>
+</html>

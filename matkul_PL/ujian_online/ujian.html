@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>UTS RKS213 Pemrograman Lanjutan — Ujian Online</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root { --biru: #0d2b6b; --biru2: #264de4; --hijau: #16794a; --kuning: #b7791f; --merah: #b42318; --abu: #eef2f8; --garis: #d5dcea; --teks: #1c2333; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; color: var(--teks); background: #f5f7fb; line-height: 1.55; }
+  button { font: inherit; cursor: pointer; }
+  .tersembunyi { display: none !important; }
+  code { font-family: Consolas, "Courier New", monospace; background: #e8edf7; padding: 1px 5px; border-radius: 4px; font-size: .92em; }
+
+  /* Layar masuk */
+  #layar-masuk { min-height: 100%; display: grid; place-items: center; padding: 24px; }
+  .kartu-masuk { background: #fff; border: 1px solid var(--garis); border-radius: 14px; padding: 28px; width: 100%; max-width: 460px; box-shadow: 0 8px 30px rgba(13,43,107,.08); }
+  .kartu-masuk h1 { margin: 0 0 4px; font-size: 1.35rem; color: var(--biru); }
+  .kartu-masuk .sub { margin: 0 0 20px; color: #4a5672; }
+  .kartu-masuk label { display: block; font-weight: 600; margin: 14px 0 6px; }
+  .kartu-masuk input { width: 100%; padding: 10px 12px; font: inherit; border: 1px solid #9aa6bd; border-radius: 8px; letter-spacing: .5px; }
+  .aturan { margin: 18px 0 0; padding: 12px 14px; background: #fff7e6; border: 1px solid #f3d9a4; border-radius: 8px; font-size: .9rem; }
+  .aturan ul { margin: 6px 0 0; padding-left: 18px; }
+  .tombol { border: 0; border-radius: 8px; padding: 11px 18px; background: var(--biru); color: #fff; font-weight: 600; }
+  .tombol:hover { background: var(--biru2); }
+  .tombol:disabled { opacity: .6; cursor: wait; }
+  .tombol.lebar { width: 100%; margin-top: 18px; }
+  .tombol.sekunder { background: #fff; color: var(--biru); border: 1px solid var(--biru); }
+  .tombol.kuning { background: #fff; color: var(--kuning); border: 1px solid var(--kuning); }
+  .tombol.kuning.aktif { background: #fdf3dc; }
+  .tombol.merah { background: var(--merah); }
+  .galat { margin-top: 14px; padding: 10px 12px; border-radius: 8px; background: #fdecea; color: var(--merah); border: 1px solid #f5c2bd; }
+
+  /* Layar ujian */
+  #layar-ujian { min-height: 100%; display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; }
+  .bilah { background: var(--biru); color: #fff; padding: 10px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+  .bilah .judul { font-weight: 700; }
+  .bilah .identitas { color: #d6e0f5; font-size: .92rem; }
+  .bilah .kanan { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+  .waktu { font-variant-numeric: tabular-nums; font-size: 1.25rem; font-weight: 700; background: rgba(255,255,255,.12); padding: 4px 12px; border-radius: 8px; }
+  .waktu.kritis { background: var(--merah); }
+  .lencana-pel { font-size: .85rem; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.14); }
+  .lencana-pel.ada { background: #ffd9d9; color: #8a1c1c; font-weight: 600; }
+  .isi { flex: 1; display: grid; grid-template-columns: 1fr 300px; gap: 20px; padding: 20px; max-width: 1200px; width: 100%; margin: 0 auto; }
+  .kartu-soal { background: #fff; border: 1px solid var(--garis); border-radius: 12px; padding: 22px 24px; }
+  .nomor { color: #4a5672; font-weight: 600; margin-bottom: 8px; }
+  .teks-soal { font-size: 1.08rem; margin: 0 0 16px; }
+  .opsi { display: grid; gap: 10px; }
+  .opsi label { display: flex; gap: 12px; align-items: flex-start; padding: 11px 14px; border: 1px solid var(--garis); border-radius: 10px; cursor: pointer; }
+  .opsi label:hover { background: #f4f7fd; }
+  .opsi input { position: absolute; opacity: 0; pointer-events: none; }
+  .opsi .huruf { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 1px solid #9aa6bd; font-weight: 700; }
+  .opsi input:checked + .huruf { background: var(--biru); color: #fff; border-color: var(--biru); }
+  .opsi label:has(input:checked) { border-color: var(--biru); background: #eef3ff; }
+  .opsi input:focus-visible + .huruf { outline: 3px solid #ffd166; outline-offset: 2px; }
+  .navigasi { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .navigasi .dorong { margin-left: auto; }
+  .panel { background: #fff; border: 1px solid var(--garis); border-radius: 12px; padding: 16px; align-self: start; position: sticky; top: 16px; }
+  .panel h2 { font-size: 1rem; margin: 0 0 10px; }
+  .grid-no { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; }
+  .grid-no button { padding: 7px 0; border: 1px solid var(--garis); border-radius: 6px; background: #fff; font-weight: 600; }
+  .grid-no button.dijawab { background: var(--hijau); color: #fff; border-color: var(--hijau); }
+  .grid-no button.ragu { background: #fdf3dc; color: #7a4d00; border-color: var(--kuning); }
+  .grid-no button.dijawab.ragu { background: var(--kuning); color: #fff; }
+  .grid-no button.kini { outline: 3px solid var(--biru2); outline-offset: 1px; }
+  .legenda { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 12px 0; font-size: .82rem; color: #4a5672; }
+  .legenda span::before { content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; border: 1px solid var(--garis); }
+  .legenda .l-j::before { background: var(--hijau); border-color: var(--hijau); }
+  .legenda .l-r::before { background: #fdf3dc; border-color: var(--kuning); }
+  .ringkas { font-size: .9rem; color: #4a5672; margin-bottom: 12px; }
+  .status-simpan { font-size: .8rem; color: #4a5672; margin-top: 10px; min-height: 1.2em; }
+
+  /* Tirai pengawasan dan dialog */
+  .tirai { position: fixed; inset: 0; background: rgba(13, 22, 45, .94); color: #fff; display: grid; place-items: center; z-index: 50; padding: 24px; text-align: center; }
+  .tirai .kotak { max-width: 520px; }
+  .tirai h2 { margin: 0 0 10px; }
+  .tirai p { color: #d6e0f5; }
+  .dialog { position: fixed; inset: 0; background: rgba(13, 22, 45, .55); display: grid; place-items: center; z-index: 40; padding: 20px; }
+  .dialog .kotak { background: #fff; border-radius: 12px; padding: 24px; max-width: 440px; width: 100%; }
+  .dialog h2 { margin-top: 0; color: var(--biru); }
+  .dialog .aksi { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #8a1c1c; color: #fff; padding: 10px 18px; border-radius: 10px; z-index: 60; box-shadow: 0 6px 20px rgba(0,0,0,.25); font-size: .92rem; max-width: 90vw; }
+
+  #layar-akhir { min-height: 100%; display: grid; place-items: center; padding: 24px; text-align: center; }
+  #layar-akhir .kartu-masuk { text-align: center; }
+  .skor-besar { font-size: 2.6rem; font-weight: 800; color: var(--biru); margin: 8px 0; }
+
+  @media (max-width: 860px) {
+    .isi { grid-template-columns: 1fr; padding: 12px; }
+    .panel { position: static; }
+    .bilah .kanan { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 1. Masuk -->
+<main id="layar-masuk">
+  <form class="kartu-masuk" id="form-masuk" autocomplete="off">
+    <h1>UTS Pemrograman Lanjutan (RKS213)</h1>
+    <p class="sub">Ujian pilihan ganda online — Politeknik Siber dan Sandi Negara</p>
+    <label for="npm">NPM</label>
+    <input id="npm" name="npm" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required placeholder="10 digit">
+    <label for="token">Token ujian</label>
+    <input id="token" name="token" maxlength="12" placeholder="ditayangkan pengawas" style="text-transform:uppercase">
+    <div class="aturan">
+      <strong>Sebelum mulai, perhatikan:</strong>
+      <ul>
+        <li>Ujian berjalan dalam <strong>mode layar penuh</strong>. Gunakan laptop/PC dengan Chrome atau Edge terbaru.</li>
+        <li>Keluar dari layar penuh, pindah tab/aplikasi, copy/paste, klik kanan, Print Screen, dan membuka DevTools <strong>tercatat otomatis</strong> sebagai pelanggaran dan dilaporkan ke dosen.</li>
+        <li>Jawaban tersimpan otomatis. Waktu terus berjalan walaupun halaman ditutup.</li>
+      </ul>
+    </div>
+    <button class="tombol lebar" id="tombol-mulai" type="submit">Mulai Ujian</button>
+    <div class="galat tersembunyi" id="galat-masuk" role="alert"></div>
+  </form>
+</main>
+
+<!-- 2. Ujian -->
+<div id="layar-ujian" class="tersembunyi">
+  <header class="bilah">
+    <span class="judul">UTS RKS213</span>
+    <span class="identitas" id="identitas"></span>
+    <div class="kanan">
+      <span class="lencana-pel" id="lencana-pel" title="Aktivitas di luar ujian yang tercatat">Pelanggaran: 0</span>
+      <span class="waktu" id="waktu" aria-live="off">--:--</span>
+    </div>
+  </header>
+  <div class="isi">
+    <section class="kartu-soal" aria-live="polite">
+      <div class="nomor" id="nomor"></div>
+      <p class="teks-soal" id="teks-soal"></p>
+      <div class="opsi" id="opsi" role="radiogroup" aria-labelledby="teks-soal"></div>
+      <div class="navigasi">
+        <button class="tombol sekunder" id="sebelumnya" type="button">← Sebelumnya</button>
+        <button class="tombol kuning" id="ragu" type="button">Ragu-ragu</button>
+        <button class="tombol dorong" id="berikutnya" type="button">Berikutnya →</button>
+      </div>
+    </section>
+    <aside class="panel">
+      <h2>Nomor soal</h2>
+      <div class="ringkas" id="ringkas"></div>
+      <div class="grid-no" id="grid-no"></div>
+      <div class="legenda"><span class="l-j">Dijawab</span><span class="l-r">Ragu-ragu</span><span>Belum</span></div>
+      <button class="tombol merah lebar" id="tombol-selesai" type="button">Selesai &amp; Kirim Jawaban</button>
+      <div class="status-simpan" id="status-simpan"></div>
+    </aside>
+  </div>
+</div>
+
+<!-- 3. Selesai -->
+<main id="layar-akhir" class="tersembunyi">
+  <div class="kartu-masuk">
+    <h1 id="akhir-judul">Ujian selesai</h1>
+    <p id="akhir-pesan"></p>
+    <div class="skor-besar tersembunyi" id="akhir-skor"></div>
+    <p class="sub">Anda boleh menutup halaman ini.</p>
+  </div>
+</main>
+
+<div class="tirai tersembunyi" id="tirai" role="alertdialog" aria-modal="true" aria-labelledby="tirai-judul">
+  <div class="kotak">
+    <h2 id="tirai-judul">Mode ujian terhenti</h2>
+    <p id="tirai-pesan">Anda keluar dari mode layar penuh. Aktivitas ini tercatat dan dilaporkan ke dosen.</p>
+    <button class="tombol" id="tirai-tombol" type="button">Kembali ke mode ujian</button>
+  </div>
+</div>
+
+<div class="dialog tersembunyi" id="dialog-selesai" role="dialog" aria-modal="true" aria-labelledby="dlg-judul">
+  <div class="kotak">
+    <h2 id="dlg-judul">Kirim jawaban?</h2>
+    <p id="dlg-pesan"></p>
+    <div class="aksi">
+      <button class="tombol sekunder" id="dlg-batal" type="button">Periksa lagi</button>
+      <button class="tombol merah" id="dlg-kirim" type="button">Ya, kirim</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast tersembunyi" id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   GANTI dengan URL Web App proyek "API Ujian" (berakhiran /exec).
+   ===================================================================== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbwWfLW0dXjSvElr5eqg2Ig7OYyXbEmO1w2pDVGbNf1nim1fGkuHUeE2jUaDr3JfwcIb/exec';
+
+const LABEL = {
+  KELUAR_FULLSCREEN: 'Keluar dari mode layar penuh',
+  TAB_TERSEMBUNYI: 'Meninggalkan halaman ujian (pindah tab/aplikasi)',
+  FOKUS_HILANG: 'Fokus keluar dari jendela ujian',
+  SALIN: 'Copy tidak diizinkan', POTONG: 'Cut tidak diizinkan', TEMPEL: 'Paste tidak diizinkan',
+  KLIK_KANAN: 'Klik kanan tidak diizinkan', SHORTCUT: 'Pintasan keyboard tidak diizinkan',
+  PRINTSCREEN: 'Print Screen tercatat', DEVTOOLS: 'DevTools/kode sumber tidak diizinkan',
+  UKURAN_JENDELA: 'Ukuran jendela berubah', KURSOR_KELUAR: 'Kursor keluar dari layar ujian',
+  TAB_GANDA: 'Halaman ujian terbuka di tab lain', MUAT_ULANG: 'Halaman ditutup/dimuat ulang',
+  LAYAR_GANDA: 'Monitor tambahan terdeteksi', FULLSCREEN_TIDAK_DIDUKUNG: 'Browser tidak mendukung layar penuh'
+};
+const BUKAN_PELANGGARAN = new Set(['KEMBALI', 'OFFLINE', 'ONLINE']);
+
+const $ = (s) => document.querySelector(s);
+const st = {
+  npm: '', sesi: '', nama: '', paket: '', soal: [], jaw: {}, ragu: {}, idx: 0,
+  deadline: 0, aktif: false, selesai: false, mengirim: false,
+  antre: [], kirimLog: false, pelanggaran: 0,
+  pergi: null, abaikanSampai: 0, throttle: {}, tabId: Math.random().toString(36).slice(2),
+  simpanTimer: null, kotor: false
+};
+
+/* ---------- utilitas ---------- */
+function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function md(s) {
+  return String(s).split('`').map((p, i) => i % 2
+    ? '<code>' + esc(p) + '</code>'
+    : esc(p).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>')).join('');
+}
+function tampil(id) {
+  ['#layar-masuk', '#layar-ujian', '#layar-akhir'].forEach((s) => $(s).classList.toggle('tersembunyi', s !== id));
+}
+function kunciLS(k) { return 'uts_rks213_' + k + '_' + st.npm; }
+function simpanLokal() {
+  try { localStorage.setItem(kunciLS('jaw'), JSON.stringify({ sesi: st.sesi, jaw: st.jaw, ragu: st.ragu })); } catch (e) { }
+}
+async function api(aksi, data) {
+  const r = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ aksi: aksi }, data))
+  });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+function beacon(aksi, data) {
+  const body = JSON.stringify(Object.assign({ aksi: aksi }, data));
+  if (navigator.sendBeacon) navigator.sendBeacon(API_URL, new Blob([body], { type: 'text/plain;charset=UTF-8' }));
+}
+let toastTimer = null;
+function toast(teks) {
+  const t = $('#toast');
+  t.textContent = teks;
+  t.classList.remove('tersembunyi');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add('tersembunyi'), 3500);
+}
+
+/* ---------- layar penuh ---------- */
+function diFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function fullscreenDidukung() { const el = document.documentElement; return !!(el.requestFullscreen || el.webkitRequestFullscreen); }
+function masukFullscreen() {
+  const el = document.documentElement;
+  st.abaikanSampai = Date.now() + 1500;
+  try {
+    if (el.requestFullscreen) return el.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
+    if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  } catch (e) { }
+  return Promise.resolve();
+}
+function keluarFullscreen() {
+  st.abaikanSampai = Date.now() + 1500;
+  try {
+    if (document.exitFullscreen && document.fullscreenElement) document.exitFullscreen().catch(() => { });
+    else if (document.webkitExitFullscreen && document.webkitFullscreenElement) document.webkitExitFullscreen();
+  } catch (e) { }
+}
+function tirai(judul, pesan) {
+  $('#tirai-judul').textContent = judul;
+  $('#tirai-pesan').textContent = pesan;
+  $('#tirai').classList.remove('tersembunyi');
+}
+function tutupTiraiJikaAman() {
+  if (!fullscreenDidukung() || diFullscreen()) $('#tirai').classList.add('tersembunyi');
+}
+
+/* ---------- masuk ---------- */
+$('#form-masuk').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const npm = $('#npm').value.replace(/\D/g, '');
+  const token = $('#token').value.trim();
+  $('#galat-masuk').classList.add('tersembunyi');
+  if (npm.length !== 10) return galatMasuk('NPM harus 10 digit angka.');
+  if (API_URL.indexOf('http') !== 0) return galatMasuk('Aplikasi belum dikonfigurasi (API_URL kosong). Hubungi pengawas.');
+  masukFullscreen();                 // harus dipanggil langsung dari klik pengguna
+  mulai(npm, token);
+});
+function galatMasuk(p) {
+  const g = $('#galat-masuk');
+  g.textContent = p;
+  g.classList.remove('tersembunyi');
+}
+
+async function mulai(npm, token) {
+  const b = $('#tombol-mulai');
+  b.disabled = true; b.textContent = 'Memeriksa NPM…';
+  st.npm = npm;
+  let lokal = null;
+  try { lokal = JSON.parse(localStorage.getItem(kunciLS('jaw')) || 'null'); } catch (e) { }
+  try {
+    const r = await api('mulai', {
+      npm: npm, token: token, sesi: lokal ? lokal.sesi : '',
+      ua: navigator.userAgent, layar: screen.width + 'x' + screen.height
+    });
+    if (!r.ok) {
+      keluarFullscreen();
+      if (r.selesai) return akhir(r);
+      return galatMasuk(r.pesan || 'Gagal masuk.');
+    }
+    st.sesi = r.sesi; st.nama = r.nama; st.paket = r.paket; st.soal = r.soal;
+    st.jaw = Object.assign({}, r.jawaban || {});
+    st.ragu = {};
+    if (lokal && lokal.sesi === r.sesi) {
+      Object.assign(st.jaw, lokal.jaw || {});      // jawaban lokal yang belum sempat terkirim
+      st.ragu = lokal.ragu || {};
+    }
+    st.pelanggaran = r.pelanggaran || 0;
+    st.deadline = Date.now() + r.sisa * 1000;
+    try { localStorage.setItem(kunciLS('jaw'), JSON.stringify({ sesi: st.sesi, jaw: st.jaw, ragu: st.ragu })); } catch (e) { }
+    $('#identitas').textContent = st.nama + ' • ' + st.npm + ' • Paket ' + st.paket;
+    bangunGrid();
+    tampilSoal(0);
+    perbaruiPelanggaran();
+    tampil('#layar-ujian');
+    mulaiPengawasan();
+    if (Object.keys(st.jaw).length) jadwalSimpan(200);
+    if (!fullscreenDidukung()) catat('FULLSCREEN_TIDAK_DIDUKUNG', navigator.userAgent.slice(0, 120));
+    else if (!diFullscreen()) tirai('Masuk mode ujian', 'Klik tombol di bawah untuk masuk ke mode layar penuh dan mulai mengerjakan.');
+    if (screen.isExtended === true) catat('LAYAR_GANDA', 'screen.isExtended = true');
+  } catch (e) {
+    keluarFullscreen();
+    galatMasuk('Tidak dapat terhubung ke server ujian. Periksa koneksi lalu coba lagi.');
+  } finally {
+    b.disabled = false; b.textContent = 'Mulai Ujian';
+  }
+}
+
+/* ---------- tampilan soal ---------- */
+function bangunGrid() {
+  const g = $('#grid-no');
+  g.innerHTML = '';
+  st.soal.forEach((_, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = i + 1;
+    b.setAttribute('aria-label', 'Soal ' + (i + 1));
+    b.addEventListener('click', () => tampilSoal(i));
+    g.appendChild(b);
+  });
+}
+function perbaruiGrid() {
+  const tombol = $('#grid-no').children;
+  for (let i = 0; i < tombol.length; i++) {
+    tombol[i].classList.toggle('dijawab', st.jaw[i + 1] != null);
+    tombol[i].classList.toggle('ragu', !!st.ragu[i + 1]);
+    tombol[i].classList.toggle('kini', i === st.idx);
+  }
+  const j = Object.keys(st.jaw).length, r = Object.keys(st.ragu).filter((k) => st.ragu[k]).length;
+  $('#ringkas').textContent = 'Dijawab ' + j + ' dari ' + st.soal.length + (r ? ' • ragu-ragu ' + r : '');
+}
+function tampilSoal(i) {
+  st.idx = Math.max(0, Math.min(st.soal.length - 1, i));
+  const q = st.soal[st.idx], no = st.idx + 1;
+  $('#nomor').textContent = 'Soal ' + no + ' dari ' + st.soal.length;
+  $('#teks-soal').innerHTML = md(q.t);
+  const box = $('#opsi');
+  box.innerHTML = '';
+  q.o.forEach((teks, k) => {
+    const lab = document.createElement('label');
+    lab.innerHTML = '<input type="radio" name="opsi" value="' + k + '"><span class="huruf">' + 'ABCD'.charAt(k) + '</span><span>' + md(teks) + '</span>';
+    const inp = lab.querySelector('input');
+    inp.checked = st.jaw[no] === k;
+    inp.addEventListener('change', () => { st.jaw[no] = k; simpanLokal(); perbaruiGrid(); jadwalSimpan(2500); });
+    box.appendChild(lab);
+  });
+  $('#ragu').classList.toggle('aktif', !!st.ragu[no]);
+  $('#sebelumnya').disabled = st.idx === 0;
+  $('#berikutnya').disabled = st.idx === st.soal.length - 1;
+  perbaruiGrid();
+}
+$('#sebelumnya').addEventListener('click', () => tampilSoal(st.idx - 1));
+$('#berikutnya').addEventListener('click', () => tampilSoal(st.idx + 1));
+$('#ragu').addEventListener('click', () => {
+  const no = st.idx + 1;
+  if (st.ragu[no]) delete st.ragu[no]; else st.ragu[no] = true;
+  simpanLokal();
+  tampilSoal(st.idx);
+});
+
+/* ---------- simpan & waktu ---------- */
+function jadwalSimpan(ms) {
+  st.kotor = true;
+  clearTimeout(st.simpanTimer);
+  st.simpanTimer = setTimeout(simpan, ms);
+}
+async function simpan() {
+  if (!st.aktif || st.selesai) return;
+  const kirim = Object.assign({}, st.jaw);
+  st.kotor = false;
+  $('#status-simpan').textContent = 'Menyimpan…';
+  try {
+    const r = await api('simpan', { npm: st.npm, sesi: st.sesi, jawaban: kirim });
+    if (r.selesai) return akhir(r);
+    if (!r.ok && r.kode === 'SESI') return sesiGagal(r);
+    if (!r.ok) throw new Error(r.pesan || 'server sibuk');   // galat sementara: coba lagi
+    if (typeof r.sisa === 'number') {
+      const baru = Date.now() + r.sisa * 1000;
+      if (Math.abs(baru - st.deadline) > 3000) st.deadline = baru;
+    }
+    $('#status-simpan').textContent = 'Tersimpan ' + new Date().toLocaleTimeString('id-ID');
+  } catch (e) {
+    st.kotor = true;
+    $('#status-simpan').textContent = 'Gagal menyimpan (koneksi). Jawaban tetap aman di perangkat; mencoba lagi…';
+    clearTimeout(st.simpanTimer);
+    st.simpanTimer = setTimeout(simpan, 5000);
+  }
+}
+function sesiGagal(r) {
+  st.aktif = false;
+  keluarFullscreen();
+  akhir({ judul: 'Sesi berakhir', pesan: r.pesan || 'Sesi tidak berlaku lagi. Hubungi pengawas.' });
+}
+function detak() {
+  if (!st.aktif) return;
+  const sisa = Math.max(0, Math.round((st.deadline - Date.now()) / 1000));
+  const m = Math.floor(sisa / 60), s = sisa % 60;
+  const w = $('#waktu');
+  w.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  w.classList.toggle('kritis', sisa <= 300);
+  if (sisa === 0 && !st.mengirim) kirimSelesai('waktu');
+}
+
+/* ---------- pencatatan aktivitas ---------- */
+function catat(jenis, ket, durasi) {
+  if (!st.aktif || st.selesai) return;
+  st.antre.push({ jenis: jenis, ket: ket || '', durasi: durasi, t: Date.now() });
+  try { localStorage.setItem(kunciLS('antre'), JSON.stringify(st.antre)); } catch (e) { }
+  if (!BUKAN_PELANGGARAN.has(jenis)) {
+    st.pelanggaran++;
+    perbaruiPelanggaran();
+    if (LABEL[jenis]) toast('Tercatat: ' + LABEL[jenis]);
+  }
+  setTimeout(kirimAntre, 300);
+}
+function perbaruiPelanggaran() {
+  const l = $('#lencana-pel');
+  l.textContent = 'Pelanggaran: ' + st.pelanggaran;
+  l.classList.toggle('ada', st.pelanggaran > 0);
+}
+async function kirimAntre() {
+  if (st.kirimLog || !st.antre.length || !st.sesi) return;
+  st.kirimLog = true;
+  const batch = st.antre.slice(0, 50);
+  try {
+    const r = await api('log', { npm: st.npm, sesi: st.sesi, events: batch });
+    if (!(r.ok || r.selesai || r.kode === 'SESI')) throw new Error(r.pesan || 'server sibuk');   // antrean dipertahankan
+    st.antre.splice(0, batch.length);
+    try { localStorage.setItem(kunciLS('antre'), JSON.stringify(st.antre)); } catch (e) { }
+    if (r.selesai) { st.kirimLog = false; return akhir(r); }
+    if (!r.ok && r.kode === 'SESI') { st.kirimLog = false; return sesiGagal(r); }
+    if (typeof r.pelanggaran === 'number' && r.pelanggaran > st.pelanggaran) { st.pelanggaran = r.pelanggaran; perbaruiPelanggaran(); }
+  } catch (e) {
+    setTimeout(kirimAntre, 5000);
+  }
+  st.kirimLog = false;
+  if (st.antre.length) setTimeout(kirimAntre, 300);
+}
+function terbatas(kunci, ms) {
+  const k = Date.now();
+  if (st.throttle[kunci] && k - st.throttle[kunci] < ms) return true;
+  st.throttle[kunci] = k;
+  return false;
+}
+function sedangTransisi() { return Date.now() < st.abaikanSampai; }
+
+/* Meninggalkan halaman: blur dan visibilitychange digabung agar satu kejadian tidak tercatat dua kali. */
+function pergi(jenis) {
+  if (!st.aktif || st.selesai) return;
+  if (st.pergi) {
+    if (jenis === 'TAB_TERSEMBUNYI' && st.pergi.jenis === 'FOKUS_HILANG') st.pergi.jenis = jenis;
+    return;
+  }
+  const a = { jenis: jenis, t: Date.now(), terkirim: false };
+  st.pergi = a;
+  setTimeout(() => {
+    if (st.pergi !== a) return;      // kembali < 0,4 detik: diabaikan (gangguan sesaat)
+    a.terkirim = true;
+    catat(a.jenis, document.hidden ? 'Halaman tersembunyi' : 'Jendela kehilangan fokus');
+  }, 400);
+}
+function kembali() {
+  const a = st.pergi;
+  if (!a) return;
+  if (document.hidden || !document.hasFocus()) return;
+  st.pergi = null;
+  if (!a.terkirim) return;
+  const dtk = Math.round((Date.now() - a.t) / 1000);
+  catat('KEMBALI', 'Kembali setelah ' + dtk + ' detik di luar halaman ujian', dtk);
+  tirai('Aktivitas di luar ujian tercatat', 'Anda meninggalkan halaman ujian selama ' + dtk + ' detik. Kejadian ini dilaporkan ke dosen.');
+}
+
+function mulaiPengawasan() {
+  st.aktif = true;
+  setInterval(detak, 1000);
+  detak();
+  setInterval(() => { if (st.aktif && !st.selesai && !st.kotor) simpan(); }, 60000);   // detak jantung
+  try {
+    const antre = JSON.parse(localStorage.getItem(kunciLS('antre')) || '[]');
+    if (Array.isArray(antre) && antre.length) { st.antre = antre.concat(st.antre); kirimAntre(); }
+  } catch (e) { }
+
+  const onFs = () => {
+    st.abaikanSampai = Date.now() + 1500;
+    if (!st.aktif || st.selesai) return;
+    if (diFullscreen()) { tutupTiraiJikaAman(); return; }
+    catat('KELUAR_FULLSCREEN', 'Layar penuh ditutup (Esc/F11/sistem)');
+    tirai('Mode ujian terhenti', 'Anda keluar dari mode layar penuh. Aktivitas ini tercatat dan dilaporkan ke dosen.');
+  };
+  document.addEventListener('fullscreenchange', onFs);
+  document.addEventListener('webkitfullscreenchange', onFs);
+
+  window.addEventListener('blur', () => pergi('FOKUS_HILANG'));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pergi('TAB_TERSEMBUNYI'); else kembali(); });
+  window.addEventListener('focus', kembali);
+
+  const blok = (jenis) => (e) => { if (!st.aktif || st.selesai) return; e.preventDefault(); catat(jenis, ''); };
+  document.addEventListener('copy', blok('SALIN'));
+  document.addEventListener('cut', blok('POTONG'));
+  document.addEventListener('paste', blok('TEMPEL'));
+  document.addEventListener('contextmenu', blok('KLIK_KANAN'));
+  document.addEventListener('dragstart', (e) => e.preventDefault());
+
+  document.addEventListener('keydown', (e) => {
+    if (!st.aktif || st.selesai) return;
+    const k = (e.key || '').toLowerCase(), mod = e.ctrlKey || e.metaKey;
+    const nama = (e.ctrlKey ? 'Ctrl+' : '') + (e.metaKey ? 'Meta+' : '') + (e.altKey ? 'Alt+' : '') + (e.shiftKey ? 'Shift+' : '') + (e.key || '');
+    if (e.key === 'F12' || (mod && e.shiftKey && ['i', 'j', 'c', 'k'].includes(k)) || (mod && k === 'u') || (e.metaKey && e.altKey && ['i', 'j', 'c', 'u'].includes(k))) {
+      e.preventDefault(); catat('DEVTOOLS', nama); return;
+    }
+    if (mod && ['c', 'v', 'x', 'a', 'p', 's', 'f', 'g', 'h', 'j', 'o', 'n', 't', 'w', 'r', 'd', 'l', 'e'].includes(k)) {
+      e.preventDefault(); catat('SHORTCUT', nama); return;
+    }
+    if (e.key === 'F5' || e.key === 'F3' || e.key === 'F6' || e.key === 'F11' || (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight'))) {
+      e.preventDefault(); catat('SHORTCUT', nama); return;
+    }
+  });
+  document.addEventListener('keyup', (e) => {
+    if (st.aktif && !st.selesai && e.key === 'PrintScreen') {
+      catat('PRINTSCREEN', 'PrintScreen');
+      try { navigator.clipboard && navigator.clipboard.writeText(''); } catch (x) { }
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (!st.aktif || st.selesai || sedangTransisi() || terbatas('resize', 4000)) return;
+    catat('UKURAN_JENDELA', window.innerWidth + 'x' + window.innerHeight + ' (layar ' + screen.width + 'x' + screen.height + ')');
+  });
+  document.documentElement.addEventListener('mouseleave', () => {
+    if (!st.aktif || st.selesai || !diFullscreen() || sedangTransisi() || terbatas('kursor', 10000)) return;
+    catat('KURSOR_KELUAR', 'Kursor meninggalkan area layar ujian saat layar penuh');
+  });
+
+  if ('BroadcastChannel' in window) {
+    const bc = new BroadcastChannel('uts_rks213');
+    bc.onmessage = (m) => {
+      if (!st.aktif || st.selesai || !m.data || m.data.id === st.tabId) return;
+      if (m.data.tipe === 'halo') bc.postMessage({ tipe: 'ada', id: st.tabId });
+      catat('TAB_GANDA', 'Tab lain membuka halaman ujian');
+    };
+    bc.postMessage({ tipe: 'halo', id: st.tabId });
+  }
+
+  window.addEventListener('offline', () => catat('OFFLINE', ''));
+  window.addEventListener('online', () => { catat('ONLINE', ''); simpan(); });
+
+  window.addEventListener('beforeunload', (e) => {
+    if (!st.aktif || st.selesai) return;
+    const ev = st.antre.concat([{ jenis: 'MUAT_ULANG', ket: 'beforeunload', t: Date.now() }]);
+    beacon('log', { npm: st.npm, sesi: st.sesi, events: ev.slice(-50) });
+    beacon('simpan', { npm: st.npm, sesi: st.sesi, jawaban: st.jaw });
+    st.antre = [];
+    try { localStorage.setItem(kunciLS('antre'), '[]'); } catch (x) { }
+    e.preventDefault();
+    e.returnValue = '';
+  });
+}
+
+$('#tirai-tombol').addEventListener('click', () => {
+  if (fullscreenDidukung() && !diFullscreen()) masukFullscreen().then(tutupTiraiJikaAman);
+  else $('#tirai').classList.add('tersembunyi');
+});
+
+/* ---------- selesai ---------- */
+$('#tombol-selesai').addEventListener('click', () => {
+  const belum = st.soal.length - Object.keys(st.jaw).length;
+  const ragu = Object.keys(st.ragu).filter((k) => st.ragu[k]).length;
+  $('#dlg-pesan').textContent = (belum ? belum + ' soal belum dijawab. ' : 'Semua soal sudah dijawab. ')
+    + (ragu ? ragu + ' soal masih ditandai ragu-ragu. ' : '')
+    + 'Setelah dikirim, jawaban tidak dapat diubah.';
+  $('#dialog-selesai').classList.remove('tersembunyi');
+});
+$('#dlg-batal').addEventListener('click', () => $('#dialog-selesai').classList.add('tersembunyi'));
+$('#dlg-kirim').addEventListener('click', () => kirimSelesai('peserta'));
+
+async function kirimSelesai(alasan) {
+  if (st.mengirim || st.selesai) return;
+  st.mengirim = true;
+  clearTimeout(st.simpanTimer);
+  $('#dlg-kirim').disabled = true;
+  $('#dlg-kirim').textContent = 'Mengirim…';
+  if (alasan === 'waktu') tirai('Waktu habis', 'Jawaban Anda sedang dikirim…');
+  for (let coba = 0; coba < 6; coba++) {
+    try {
+      await kirimAntre();
+      const r = await api('selesai', { npm: st.npm, sesi: st.sesi, jawaban: st.jaw, alasan: alasan });
+      if (r.ok || r.selesai) return akhir(r);
+      if (r.kode === 'SESI') return sesiGagal(r);
+    } catch (e) { }
+    await new Promise((res) => setTimeout(res, 3000));
+  }
+  st.mengirim = false;
+  $('#dlg-kirim').disabled = false;
+  $('#dlg-kirim').textContent = 'Ya, kirim';
+  tirai('Gagal mengirim', 'Koneksi bermasalah. Jawaban tetap tersimpan di perangkat. Klik tombol untuk mencoba lagi atau panggil pengawas.');
+  $('#tirai-tombol').onclick = () => { $('#tirai').classList.add('tersembunyi'); kirimSelesai(alasan); };
+}
+
+function akhir(r) {
+  st.selesai = true;
+  st.aktif = false;
+  try { localStorage.removeItem(kunciLS('jaw')); localStorage.removeItem(kunciLS('antre')); } catch (e) { }
+  ['#tirai', '#dialog-selesai'].forEach((s) => $(s).classList.add('tersembunyi'));
+  keluarFullscreen();
+  $('#akhir-judul').textContent = r.judul || 'Ujian selesai';
+  $('#akhir-pesan').textContent = r.pesan || 'Jawaban Anda telah tersimpan.';
+  const sk = $('#akhir-skor');
+  if (r.skor != null) { sk.textContent = 'Skor: ' + r.skor; sk.classList.remove('tersembunyi'); }
+  tampil('#layar-akhir');
+}
+</script>
+</body>
+</html>

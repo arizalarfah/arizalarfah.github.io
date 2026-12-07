@@ -91,7 +91,9 @@
   .tab-utama { display: flex; gap: 4px; background: rgba(255,255,255,.1); padding: 3px; border-radius: 9px; }
   .tab-utama button { border: 0; background: transparent; color: #d6e0f5; padding: 5px 14px; border-radius: 7px; font-weight: 600; }
   .tab-utama button[aria-selected="true"] { background: #fff; color: var(--biru); }
-  .tab-utama .titik { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ffb020; margin-left: 6px; vertical-align: 1px; }
+  .tab-utama button:disabled { cursor: not-allowed; opacity: .75; }
+  .kecil-putih { font-size: .8rem; color: #d6e0f5; }
+  .pg-terkunci { background: #fff; border: 1px solid var(--garis); border-radius: 12px; padding: 28px; text-align: center; grid-column: 1 / -1; }
 
   /* Live coding */
   #layar-ujian.lc { height: 100%; }
@@ -159,7 +161,7 @@
       <ul>
         <li>Ujian berjalan dalam <strong>mode layar penuh</strong>. Gunakan laptop/PC dengan Chrome atau Edge terbaru.</li>
         <li>Keluar dari layar penuh, pindah tab/aplikasi, copy/paste, klik kanan, Print Screen, dan membuka DevTools <strong>tercatat otomatis</strong> sebagai pelanggaran dan dilaporkan ke dosen.</li>
-        <li>Ada dua bagian dalam <strong>satu waktu</strong>: Pilihan Ganda dan Live Coding. Anda bebas berpindah bagian.</li>
+        <li>Ujian terdiri atas dua bagian berurutan: <strong>Pilihan Ganda (maks. 100 menit)</strong>, lalu <strong>Live Coding (maks. 50 menit)</strong>. Live Coding terbuka setelah Anda mengirim PG atau waktu PG habis; sejak itu jawaban PG <strong>terkunci</strong>.</li>
         <li>Jawaban dan kode tersimpan otomatis. Waktu terus berjalan walaupun halaman ditutup.</li>
       </ul>
     </div>
@@ -179,6 +181,7 @@
     </div>
     <div class="kanan">
       <span class="lencana-pel" id="lencana-pel" title="Aktivitas di luar ujian yang tercatat">Pelanggaran: 0</span>
+      <span class="kecil-putih" id="label-waktu">Sisa waktu</span>
       <span class="waktu" id="waktu" aria-live="off">--:--</span>
     </div>
   </header>
@@ -198,9 +201,9 @@
       <div class="ringkas" id="ringkas"></div>
       <div class="grid-no" id="grid-no"></div>
       <div class="legenda"><span class="l-j">Dijawab</span><span class="l-r">Ragu-ragu</span><span>Belum</span></div>
-      <button class="tombol merah lebar" id="tombol-selesai" type="button">Selesai &amp; Kirim Jawaban</button>
+      <button class="tombol merah lebar" id="tombol-selesai" type="button">Kirim PG &amp; Lanjut ke Live Coding</button>
       <div class="status-simpan" id="status-simpan"></div>
-      <div class="info-kartu" id="info-bagian">Jangan lupa bagian <strong>Live Coding</strong> (tab di bilah atas). Satu tombol kirim untuk kedua bagian.</div>
+      <div class="info-kartu" id="info-bagian">Pilihan ganda maksimal <strong>100 menit</strong>. Setelah PG dikirim atau waktunya habis, jawaban PG dikunci dan <strong>Live Coding (50 menit)</strong> langsung dibuka.</div>
     </aside>
   </div>
 
@@ -218,7 +221,6 @@
           <button type="button" data-u="pas" aria-pressed="true">Pas lebar</button>
           <button type="button" data-u="asli" aria-pressed="false">Ukuran asli</button>
         </div>
-        <span class="kecil" id="info-kartu-lc"></span>
       </div>
       <div class="gambar-wadah" id="gambar-wadah">
         <div class="gambar-status" id="gambar-status">Memuat gambar soal…</div>
@@ -235,7 +237,7 @@
             <button type="button" data-f="css" aria-pressed="false">css/style.css</button>
           </div>
           <span class="kecil kanan-sendiri" id="status-kode">Belum ada perubahan</span>
-          <button class="tombol merah kecil-t" id="tombol-selesai-lc" type="button">Selesai &amp; Kirim</button>
+          <button class="tombol merah kecil-t" id="tombol-selesai-lc" type="button">Selesai &amp; Kirim Ujian</button>
         </div>
         <div class="editor">
           <div class="nomor-baris" id="nomor-baris" aria-hidden="true">1</div>
@@ -273,18 +275,11 @@
   <button class="tutup" type="button">Tutup ✕</button>
   <img id="zoom-img" alt="" draggable="false">
 </div>
-<div class="dialog tersembunyi" id="dialog-pg" role="dialog" aria-modal="true" aria-labelledby="dp-judul">
-  <div class="kotak">
-    <h2 id="dp-judul">Saatnya pindah ke Live Coding</h2>
-    <p id="dp-pesan">Waktu yang disarankan untuk pilihan ganda sudah habis. Lanjutkan ke bagian Live Coding. Anda masih boleh kembali ke pilihan ganda selama waktu ujian tersisa.</p>
-    <div class="aksi"><button class="tombol sekunder" id="dp-tetap" type="button">Tetap di PG</button><button class="tombol" id="dp-pindah" type="button">Buka Live Coding</button></div>
-  </div>
-</div>
 <div class="dialog tersembunyi" id="dialog-kartu" role="dialog" aria-modal="true" aria-labelledby="dk-judul">
   <div class="kotak">
-    <h2 id="dk-judul">Kartu Perubahan dibuka</h2>
-    <p id="dk-pesan">Anda menerima Kartu Perubahan. Kerjakan perubahannya pada kode live coding Anda.</p>
-    <div class="aksi"><button class="tombol" id="dk-lihat" type="button">Lihat kartu</button></div>
+    <h2 id="dk-judul">Live Coding dibuka</h2>
+    <p id="dk-pesan"></p>
+    <div class="aksi"><button class="tombol" id="dk-lihat" type="button">Mulai Live Coding</button></div>
   </div>
 </div>
 
@@ -345,11 +340,11 @@ const st = {
   deadline: 0, aktif: false, selesai: false, mengirim: false,
   antre: [], kirimLog: false, pelanggaran: 0,
   pergi: null, abaikanSampai: 0, throttle: {}, tabId: Math.random().toString(36).slice(2),
-  simpanTimer: null, kotor: false,
+  simpanTimer: null, kotor: false, fase: 'PG', lcMenit: 50,
   lc: {
     gambar: [], cache: {}, aset: {}, kode: null, berkas: 'html', lebar: 1280, nama: '1_tugas',
     kodeTimer: null, pratinjauTimer: null, kodeKotor: false, mengirimKode: false,
-    kartuPada: null, kartuTerbuka: false, memuatKartu: false, siap: false
+    kartu: '', siap: false
   }
 };
 const KODE_AWAL = {
@@ -465,13 +460,13 @@ async function mulai(npm, token) {
     st.deadline = Date.now() + r.sisa * 1000;
     try { localStorage.setItem(kunciLS('jaw'), JSON.stringify({ sesi: st.sesi, jaw: st.jaw, ragu: st.ragu })); } catch (e) { }
     $('#identitas').textContent = st.nama + ' • ' + st.npm + ' • Paket ' + st.paket;
-    $('#tab-pg').textContent = 'Pilihan Ganda (' + st.soal.length + ')';
-    siapkanLC(r.lc || {});
-    aturSaranPg(r.pgDalam, r.sisa);
-    bangunGrid();
-    tampilSoal(0);
+    st.lcMenit = r.lcMenit || 50;
+    $('#tab-pg').textContent = 'Pilihan Ganda (' + (r.jumlahSoal || st.soal.length) + ')';
+    if (r.pgMenit) $('#info-bagian').innerHTML = 'Pilihan ganda maksimal <strong>' + r.pgMenit + ' menit</strong>. Setelah PG dikirim atau waktunya habis, jawaban PG dikunci dan <strong>Live Coding (' + st.lcMenit + ' menit)</strong> langsung dibuka.';
     perbaruiPelanggaran();
     tampil('#layar-ujian');
+    if (r.fase === 'LC') masukLC(r, false);
+    else { aturFase('PG'); bangunGrid(); tampilSoal(0); }
     mulaiPengawasan();
     if (Object.keys(st.jaw).length) jadwalSimpan(200);
     if (!fullscreenDidukung()) catat('FULLSCREEN_TIDAK_DIDUKUNG', navigator.userAgent.slice(0, 120));
@@ -544,7 +539,7 @@ function jadwalSimpan(ms) {
   st.simpanTimer = setTimeout(simpan, ms);
 }
 async function simpan() {
-  if (!st.aktif || st.selesai) return;
+  if (!st.aktif || st.selesai || st.fase !== 'PG' || st.mengirim) return;
   const kirim = Object.assign({}, st.jaw);
   st.kotor = false;
   $('#status-simpan').textContent = 'Menyimpan…';
@@ -557,7 +552,7 @@ async function simpan() {
       const baru = Date.now() + r.sisa * 1000;
       if (Math.abs(baru - st.deadline) > 3000) st.deadline = baru;
     }
-    aturKartu(r.kartuDalam);
+    if (r.fase === 'LC' && st.fase === 'PG') return kirimSelesaiPg('server');   // batas PG sudah lewat di server
     $('#status-simpan').textContent = 'Tersimpan ' + new Date().toLocaleTimeString('id-ID');
   } catch (e) {
     st.kotor = true;
@@ -578,13 +573,7 @@ function detak() {
   const w = $('#waktu');
   w.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
   w.classList.toggle('kritis', sisa <= 300);
-  if (sisa === 0 && !st.mengirim) kirimSelesai('waktu');
-  if (st.pgPada && Date.now() >= st.pgPada) {
-    st.pgPada = null;
-    if (!$('#dialog-kartu').classList.contains('tersembunyi')) return;
-    $('#dialog-pg').classList.remove('tersembunyi');
-  }
-  if (st.lc.kartuPada && !st.lc.kartuTerbuka && Date.now() >= st.lc.kartuPada) bukaKartu();
+  if (sisa === 0 && !st.mengirim) { if (st.fase === 'PG') kirimSelesaiPg('waktu'); else kirimSelesai('waktu'); }
 }
 
 /* ---------- pencatatan aktivitas ---------- */
@@ -752,20 +741,87 @@ $('#tirai-tombol').addEventListener('click', () => {
 
 /* ---------- selesai ---------- */
 function tanyaSelesai() {
-  const belum = st.soal.length - Object.keys(st.jaw).length;
-  const ragu = Object.keys(st.ragu).filter((k) => st.ragu[k]).length;
-  const k = st.lc.kode || KODE_AWAL;
-  const kosong = k.html === KODE_AWAL.html && k.css === KODE_AWAL.css;
-  $('#dlg-pesan').textContent = 'Pilihan ganda: ' + (belum ? belum + ' soal belum dijawab. ' : 'semua soal sudah dijawab. ')
-    + (ragu ? ragu + ' soal masih ditandai ragu-ragu. ' : '')
-    + 'Live coding: ' + (kosong ? 'BELUM ADA kode yang ditulis. ' : (k.html.length + k.css.length) + ' karakter kode. ')
-    + 'Setelah dikirim, jawaban dan kode tidak dapat diubah.';
+  if (st.fase === 'PG') {
+    const belum = st.soal.length - Object.keys(st.jaw).length;
+    const ragu = Object.keys(st.ragu).filter((k) => st.ragu[k]).length;
+    $('#dlg-judul').textContent = 'Kirim jawaban pilihan ganda?';
+    $('#dlg-pesan').textContent = (belum ? belum + ' soal belum dijawab. ' : 'Semua soal sudah dijawab. ')
+      + (ragu ? ragu + ' soal masih ditandai ragu-ragu. ' : '')
+      + 'Setelah dikirim, jawaban PG TERKUNCI dan bagian Live Coding (' + st.lcMenit + ' menit) langsung dimulai.';
+    $('#dlg-kirim').textContent = 'Ya, kirim PG';
+  } else {
+    const k = st.lc.kode || KODE_AWAL;
+    const kosong = k.html === KODE_AWAL.html && k.css === KODE_AWAL.css;
+    $('#dlg-judul').textContent = 'Selesaikan ujian?';
+    $('#dlg-pesan').textContent = 'Live coding: ' + (kosong ? 'BELUM ADA kode yang ditulis. ' : (k.html.length + k.css.length) + ' karakter kode. ')
+      + 'Setelah dikirim, kode tidak dapat diubah dan ujian selesai.';
+    $('#dlg-kirim').textContent = 'Ya, selesaikan';
+  }
   $('#dialog-selesai').classList.remove('tersembunyi');
 }
 $('#tombol-selesai').addEventListener('click', tanyaSelesai);
 $('#tombol-selesai-lc').addEventListener('click', tanyaSelesai);
 $('#dlg-batal').addEventListener('click', () => $('#dialog-selesai').classList.add('tersembunyi'));
-$('#dlg-kirim').addEventListener('click', () => kirimSelesai('peserta'));
+$('#dlg-kirim').addEventListener('click', () => { if (st.fase === 'PG') kirimSelesaiPg('peserta'); else kirimSelesai('peserta'); });
+
+/* Mengirim PG lalu membuka live coding. Server aman dipanggil ulang (idempoten). */
+async function kirimSelesaiPg(alasan) {
+  if (st.mengirim || st.selesai || st.fase !== 'PG') return;
+  st.mengirim = true;
+  clearTimeout(st.simpanTimer);
+  $('#dlg-kirim').disabled = true;
+  $('#dlg-kirim').textContent = 'Mengirim…';
+  if (alasan === 'waktu') tirai('Waktu pilihan ganda habis', 'Jawaban PG sedang dikirim, lalu Live Coding dibuka…');
+  for (let coba = 0; coba < 6; coba++) {
+    try {
+      const r = await api('selesaiPg', { npm: st.npm, sesi: st.sesi, jawaban: st.jaw, alasan: alasan });
+      if (r.selesai) { st.mengirim = false; return akhir(r); }
+      if (r.kode === 'SESI') { st.mengirim = false; return sesiGagal(r); }
+      if (r.ok && r.fase === 'LC') {
+        st.mengirim = false;
+        $('#dlg-kirim').disabled = false;
+        $('#dialog-selesai').classList.add('tersembunyi');
+        $('#tirai').classList.add('tersembunyi');
+        tutupTiraiJikaAman();
+        return masukLC(r, true);
+      }
+    } catch (e) { }
+    await new Promise((res) => setTimeout(res, 3000));
+  }
+  st.mengirim = false;
+  $('#dlg-kirim').disabled = false;
+  $('#dlg-kirim').textContent = 'Ya, kirim PG';
+  tirai('Gagal mengirim', 'Koneksi bermasalah. Jawaban tetap tersimpan di perangkat. Klik tombol untuk mencoba lagi atau panggil pengawas.');
+  $('#tirai-tombol').onclick = () => { $('#tirai').classList.add('tersembunyi'); $('#tirai-tombol').onclick = null; kirimSelesaiPg(alasan); };
+}
+
+function aturFase(f) {
+  st.fase = f;
+  const lc = f === 'LC';
+  $('#tab-lc').disabled = !lc;
+  $('#tab-pg').disabled = lc;
+  $('#tab-lc').textContent = lc ? 'Live Coding' : 'Live Coding 🔒';
+  $('#tab-lc').title = lc ? '' : 'Terbuka setelah PG dikirim atau waktu PG habis';
+  if (lc) $('#tab-pg').textContent = 'Pilihan Ganda ✓';
+  $('#label-waktu').textContent = lc ? 'Sisa waktu Live Coding' : 'Sisa waktu PG';
+  pilihTab(lc);
+}
+
+/* Masuk fase live coding: dari mulai (lanjut sesi) atau setelah PG dikirim. */
+function masukLC(r, baru) {
+  st.deadline = Date.now() + r.sisa * 1000;
+  st.jaw = {}; st.soal = [];
+  try { localStorage.setItem(kunciLS('jaw'), JSON.stringify({ sesi: st.sesi, jaw: {}, ragu: {} })); } catch (e) { }   // sesi tetap disimpan untuk muat ulang
+  $('#panel-pg').innerHTML = '<div class="pg-terkunci"><h2>Pilihan ganda sudah dikirim</h2><p>' + esc(String(r.terjawab != null ? r.terjawab : '')) + ' soal terjawab. Jawaban PG terkunci.</p></div>';
+  siapkanLC(r.lc || {});
+  aturFase('LC');
+  detak();
+  if (baru) {
+    $('#dk-pesan').textContent = 'Waktu Live Coding ' + st.lcMenit + ' menit dimulai sekarang.'
+      + (st.lc.kartu ? ' Anda juga mendapat Kartu Perubahan ' + st.lc.kartu + ' (gambar ke-4 di panel soal); kerjakan tanpa merusak fitur lain.' : '');
+    $('#dialog-kartu').classList.remove('tersembunyi');
+  }
+}
 
 async function kirimSelesai(alasan) {
   if (st.mengirim || st.selesai) return;
@@ -778,7 +834,7 @@ async function kirimSelesai(alasan) {
   for (let coba = 0; coba < 6; coba++) {
     try {
       await kirimAntre();
-      const r = await api('selesai', { npm: st.npm, sesi: st.sesi, jawaban: st.jaw, alasan: alasan, kode: st.lc.kode });
+      const r = await api('selesai', { npm: st.npm, sesi: st.sesi, jawaban: {}, alasan: alasan, kode: st.lc.kode });
       if (r.ok || r.selesai) return akhir(r);
       if (r.kode === 'SESI') return sesiGagal(r);
     } catch (e) { }
@@ -786,7 +842,7 @@ async function kirimSelesai(alasan) {
   }
   st.mengirim = false;
   $('#dlg-kirim').disabled = false;
-  $('#dlg-kirim').textContent = 'Ya, kirim';
+  $('#dlg-kirim').textContent = 'Ya, selesaikan';
   tirai('Gagal mengirim', 'Koneksi bermasalah. Jawaban tetap tersimpan di perangkat. Klik tombol untuk mencoba lagi atau panggil pengawas.');
   $('#tirai-tombol').onclick = () => { $('#tirai').classList.add('tersembunyi'); kirimSelesai(alasan); };
 }
@@ -798,8 +854,8 @@ function pilihTab(lc) {
   $('#layar-ujian').classList.toggle('lc', lc);
   if (lc && st.lc.siap) { skalaPratinjau(); perbaruiPratinjau(); tampilGambar(st.lc.nama); }
 }
-$('#tab-lc').addEventListener('click', () => pilihTab(true));
-$('#tab-pg').addEventListener('click', () => pilihTab(false));
+$('#tab-lc').addEventListener('click', () => { if (st.fase === 'LC') pilihTab(true); });
+$('#tab-pg').addEventListener('click', () => { if (st.fase === 'PG') pilihTab(false); });
 
 function siapkanLC(lc) {
   st.lc.aset = lc.aset || {};
@@ -812,11 +868,13 @@ function siapkanLC(lc) {
   } catch (e) { }
   st.lc.kode = k;
   st.lc.siap = true;
-  aturKartu(lc.kartuDalam);
+  st.lc.kartu = lc.kartu || '';
+  $('#tombol-kartu').classList.toggle('tersembunyi', !st.lc.kartu);
+  if (st.lc.kartu) $('#tombol-kartu').textContent = '4. Kartu ' + st.lc.kartu;
   muatBerkas('html');
   if (st.lc.kodeKotor) jadwalKode(1000);
   // muat gambar di latar agar berpindah tab terasa cepat
-  ['1_tugas', '2_konten', '3_target_desktop'].reduce((p, n) => p.then(() => ambilGambar(n).catch(() => { })), Promise.resolve());
+  (lc.gambar || ['1_tugas', '2_konten', '3_target_desktop']).reduce((p, n) => p.then(() => ambilGambar(n).catch(() => { })), Promise.resolve());
 }
 
 /* ---------- gambar soal (dikirim server setelah NPM terverifikasi) ---------- */
@@ -862,49 +920,9 @@ $('#gambar-soal').addEventListener('click', () => { $('#zoom-img').src = $('#gam
 $('#zoom').addEventListener('click', () => $('#zoom').classList.add('tersembunyi'));
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#zoom').classList.add('tersembunyi'); });
 
-/* ---------- saran pembagian waktu (tidak mengunci) ---------- */
-function aturSaranPg(pgDalam, sisa) {
-  if (pgDalam == null) return;
-  const jamPg = new Date(Date.now() + pgDalam * 1000).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-  const lc = Math.max(0, Math.round((sisa - pgDalam) / 60));
-  $('#info-bagian').innerHTML = 'Saran pembagian waktu: <strong>pilihan ganda sampai pukul ' + jamPg + '</strong>, lalu ±' + lc
-    + ' menit <strong>Live Coding</strong> (tab di bilah atas). Anda bebas berpindah; satu tombol kirim untuk kedua bagian.';
-  st.pgPada = pgDalam > 0 ? Date.now() + pgDalam * 1000 : null;
-}
-$('#dp-tetap').addEventListener('click', () => $('#dialog-pg').classList.add('tersembunyi'));
-$('#dp-pindah').addEventListener('click', () => { $('#dialog-pg').classList.add('tersembunyi'); pilihTab(true); });
-
-/* ---------- Kartu Perubahan ---------- */
-function aturKartu(detik) {
-  if (detik == null || st.lc.kartuTerbuka) { if (detik == null) { st.lc.kartuPada = null; $('#info-kartu-lc').textContent = ''; } return; }
-  st.lc.kartuPada = Date.now() + detik * 1000;
-  if (detik > 0) $('#info-kartu-lc').textContent = 'Kartu Perubahan muncul ' + new Date(st.lc.kartuPada).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-}
-async function bukaKartu() {
-  if (st.lc.memuatKartu || st.lc.kartuTerbuka) return;
-  st.lc.memuatKartu = true;
-  try {
-    const r = await api('gambar', { npm: st.npm, sesi: st.sesi, nama: 'kartu' });
-    if (r.ok) {
-      st.lc.cache.kartu = r.data;
-      st.lc.kartuTerbuka = true;
-      $('#tombol-kartu').classList.remove('tersembunyi');
-      $('#tombol-kartu').textContent = '4. Kartu ' + r.kartu;
-      $('#info-kartu-lc').textContent = '';
-      $('#tab-lc').innerHTML = 'Live Coding<span class="titik" title="Kartu Perubahan baru"></span>';
-      $('#dk-pesan').textContent = 'Anda menerima Kartu Perubahan ' + r.kartu + '. Kerjakan perubahannya pada kode live coding Anda tanpa merusak fitur lain.';
-      $('#dialog-kartu').classList.remove('tersembunyi');
-    } else if (r.kode === 'SESI') { return sesiGagal(r); }
-    else if (/belum dibuka/.test(r.pesan || '')) { st.lc.kartuPada = Date.now() + 20000; }   // jam perangkat lebih cepat
-    else { st.lc.kartuPada = null; }
-  } catch (e) {
-    st.lc.kartuPada = Date.now() + 15000;
-  } finally { st.lc.memuatKartu = false; }
-}
 $('#dk-lihat').addEventListener('click', () => {
   $('#dialog-kartu').classList.add('tersembunyi');
-  $('#tab-lc').textContent = 'Live Coding';
-  pilihTab(true); tampilGambar('kartu');
+  pilihTab(true);
 });
 
 /* ---------- editor ---------- */
@@ -931,7 +949,7 @@ function infoKursor() {
 ta.addEventListener('scroll', () => { $('#nomor-baris').scrollTop = ta.scrollTop; });
 ['click', 'keyup', 'select'].forEach((ev) => ta.addEventListener(ev, infoKursor));
 ta.addEventListener('input', () => {
-  if (!st.aktif || st.selesai) return;
+  if (!st.aktif || st.selesai || st.fase !== 'LC') return;
   st.lc.kode[st.lc.berkas] = ta.value;
   perbaruiNomor(); infoKursor();
   try { localStorage.setItem(kunciLS('kode'), JSON.stringify({ sesi: st.sesi, html: st.lc.kode.html, css: st.lc.kode.css })); } catch (e) { }
@@ -1054,7 +1072,7 @@ function akhir(r) {
   st.aktif = false;
   try { ['jaw', 'antre', 'kode'].forEach((k) => localStorage.removeItem(kunciLS(k))); } catch (e) { }
   $('#layar-ujian').classList.remove('lc');
-  ['#tirai', '#dialog-selesai', '#dialog-kartu', '#dialog-pg', '#zoom'].forEach((s) => $(s).classList.add('tersembunyi'));
+  ['#tirai', '#dialog-selesai', '#dialog-kartu', '#zoom'].forEach((s) => $(s).classList.add('tersembunyi'));
   keluarFullscreen();
   $('#akhir-judul').textContent = r.judul || 'Ujian selesai';
   $('#akhir-pesan').textContent = r.pesan || 'Jawaban Anda telah tersimpan.';

@@ -332,7 +332,7 @@ const LABEL = {
   TAB_GANDA: 'Halaman ujian terbuka di tab lain', MUAT_ULANG: 'Halaman ditutup/dimuat ulang',
   LAYAR_GANDA: 'Monitor tambahan terdeteksi', FULLSCREEN_TIDAK_DIDUKUNG: 'Browser tidak mendukung layar penuh'
 };
-const BUKAN_PELANGGARAN = new Set(['KEMBALI', 'OFFLINE', 'ONLINE']);
+const BUKAN_PELANGGARAN = new Set(['KEMBALI', 'OFFLINE', 'ONLINE', 'KARTU']);
 
 const $ = (s) => document.querySelector(s);
 const st = {
@@ -344,7 +344,7 @@ const st = {
   lc: {
     gambar: [], cache: {}, aset: {}, kode: null, berkas: 'html', lebar: 1280, nama: '1_tugas',
     kodeTimer: null, pratinjauTimer: null, kodeKotor: false, mengirimKode: false,
-    kartu: '', siap: false
+    kartu: '', siap: false, kartuDicatat: false
   }
 };
 const KODE_AWAL = {
@@ -874,41 +874,25 @@ function siapkanLC(lc) {
   muatBerkas('html');
   if (st.lc.kodeKotor) jadwalKode(1000);
   // muat gambar di latar agar berpindah tab terasa cepat
-  (lc.gambar || ['1_tugas', '2_konten', '3_target_desktop']).reduce((p, n) => p.then(() => ambilGambar(n).catch(() => { })), Promise.resolve());
+  st.lc.gambar = Array.isArray(lc.gambar) ? lc.gambar.filter((x) => x && /^https?:\/\//.test(x.url)) : [];
+  st.lc.gambar.forEach((x) => { const i = new Image(); i.src = x.url; });   // muat lebih dulu di latar
 }
 
-/* ---------- gambar soal (dikirim server setelah NPM terverifikasi) ---------- */
+/* ---------- gambar soal (dimuat langsung dari URL yang dikirim server setelah PG selesai) ---------- */
 const ALT = { '1_tugas': 'Soal live coding: daftar tugas', '2_konten': 'Soal live coding: konten halaman', '3_target_desktop': 'Contoh tampilan akhir di layar desktop', kartu: 'Kartu Perubahan' };
-async function ambilGambar(nama) {
-  if (st.lc.cache[nama]) return st.lc.cache[nama];
-  for (let coba = 0; coba < 3; coba++) {
-    try {
-      const r = await api('gambar', { npm: st.npm, sesi: st.sesi, nama: nama });
-      if (r.ok) { st.lc.cache[nama] = r.data; return r.data; }
-      if (r.kode === 'SESI') { sesiGagal(r); throw new Error(r.pesan); }
-      if (r.selesai) { akhir(r); throw new Error('selesai'); }
-      throw new Error(r.pesan || 'gagal');
-    } catch (e) {
-      if (coba === 2 || /belum dibuka|tidak ada|LC_FOLDER|tidak ditemukan/i.test(e.message)) throw e;
-      await new Promise((res) => setTimeout(res, 2000));
-    }
-  }
-}
-async function tampilGambar(nama) {
+function urlGambar(nama) { const g = (st.lc.gambar || []).find((x) => x.nama === nama); return g ? g.url : ''; }
+function tampilGambar(nama) {
   st.lc.nama = nama;
   document.querySelectorAll('#pilih-gambar button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.n === nama));
-  const img = $('#gambar-soal'), status = $('#gambar-status');
-  if (!st.lc.cache[nama]) { img.classList.add('tersembunyi'); status.classList.remove('tersembunyi'); status.textContent = 'Memuat gambar soal…'; }
-  try {
-    const data = await ambilGambar(nama);
-    if (st.lc.nama !== nama) return;
-    img.src = data; img.alt = ALT[nama] || '';
-    img.classList.remove('tersembunyi'); status.classList.add('tersembunyi');
-    $('#gambar-wadah').scrollTop = 0;
-  } catch (e) {
-    if (st.lc.nama !== nama) return;
-    status.textContent = 'Gambar belum dapat dimuat (' + e.message + '). Klik tombol gambar lagi atau panggil pengawas.';
-  }
+  const img = $('#gambar-soal'), status = $('#gambar-status'), url = urlGambar(nama);
+  if (!url) { img.classList.add('tersembunyi'); status.classList.remove('tersembunyi'); status.textContent = 'Gambar soal belum tersedia. Panggil pengawas.'; return; }
+  if (nama === 'kartu' && !st.lc.kartuDicatat) { st.lc.kartuDicatat = true; catat('KARTU', 'Kartu ' + st.lc.kartu + ' dibuka'); }
+  if (img.getAttribute('src') === url && img.complete && img.naturalWidth) { img.classList.remove('tersembunyi'); status.classList.add('tersembunyi'); return; }
+  img.classList.add('tersembunyi'); status.classList.remove('tersembunyi'); status.textContent = 'Memuat gambar soal…';
+  img.onload = () => { if (st.lc.nama !== nama) return; img.classList.remove('tersembunyi'); status.classList.add('tersembunyi'); $('#gambar-wadah').scrollTop = 0; };
+  img.onerror = () => { if (st.lc.nama !== nama) return; status.textContent = 'Gambar gagal dimuat. Periksa koneksi, klik tombol gambar lagi, atau panggil pengawas.'; };
+  img.alt = ALT[nama] || '';
+  img.src = url;
 }
 $('#pilih-gambar').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) tampilGambar(b.dataset.n); });
 $('#pilih-ukuran').addEventListener('click', (e) => {

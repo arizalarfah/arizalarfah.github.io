@@ -87,6 +87,55 @@
   #layar-akhir .kartu-masuk { text-align: center; }
   .skor-besar { font-size: 2.6rem; font-weight: 800; color: var(--biru); margin: 8px 0; }
 
+  /* Tab bagian ujian */
+  .tab-utama { display: flex; gap: 4px; background: rgba(255,255,255,.1); padding: 3px; border-radius: 9px; }
+  .tab-utama button { border: 0; background: transparent; color: #d6e0f5; padding: 5px 14px; border-radius: 7px; font-weight: 600; }
+  .tab-utama button[aria-selected="true"] { background: #fff; color: var(--biru); }
+  .tab-utama .titik { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ffb020; margin-left: 6px; vertical-align: 1px; }
+
+  /* Live coding */
+  #layar-ujian.lc { height: 100%; }
+  #panel-lc { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(340px, 38%) 1fr; gap: 14px; padding: 14px; }
+  .plc { background: #fff; border: 1px solid var(--garis); border-radius: 12px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .kepala-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 12px; border-bottom: 1px solid var(--garis); background: #f8fafd; }
+  .kepala-panel h2 { font-size: .95rem; margin: 0 8px 0 0; color: var(--biru); }
+  .seg { display: inline-flex; border: 1px solid var(--garis); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: #fff; padding: 4px 10px; font-size: .84rem; color: var(--teks); border-right: 1px solid var(--garis); }
+  .seg button:last-child { border-right: 0; }
+  .seg button[aria-pressed="true"] { background: var(--biru); color: #fff; }
+  .seg button.kartu-baru { background: #fff4dc; color: #7a4d00; font-weight: 700; }
+  .seg button.kartu-baru[aria-pressed="true"] { background: var(--kuning); color: #fff; }
+  .kecil { font-size: .8rem; color: #5a6580; }
+  .kanan-sendiri { margin-left: auto; }
+  .gambar-wadah { flex: 1; overflow: auto; padding: 10px; background: #eef1f7; }
+  .gambar-wadah img { display: block; width: 100%; height: auto; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.12); cursor: zoom-in; -webkit-user-drag: none; }
+  .gambar-wadah.asli img { width: auto; max-width: none; }
+  .gambar-status { padding: 30px 10px; text-align: center; color: #5a6580; }
+  .zoom { position: fixed; inset: 0; background: rgba(13,22,45,.92); z-index: 45; overflow: auto; padding: 24px; cursor: zoom-out; }
+  .zoom img { display: block; margin: 0 auto; max-width: none; -webkit-user-drag: none; }
+  .zoom .tutup { position: fixed; top: 14px; right: 18px; background: #fff; border: 0; border-radius: 8px; padding: 6px 12px; font-weight: 600; }
+  .kanan-lc { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+  .kanan-lc.pratinjau-atas #panel-pratinjau { order: -1; }
+  #panel-editor, #panel-pratinjau { flex: 1 1 50%; }
+  .editor { flex: 1; display: flex; min-height: 0; font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 14px; line-height: 21px; }
+  .nomor-baris { flex: none; width: 46px; padding: 10px 8px 10px 0; text-align: right; color: #8b95ad; background: #f4f6fa; border-right: 1px solid var(--garis); overflow: hidden; white-space: pre; }
+  .editor textarea { flex: 1; border: 0; outline: 0; resize: none; padding: 10px 12px; font: inherit; color: #1c2333; background: #fff; white-space: pre; overflow: auto; tab-size: 2; user-select: text; -webkit-user-select: text; }
+  .editor textarea:focus { background: #fffef8; }
+  .bawah-editor { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; padding: 4px 12px; border-top: 1px solid var(--garis); background: #f8fafd; }
+  .pratinjau-wadah { flex: 1; min-height: 0; overflow: auto; background: repeating-conic-gradient(#eef1f7 0 25%, #f6f8fb 0 50%) 0 0 / 16px 16px; padding: 10px; }
+  .bingkai { background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.18); transform-origin: top left; }
+  .bingkai iframe { border: 0; display: block; background: #fff; pointer-events: none; }
+  .peringatan { color: var(--merah); font-weight: 600; }
+  .ok { color: var(--hijau); font-weight: 600; }
+  .tombol.kecil-t { padding: 5px 12px; font-size: .84rem; }
+  .info-kartu { background: #fff8e8; border: 1px solid #f3d9a4; border-radius: 8px; padding: 10px 12px; margin-top: 12px; font-size: .9rem; }
+
+  @media (max-width: 1000px) {
+    #layar-ujian.lc { height: auto; }
+    #panel-lc { grid-template-columns: 1fr; }
+    #panel-soal { max-height: 70vh; }
+    #panel-editor, #panel-pratinjau { min-height: 420px; }
+  }
   @media (max-width: 860px) {
     .isi { grid-template-columns: 1fr; padding: 12px; }
     .panel { position: static; }
@@ -100,7 +149,7 @@
 <main id="layar-masuk">
   <form class="kartu-masuk" id="form-masuk" autocomplete="off">
     <h1>UTS Pemrograman Lanjutan (RKS213)</h1>
-    <p class="sub">Ujian pilihan ganda online — Politeknik Siber dan Sandi Negara</p>
+    <p class="sub">Ujian online: pilihan ganda + live coding — Politeknik Siber dan Sandi Negara</p>
     <label for="npm">NPM</label>
     <input id="npm" name="npm" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required placeholder="10 digit">
     <label for="token">Token ujian</label>
@@ -110,7 +159,8 @@
       <ul>
         <li>Ujian berjalan dalam <strong>mode layar penuh</strong>. Gunakan laptop/PC dengan Chrome atau Edge terbaru.</li>
         <li>Keluar dari layar penuh, pindah tab/aplikasi, copy/paste, klik kanan, Print Screen, dan membuka DevTools <strong>tercatat otomatis</strong> sebagai pelanggaran dan dilaporkan ke dosen.</li>
-        <li>Jawaban tersimpan otomatis. Waktu terus berjalan walaupun halaman ditutup.</li>
+        <li>Ada dua bagian dalam <strong>satu waktu</strong>: Pilihan Ganda dan Live Coding. Anda bebas berpindah bagian.</li>
+        <li>Jawaban dan kode tersimpan otomatis. Waktu terus berjalan walaupun halaman ditutup.</li>
       </ul>
     </div>
     <button class="tombol lebar" id="tombol-mulai" type="submit">Mulai Ujian</button>
@@ -123,12 +173,16 @@
   <header class="bilah">
     <span class="judul">UTS RKS213</span>
     <span class="identitas" id="identitas"></span>
+    <div class="tab-utama" role="tablist" aria-label="Bagian ujian">
+      <button type="button" role="tab" id="tab-pg" aria-selected="true" aria-controls="panel-pg">Pilihan Ganda</button>
+      <button type="button" role="tab" id="tab-lc" aria-selected="false" aria-controls="panel-lc">Live Coding</button>
+    </div>
     <div class="kanan">
       <span class="lencana-pel" id="lencana-pel" title="Aktivitas di luar ujian yang tercatat">Pelanggaran: 0</span>
       <span class="waktu" id="waktu" aria-live="off">--:--</span>
     </div>
   </header>
-  <div class="isi">
+  <div class="isi" id="panel-pg" role="tabpanel" aria-labelledby="tab-pg">
     <section class="kartu-soal" aria-live="polite">
       <div class="nomor" id="nomor"></div>
       <p class="teks-soal" id="teks-soal"></p>
@@ -146,7 +200,91 @@
       <div class="legenda"><span class="l-j">Dijawab</span><span class="l-r">Ragu-ragu</span><span>Belum</span></div>
       <button class="tombol merah lebar" id="tombol-selesai" type="button">Selesai &amp; Kirim Jawaban</button>
       <div class="status-simpan" id="status-simpan"></div>
+      <div class="info-kartu" id="info-bagian">Jangan lupa bagian <strong>Live Coding</strong> (tab di bilah atas). Satu tombol kirim untuk kedua bagian.</div>
     </aside>
+  </div>
+
+  <main id="panel-lc" class="tersembunyi" role="tabpanel" aria-labelledby="tab-lc">
+    <section class="plc" id="panel-soal" aria-label="Soal live coding">
+      <div class="kepala-panel">
+        <h2>Soal</h2>
+        <div class="seg" id="pilih-gambar" role="group" aria-label="Pilih gambar soal">
+          <button type="button" data-n="1_tugas" aria-pressed="true">1. Tugas</button>
+          <button type="button" data-n="2_konten" aria-pressed="false">2. Konten</button>
+          <button type="button" data-n="3_target_desktop" aria-pressed="false">3. Target desktop</button>
+          <button type="button" data-n="kartu" aria-pressed="false" class="kartu-baru tersembunyi" id="tombol-kartu">4. Kartu Perubahan</button>
+        </div>
+        <div class="seg" id="pilih-ukuran" role="group" aria-label="Ukuran gambar">
+          <button type="button" data-u="pas" aria-pressed="true">Pas lebar</button>
+          <button type="button" data-u="asli" aria-pressed="false">Ukuran asli</button>
+        </div>
+        <span class="kecil" id="info-kartu-lc"></span>
+      </div>
+      <div class="gambar-wadah" id="gambar-wadah">
+        <div class="gambar-status" id="gambar-status">Memuat gambar soal…</div>
+        <img id="gambar-soal" alt="" draggable="false" class="tersembunyi">
+      </div>
+    </section>
+
+    <div class="kanan-lc" id="kanan-lc">
+      <section class="plc" id="panel-editor" aria-label="Editor kode">
+        <div class="kepala-panel">
+          <h2>Kode</h2>
+          <div class="seg" id="pilih-berkas" role="group" aria-label="Pilih berkas">
+            <button type="button" data-f="html" aria-pressed="true">index.html</button>
+            <button type="button" data-f="css" aria-pressed="false">css/style.css</button>
+          </div>
+          <span class="kecil kanan-sendiri" id="status-kode">Belum ada perubahan</span>
+          <button class="tombol merah kecil-t" id="tombol-selesai-lc" type="button">Selesai &amp; Kirim</button>
+        </div>
+        <div class="editor">
+          <div class="nomor-baris" id="nomor-baris" aria-hidden="true">1</div>
+          <textarea id="kode" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Kode index.html"></textarea>
+        </div>
+        <div class="bawah-editor kecil">
+          <span id="info-kursor">Baris 1, kolom 1</span>
+          <span>Tab = 2 spasi • Shift+Tab = kurangi indentasi • Ctrl+Z = urungkan • copy/paste nonaktif</span>
+        </div>
+      </section>
+
+      <section class="plc" id="panel-pratinjau" aria-label="Pratinjau langsung">
+        <div class="kepala-panel">
+          <h2>Pratinjau langsung</h2>
+          <div class="seg" id="pilih-lebar" role="group" aria-label="Lebar layar pratinjau">
+            <button type="button" data-w="1280" aria-pressed="true">Desktop 1280</button>
+            <button type="button" data-w="768" aria-pressed="false">Tablet 768</button>
+            <button type="button" data-w="500" aria-pressed="false">HP 500</button>
+          </div>
+          <div class="seg" id="pilih-posisi" role="group" aria-label="Posisi pratinjau">
+            <button type="button" data-p="bawah" aria-pressed="true">Di bawah editor</button>
+            <button type="button" data-p="atas" aria-pressed="false">Di atas editor</button>
+          </div>
+          <span class="kecil kanan-sendiri" id="info-pratinjau"></span>
+        </div>
+        <div class="pratinjau-wadah" id="pratinjau-wadah">
+          <div class="bingkai" id="bingkai"><iframe id="pratinjau" title="Pratinjau halaman peserta" sandbox="allow-same-origin" tabindex="-1"></iframe></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="zoom tersembunyi" id="zoom" role="dialog" aria-modal="true" aria-label="Gambar soal diperbesar">
+  <button class="tutup" type="button">Tutup ✕</button>
+  <img id="zoom-img" alt="" draggable="false">
+</div>
+<div class="dialog tersembunyi" id="dialog-pg" role="dialog" aria-modal="true" aria-labelledby="dp-judul">
+  <div class="kotak">
+    <h2 id="dp-judul">Saatnya pindah ke Live Coding</h2>
+    <p id="dp-pesan">Waktu yang disarankan untuk pilihan ganda sudah habis. Lanjutkan ke bagian Live Coding. Anda masih boleh kembali ke pilihan ganda selama waktu ujian tersisa.</p>
+    <div class="aksi"><button class="tombol sekunder" id="dp-tetap" type="button">Tetap di PG</button><button class="tombol" id="dp-pindah" type="button">Buka Live Coding</button></div>
+  </div>
+</div>
+<div class="dialog tersembunyi" id="dialog-kartu" role="dialog" aria-modal="true" aria-labelledby="dk-judul">
+  <div class="kotak">
+    <h2 id="dk-judul">Kartu Perubahan dibuka</h2>
+    <p id="dk-pesan">Anda menerima Kartu Perubahan. Kerjakan perubahannya pada kode live coding Anda.</p>
+    <div class="aksi"><button class="tombol" id="dk-lihat" type="button">Lihat kartu</button></div>
   </div>
 </div>
 
@@ -207,7 +345,16 @@ const st = {
   deadline: 0, aktif: false, selesai: false, mengirim: false,
   antre: [], kirimLog: false, pelanggaran: 0,
   pergi: null, abaikanSampai: 0, throttle: {}, tabId: Math.random().toString(36).slice(2),
-  simpanTimer: null, kotor: false
+  simpanTimer: null, kotor: false,
+  lc: {
+    gambar: [], cache: {}, aset: {}, kode: null, berkas: 'html', lebar: 1280, nama: '1_tugas',
+    kodeTimer: null, pratinjauTimer: null, kodeKotor: false, mengirimKode: false,
+    kartuPada: null, kartuTerbuka: false, memuatKartu: false, siap: false
+  }
+};
+const KODE_AWAL = {
+  html: '<!DOCTYPE html>\n<html lang="id">\n<head>\n  \n</head>\n<body>\n  \n</body>\n</html>\n',
+  css: '/* css/style.css */\n'
 };
 
 /* ---------- utilitas ---------- */
@@ -318,6 +465,9 @@ async function mulai(npm, token) {
     st.deadline = Date.now() + r.sisa * 1000;
     try { localStorage.setItem(kunciLS('jaw'), JSON.stringify({ sesi: st.sesi, jaw: st.jaw, ragu: st.ragu })); } catch (e) { }
     $('#identitas').textContent = st.nama + ' • ' + st.npm + ' • Paket ' + st.paket;
+    $('#tab-pg').textContent = 'Pilihan Ganda (' + st.soal.length + ')';
+    siapkanLC(r.lc || {});
+    aturSaranPg(r.pgDalam, r.sisa);
     bangunGrid();
     tampilSoal(0);
     perbaruiPelanggaran();
@@ -407,6 +557,7 @@ async function simpan() {
       const baru = Date.now() + r.sisa * 1000;
       if (Math.abs(baru - st.deadline) > 3000) st.deadline = baru;
     }
+    aturKartu(r.kartuDalam);
     $('#status-simpan').textContent = 'Tersimpan ' + new Date().toLocaleTimeString('id-ID');
   } catch (e) {
     st.kotor = true;
@@ -428,6 +579,12 @@ function detak() {
   w.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
   w.classList.toggle('kritis', sisa <= 300);
   if (sisa === 0 && !st.mengirim) kirimSelesai('waktu');
+  if (st.pgPada && Date.now() >= st.pgPada) {
+    st.pgPada = null;
+    if (!$('#dialog-kartu').classList.contains('tersembunyi')) return;
+    $('#dialog-pg').classList.remove('tersembunyi');
+  }
+  if (st.lc.kartuPada && !st.lc.kartuTerbuka && Date.now() >= st.lc.kartuPada) bukaKartu();
 }
 
 /* ---------- pencatatan aktivitas ---------- */
@@ -528,6 +685,7 @@ function mulaiPengawasan() {
   document.addEventListener('cut', blok('POTONG'));
   document.addEventListener('paste', blok('TEMPEL'));
   document.addEventListener('contextmenu', blok('KLIK_KANAN'));
+  document.addEventListener('drop', blok('TEMPEL'));
   document.addEventListener('dragstart', (e) => e.preventDefault());
 
   document.addEventListener('keydown', (e) => {
@@ -537,6 +695,7 @@ function mulaiPengawasan() {
     if (e.key === 'F12' || (mod && e.shiftKey && ['i', 'j', 'c', 'k'].includes(k)) || (mod && k === 'u') || (e.metaKey && e.altKey && ['i', 'j', 'c', 'u'].includes(k))) {
       e.preventDefault(); catat('DEVTOOLS', nama); return;
     }
+    if (mod && k === 'a' && e.target === $('#kode')) return;   // pilih semua di editor diizinkan
     if (mod && ['c', 'v', 'x', 'a', 'p', 's', 'f', 'g', 'h', 'j', 'o', 'n', 't', 'w', 'r', 'd', 'l', 'e'].includes(k)) {
       e.preventDefault(); catat('SHORTCUT', nama); return;
     }
@@ -578,6 +737,7 @@ function mulaiPengawasan() {
     const ev = st.antre.concat([{ jenis: 'MUAT_ULANG', ket: 'beforeunload', t: Date.now() }]);
     beacon('log', { npm: st.npm, sesi: st.sesi, events: ev.slice(-50) });
     beacon('simpan', { npm: st.npm, sesi: st.sesi, jawaban: st.jaw });
+    if (st.lc.kodeKotor) beacon('kode', { npm: st.npm, sesi: st.sesi, html: st.lc.kode.html, css: st.lc.kode.css });
     st.antre = [];
     try { localStorage.setItem(kunciLS('antre'), '[]'); } catch (x) { }
     e.preventDefault();
@@ -591,14 +751,19 @@ $('#tirai-tombol').addEventListener('click', () => {
 });
 
 /* ---------- selesai ---------- */
-$('#tombol-selesai').addEventListener('click', () => {
+function tanyaSelesai() {
   const belum = st.soal.length - Object.keys(st.jaw).length;
   const ragu = Object.keys(st.ragu).filter((k) => st.ragu[k]).length;
-  $('#dlg-pesan').textContent = (belum ? belum + ' soal belum dijawab. ' : 'Semua soal sudah dijawab. ')
+  const k = st.lc.kode || KODE_AWAL;
+  const kosong = k.html === KODE_AWAL.html && k.css === KODE_AWAL.css;
+  $('#dlg-pesan').textContent = 'Pilihan ganda: ' + (belum ? belum + ' soal belum dijawab. ' : 'semua soal sudah dijawab. ')
     + (ragu ? ragu + ' soal masih ditandai ragu-ragu. ' : '')
-    + 'Setelah dikirim, jawaban tidak dapat diubah.';
+    + 'Live coding: ' + (kosong ? 'BELUM ADA kode yang ditulis. ' : (k.html.length + k.css.length) + ' karakter kode. ')
+    + 'Setelah dikirim, jawaban dan kode tidak dapat diubah.';
   $('#dialog-selesai').classList.remove('tersembunyi');
-});
+}
+$('#tombol-selesai').addEventListener('click', tanyaSelesai);
+$('#tombol-selesai-lc').addEventListener('click', tanyaSelesai);
 $('#dlg-batal').addEventListener('click', () => $('#dialog-selesai').classList.add('tersembunyi'));
 $('#dlg-kirim').addEventListener('click', () => kirimSelesai('peserta'));
 
@@ -606,13 +771,14 @@ async function kirimSelesai(alasan) {
   if (st.mengirim || st.selesai) return;
   st.mengirim = true;
   clearTimeout(st.simpanTimer);
+  clearTimeout(st.lc.kodeTimer);
   $('#dlg-kirim').disabled = true;
   $('#dlg-kirim').textContent = 'Mengirim…';
   if (alasan === 'waktu') tirai('Waktu habis', 'Jawaban Anda sedang dikirim…');
   for (let coba = 0; coba < 6; coba++) {
     try {
       await kirimAntre();
-      const r = await api('selesai', { npm: st.npm, sesi: st.sesi, jawaban: st.jaw, alasan: alasan });
+      const r = await api('selesai', { npm: st.npm, sesi: st.sesi, jawaban: st.jaw, alasan: alasan, kode: st.lc.kode });
       if (r.ok || r.selesai) return akhir(r);
       if (r.kode === 'SESI') return sesiGagal(r);
     } catch (e) { }
@@ -625,11 +791,270 @@ async function kirimSelesai(alasan) {
   $('#tirai-tombol').onclick = () => { $('#tirai').classList.add('tersembunyi'); kirimSelesai(alasan); };
 }
 
+/* ================== LIVE CODING ================== */
+function pilihTab(lc) {
+  $('#tab-lc').setAttribute('aria-selected', lc); $('#tab-pg').setAttribute('aria-selected', !lc);
+  $('#panel-lc').classList.toggle('tersembunyi', !lc); $('#panel-pg').classList.toggle('tersembunyi', lc);
+  $('#layar-ujian').classList.toggle('lc', lc);
+  if (lc && st.lc.siap) { skalaPratinjau(); perbaruiPratinjau(); tampilGambar(st.lc.nama); }
+}
+$('#tab-lc').addEventListener('click', () => pilihTab(true));
+$('#tab-pg').addEventListener('click', () => pilihTab(false));
+
+function siapkanLC(lc) {
+  st.lc.aset = lc.aset || {};
+  let k = lc.kode && lc.kode.html != null ? { html: lc.kode.html, css: lc.kode.css || '' } : { html: KODE_AWAL.html, css: KODE_AWAL.css };
+  try {
+    const lokal = JSON.parse(localStorage.getItem(kunciLS('kode')) || 'null');
+    if (lokal && lokal.sesi === st.sesi && lokal.html != null) {     // kode di perangkat lebih baru dari server
+      if (lokal.html !== k.html || lokal.css !== k.css) { k = { html: lokal.html, css: lokal.css }; st.lc.kodeKotor = true; }
+    }
+  } catch (e) { }
+  st.lc.kode = k;
+  st.lc.siap = true;
+  aturKartu(lc.kartuDalam);
+  muatBerkas('html');
+  if (st.lc.kodeKotor) jadwalKode(1000);
+  // muat gambar di latar agar berpindah tab terasa cepat
+  ['1_tugas', '2_konten', '3_target_desktop'].reduce((p, n) => p.then(() => ambilGambar(n).catch(() => { })), Promise.resolve());
+}
+
+/* ---------- gambar soal (dikirim server setelah NPM terverifikasi) ---------- */
+const ALT = { '1_tugas': 'Soal live coding: daftar tugas', '2_konten': 'Soal live coding: konten halaman', '3_target_desktop': 'Contoh tampilan akhir di layar desktop', kartu: 'Kartu Perubahan' };
+async function ambilGambar(nama) {
+  if (st.lc.cache[nama]) return st.lc.cache[nama];
+  for (let coba = 0; coba < 3; coba++) {
+    try {
+      const r = await api('gambar', { npm: st.npm, sesi: st.sesi, nama: nama });
+      if (r.ok) { st.lc.cache[nama] = r.data; return r.data; }
+      if (r.kode === 'SESI') { sesiGagal(r); throw new Error(r.pesan); }
+      if (r.selesai) { akhir(r); throw new Error('selesai'); }
+      throw new Error(r.pesan || 'gagal');
+    } catch (e) {
+      if (coba === 2 || /belum dibuka|tidak ada|LC_FOLDER|tidak ditemukan/i.test(e.message)) throw e;
+      await new Promise((res) => setTimeout(res, 2000));
+    }
+  }
+}
+async function tampilGambar(nama) {
+  st.lc.nama = nama;
+  document.querySelectorAll('#pilih-gambar button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.n === nama));
+  const img = $('#gambar-soal'), status = $('#gambar-status');
+  if (!st.lc.cache[nama]) { img.classList.add('tersembunyi'); status.classList.remove('tersembunyi'); status.textContent = 'Memuat gambar soal…'; }
+  try {
+    const data = await ambilGambar(nama);
+    if (st.lc.nama !== nama) return;
+    img.src = data; img.alt = ALT[nama] || '';
+    img.classList.remove('tersembunyi'); status.classList.add('tersembunyi');
+    $('#gambar-wadah').scrollTop = 0;
+  } catch (e) {
+    if (st.lc.nama !== nama) return;
+    status.textContent = 'Gambar belum dapat dimuat (' + e.message + '). Klik tombol gambar lagi atau panggil pengawas.';
+  }
+}
+$('#pilih-gambar').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) tampilGambar(b.dataset.n); });
+$('#pilih-ukuran').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  $('#gambar-wadah').classList.toggle('asli', b.dataset.u === 'asli');
+  document.querySelectorAll('#pilih-ukuran button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+});
+$('#gambar-soal').addEventListener('click', () => { $('#zoom-img').src = $('#gambar-soal').src; $('#zoom-img').alt = $('#gambar-soal').alt; $('#zoom').classList.remove('tersembunyi'); });
+$('#zoom').addEventListener('click', () => $('#zoom').classList.add('tersembunyi'));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#zoom').classList.add('tersembunyi'); });
+
+/* ---------- saran pembagian waktu (tidak mengunci) ---------- */
+function aturSaranPg(pgDalam, sisa) {
+  if (pgDalam == null) return;
+  const jamPg = new Date(Date.now() + pgDalam * 1000).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  const lc = Math.max(0, Math.round((sisa - pgDalam) / 60));
+  $('#info-bagian').innerHTML = 'Saran pembagian waktu: <strong>pilihan ganda sampai pukul ' + jamPg + '</strong>, lalu ±' + lc
+    + ' menit <strong>Live Coding</strong> (tab di bilah atas). Anda bebas berpindah; satu tombol kirim untuk kedua bagian.';
+  st.pgPada = pgDalam > 0 ? Date.now() + pgDalam * 1000 : null;
+}
+$('#dp-tetap').addEventListener('click', () => $('#dialog-pg').classList.add('tersembunyi'));
+$('#dp-pindah').addEventListener('click', () => { $('#dialog-pg').classList.add('tersembunyi'); pilihTab(true); });
+
+/* ---------- Kartu Perubahan ---------- */
+function aturKartu(detik) {
+  if (detik == null || st.lc.kartuTerbuka) { if (detik == null) { st.lc.kartuPada = null; $('#info-kartu-lc').textContent = ''; } return; }
+  st.lc.kartuPada = Date.now() + detik * 1000;
+  if (detik > 0) $('#info-kartu-lc').textContent = 'Kartu Perubahan muncul ' + new Date(st.lc.kartuPada).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+}
+async function bukaKartu() {
+  if (st.lc.memuatKartu || st.lc.kartuTerbuka) return;
+  st.lc.memuatKartu = true;
+  try {
+    const r = await api('gambar', { npm: st.npm, sesi: st.sesi, nama: 'kartu' });
+    if (r.ok) {
+      st.lc.cache.kartu = r.data;
+      st.lc.kartuTerbuka = true;
+      $('#tombol-kartu').classList.remove('tersembunyi');
+      $('#tombol-kartu').textContent = '4. Kartu ' + r.kartu;
+      $('#info-kartu-lc').textContent = '';
+      $('#tab-lc').innerHTML = 'Live Coding<span class="titik" title="Kartu Perubahan baru"></span>';
+      $('#dk-pesan').textContent = 'Anda menerima Kartu Perubahan ' + r.kartu + '. Kerjakan perubahannya pada kode live coding Anda tanpa merusak fitur lain.';
+      $('#dialog-kartu').classList.remove('tersembunyi');
+    } else if (r.kode === 'SESI') { return sesiGagal(r); }
+    else if (/belum dibuka/.test(r.pesan || '')) { st.lc.kartuPada = Date.now() + 20000; }   // jam perangkat lebih cepat
+    else { st.lc.kartuPada = null; }
+  } catch (e) {
+    st.lc.kartuPada = Date.now() + 15000;
+  } finally { st.lc.memuatKartu = false; }
+}
+$('#dk-lihat').addEventListener('click', () => {
+  $('#dialog-kartu').classList.add('tersembunyi');
+  $('#tab-lc').textContent = 'Live Coding';
+  pilihTab(true); tampilGambar('kartu');
+});
+
+/* ---------- editor ---------- */
+const ta = $('#kode');
+function muatBerkas(f) {
+  st.lc.berkas = f;
+  ta.value = st.lc.kode[f];
+  ta.setAttribute('aria-label', 'Kode ' + (f === 'html' ? 'index.html' : 'css/style.css'));
+  document.querySelectorAll('#pilih-berkas button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.f === f));
+  ta.scrollTop = 0; ta.setSelectionRange(0, 0);
+  perbaruiNomor(); infoKursor();
+}
+$('#pilih-berkas').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { muatBerkas(b.dataset.f); ta.focus(); } });
+function perbaruiNomor() {
+  const n = ta.value.split('\n').length;
+  let s = ''; for (let i = 1; i <= n; i++) s += i + '\n';
+  $('#nomor-baris').textContent = s;
+  $('#nomor-baris').scrollTop = ta.scrollTop;
+}
+function infoKursor() {
+  const sebelum = ta.value.slice(0, ta.selectionStart).split('\n');
+  $('#info-kursor').textContent = 'Baris ' + sebelum.length + ', kolom ' + (sebelum[sebelum.length - 1].length + 1) + ' • ' + ta.value.length + ' karakter';
+}
+ta.addEventListener('scroll', () => { $('#nomor-baris').scrollTop = ta.scrollTop; });
+['click', 'keyup', 'select'].forEach((ev) => ta.addEventListener(ev, infoKursor));
+ta.addEventListener('input', () => {
+  if (!st.aktif || st.selesai) return;
+  st.lc.kode[st.lc.berkas] = ta.value;
+  perbaruiNomor(); infoKursor();
+  try { localStorage.setItem(kunciLS('kode'), JSON.stringify({ sesi: st.sesi, html: st.lc.kode.html, css: st.lc.kode.css })); } catch (e) { }
+  clearTimeout(st.lc.pratinjauTimer);
+  st.lc.pratinjauTimer = setTimeout(perbaruiPratinjau, 600);
+  jadwalKode(5000);
+});
+/* Sisip teks dengan execCommand agar Ctrl+Z tetap berfungsi. */
+function sisip(teks) {
+  if (!document.execCommand('insertText', false, teks)) { ta.setRangeText(teks, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); }
+}
+ta.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const awal = ta.value.lastIndexOf('\n', ta.selectionStart - 1) + 1;
+    if (e.shiftKey) {
+      const n = ta.value.slice(awal, awal + 2).match(/^ {1,2}/);
+      if (n) { ta.setSelectionRange(awal, awal + n[0].length); sisip(''); }
+    } else sisip('  ');
+  } else if (e.key === 'Enter' && !e.ctrlKey && !e.altKey) {
+    e.preventDefault();
+    const awal = ta.value.lastIndexOf('\n', ta.selectionStart - 1) + 1;
+    const indent = ta.value.slice(awal).match(/^[ \t]*/)[0];
+    const sblm = ta.value.slice(0, ta.selectionStart).trimEnd();
+    const tambah = /[{]$/.test(sblm) || (/<[a-zA-Z][^>/]*>$/.test(sblm) && !/<(br|img|input|meta|link|hr)\b[^>]*>$/i.test(sblm)) ? '  ' : '';
+    sisip('\n' + indent + tambah);
+  }
+});
+
+/* ---------- simpan kode ke server ---------- */
+function jadwalKode(ms) {
+  st.lc.kodeKotor = true;
+  $('#status-kode').textContent = 'Belum tersimpan…';
+  clearTimeout(st.lc.kodeTimer);
+  st.lc.kodeTimer = setTimeout(simpanKode, ms);
+}
+async function simpanKode() {
+  if (!st.aktif || st.selesai || !st.lc.kodeKotor) return;
+  if (st.lc.mengirimKode) { st.lc.kodeTimer = setTimeout(simpanKode, 1500); return; }
+  st.lc.mengirimKode = true;
+  const k = { html: st.lc.kode.html, css: st.lc.kode.css };
+  st.lc.kodeKotor = false;
+  $('#status-kode').textContent = 'Menyimpan…';
+  try {
+    const r = await api('kode', { npm: st.npm, sesi: st.sesi, html: k.html, css: k.css });
+    if (r.selesai) return akhir(r);
+    if (!r.ok && r.kode === 'SESI') return sesiGagal(r);
+    if (!r.ok) throw new Error(r.pesan || 'server sibuk');
+    if (!st.lc.kodeKotor) $('#status-kode').textContent = 'Tersimpan ' + new Date().toLocaleTimeString('id-ID');
+  } catch (e) {
+    st.lc.kodeKotor = true;
+    $('#status-kode').textContent = 'Gagal menyimpan (koneksi) — kode aman di perangkat, mencoba lagi…';
+    clearTimeout(st.lc.kodeTimer);
+    st.lc.kodeTimer = setTimeout(simpanKode, 6000);
+  } finally { st.lc.mengirimKode = false; }
+}
+window.addEventListener('online', () => { if (st.lc.kodeKotor) simpanKode(); });
+
+/* ---------- pratinjau ---------- */
+function bangunDokumen() {
+  let h = st.lc.kode.html;
+  const css = st.lc.kode.css.replace(/<\/style/gi, '<\\/style');
+  let tertaut = false;
+  h = h.replace(/<link\b[^>]*href\s*=\s*["']?\.?\/?css\/style\.css["']?[^>]*>/gi, () => { tertaut = true; return '<style>' + css + '</style>'; });
+  h = h.replace(/<script\b[\s\S]*?(<\/script>|$)/gi, '');               // JavaScript tidak diujikan
+  Object.keys(st.lc.aset).forEach((p) => { h = h.split('./' + p).join(st.lc.aset[p]).split(p).join(st.lc.aset[p]); });
+  return { h: h, tertaut: tertaut };
+}
+function perbaruiPratinjau() {
+  if (!st.lc.siap || $('#panel-lc').classList.contains('tersembunyi')) return;
+  const d = bangunDokumen();
+  const ifr = $('#pratinjau');
+  ifr.onload = () => cekPratinjau(d.tertaut);
+  ifr.srcdoc = d.h;
+}
+function cekPratinjau(tertaut) {
+  const info = [];
+  if (!tertaut) info.push('<span class="peringatan">style.css belum ditautkan dengan &lt;link&gt;</span>');
+  try {
+    const doc = $('#pratinjau').contentDocument;
+    const lebarIsi = doc.documentElement.scrollWidth;
+    if (lebarIsi > st.lc.lebar + 1) info.push('<span class="peringatan">⚠ ada scroll horizontal (' + lebarIsi + ' px &gt; ' + st.lc.lebar + ' px)</span>');
+    else info.push('<span class="ok">✓ tanpa scroll horizontal</span>');
+    // tinggi bingkai mengikuti isi; bingkai digulir oleh wadah (iframe tidak menerima fokus/klik)
+    skalaPratinjau(Math.min(20000, doc.documentElement.scrollHeight));
+  } catch (e) { }
+  $('#info-pratinjau').innerHTML = info.join(' • ');
+}
+function skalaPratinjau(tinggiIsi) {
+  const wadah = $('#pratinjau-wadah'), bingkai = $('#bingkai'), ifr = $('#pratinjau');
+  if (!wadah.clientWidth) return;
+  const tersedia = wadah.clientWidth - 20;
+  const skala = Math.min(1, tersedia / st.lc.lebar);
+  if (tinggiIsi) st.lc.tinggiIsi = tinggiIsi;
+  const tinggi = Math.max((wadah.clientHeight - 20) / skala, st.lc.tinggiIsi || 0, 300);
+  ifr.style.width = st.lc.lebar + 'px'; ifr.style.height = tinggi + 'px';
+  bingkai.style.width = st.lc.lebar + 'px'; bingkai.style.height = tinggi + 'px';
+  bingkai.style.transform = 'scale(' + skala + ')';
+  bingkai.style.marginBottom = (tinggi * skala - tinggi) + 'px';
+  bingkai.style.marginLeft = Math.max(0, (tersedia - st.lc.lebar * skala) / 2) + 'px';
+  bingkai.style.marginRight = (st.lc.lebar * skala - st.lc.lebar) + 'px';
+  bingkai.title = 'Lebar ' + st.lc.lebar + ' px, ditampilkan ' + Math.round(skala * 100) + '%';
+}
+$('#pilih-lebar').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  st.lc.lebar = +b.dataset.w; st.lc.tinggiIsi = 0;
+  document.querySelectorAll('#pilih-lebar button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  skalaPratinjau(); perbaruiPratinjau();
+});
+$('#pilih-posisi').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  $('#kanan-lc').classList.toggle('pratinjau-atas', b.dataset.p === 'atas');
+  document.querySelectorAll('#pilih-posisi button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  skalaPratinjau();
+});
+window.addEventListener('resize', () => skalaPratinjau());
+
 function akhir(r) {
   st.selesai = true;
   st.aktif = false;
-  try { localStorage.removeItem(kunciLS('jaw')); localStorage.removeItem(kunciLS('antre')); } catch (e) { }
-  ['#tirai', '#dialog-selesai'].forEach((s) => $(s).classList.add('tersembunyi'));
+  try { ['jaw', 'antre', 'kode'].forEach((k) => localStorage.removeItem(kunciLS(k))); } catch (e) { }
+  $('#layar-ujian').classList.remove('lc');
+  ['#tirai', '#dialog-selesai', '#dialog-kartu', '#dialog-pg', '#zoom'].forEach((s) => $(s).classList.add('tersembunyi'));
   keluarFullscreen();
   $('#akhir-judul').textContent = r.judul || 'Ujian selesai';
   $('#akhir-pesan').textContent = r.pesan || 'Jawaban Anda telah tersimpan.';
